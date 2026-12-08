@@ -92,10 +92,23 @@ def _sample(logits, uniforms, temperature, top_p, top_k):
     return sorted_index.gather(1, pick).squeeze(1)
 
 
+GUARD_EVERY = 64      # steps between memory checks
+GUARD_HIGH = float(os.environ.get("RQ_GUARD_HIGH", 0.75))   # peak share of GPU memory that triggers the guard
+GUARD_LOW = float(os.environ.get("RQ_GUARD_LOW", 0.55))     # share it shrinks the batch back to
+
+
 @torch.inference_mode()
 def generate_batch(model, tokenizer, prompts: list[list[int]], seeds: list[int], *, max_new_tokens: int,
                    temperature: float, top_p: float, top_k: int, stop: set[int], on_done, log=None):
-    """Sample one batch; call on_done(row, token_ids, hit_max) as each row ends."""
+    """Sample one batch; call on_done(row, token_ids, hit_max) as each row ends.
+
+    Memory guard: KV memory grows with (rows alive) x (context). Every GUARD_EVERY steps the
+    peak GPU memory is read; above GUARD_HIGH of the card, the last rows are abandoned
+    (nothing is written for them) until the batch is back at GUARD_LOW, and returned to be
+    regenerated from scratch in a batch that fits at full length. A row's random numbers
+    depend only on (seed, problem index), so a regenerated row follows the same rule.
+    Returns (abandoned_rows, rows_that_fit_at_full_length).
+    """
     device = model.model.embed_tokens.weight.device
     batch, width = len(prompts), max(len(p) for p in prompts)
     pad = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else 0
@@ -109,6 +122,13 @@ def generate_batch(model, tokenizer, prompts: list[list[int]], seeds: list[int],
     rngs = [np.random.default_rng([seed_part for seed_part in key]) for key in seeds]
     alive = list(range(batch))
     outputs: list[list[int]] = [[] for _ in range(batch)]
+    cuda = device.type == "cuda"
+    base_memory = torch.cuda.memory_allocated(device) if cuda else 0
+    total_memory = torch.cuda.get_device_properties(device).total_memory if cuda else 0
+    if cuda:
+        torch.cuda.reset_peak_memory_stats(device)
+    abandoned: list[int] = []
+    fit = batch
     logits, cache = _backbone_step(model, ids, mask[:, :width], position, _new_cache())
     next_position = position[:, -1] + 1
     started = time.time()
@@ -133,13 +153,42 @@ def generate_batch(model, tokenizer, prompts: list[list[int]], seeds: list[int],
             mask, next_position, tokens = mask[index], next_position[index], tokens[index.to(tokens.device)]
             alive = [alive[slot] for slot in keep]
         length = width + step + 1
-        logits, cache = _backbone_step(model, tokens.to(device).unsqueeze(1), mask[:, :length],
-                                       next_position.unsqueeze(1), cache)
+        try:
+            logits, cache = _backbone_step(model, tokens.to(device).unsqueeze(1), mask[:, :length],
+                                           next_position.unsqueeze(1), cache)
+        except torch.cuda.OutOfMemoryError:   # last resort: the whole batch goes back, to be run half as wide
+            abandoned.extend(alive)
+            fit = max(len(alive) // 2, 1)
+            if log is not None:
+                log(f"  step {step + 1}: out of memory with {len(alive)} rows at context {length}; all go back to the queue")
+            break
         next_position = next_position + 1
+        if cuda and (step + 1) % GUARD_EVERY == 0:
+            peak = torch.cuda.max_memory_allocated(device)
+            torch.cuda.reset_peak_memory_stats(device)
+            if torch.cuda.memory_reserved(device) > GUARD_HIGH * total_memory:
+                torch.cuda.empty_cache()
+            if len(alive) > 1 and peak > GUARD_HIGH * total_memory:
+                per_row = (peak - base_memory) / len(alive)                      # at the current context
+                room = max(int((GUARD_LOW * total_memory - base_memory) / per_row), 1)
+                full = max(int((GUARD_HIGH * total_memory - base_memory)
+                               / (per_row * (width + max_new_tokens) / (length + 1))), 1)
+                if len(alive) > room:
+                    abandoned.extend(alive[room:])
+                    fit = min(fit, full)
+                    if log is not None:
+                        log(f"  step {step + 1}: peak {peak / 2 ** 30:.1f} GB, keeping {room} of {len(alive)} rows; "
+                            f"{len(alive) - room} go back to the queue ({full} fit at full length)")
+                    index = torch.arange(room, device=device)
+                    cache.batch_select_indices(index)
+                    mask, next_position, logits = mask[index], next_position[index], logits[index.to(logits.device)]
+                    alive = alive[:room]
+                    torch.cuda.empty_cache()
         if log is not None and (step + 1) % 500 == 0:
             log(f"  step {step + 1} alive {len(alive)}/{batch} {(time.time() - started) / (step + 1) * 1000:.0f} ms/step")
     del cache
     torch.cuda.empty_cache()
+    return abandoned, fit
 
 
 def run_generation(model, tokenizer, items: list[dict], out_path: Path, *, seed: int, batch_size: int,
@@ -147,8 +196,8 @@ def run_generation(model, tokenizer, items: list[dict], out_path: Path, *, seed:
     """Generate for every item not yet in out_path; append one JSON line per finished trace."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     done = set()
-    if out_path.exists():
-        for line in open(out_path):
+    for path in sorted(out_path.parent.glob("traces*.jsonl")):   # any shard layout of this run
+        for line in open(path):
             if line.strip():
                 done.add(json.loads(line)["idx"])
     todo = [item for item in items if item["idx"] not in done]
@@ -160,8 +209,9 @@ def run_generation(model, tokenizer, items: list[dict], out_path: Path, *, seed:
     print(f"[gen] {len(todo)} to do, {len(done)} done, stop ids {sorted(stop)}", flush=True)
     handle = open(out_path, "a")
     started = time.time()
-    for start in range(0, len(todo), batch_size):
-        chunk = todo[start:start + batch_size]
+    queue, finished = list(todo), 0
+    while queue:
+        chunk, queue = queue[:batch_size], queue[batch_size:]
 
         def on_done(row, token_ids, hit_max, chunk=chunk):
             item = chunk[row]
@@ -175,12 +225,16 @@ def run_generation(model, tokenizer, items: list[dict], out_path: Path, *, seed:
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
             handle.flush()
 
-        generate_batch(model, tokenizer, [item["prompt_ids"] for item in chunk],
-                       [(seed, item["idx"]) for item in chunk], max_new_tokens=max_new_tokens,
-                       temperature=temperature, top_p=top_p, top_k=top_k, stop=stop, on_done=on_done,
-                       log=lambda text: print(text, flush=True))
-        print(f"[gen] {min(start + batch_size, len(todo))}/{len(todo)} traces, {(time.time() - started) / 60:.1f} min",
-              flush=True)
+        abandoned, fit = generate_batch(
+            model, tokenizer, [item["prompt_ids"] for item in chunk],
+            [(seed, item["idx"]) for item in chunk], max_new_tokens=max_new_tokens,
+            temperature=temperature, top_p=top_p, top_k=top_k, stop=stop, on_done=on_done,
+            log=lambda text: print(text, flush=True))
+        if abandoned:   # long rows that did not fit together: again, at most `fit` at a time
+            queue.extend(chunk[row] for row in abandoned)
+            batch_size = min(batch_size, fit)
+        finished += len(chunk) - len(abandoned)
+        print(f"[gen] {finished}/{len(todo)} traces, {(time.time() - started) / 60:.1f} min", flush=True)
     handle.close()
 
 
