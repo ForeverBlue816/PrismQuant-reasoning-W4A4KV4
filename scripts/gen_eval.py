@@ -76,7 +76,7 @@ def main():
     np.random.seed(args.seed)
     random.seed(args.seed)
     exp_root = Path(__file__).resolve().parent.parent
-    out_dir = Path(args.out)
+    out_dir = Path(args.out).resolve()   # the FlatQuant backend changes the working directory
     out_dir.mkdir(parents=True, exist_ok=True)
     shard, shards = (int(part) for part in args.shard.split("/"))
     if args.data == "math500":
