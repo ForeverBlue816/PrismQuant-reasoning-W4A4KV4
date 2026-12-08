@@ -130,6 +130,8 @@ def generate_batch(model, tokenizer, prompts: list[list[int]], seeds: list[int],
     abandoned: list[int] = []
     fit = batch
     logits, cache = _backbone_step(model, ids, mask[:, :width], position, _new_cache())
+    if cuda:
+        torch.cuda.reset_peak_memory_stats(device)   # the guard watches decoding, not the prompt pass
     next_position = position[:, -1] + 1
     started = time.time()
     for step in range(max_new_tokens):
