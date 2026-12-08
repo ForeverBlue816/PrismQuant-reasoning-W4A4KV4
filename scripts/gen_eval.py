@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Generate MATH-500 traces with one of the three backends.
+
+  --backend bf16        the base model in bfloat16
+  --backend flatquant   FlatQuant fake-quant model rebuilt from saved matrices
+  --backend prismquant  PrismQuant reference runtime on a calibrated checkpoint
+
+Each run writes <out>/traces[.shardI-N].jsonl plus a meta file with the exact
+command, versions and settings.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rq_common as rq  # noqa: E402
+
+
+def subset_indices(model_key: str, exp_root: Path) -> list[int]:
+    """M1: all 500. M2: a fixed 200-problem subset, seed 0, indices saved."""
+    if model_key == "m1":
+        return list(range(500))
+    path = exp_root / "configs" / "m2_subset_seed0_200.json"
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        picks = sorted(random.Random(0).sample(range(500), 200))
+        path.write_text(json.dumps({"seed": 0, "rule": "sorted(random.Random(0).sample(range(500), 200))",
+                                    "indices": picks}))
+    return json.loads(path.read_text())["indices"]
+
+
+def load_backend(args):
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    model_path = rq.snapshot_path(rq.MODELS[args.model]["id"])
+    tokenizer = AutoTokenizer.from_pretrained(model_path)
+    info = {"model_id": rq.MODELS[args.model]["id"], "model_path": model_path}
+    if args.backend == "bf16":
+        model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch.bfloat16).cuda().eval()
+    elif args.backend == "flatquant":
+        import fq_backend
+        model, extra = fq_backend.load(args, model_path)
+        info.update(extra)
+    elif args.backend == "prismquant":
+        import pq_backend
+        model, extra = pq_backend.load(args, model_path)
+        info.update(extra)
+    else:
+        raise ValueError(args.backend)
+    return model, tokenizer, info
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--backend", required=True, choices=["bf16", "flatquant", "prismquant"])
+    parser.add_argument("--model", required=True, choices=list(rq.MODELS))
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--max-new-tokens", type=int, required=True)
+    parser.add_argument("--shard", default="0/1")
+    parser.add_argument("--limit", type=int, help="smoke test: first N problems of the shard")
+    parser.add_argument("--data", default="math500", help="math500, or a JSONL of {idx, problem, answer}")
+    parser.add_argument("--checkpoint", help="flatquant: matrix dir; prismquant: run tag")
+    parser.add_argument("--quant-config", default="w4a4kv4", help="prismquant: w4a4kv4 | w4a4kv16 | w4a16kv4")
+    args = parser.parse_args()
+
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    random.seed(args.seed)
+    exp_root = Path(__file__).resolve().parent.parent
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    shard, shards = (int(part) for part in args.shard.split("/"))
+    if args.data == "math500":
+        rows = rq.load_math500()
+        wanted = set(subset_indices(args.model, exp_root))
+        items = [row for row in rows if row["idx"] in wanted]
+    else:
+        items = [json.loads(line) for line in open(args.data) if line.strip()]
+    items = [item for position, item in enumerate(items) if position % shards == shard]
+    if args.limit:
+        items = items[:args.limit]
+    model, tokenizer, info = load_backend(args)
+    sampling = rq.MODELS[args.model]["sampling"]
+    tag = f".shard{shard}-{shards}" if shards > 1 else ""
+    meta = {"command": " ".join(sys.argv), "args": vars(args), "sampling": sampling, "backend_info": info,
+            "prompt_suffix": rq.MATH_SUFFIX, "n_items": len(items), "started": time.strftime("%F %T"),
+            **rq.environment_record()}
+    (out_dir / f"meta{tag}.json").write_text(json.dumps(meta, indent=2, default=str))
+    rq.run_generation(model, tokenizer, items, out_dir / f"traces{tag}.jsonl", seed=args.seed,
+                      batch_size=args.batch_size, max_new_tokens=args.max_new_tokens, **sampling)
+    meta["finished"] = time.strftime("%F %T")
+    (out_dir / f"meta{tag}.json").write_text(json.dumps(meta, indent=2, default=str))
+    (out_dir / f"DONE{tag}").write_text(meta["finished"])
+
+
+if __name__ == "__main__":
+    main()
