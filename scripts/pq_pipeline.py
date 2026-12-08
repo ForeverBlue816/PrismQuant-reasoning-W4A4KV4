@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""PrismQuant W4A4KV4 on the two reasoning models, through the research pipeline.
+
+The public PrismQuant package loads released checkpoints only; calibration and
+GPTQ live in the research pipeline (``nar/``, cloned at a pinned commit under
+$RQ_ROOT/research). This driver calls that pipeline's own commands
+(E22 calibrate -> control -> gptq) with its default hyperparameters and the
+Qwen-family default configuration:
+
+  rotations   nar_kmax (R1 global, R2 per-layer V, R4 per-layer down-input), seed 0
+  weights     GPTQ, asymmetric per-group-128 ("g128_asym"), fp32 containers
+  activations asymmetric group-128 INT4 at the seven linear inputs
+  KV cache    KIVI-style INT4, 32-token residual
+  calibration 128 WikiText-2 train sequences of 2048 tokens (rotations: the
+              first 128 BOS-prefixed chunks; GPTQ: 128 random windows, seed 0)
+
+No file of the pipeline is edited. What this driver adds, all of it plumbing:
+
+  * the two model ids are registered in the pipeline's model tables;
+  * for M1 (Qwen2.5 architecture) the pipeline's Qwen3 architecture audit is
+    replaced by the same audit with two checks waived: biased q/k/v
+    projections and the absence of q_norm/k_norm. Neither changes the method:
+    R1 folds into the input axis of q/k/v (bias untouched), R2 is applied
+    online to the v_proj output (bias included) and folded into o_proj, which
+    has no bias. The pipeline's rotation-only control (rotated, unquantized
+    model must reproduce the fp32 reference) must pass before GPTQ runs;
+  * calibration sequences can be replaced (E3) by pre-writing the token caches
+    the pipeline reads, so nothing but the sequences changes.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import torch
+
+RQ_ROOT = Path(os.environ.get("RQ_ROOT", "/projects/nar/nar-validation/reasoning-w4a4kv4"))
+RESEARCH = RQ_ROOT / "research"
+SHARED_CACHE = Path("/projects/nar/nar-validation/cache")
+sys.path.insert(0, str(RESEARCH))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+KEYS = {"m1": "r1_distill_qwen_1.5b", "m2": "qwen3_4b_thinking_2507"}
+ROTATION = "nar_kmax"
+WAIVED_FOR_QWEN2 = ("biased linear modules present", "q_norm/k_norm")
+
+
+def workdir_for(model: str, tag: str) -> Path:
+    """One pipeline workdir per (model, calibration setting); shared model/dataset caches."""
+    root = RQ_ROOT / "pq_work" / f"{model}_{tag}"
+    cache = root / "cache"
+    (cache / "tokenized").mkdir(parents=True, exist_ok=True)
+    for name in ("huggingface", "datasets"):
+        link = cache / name
+        if not link.exists():
+            link.symlink_to(SHARED_CACHE / name)
+    return root
+
+
+def setup(model: str, tag: str):
+    """Register the model and point the pipeline at its workdir."""
+    import rq_common as rq
+    from nar import activation_experiments as act
+    from nar import e19_qwen3_e2e as e19
+    from nar import e22_qwen3_family as e22
+    from nar import experiment as base
+
+    key, model_id = KEYS[model], rq.MODELS[model]["id"]
+    act.MODEL_IDS[key] = model_id
+    base.MODEL_IDS[key] = model_id
+    if key not in e22.FAMILY:
+        e22.FAMILY = e22.FAMILY + (key,)
+    workdir = workdir_for(model, tag)
+    e22.WORKDIR = workdir
+    e22.configure(key)
+    original_audit = e19.architecture_audit
+
+    def audit_with_waivers(loaded):
+        """The pipeline's audit; on a Qwen2 model the two documented checks are waived."""
+        try:
+            return original_audit(loaded)
+        except AssertionError as error:
+            if loaded.config.model_type != "qwen2":
+                raise
+            problems = [line.strip() for line in str(error).splitlines()[1:] if line.strip()]
+            remaining = [p for p in problems if not any(w in p for w in WAIVED_FOR_QWEN2)]
+            biased = [name for name, module in loaded.named_modules()
+                      if isinstance(module, torch.nn.Linear) and module.bias is not None]
+            unexpected = [name for name in biased if not name.endswith(("q_proj", "k_proj", "v_proj"))]
+            if remaining or unexpected:
+                raise AssertionError(f"audit problems beyond the waived ones: {remaining} {unexpected}") from error
+            shapes = e19.EXPECTED
+            return {"model_id": e19.MODEL_ID, "architecture": loaded.config.architectures[0], "shapes": shapes,
+                    "waived_problems": problems, "linear_modules_with_bias": len(biased),
+                    "kv_group_counts": {
+                        "k_per_channel_groups": shapes["head_dim"] // 32,
+                        "v_per_token_group_size": shapes["head_dim"],
+                        "kv_heads": shapes["num_key_value_heads"],
+                        "num_key_value_groups": shapes["num_attention_heads"] // shapes["num_key_value_heads"]},
+                    "problems": []}
+
+    e19.architecture_audit = audit_with_waivers
+    return key, model_id, workdir, e22
+
+
+def namespace(e22, key: str, workdir: Path, extra: list[str]):
+    args = e22.parser().parse_args(["--workdir", str(workdir), "--model", key, *extra])
+    args.artifact_root = str(e22.artifact_root())
+    return args
+
+
+def inject_calibration(workdir: Path, key: str, tokens: torch.Tensor, calibration_seed: int = 0) -> dict:
+    """Pre-write the two token caches the pipeline reads (rotations and GPTQ)."""
+    count, length = tokens.shape
+    names = [f"{key}-train-o0-n{count}-l{length}.pt",
+             f"{key}-quarot-wikitext2-train-seed{calibration_seed}-n{count}-l{length}.pt"]
+    for name in names:
+        torch.save(tokens.long().cpu(), workdir / "cache" / "tokenized" / name)
+    return {"files": names, "sequences": count, "sequence_length": length, "tokens": count * length}
+
+
+def quantize(cli) -> None:
+    key, model_id, workdir, e22 = setup(cli.model, cli.tag)
+    record = {"command": " ".join(sys.argv), "model": cli.model, "model_key": key, "model_id": model_id,
+              "tag": cli.tag, "workdir": str(workdir), "rotation": ROTATION, "protocol": e22.PROTOCOL,
+              "activation_kind": e22.ACTIVATION_KIND, "started": time.strftime("%F %T")}
+    sequences, length = 128, 2048
+    if cli.calib_tokens:
+        tokens = torch.load(cli.calib_tokens, map_location="cpu", weights_only=True)
+        record["calibration_override"] = {"source": cli.calib_tokens, **inject_calibration(workdir, key, tokens)}
+        sequences, length = tokens.shape
+        (workdir / "CALIBRATION_OVERRIDE.json").write_text(json.dumps(record["calibration_override"], indent=2))
+    else:
+        record["calibration_override"] = None
+    calib = ["--calibration-sequences", str(sequences), "--seq-len", str(length)]
+    record["calibration"] = {"sequences": sequences, "sequence_length": length, "tokens": sequences * length}
+    from nar import e19_qwen3_e2e as e19
+    record["research_commit"] = e19.git_commit()
+
+    e22.calibrate_command(namespace(e22, key, workdir, [*calib, "calibrate"]))
+    # The control evaluates on WikiText-2 test windows; it keeps the default 2048 length.
+    e22.control_command(namespace(e22, key, workdir, ["control", "--rotations", ROTATION]))
+    control = json.loads((workdir / "results" / key / "e22_control.json").read_text())
+    record["rotation_only_control"] = [row for row in control["rows"] if row["rotation"] == ROTATION]
+    e22.gptq_command(namespace(e22, key, workdir, [*calib, "gptq", "--rotation", ROTATION]))
+    record["finished"] = time.strftime("%F %T")
+    out = Path(cli.record)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(record, indent=2, default=str))
+    print(json.dumps(record, indent=2, default=str))
+
+
+def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
+    """The quantized model with the reference runtime hooks installed."""
+    from nar import e14_w4a4kv4 as e14
+    from nar import e19_qwen3_e2e as e19
+    key, model_id, workdir, e22 = setup(model, tag)
+    args = namespace(e22, key, workdir, ["evaluate", "--row", "nar_kmax_asym_g128", "--benchmark", "wikitext"])
+    activation_kind = None if quant_config == "w4a16kv4" else e22.ACTIVATION_KIND
+    quantize_kv = quant_config != "w4a4kv16"
+    if quant_config not in ("w4a4kv4", "w4a4kv16", "w4a16kv4"):
+        raise ValueError(quant_config)
+    net, rotations = e14.load_quantized_model(workdir, e22.artifact_root(), key, ROTATION, args.seed,
+                                              args.weight_row_batch, protocol=e22.PROTOCOL)
+    e22._clear_generation_limits(net)
+    trip = e19.round_trip_audit(rotations, rotations.layers, tolerance=args.round_trip_tolerance)
+    hooks = e14.RuntimeHooks(net, rotations, activation_kind=activation_kind, quantize_kv=quantize_kv)
+    hooks.install()
+    done = json.loads((e14.checkpoint_dir(e22.artifact_root(), key, ROTATION, args.seed, e22.PROTOCOL)
+                       / "DONE.json").read_text())
+    info = {"model_key": key, "tag": tag, "workdir": str(workdir), "rotation": ROTATION,
+            "gptq_protocol": e22.PROTOCOL, "activation_kind": activation_kind, "quantize_kv": quantize_kv,
+            "quant_config": quant_config, "compute_dtype": "float32", "research_commit": e19.git_commit(),
+            "round_trip_max_relative_error": max(e["round_trip_relative_error"] for e in trip),
+            "ranks": rotations.ranks(), "gptq": done["gptq"],
+            "calibration_override": (json.loads((workdir / "CALIBRATION_OVERRIDE.json").read_text())
+                                     if (workdir / "CALIBRATION_OVERRIDE.json").exists() else None)}
+    return net.eval(), hooks, info
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", required=True, choices=list(KEYS))
+    parser.add_argument("--tag", required=True, help="calibration setting, e.g. c0")
+    parser.add_argument("--calib-tokens", help="[N, L] LongTensor replacing the default calibration sequences")
+    parser.add_argument("--record", required=True)
+    quantize(parser.parse_args())

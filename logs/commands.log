@@ -1,0 +1,2 @@
+2026-12-08T06:44:47Z job=1775597 name=rq-bf16-m1-s0 gpu=a6000 qos=override-limits-but-killable commit=067134a cmd: pq scripts/gen_eval.py --backend bf16 --model m1 --out runs/e1/m1_bf16 --batch-size 32 --max-new-tokens 32768 --shard 0/2
+2026-12-08T06:44:47Z job=1775598 name=rq-bf16-m1-s1 gpu=a6000 qos=override-limits-but-killable commit=067134a cmd: pq scripts/gen_eval.py --backend bf16 --model m1 --out runs/e1/m1_bf16 --batch-size 32 --max-new-tokens 32768 --shard 1/2
