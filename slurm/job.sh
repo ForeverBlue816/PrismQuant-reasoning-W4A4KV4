@@ -6,6 +6,7 @@ export HF_HOME=/projects/nar/nar-validation/cache/huggingface HF_HUB_OFFLINE=1 T
 export TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 TMPDIR=/projects/river/tmp
 export RQ_ROOT=/projects/nar/nar-validation/reasoning-w4a4kv4
 if [ "$ENVNAME" = pq ]; then PY=/projects/nar/nar-validation/venv/bin/python
+elif [ "$ENVNAME" = fq3 ]; then PY=/projects/river/envs/fq-reason-q3/bin/python
 else PY=/projects/river/envs/fq-reason/bin/python; fi
 cd $RQ_ROOT/exp
 echo "[job] $(date -u +%FT%TZ) host=$(hostname) job=${SLURM_JOB_ID:-none} gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1)"

@@ -11,6 +11,7 @@ DeepSeek-R1-Distill-Qwen-1.5B as shipped:
     Qwen2 loader ``get_qwen2`` is called directly.
   * the tokenizer is loaded with the fast implementation (this checkpoint ships
     no slow tokenizer; main.py asks for use_fast=False).
+  * Qwen3 (M2) has no upstream adapter; fq_qwen3_adapter.py ports the Qwen2.5 one.
 
 Flags are the repository's own W4A4KV4 script for the Qwen2.5 architecture,
 scripts/qwen-2.5-instruct/qwen-2.5-instruct-7b/w4a4kv4.sh, unchanged:
@@ -70,7 +71,12 @@ def build(model_path: str, model_id: str, extra_flags: list[str], output_dir: st
     finally:
         sys.argv = saved
     utils.seed_everything(seed=args.seed)
-    model, apply_flatquant = model_utils.get_qwen2(args.model, args.hf_token)
+    import json
+    if json.load(open(os.path.join(model_path, "config.json")))["model_type"] == "qwen3":
+        import fq_qwen3_adapter   # port of the Qwen2.5 adapter; upstream has no Qwen3 support
+        model, apply_flatquant = fq_qwen3_adapter.get_qwen3(args.model, args.hf_token)
+    else:
+        model, apply_flatquant = model_utils.get_qwen2(args.model, args.hf_token)
     model.eval()
     tokenizer = transformers.AutoTokenizer.from_pretrained(args.model, use_fast=True)
     trainloader = data_utils.get_loaders(args, args.cali_dataset, tokenizer, nsamples=args.nsamples,
