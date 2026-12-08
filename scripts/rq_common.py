@@ -189,7 +189,7 @@ def environment_record() -> dict:
     import subprocess
     import transformers
     record = {"python": platform.python_version(), "torch": torch.__version__,
-              "transformers": transformers.__version__, "host": platform.node(),
+              "transformers": transformers.__version__,
               "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
               "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None}
     here = Path(__file__).resolve().parent
