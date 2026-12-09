@@ -1,0 +1,53 @@
+{
+  "rule": "same problems as the manifest; own trace cut at L, short ones filled with the next problems' sequences",
+  "source_traces": [
+    "runs/e3/m1_c2_traces_from_c1/traces.jsonl"
+  ],
+  "problems": [
+    1,
+    6,
+    10,
+    17,
+    27,
+    32,
+    33,
+    37,
+    43,
+    47,
+    50,
+    55,
+    68,
+    71,
+    74,
+    80,
+    96,
+    100,
+    102,
+    111,
+    114,
+    130,
+    131,
+    144,
+    150,
+    154,
+    158,
+    159,
+    162,
+    167,
+    174,
+    186
+  ],
+  "filled_sequences": 15,
+  "own_tokens_share": 0.8236083984375,
+  "own_length_quantiles": {
+    "10": 4340,
+    "25": 5053,
+    "50": 8253,
+    "75": 8288,
+    "90": 8329
+  },
+  "sequences": 32,
+  "sequence_length": 8192,
+  "tokens": 262144,
+  "tensor": "data/m1_c2_tokens_n32_l8192.pt"
+}
