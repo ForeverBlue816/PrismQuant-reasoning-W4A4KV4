@@ -29,11 +29,11 @@
   },
   "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
   "n_items": 250,
-  "started": "2026-12-08 14:09:16",
+  "started": "2026-12-08 21:10:45",
   "python": "3.10.22",
   "torch": "2.6.0+cu124",
   "transformers": "4.45.0",
   "slurm_job_id": "1776511",
   "gpu": "NVIDIA L40S",
-  "harness_commit": "c56468d278b438acdba7256ec35875331d581666"
+  "harness_commit": "ed03d27c2b13e201a935611a025d1922b35c4c68"
 }

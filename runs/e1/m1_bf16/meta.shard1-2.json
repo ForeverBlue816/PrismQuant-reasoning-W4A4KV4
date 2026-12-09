@@ -30,5 +30,6 @@
   "transformers": "5.16.0.dev0",
   "slurm_job_id": "1776471",
   "gpu": "NVIDIA RTX 6000 Ada Generation",
-  "harness_commit": "cfc299b32c6ac9c317d2e8a24c691679ae47bda2"
+  "harness_commit": "cfc299b32c6ac9c317d2e8a24c691679ae47bda2",
+  "finished": "2026-12-08 14:26:09"
 }
