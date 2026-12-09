@@ -1,0 +1,1 @@
+enabled 2026-12-09 after runs/checks/fast_runtime_m1.json (attention output: mean relative difference 5.5e-7 KIVI, 1.9e-6 per-token, on identical inputs)

@@ -57,3 +57,4 @@
 2026-12-09T14:07:44Z job=1779091 name=rq-m1c0-0of1 gpu=pro6000 qos=rose commit=c7f4644 cmd: pq scripts/gen_eval.py --backend prismquant --model m1 --checkpoint c0 --out runs/e1/m1_prismquant_c0 --batch-size 8 --max-new-tokens 32768
 2026-12-09T14:26:38Z job=1779123 name=rq-test-fast gpu=pro6000 qos=override-limits-but-killable commit=81ac68e cmd: pq scripts/test_fast_runtime.py --traces runs/e1/m1_bf16/traces.shard0-2.jsonl --steps 400 --out runs/checks/fast_runtime_m1.json
 2026-12-09T14:27:13Z job=1779124 name=rq-test-fast gpu=rtx5090 qos=override-limits-but-killable commit=81ac68e cmd: pq scripts/test_fast_runtime.py --traces runs/e1/m1_bf16/traces.shard0-2.jsonl --steps 400 --out runs/checks/fast_runtime_m1.json
+2026-12-09T14:43:40Z job=1779150 name=rq-test-fast gpu=rtx5090 qos=override-limits-but-killable commit=f560faf cmd: pq scripts/test_fast_runtime.py --traces runs/e1/m1_bf16/traces.shard0-2.jsonl --steps 400 --out runs/checks/fast_runtime_m1.json

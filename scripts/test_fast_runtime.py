@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Step-by-step comparison of the incremental KV runtime with the reference hooks.
+"""Checks of the incremental KV runtime against the reference hooks.
 
 A left-padded batch of saved BF16 traces is teacher-forced one token at a time (the decoding
-path) through the same quantized model under three sets of hooks, and the next-token logits
-are compared at every step:
+path); a row is dropped mid-way (KV-cache compaction) to exercise the state bookkeeping.
 
-  reference vs incremental          what this test is for
-  reference vs reference, batch 1   yardstick: how much the reference itself moves when only
-                                    the batch composition changes
-A row is dropped mid-way (KV-cache compaction) to exercise the state bookkeeping.
+1. Attention level (the equivalence check). One set of hooks evaluates BOTH implementations
+   on the same (query, key, value, mask) at every attention call of every layer and step and
+   returns the reference output, so the incremental state is advanced through a real
+   decoding sequence while both always see identical inputs. Reported: the largest and the
+   mean relative difference of the attention output.
+2. Logit level (for information). The same batch run end to end under each implementation.
+   A W4A4 network with dynamic ranges amplifies any floating-point difference to a new
+   realization of the quantization noise, so these logits differ by about as much as two
+   reference runs that differ only in batch composition (the yardstick), not by rounding.
 """
 from __future__ import annotations
 
@@ -75,6 +79,27 @@ def compare(name, a, b):
     return result
 
 
+def paired_hooks(e14, base, kind: str):
+    """Hooks that evaluate both implementations on identical inputs and follow the reference."""
+    import pq_fast_runtime
+
+    class Both(pq_fast_runtime.build(e14, base, kind)):
+        stats = None
+
+        def attention(self, module, query, key, value, attention_mask, **kwargs):
+            fast, _ = super().attention(module, query, key, value, attention_mask, **kwargs)
+            reference, _ = self._reference(module, query, key, value, attention_mask, **kwargs)
+            if query.shape[-2] == 1:
+                stats = self.stats = self.stats or {"calls": 0, "max_rel": 0.0, "sum_rel": 0.0}
+                relative = float((fast - reference).abs().max() / reference.abs().max().clamp_min(1e-30))
+                stats["calls"] += 1
+                stats["max_rel"] = max(stats["max_rel"], relative)
+                stats["sum_rel"] += relative
+            return reference, None
+
+    return Both
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default="m1")
@@ -100,25 +125,32 @@ def main():
     drop = args.steps // 2
     results = []
 
+    hooks.close()
+    for kind in ("kivi", "token"):
+        both = paired_hooks(e14, base, kind)(model, rotations, **settings)
+        both.install()
+        forced_logits(model, tokenizer, rows, args.steps, drop, both)
+        both.close()
+        stats = both.stats
+        result = {"pair": f"{kind}: attention output, incremental vs reference on identical inputs",
+                  "attention_calls": stats["calls"], "max_relative_difference": stats["max_rel"],
+                  "mean_relative_difference": stats["sum_rel"] / stats["calls"]}
+        print(json.dumps(result), flush=True)
+        results.append(result)
+
+    hooks = e14.RuntimeHooks(model, rotations, **settings)
+    hooks.install()
     reference = forced_logits(model, tokenizer, rows, args.steps, drop, hooks)
+    again = forced_logits(model, tokenizer, rows, args.steps, drop, hooks)
     single = forced_logits(model, tokenizer, rows[:1], args.steps, None, hooks)
     hooks.close()
     fast = pq_fast_runtime.build(e14, base, "kivi")(model, rotations, **settings)
     fast.install()
     incremental = forced_logits(model, tokenizer, rows, args.steps, drop, fast)
     fast.close()
-    results.append(compare("kivi: reference vs incremental", reference, incremental))
-    results.append(compare("kivi: reference batch 3 vs reference batch 1 (yardstick)", {0: reference[0]}, single))
-
-    token_ref = pq_pipeline.per_token_kv_hooks(e14, base)(model, rotations, **settings)
-    token_ref.install()
-    reference = forced_logits(model, tokenizer, rows, args.steps, drop, token_ref)
-    token_ref.close()
-    token_fast = pq_fast_runtime.build(e14, base, "token")(model, rotations, **settings)
-    token_fast.install()
-    incremental = forced_logits(model, tokenizer, rows, args.steps, drop, token_fast)
-    token_fast.close()
-    results.append(compare("token: reference vs incremental", reference, incremental))
+    results.append(compare("kivi logits: reference vs the same reference run again", reference, again))
+    results.append(compare("kivi logits: reference vs incremental", reference, incremental))
+    results.append(compare("kivi logits: reference batch 3 vs reference batch 1 (yardstick)", {0: reference[0]}, single))
 
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps({"command": " ".join(sys.argv), "steps": args.steps, "drop_row_at": drop,

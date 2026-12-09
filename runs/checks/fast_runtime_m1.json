@@ -1,0 +1,54 @@
+{
+  "command": "scripts/test_fast_runtime.py --traces runs/e1/m1_bf16/traces.shard0-2.jsonl --steps 400 --out runs/checks/fast_runtime_m1.json",
+  "steps": 400,
+  "drop_row_at": 200,
+  "prompt_tokens": [
+    32,
+    70,
+    687
+  ],
+  "results": [
+    {
+      "pair": "kivi: attention output, incremental vs reference on identical inputs",
+      "attention_calls": 11200,
+      "max_relative_difference": 0.00010550295701250434,
+      "mean_relative_difference": 5.520498226070053e-07
+    },
+    {
+      "pair": "token: attention output, incremental vs reference on identical inputs",
+      "attention_calls": 11200,
+      "max_relative_difference": 0.0007268451154232025,
+      "mean_relative_difference": 1.8657784606774491e-06
+    },
+    {
+      "pair": "kivi logits: reference vs the same reference run again",
+      "positions": 1003,
+      "max_abs_logit_diff": 0.0,
+      "mean_abs_logit_diff": 0.0,
+      "top1_agreement": 1.0,
+      "mean_kl": 0.0
+    },
+    {
+      "pair": "kivi logits: reference vs incremental",
+      "positions": 1003,
+      "max_abs_logit_diff": 5.606566429138184,
+      "mean_abs_logit_diff": 0.37668181962706926,
+      "top1_agreement": 0.9302093718843469,
+      "mean_kl": 0.039877078583787966
+    },
+    {
+      "pair": "kivi logits: reference batch 3 vs reference batch 1 (yardstick)",
+      "positions": 401,
+      "max_abs_logit_diff": 5.302928447723389,
+      "mean_abs_logit_diff": 0.42078937625108853,
+      "top1_agreement": 0.9027431421446384,
+      "mean_kl": 0.04076075389471362
+    }
+  ],
+  "python": "3.11.16",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.16.0.dev0",
+  "slurm_job_id": "1779150",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "harness_commit": "f560faf7c33f1daa92cdc0582ee337287cdc4756"
+}
