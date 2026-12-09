@@ -35,5 +35,6 @@
   "transformers": "4.45.0",
   "slurm_job_id": "1778031",
   "gpu": "NVIDIA L40S",
-  "harness_commit": "cb2fe5adc6ae898784c519d2c6e30296e80aa52d"
+  "harness_commit": "cb2fe5adc6ae898784c519d2c6e30296e80aa52d",
+  "finished": "2026-12-09 10:10:41"
 }

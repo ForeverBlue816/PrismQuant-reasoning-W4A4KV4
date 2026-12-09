@@ -1,0 +1,20 @@
+{
+  "run": "m1_prismquant_c2",
+  "n": 155,
+  "expected": 500,
+  "complete": false,
+  "correct": 142,
+  "accuracy": 91.61,
+  "mean_tokens": 3386.2,
+  "median_tokens": 2108,
+  "pct_hit_max_new_tokens": 0.0,
+  "pct_no_boxed_answer": 0.0,
+  "total_generated_tokens": 524854,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}

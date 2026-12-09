@@ -1,6 +1,6 @@
 # PrismQuant on reasoning LLMs at W4A4KV4 — results
 
-Status: **in progress** (last update 2026-12-09). M1 E1 is nearly complete; E2(b), E3 evaluation and M2 have not run yet.
+Status: **in progress** (last update 2026-12-09). M1: FlatQuant and BF16 complete, PrismQuant C0 at 496/500, C1/C2 evaluation running; E2(b) and M2 have not run yet.
 Rows marked "partial" will change.
 
 - M1 = `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B`, M2 = `Qwen/Qwen3-4B-Thinking-2507`
@@ -15,19 +15,17 @@ Rows marked "partial" will change.
 | Run | Problems done | Accuracy | Mean tokens | Median tokens | % at max_new_tokens |
 |---|---|---|---|---|---|
 | BF16 | 500 / 500 | **86.4** (432) | 4,551 | 2,569 | 1.6 |
-| FlatQuant W4A4KV4 | 412 / 500 (partial) | between 58.0 and 75.6; 290 correct so far | pending | pending | pending |
-| PrismQuant W4A4KV4, default calibration (C0) | 493 / 500 (partial) | between 81.6 and 83.0; 408 correct so far | pending | pending | pending |
+| FlatQuant W4A4KV4 | 500 / 500 | **58.4** (292) | 10,323 | 2,518 | 8.2 |
+| PrismQuant W4A4KV4, default calibration (C0) | 496 / 500 (partial) | between 81.6 and 82.4; 408 correct so far | pending | pending | pending |
 
 Reference numbers from the RECAP paper (arXiv 2610.15259, Table 1, R1-1.5B, W4A4KV4, MATH-500): BF16 84.7, FlatQuant 66.1, RECAP 79.4.
 RECAP itself was not run: its repository contains no code yet.
 
-The partial rows are bounds: the lower bound counts every unfinished problem as wrong, the upper bound as right.
-Every unfinished FlatQuant problem is a trace that was already past 12,000 generated tokens when its job hit the
-time limit; of the 102 FlatQuant traces of that length that have finished, 2 are correct. The final FlatQuant number is
-therefore expected at 58 to 59.
+The partial row is a bound: the lower end counts every unfinished problem as wrong, the upper end as right.
 
-**Check against the paper (plan: stop if FlatQuant on M1 is more than 4 points from 66.1).** FlatQuant here lands about
-7.7 points below the paper's 66.1, so the check fails and the remaining experiments are on hold. What differs:
+**Check against the paper (plan: stop if FlatQuant on M1 is more than 4 points from 66.1).** FlatQuant here is 58.4,
+7.7 points below the paper's 66.1, so the check fails. Decision (2026-12-09): keep this run, which follows the FlatQuant
+repository's own script, as the FlatQuant baseline and continue. What differs from the paper:
 
 - The paper says its R1 baseline numbers "follow Liu et al. (2025a, Table 1)". That pipeline
   (`ruikangliu/Quantized-Reasoning-Models`, `scripts/quantization/flatquant.sh`) calibrates FlatQuant for this model with
@@ -36,8 +34,8 @@ therefore expected at 58 to 59.
 - The paper averages three runs; this is one run with seed 0.
 - The paper does not state its prompt, inference framework or grader. BF16 here is 1.7 points above the paper's BF16.
 
-How FlatQuant fails here: 288 of the 308 traces shorter than 4,000 tokens are correct; almost every other trace never
-terminates and degenerates into repeated filler tokens.
+How FlatQuant fails here: 290 of the 313 traces shorter than 4,000 tokens are correct; of the 185 traces longer than
+12,000 tokens (41 of them at the 32,768 limit), 2 are correct. The long traces degenerate into repeated filler tokens.
 
 ### M2
 
