@@ -1,0 +1,21 @@
+# PrismQuant on reasoning LLMs (W4A4KV4)
+
+A minimal test of [PrismQuant](https://github.com/ForeverBlue816/PrismQuant) on long-reasoning models at W4A4KV4,
+against [FlatQuant](https://github.com/ruikangliu/FlatQuant), on MATH-500.
+
+**Results, tables and the list of deviations: [results.md](results.md).**
+
+Models: `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B` and `Qwen/Qwen3-4B-Thinking-2507`.
+
+| Path | Content |
+|---|---|
+| `results.md` | one table per experiment, plots, deviations |
+| `runs/` | per-run summaries, metadata and graded traces (`graded_traces.jsonl.gz`) |
+| `configs/` | fixed problem subsets |
+| `data/` | calibration problem pool and calibration token tensors for E3 |
+| `scripts/` | evaluation harness, grader, FlatQuant and PrismQuant drivers, KL analysis |
+| `slurm/`, `logs/commands.log` | job wrappers and the exact command of every run |
+| `third_party/math_eval` | answer checker from `ZubinGou/math-evaluation-harness` |
+
+Model checkpoints are not stored here. The PrismQuant driver (`scripts/pq_pipeline.py`) calls the PrismQuant research
+pipeline, which is not part of this repository.

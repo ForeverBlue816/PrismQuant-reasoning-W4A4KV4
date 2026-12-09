@@ -1,0 +1,20 @@
+{
+  "run": "m1_c2_traces_from_c1",
+  "n": 32,
+  "expected": null,
+  "complete": true,
+  "correct": 12,
+  "accuracy": 37.5,
+  "mean_tokens": 6695.2,
+  "median_tokens": 8192.0,
+  "pct_hit_max_new_tokens": 53.12,
+  "pct_no_boxed_answer": 53.12,
+  "total_generated_tokens": 214245,
+  "max_new_tokens": 8192,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}
