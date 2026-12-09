@@ -3,3 +3,4 @@ runs/_smoke/
 *.pyc
 logs/*.out
 runs/**/traces*.jsonl
+logs/driver.log
