@@ -26,6 +26,17 @@ No file of the pipeline is edited. What this driver adds, all of it plumbing:
     model must reproduce the fp32 reference) must pass before GPTQ runs;
   * calibration sequences can be replaced (E3) by pre-writing the token caches
     the pipeline reads, so nothing but the sequences changes.
+
+Ablation variants (one change each against the default; see ABLATIONS below):
+
+  quantize --rotation hadamard   the pipeline's own Hadamard (QuaRot-style) rotation row
+  quantize --weights rtn         round-to-nearest on the same weight grid: the GPTQ engine
+                                 is given an identity Hessian, so no error is propagated
+  runtime  w4a4kv4_acttoken      activations: symmetric per-token INT4 (the pipeline's
+                                 "quarot_symmetric_token" quantizer) instead of asymmetric group-128
+  runtime  w4a4kv4_kvtoken       KV cache: every key and value quantized per token and head
+                                 (asymmetric INT4, one group of head_dim), no full-precision
+                                 window, instead of KIVI-style with a 32-token window
 """
 from __future__ import annotations
 
@@ -46,6 +57,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 KEYS = {"m1": "r1_distill_qwen_1.5b", "m2": "qwen3_4b_thinking_2507"}
 ROTATION = "nar_kmax"
+ROWS = {"nar_kmax": "nar_kmax_asym_g128", "hadamard": "hadamard_asym_g128"}
+RUNTIME_CONFIGS = ("w4a4kv4", "w4a4kv16", "w4a16kv4", "w4a4kv4_acttoken", "w4a4kv4_kvtoken")
+
+
+def variant_of(workdir: Path) -> dict:
+    """Rotation and weight algorithm of the checkpoint in this workdir (default: nar_kmax, GPTQ)."""
+    path = workdir / "RQ_VARIANT.json"
+    return json.loads(path.read_text()) if path.exists() else {"rotation": ROTATION, "weights": "gptq"}
 WAIVED_FOR_QWEN2 = ("biased linear modules present", "q_norm/k_norm")
 
 
@@ -123,10 +142,32 @@ def inject_calibration(workdir: Path, key: str, tokens: torch.Tensor, calibratio
     return {"files": names, "sequences": count, "sequence_length": length, "tokens": count * length}
 
 
+def use_rtn_weights() -> None:
+    """Ablation: the pipeline's GPTQ engine with an identity Hessian.
+
+    With H = I the inverse Cholesky factor is diagonal, so the column-by-column update
+    propagates no error: every weight is rounded to the nearest point of the same grid
+    (same group size, asymmetry and clipping search) that GPTQ would have used.
+    """
+    from nar import e14_w4a4kv4 as e14
+
+    def identity_hessian(self, inp):
+        if self.nsamples == 0:
+            self.hessian = torch.eye(self.columns, device=self.hessian.device, dtype=self.hessian_dtype)
+        self.nsamples += 1
+
+    e14.GPTQ.add_batch = identity_hessian
+
+
 def quantize(cli) -> None:
     key, model_id, workdir, e22 = setup(cli.model, cli.tag)
+    rotation = cli.rotation
+    (workdir / "RQ_VARIANT.json").write_text(json.dumps({"rotation": rotation, "weights": cli.weights}))
+    if cli.weights == "rtn":
+        use_rtn_weights()
     record = {"command": " ".join(sys.argv), "model": cli.model, "model_key": key, "model_id": model_id,
-              "tag": cli.tag, "workdir": str(workdir), "rotation": ROTATION, "protocol": e22.PROTOCOL,
+              "tag": cli.tag, "workdir": str(workdir), "rotation": rotation, "protocol": e22.PROTOCOL,
+              "weights": cli.weights,
               "activation_kind": e22.ACTIVATION_KIND, "started": time.strftime("%F %T")}
     sequences, length = 128, 2048
     if cli.calib_tokens:
@@ -143,10 +184,10 @@ def quantize(cli) -> None:
 
     e22.calibrate_command(namespace(e22, key, workdir, [*calib, "calibrate"]))
     # The control evaluates on WikiText-2 test windows; it keeps the default 2048 length.
-    e22.control_command(namespace(e22, key, workdir, ["control", "--rotations", ROTATION]))
+    e22.control_command(namespace(e22, key, workdir, ["control", "--rotations", rotation]))
     control = json.loads((workdir / "results" / key / "e22_control.json").read_text())
-    record["rotation_only_control"] = [row for row in control["rows"] if row["rotation"] == ROTATION]
-    e22.gptq_command(namespace(e22, key, workdir, [*calib, "gptq", "--rotation", ROTATION]))
+    record["rotation_only_control"] = [row for row in control["rows"] if row["rotation"] == rotation]
+    e22.gptq_command(namespace(e22, key, workdir, [*calib, "gptq", "--rotation", rotation]))
     record["finished"] = time.strftime("%F %T")
     out = Path(cli.record)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -154,26 +195,73 @@ def quantize(cli) -> None:
     print(json.dumps(record, indent=2, default=str))
 
 
+def per_token_kv_hooks(e14, base):
+    """Ablation runtime: the pipeline's hooks with the KV quantizer swapped.
+
+    Every key and value, the current token's included, is quantized per token and head
+    (asymmetric INT4 over the head_dim values, the quantizer the default applies to values
+    older than its window); there is no full-precision window. Queries stay unquantized.
+    """
+    from transformers.models.llama.modeling_llama import repeat_kv
+
+    class PerTokenKV(e14.RuntimeHooks):
+        def attention(self, module, query, key, value, attention_mask, **kwargs):
+            head_dim = self.rotations.head_dim
+            scaling = kwargs.get("scaling", getattr(module, "scaling", head_dim ** -0.5))
+            if attention_mask is not None and attention_mask.dtype == torch.bool:
+                attention_mask = torch.zeros(attention_mask.shape, dtype=query.dtype, device=query.device
+                                             ).masked_fill_(~attention_mask, torch.finfo(query.dtype).min)
+            key, _, _, _ = base.dynamic_asym_int4(key, head_dim)
+            value, _, _, _ = base.dynamic_asym_int4(value, head_dim)
+            key = repeat_kv(key.to(query.dtype), module.num_key_value_groups)
+            value = repeat_kv(value.to(query.dtype), module.num_key_value_groups)
+            weights = torch.matmul(query, key.transpose(-1, -2)).mul_(scaling)
+            causal = torch.arange(key.shape[-2], device=query.device).unsqueeze(0) <= torch.arange(
+                key.shape[-2] - query.shape[-2], key.shape[-2], device=query.device).unsqueeze(1)
+            weights.masked_fill_(~causal.unsqueeze(0).unsqueeze(0), torch.finfo(weights.dtype).min)
+            if attention_mask is not None:
+                weights.add_(attention_mask[..., : key.shape[-2]])
+            weights = torch.nn.functional.softmax(weights, dim=-1, dtype=torch.float32).to(query.dtype)
+            return torch.matmul(weights, value).transpose(1, 2).contiguous(), None
+
+    return PerTokenKV
+
+
 def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
     """The quantized model with the reference runtime hooks installed."""
     from nar import e14_w4a4kv4 as e14
     from nar import e19_qwen3_e2e as e19
+    from nar import experiment as base
     key, model_id, workdir, e22 = setup(model, tag)
-    args = namespace(e22, key, workdir, ["evaluate", "--row", "nar_kmax_asym_g128", "--benchmark", "wikitext"])
-    activation_kind = None if quant_config == "w4a16kv4" else e22.ACTIVATION_KIND
-    quantize_kv = quant_config != "w4a4kv16"
-    if quant_config not in ("w4a4kv4", "w4a4kv16", "w4a16kv4"):
+    if quant_config not in RUNTIME_CONFIGS:
         raise ValueError(quant_config)
-    net, rotations = e14.load_quantized_model(workdir, e22.artifact_root(), key, ROTATION, args.seed,
+    variant = variant_of(workdir)
+    rotation = variant["rotation"]
+    args = namespace(e22, key, workdir, ["evaluate", "--row", ROWS[rotation], "--benchmark", "wikitext"])
+    activation_kind = {"w4a16kv4": None, "w4a4kv4_acttoken": "quarot_symmetric_token"}.get(
+        quant_config, e22.ACTIVATION_KIND)
+    quantize_kv = quant_config != "w4a4kv16"
+    kv_kind = "token" if quant_config == "w4a4kv4_kvtoken" else "kivi"
+    reference_runtime = os.environ.get("RQ_FAST_RUNTIME") != "1"   # incremental runtime is opt-in
+    if reference_runtime:      # the pipeline's own hooks: every step quantizes the whole KV cache again
+        hooks_class = per_token_kv_hooks(e14, base) if kv_kind == "token" else e14.RuntimeHooks
+    else:                      # same quantizers, quantized prefix kept between steps (pq_fast_runtime.py)
+        import pq_fast_runtime
+        hooks_class = pq_fast_runtime.build(e14, base, kv_kind)
+    net, rotations = e14.load_quantized_model(workdir, e22.artifact_root(), key, rotation, args.seed,
                                               args.weight_row_batch, protocol=e22.PROTOCOL)
     e22._clear_generation_limits(net)
     trip = e19.round_trip_audit(rotations, rotations.layers, tolerance=args.round_trip_tolerance)
-    hooks = e14.RuntimeHooks(net, rotations, activation_kind=activation_kind, quantize_kv=quantize_kv)
+    hooks = hooks_class(net, rotations, activation_kind=activation_kind, quantize_kv=quantize_kv)
     hooks.install()
-    done = json.loads((e14.checkpoint_dir(e22.artifact_root(), key, ROTATION, args.seed, e22.PROTOCOL)
+    done = json.loads((e14.checkpoint_dir(e22.artifact_root(), key, rotation, args.seed, e22.PROTOCOL)
                        / "DONE.json").read_text())
-    info = {"model_key": key, "tag": tag, "workdir": str(workdir), "rotation": ROTATION,
+    info = {"model_key": key, "tag": tag, "workdir": str(workdir), "rotation": rotation,
+            "weights": variant["weights"],
             "gptq_protocol": e22.PROTOCOL, "activation_kind": activation_kind, "quantize_kv": quantize_kv,
+            "kv_quantizer": ("per-token asymmetric INT4, no window" if quant_config == "w4a4kv4_kvtoken"
+                             else "KIVI-style INT4, 32-token window" if quantize_kv else None),
+            "kv_runtime": "reference" if reference_runtime else "incremental",
             "quant_config": quant_config, "compute_dtype": "float32", "research_commit": e19.git_commit(),
             "round_trip_max_relative_error": max(e["round_trip_relative_error"] for e in trip),
             "ranks": rotations.ranks(), "gptq": done["gptq"],
@@ -188,4 +276,6 @@ if __name__ == "__main__":
     parser.add_argument("--tag", required=True, help="calibration setting, e.g. c0")
     parser.add_argument("--calib-tokens", help="[N, L] LongTensor replacing the default calibration sequences")
     parser.add_argument("--record", required=True)
+    parser.add_argument("--rotation", default=ROTATION, choices=list(ROWS), help="ablation: hadamard")
+    parser.add_argument("--weights", default="gptq", choices=["gptq", "rtn"], help="ablation: rtn")
     quantize(parser.parse_args())

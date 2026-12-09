@@ -77,6 +77,13 @@ def _backbone_step(model, input_ids, attention_mask, position_ids, cache):
     return logits.float(), out.past_key_values
 
 
+def _select_side(model, index) -> None:
+    """Runtimes that keep per-row state next to the KV cache follow its compaction."""
+    hooks = getattr(model, "_rq_hooks", None)
+    if hooks is not None and hasattr(hooks, "select"):
+        hooks.select(index)
+
+
 def _sample(logits, uniforms, temperature, top_p, top_k):
     logits = logits / temperature
     if top_k and top_k > 0:
@@ -152,6 +159,7 @@ def generate_batch(model, tokenizer, prompts: list[list[int]], seeds: list[int],
         if len(keep) != len(alive):
             index = torch.tensor(keep, device=device)
             cache.batch_select_indices(index)
+            _select_side(model, index)
             mask, next_position, tokens = mask[index], next_position[index], tokens[index.to(tokens.device)]
             alive = [alive[slot] for slot in keep]
         length = width + step + 1
@@ -183,6 +191,7 @@ def generate_batch(model, tokenizer, prompts: list[list[int]], seeds: list[int],
                             f"{len(alive) - room} go back to the queue ({full} fit at full length)")
                     index = torch.arange(room, device=device)
                     cache.batch_select_indices(index)
+                    _select_side(model, index)
                     mask, next_position, logits = mask[index], next_position[index], logits[index.to(logits.device)]
                     alive = alive[:room]
                     torch.cuda.empty_cache()

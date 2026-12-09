@@ -77,11 +77,11 @@
   },
   "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
   "n_items": 125,
-  "started": "2026-12-09 13:07:27",
+  "started": "2026-12-09 14:14:24",
   "python": "3.11.16",
   "torch": "2.11.0+cu128",
   "transformers": "5.16.0.dev0",
   "slurm_job_id": "1778066",
   "gpu": "NVIDIA GeForce RTX 5090",
-  "harness_commit": "c7f46441ef0557d28a8ed9ca1da72ea683e56dbb"
+  "harness_commit": "6667bc3e597a894774a2d4515222dd2440148c21"
 }

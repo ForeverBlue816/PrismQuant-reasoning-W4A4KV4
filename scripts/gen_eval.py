@@ -69,7 +69,9 @@ def main():
     parser.add_argument("--limit", type=int, help="smoke test: first N problems of the shard")
     parser.add_argument("--data", default="math500", help="math500, or a JSONL of {idx, problem, answer}")
     parser.add_argument("--checkpoint", help="flatquant: matrix dir; prismquant: run tag")
-    parser.add_argument("--quant-config", default="w4a4kv4", help="prismquant: w4a4kv4 | w4a4kv16 | w4a16kv4")
+    parser.add_argument("--quant-config", default="w4a4kv4",
+                        help="prismquant: w4a4kv4 | w4a4kv16 | w4a16kv4 | w4a4kv4_acttoken | w4a4kv4_kvtoken")
+    parser.add_argument("--subset-file", help="math500 only: JSON with an 'indices' list to restrict to")
     args = parser.parse_args()
 
     torch.manual_seed(args.seed)
@@ -82,6 +84,8 @@ def main():
     if args.data == "math500":
         rows = rq.load_math500()
         wanted = set(subset_indices(args.model, exp_root))
+        if args.subset_file:
+            wanted &= set(json.loads(Path(args.subset_file).read_text())["indices"])
         items = [row for row in rows if row["idx"] in wanted]
     else:
         items = [json.loads(line) for line in open(args.data) if line.strip()]
