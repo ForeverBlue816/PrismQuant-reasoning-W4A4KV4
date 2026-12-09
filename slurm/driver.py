@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Keeps the M1 queue moving without a person at the keyboard.
+"""Keeps the queue moving without a person at the keyboard.
 
 Every cycle: for each evaluation run, find the shards with unfinished problems and no job in
 the queue, and submit them; when a run is complete, grade it (finalize_run.py) and submit its
@@ -40,7 +40,46 @@ RUNS = {
              "time": "6:00:00", "batch": {None: 125, **PQ_BATCH},
              "cmd": "scripts/gen_eval.py --backend prismquant --model m1 --checkpoint c2", "e2b": "c2"},
 }
-EXPECTED = 500   # M1: positions in the item list are the MATH-500 indices 0..499
+ALL_500 = list(range(500))   # M1: positions in the item list are the MATH-500 indices 0..499
+ABLATION_SUBSET = "configs/m1_ablation_subset_seed0_100.json"
+M1_CORE = ["m1fq", "m1c0", "m1c1", "m1c2"]
+MAX_SUBMISSIONS = 8          # per job name; a job that keeps failing is left for a person to look at
+
+# One-factor ablations of PrismQuant C0 on a fixed 100-problem subset; they start when M1 is complete.
+PREP = {
+    "rq-quant-m1rtn": {"done": "runs/quantize/m1_prismquant_rtn.json", "after": M1_CORE, "time": "1:30:00",
+                       "cmd": "scripts/pq_pipeline.py --model m1 --tag rtn --weights rtn "
+                              "--record runs/quantize/m1_prismquant_rtn.json"},
+    "rq-quant-m1had": {"done": "runs/quantize/m1_prismquant_had.json", "after": M1_CORE, "time": "1:30:00",
+                       "cmd": "scripts/pq_pipeline.py --model m1 --tag had --rotation hadamard "
+                              "--record runs/quantize/m1_prismquant_had.json"},
+}
+
+
+def ablation(checkpoint: str, config: str, needs: str | None = None) -> dict:
+    return {"env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE], "time": "6:00:00",
+            "batch": {None: 50}, "subset": ABLATION_SUBSET, "after": M1_CORE, "needs": needs,
+            "cmd": f"scripts/gen_eval.py --backend prismquant --model m1 --checkpoint {checkpoint} "
+                   f"--quant-config {config} --subset-file {ABLATION_SUBSET}"}
+
+
+RUNS.update({
+    "m1abkv": {"dir": "runs/ablation/m1_kv_per_token", **ablation("c0", "w4a4kv4_kvtoken")},
+    "m1abact": {"dir": "runs/ablation/m1_act_per_token", **ablation("c0", "w4a4kv4_acttoken")},
+    "m1abrtn": {"dir": "runs/ablation/m1_rtn_weights", **ablation("rtn", "w4a4kv4", PREP["rq-quant-m1rtn"]["done"])},
+    "m1abhad": {"dir": "runs/ablation/m1_hadamard", **ablation("had", "w4a4kv4", PREP["rq-quant-m1had"]["done"])},
+})
+
+
+def indices_of(run: dict) -> list[int]:
+    if run.get("subset"):
+        return sorted(json.loads((EXP / run["subset"]).read_text())["indices"])
+    return ALL_500
+
+
+def submissions(name: str) -> int:
+    path = EXP / "logs" / "commands.log"
+    return sum(f" name={name} " in line for line in open(path)) if path.exists() else 0
 
 
 def sh(*args: str) -> str:
@@ -106,37 +145,61 @@ def submit(name: str, gpus: list[str], qos_order: list[str], time_limit: str, en
     return False
 
 
+def run_complete(key: str) -> bool:
+    run = RUNS[key]
+    return set(indices_of(run)) <= done_indices(run["dir"])
+
+
 def cycle() -> bool:
     jobs, free = queue(), free_gpus()
     names = {job["name"] for job in jobs}
+    complete = {key: run_complete(key) for key in RUNS}
     all_done = True
+    for name, prep in PREP.items():
+        if (EXP / prep["done"]).exists():
+            continue
+        all_done = False
+        if all(complete[key] for key in prep["after"]) and name not in names:
+            if submissions(name) >= MAX_SUBMISSIONS:
+                log(f"{name}: submitted {MAX_SUBMISSIONS} times without finishing; not submitting again")
+            else:
+                submit(name, PQ_GPUS, [KILLABLE, ROSE], prep["time"], "pq", prep["cmd"], jobs, free)
     for key, run in RUNS.items():
+        indices = indices_of(run)
         done = done_indices(run["dir"])
         shards = run["shards"]
-        missing = [s for s in range(shards) if any(i % shards == s and i not in done for i in range(EXPECTED))]
+        missing = sorted({position % shards for position, idx in enumerate(indices) if idx not in done})
         if missing:
             all_done = False
+            if not all(complete[other] for other in run.get("after", [])):
+                continue
+            if run.get("needs") and not (EXP / run["needs"]).exists():
+                continue
             for shard in missing:
                 name = f"rq-{key}-{shard}of{shards}"
-                if name not in names:
-                    submit(name, run["gpus"], run["qos"], run["time"], run["env"],
-                           f"{run['cmd']} --out {run['dir']} --max-new-tokens 32768 --shard {shard}/{shards}",
-                           jobs, free, run["batch"])
+                if name in names:
+                    continue
+                if submissions(name) >= MAX_SUBMISSIONS:
+                    log(f"{name}: submitted {MAX_SUBMISSIONS} times without finishing; not submitting again")
+                    continue
+                submit(name, run["gpus"], run["qos"], run["time"], run["env"],
+                       f"{run['cmd']} --out {run['dir']} --max-new-tokens 32768 --shard {shard}/{shards}",
+                       jobs, free, run["batch"])
             continue
         if any(job["name"].startswith(f"rq-{key}-") for job in jobs):
             all_done = False        # a job of this run is still closing its files
             continue
         summary = EXP / run["dir"] / "summary.json"
         if not summary.exists() or not json.loads(summary.read_text()).get("complete"):
-            log(f"{key}: all {EXPECTED} traces present, grading")
-            log(sh(GRADER_PYTHON, "scripts/finalize_run.py", run["dir"], "--expected", str(EXPECTED)).strip()[-400:])
+            log(f"{key}: all {len(indices)} traces present, grading")
+            log(sh(GRADER_PYTHON, "scripts/finalize_run.py", run["dir"], "--expected", str(len(indices))).strip()[-400:])
         tag = run.get("e2b")
         if tag:
             out_dir = f"runs/e2/m1_{tag}_b"
             if not (EXP / out_dir / "summary_b_own_traces.json").exists():
                 all_done = False
                 name = f"rq-e2b-m1{tag}"
-                if name not in names:
+                if name not in names and submissions(name) < MAX_SUBMISSIONS:
                     traces = ",".join(sorted(str(Path(p).relative_to(EXP)) for p in
                                              glob.glob(str(EXP / run["dir"] / "traces*.jsonl"))))
                     submit(name, ["pro6000", "a6000", "6000ada", "l40", "a40"], [KILLABLE, ROSE], "1:30:00", "pq",
