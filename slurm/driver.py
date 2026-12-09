@@ -31,19 +31,21 @@ RUNS = {
              "time": "8:00:00", "batch": {None: 27},
              "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1}"},
     "m1c0": {"dir": "runs/e1/m1_prismquant_c0", "env": "pq", "shards": 1, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
-             "time": "4:30:00", "batch": {None: 8},
+             "time": "1:00:00", "batch": {None: 8},
              "cmd": "scripts/gen_eval.py --backend prismquant --model m1 --checkpoint c0", "e2b": "c0"},
     "m1c1": {"dir": "runs/e3/m1_prismquant_c1", "env": "pq", "shards": 4, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
-             "time": "6:00:00", "batch": {None: 125, **PQ_BATCH},
+             "time": "1:30:00", "batch": {None: 125, **PQ_BATCH},
              "cmd": "scripts/gen_eval.py --backend prismquant --model m1 --checkpoint c1", "e2b": "c1"},
     "m1c2": {"dir": "runs/e3/m1_prismquant_c2", "env": "pq", "shards": 4, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
-             "time": "6:00:00", "batch": {None: 125, **PQ_BATCH},
+             "time": "1:30:00", "batch": {None: 125, **PQ_BATCH},
              "cmd": "scripts/gen_eval.py --backend prismquant --model m1 --checkpoint c2", "e2b": "c2"},
 }
 ALL_500 = list(range(500))   # M1: positions in the item list are the MATH-500 indices 0..499
 ABLATION_SUBSET = "configs/m1_ablation_subset_seed0_100.json"
 M1_CORE = ["m1fq", "m1c0", "m1c1", "m1c2"]
-MAX_SUBMISSIONS = 8          # per job name; a job that keeps failing is left for a person to look at
+MAX_SUBMISSIONS = 20         # per job name; a job that keeps failing is left for a person to look at
+# Time limits are short on purpose: on a full cluster only short jobs are backfilled quickly. A job that
+# runs out of time keeps its finished traces and the driver submits the shard again.
 
 # One-factor ablations of PrismQuant C0 on a fixed 100-problem subset; they start when M1 is complete.
 PREP = {
@@ -57,7 +59,7 @@ PREP = {
 
 
 def ablation(checkpoint: str, config: str, needs: str | None = None) -> dict:
-    return {"env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE], "time": "6:00:00",
+    return {"env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE], "time": "1:30:00",
             "batch": {None: 50}, "subset": ABLATION_SUBSET, "after": M1_CORE, "needs": needs,
             "cmd": f"scripts/gen_eval.py --backend prismquant --model m1 --checkpoint {checkpoint} "
                    f"--quant-config {config} --subset-file {ABLATION_SUBSET}"}
