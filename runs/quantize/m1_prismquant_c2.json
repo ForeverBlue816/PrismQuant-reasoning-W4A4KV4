@@ -1,0 +1,61 @@
+{
+  "command": "scripts/pq_pipeline.py --model m1 --tag c2 --calib-tokens data/m1_c2_tokens_n32_l8192.pt --record runs/quantize/m1_prismquant_c2.json",
+  "model": "m1",
+  "model_key": "r1_distill_qwen_1.5b",
+  "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+  "tag": "c2",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_c2",
+  "rotation": "nar_kmax",
+  "protocol": "g128_asym",
+  "activation_kind": "asymmetric_g128",
+  "started": "2026-12-09 02:49:36",
+  "calibration_override": {
+    "source": "data/m1_c2_tokens_n32_l8192.pt",
+    "files": [
+      "r1_distill_qwen_1.5b-train-o0-n32-l8192.pt",
+      "r1_distill_qwen_1.5b-quarot-wikitext2-train-seed0-n32-l8192.pt"
+    ],
+    "sequences": 32,
+    "sequence_length": 8192,
+    "tokens": 262144
+  },
+  "calibration": {
+    "sequences": 32,
+    "sequence_length": 8192,
+    "tokens": 262144
+  },
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_only_control": [
+    {
+      "below_reference_share": "0.375",
+      "chunks": "64",
+      "chunks_below_reference": "24",
+      "fold_dtype": "float32",
+      "max_abs_logit_difference": "0.0006085634231567383",
+      "max_abs_nll_delta": "3.337860107421875e-06",
+      "max_round_trip_relative_error": "3.381721569439833e-07",
+      "mean_nll_delta": "-2.9802322387695312e-08",
+      "model": "r1_distill_qwen_1.5b",
+      "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "passed": "True",
+      "ppl_abs_difference": "1.1403964279566026e-06",
+      "quantizer": "identity",
+      "r1_rank": "12",
+      "r1_slots": "12",
+      "r2_rank": "1",
+      "r4_rank": "70",
+      "r4_slots": "70",
+      "reference_ppl": "38.26535516029331",
+      "relative_l2_logit_difference": "7.378204372798791e-06",
+      "required_max_abs_nll_delta": "0.001",
+      "required_ppl_abs_difference": "0.01",
+      "rotation": "nar_kmax",
+      "rotation_only_ppl": "38.26535401989688",
+      "round_trip_tolerance": "1e-06",
+      "seed": "0",
+      "sign_balanced": "True",
+      "sign_test_applicable": "False"
+    }
+  ],
+  "finished": "2026-12-09 02:53:02"
+}

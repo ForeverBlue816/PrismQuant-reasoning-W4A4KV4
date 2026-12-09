@@ -1,0 +1,40 @@
+{
+  "command": "scripts/gen_eval.py --backend flatquant --model m1 --checkpoint /projects/nar/nar-validation/reasoning-w4a4kv4/models/flatquant/m1_w4a4kv4/DeepSeek-R1-Distill-Qwen-1.5B/w4a4/calib --out runs/e1/m1_flatquant --batch-size 80 --max-new-tokens 32768 --shard 3/4",
+  "args": {
+    "backend": "flatquant",
+    "model": "m1",
+    "out": "runs/e1/m1_flatquant",
+    "seed": 0,
+    "batch_size": 80,
+    "max_new_tokens": 32768,
+    "shard": "3/4",
+    "limit": null,
+    "data": "math500",
+    "checkpoint": "/projects/nar/nar-validation/reasoning-w4a4kv4/models/flatquant/m1_w4a4kv4/DeepSeek-R1-Distill-Qwen-1.5B/w4a4/calib",
+    "quant_config": "w4a4kv4"
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "backend_info": {
+    "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "model_path": "/projects/nar/nar-validation/cache/huggingface/models--deepseek-ai--DeepSeek-R1-Distill-Qwen-1.5B/snapshots/ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562",
+    "flatquant_commit": "9d88ffcb7d2c6bda59fb5c44dad36adc101aadb1",
+    "flatquant_flags": "--w_bits 4 --a_bits 4 --k_bits 4 --k_asym --k_groupsize 128 --v_bits 4 --v_asym --v_groupsize 128 --cali_bsz 4 --epoch 15 --flat_lr 5e-3 --lwc --lac --cali_trans --add_diag --deactive_amp --direct_inv",
+    "matrix_path": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/flatquant/m1_w4a4kv4/DeepSeek-R1-Distill-Qwen-1.5B/w4a4/calib",
+    "weights": "RTN",
+    "compute_dtype": "torch.bfloat16"
+  },
+  "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
+  "n_items": 125,
+  "started": "2026-12-09 02:24:37",
+  "python": "3.10.22",
+  "torch": "2.6.0+cu124",
+  "transformers": "4.45.0",
+  "slurm_job_id": "1777633",
+  "gpu": "NVIDIA L40S",
+  "harness_commit": "cb2fe5adc6ae898784c519d2c6e30296e80aa52d",
+  "finished": "2026-12-09 05:30:25"
+}
