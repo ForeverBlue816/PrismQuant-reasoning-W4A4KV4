@@ -30,6 +30,7 @@ FQ_GPUS = ["a40", "l40", "a6000", "6000ada"]          # the FlatQuant envs have 
 M2_GPUS = ["pro6000", "a6000", "6000ada", "l40", "a40"]   # one M2 row at the token limit does not fit in 32 GB
 M2_SUBSET = "configs/m2_subset_seed0_200.json"
 ABLATION_SUBSET = "configs/m1_ablation_subset_seed0_100.json"
+AIME = "data/aime120.jsonl"     # AIME-120 = AIME-90 + AIME-2025, as in the papers' tables
 M1_CORE = ["m1fq", "m1c0", "m1c1", "m1c2"]
 MAX_SUBMISSIONS = 20         # per job name; a job that keeps failing is left for a person to look at
 RETARGET_AFTER = 45 * 60     # seconds a job may wait for a GPU type while another type has a free card
@@ -70,6 +71,16 @@ RUNS = {
              "time": "8:00:00", "batch": {None: 16}, "subset": M2_SUBSET,
              "needs": "../models/flatquant/m2_w4a4kv4/calibration.json",
              "cmd": f"scripts/gen_eval.py --backend flatquant --model m2 --checkpoint {FQ_M2}"},
+    # Second benchmark on M1: AIME-120, same three models, same generation settings.
+    "m1aimebf": {"dir": "runs/aime/m1_bf16", "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
+                 "time": "1:30:00", "batch": {None: 60}, "data": AIME, "after": M1_CORE,
+                 "cmd": f"scripts/gen_eval.py --backend bf16 --model m1 --data {AIME}"},
+    "m1aimec0": {"dir": "runs/aime/m1_prismquant_c0", "env": "pq", "shards": 4, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
+                 "time": "1:30:00", "batch": {None: 30}, "data": AIME, "after": M1_CORE,
+                 "cmd": f"{pq('m1', 'c0')} --data {AIME}"},
+    "m1aimefq": {"dir": "runs/aime/m1_flatquant", "env": "fq", "shards": 4, "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
+                 "time": "8:00:00", "batch": {None: 30}, "data": AIME, "after": M1_CORE,
+                 "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --data {AIME}"},
     "m1abkv": {"dir": "runs/ablation/m1_kv_per_token", **ablation("c0", "w4a4kv4_kvtoken")},
     "m1abact": {"dir": "runs/ablation/m1_act_per_token", **ablation("c0", "w4a4kv4_acttoken")},
     "m1abrtn": {"dir": "runs/ablation/m1_rtn_weights", **ablation("rtn", "w4a4kv4", "runs/quantize/m1_prismquant_rtn.json")},
@@ -110,6 +121,8 @@ TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6
 
 
 def indices_of(run: dict) -> list[int]:
+    if run.get("data"):      # a JSONL of problems, in file order
+        return [json.loads(line)["idx"] for line in open(EXP / run["data"]) if line.strip()]
     if run.get("subset"):
         return sorted(json.loads((EXP / run["subset"]).read_text())["indices"])
     return list(range(500))   # M1: positions in the item list are the MATH-500 indices 0..499

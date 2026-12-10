@@ -88,6 +88,14 @@ E2(b) for each setting: mean KL(p_BF16 || p_quant) on the setting's own traces, 
 | 4K+ | pending | pending | 0.0234 |
 | all positions | pending | pending | 0.0258 |
 
+## Additional: AIME-120 on M1 (not in the plan)
+
+A second benchmark for the three M1 models of E1 (BF16, FlatQuant, PrismQuant C0), with the E1 prompt, sampling,
+token limit and grader. AIME-120 is AIME-90 (`xiaoyuanliu/AIME90`) plus AIME-2025 (`yentinglin/aime_2025`), the
+composition used by the papers' evaluation code; problems are in `data/aime120.jsonl`. No new quantization.
+Reference numbers from the RECAP paper (Table 1, R1-1.5B, W4A4KV4, AIME): QuaRot 0.0, FlatQuant 8.6, RECAP 18.3.
+Queued.
+
 ## Additional: one-factor ablations of PrismQuant C0 on M1 (not in the plan)
 
 Each variant changes one component of C0 and is evaluated on a fixed 100-problem subset
