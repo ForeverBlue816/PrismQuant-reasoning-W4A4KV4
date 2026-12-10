@@ -1,17 +1,18 @@
 {
-  "command": "scripts/gen_eval.py --backend prismquant --model m1 --checkpoint c1 --out runs/e3/m1_prismquant_c1 --max-new-tokens 32768 --shard 2/4 --batch-size 125",
+  "command": "scripts/gen_eval.py --backend prismquant --model m1 --checkpoint c1 --out runs/e3/m1_prismquant_c1 --max-new-tokens 32768 --shard 2/4 --batch-size 64",
   "args": {
     "backend": "prismquant",
     "model": "m1",
     "out": "runs/e3/m1_prismquant_c1",
     "seed": 0,
-    "batch_size": 125,
+    "batch_size": 64,
     "max_new_tokens": 32768,
     "shard": "2/4",
     "limit": null,
     "data": "math500",
     "checkpoint": "c1",
-    "quant_config": "w4a4kv4"
+    "quant_config": "w4a4kv4",
+    "subset_file": null
   },
   "sampling": {
     "temperature": 0.6,
@@ -25,9 +26,12 @@
     "tag": "c1",
     "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_c1",
     "rotation": "nar_kmax",
+    "weights": "gptq",
     "gptq_protocol": "g128_asym",
     "activation_kind": "asymmetric_g128",
     "quantize_kv": true,
+    "kv_quantizer": "KIVI-style INT4, 32-token window",
+    "kv_runtime": "incremental",
     "quant_config": "w4a4kv4",
     "compute_dtype": "float32",
     "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
@@ -77,11 +81,12 @@
   },
   "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
   "n_items": 125,
-  "started": "2026-12-09 12:27:52",
+  "started": "2026-12-09 15:07:35",
   "python": "3.11.16",
   "torch": "2.11.0+cu128",
   "transformers": "5.16.0.dev0",
-  "slurm_job_id": "1778080",
-  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-  "harness_commit": "c7f46441ef0557d28a8ed9ca1da72ea683e56dbb"
+  "slurm_job_id": "1779185",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "harness_commit": "ad0b56e8fa0c8183192eba3d5ce62a66b43ebdfe",
+  "finished": "2026-12-09 15:45:48"
 }

@@ -4,3 +4,5 @@ runs/_smoke/
 logs/*.out
 runs/**/traces*.jsonl
 logs/driver.log
+logs/HOLD_*
+logs/CLEARED_*

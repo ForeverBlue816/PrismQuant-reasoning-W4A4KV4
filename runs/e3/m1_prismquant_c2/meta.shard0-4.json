@@ -87,5 +87,6 @@
   "transformers": "5.16.0.dev0",
   "slurm_job_id": "1778067",
   "gpu": "NVIDIA GeForce RTX 5090",
-  "harness_commit": "f560faf7c33f1daa92cdc0582ee337287cdc4756"
+  "harness_commit": "f560faf7c33f1daa92cdc0582ee337287cdc4756",
+  "finished": "2026-12-09 16:53:47"
 }

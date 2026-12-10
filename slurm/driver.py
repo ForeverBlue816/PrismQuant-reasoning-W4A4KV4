@@ -2,11 +2,12 @@
 """Keeps the queue moving without a person at the keyboard.
 
 Every cycle: for each evaluation run, find the shards with unfinished problems and no job in
-the queue, and submit them; when a run is complete, grade it (finalize_run.py) and submit its
-E2(b) job. State is read from the trace files and from squeue, so the driver can be stopped
-and restarted at any time. Job names are rq-<run>-<shard>of<shards> and rq-e2b-<run>.
+the queue, and submit them; when a run is complete, grade it (finalize_run.py); submit the
+preparation jobs (quantization, calibration) and the E2 jobs whose inputs exist. State is
+read from the trace files and from squeue, so the driver can be stopped and restarted at any
+time. Job names are rq-<run>-<shard>of<shards> for evaluation shards and the task name otherwise.
 
-    python3 slurm/driver.py --once      # one cycle
+    python3 slurm/driver.py --once      # one cycle (this is what cron runs every 10 minutes)
     python3 slurm/driver.py             # loop, one cycle every 10 minutes
 """
 from __future__ import annotations
@@ -18,70 +19,100 @@ import time
 from pathlib import Path
 
 EXP = Path(__file__).resolve().parent.parent
+ROOT = EXP.parent
 GRADER_PYTHON = "/projects/river/envs/fq-reason/bin/python"
-FQ_M1 = "/projects/nar/nar-validation/reasoning-w4a4kv4/models/flatquant/m1_w4a4kv4/DeepSeek-R1-Distill-Qwen-1.5B/w4a4/calib"
+FQ_M1 = f"{ROOT}/models/flatquant/m1_w4a4kv4/DeepSeek-R1-Distill-Qwen-1.5B/w4a4/calib"
+FQ_M2 = f"{ROOT}/models/flatquant/m2_w4a4kv4/Qwen3-4B-Thinking-2507/w4a4/calib"
 KILLABLE, ROSE = "override-limits-but-killable", "rose"
 SUBMIT_LIMIT = {KILLABLE: 5, ROSE: 5}
 PQ_GPUS = ["pro6000", "a6000", "6000ada", "l40", "a40", "rtx5090"]
-FQ_GPUS = ["a40", "l40", "a6000", "6000ada"]          # the FlatQuant env has no Blackwell build
-PQ_BATCH = {"rtx5090": 64}                            # 32 GB card; 125 elsewhere
+FQ_GPUS = ["a40", "l40", "a6000", "6000ada"]          # the FlatQuant envs have no Blackwell build
+M2_GPUS = ["pro6000", "a6000", "6000ada", "l40", "a40"]   # one M2 row at the token limit does not fit in 32 GB
+M2_SUBSET = "configs/m2_subset_seed0_200.json"
+ABLATION_SUBSET = "configs/m1_ablation_subset_seed0_100.json"
+M1_CORE = ["m1fq", "m1c0", "m1c1", "m1c2"]
+MAX_SUBMISSIONS = 20         # per job name; a job that keeps failing is left for a person to look at
+RETARGET_AFTER = 45 * 60     # seconds a job may wait for a GPU type while another type has a free card
+# Time limits are short on purpose: on a full cluster only short jobs are backfilled quickly. A job that
+# runs out of time keeps its finished traces and the driver submits the shard again.
 
+
+def pq(model: str, checkpoint: str, config: str = "w4a4kv4") -> str:
+    return f"scripts/gen_eval.py --backend prismquant --model {model} --checkpoint {checkpoint} --quant-config {config}"
+
+
+def ablation(checkpoint: str, config: str, needs: str | None = None) -> dict:
+    """One-factor ablations of PrismQuant C0 on M1, fixed 100-problem subset."""
+    return {"low": True, "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE], "time": "1:30:00",
+            "batch": {None: 50}, "subset": ABLATION_SUBSET, "after": M1_CORE, "needs": needs,
+            "cmd": f"{pq('m1', checkpoint, config)} --subset-file {ABLATION_SUBSET}"}
+
+
+# Evaluation runs, in priority order.
 RUNS = {
     "m1fq": {"dir": "runs/e1/m1_flatquant", "env": "fq", "shards": 4, "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
              "time": "8:00:00", "batch": {None: 27},
              "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1}"},
     "m1c0": {"dir": "runs/e1/m1_prismquant_c0", "env": "pq", "shards": 1, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
-             "time": "1:00:00", "batch": {None: 8},
-             "cmd": "scripts/gen_eval.py --backend prismquant --model m1 --checkpoint c0", "e2b": "c0"},
+             "time": "1:00:00", "batch": {None: 8}, "cmd": pq("m1", "c0")},
     "m1c1": {"dir": "runs/e3/m1_prismquant_c1", "env": "pq", "shards": 4, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
-             "time": "1:30:00", "batch": {None: 125, **PQ_BATCH},
-             "cmd": "scripts/gen_eval.py --backend prismquant --model m1 --checkpoint c1", "e2b": "c1"},
+             "time": "1:30:00", "batch": {None: 125, "rtx5090": 64}, "cmd": pq("m1", "c1")},
     "m1c2": {"dir": "runs/e3/m1_prismquant_c2", "env": "pq", "shards": 4, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
-             "time": "1:30:00", "batch": {None: 125, **PQ_BATCH},
-             "cmd": "scripts/gen_eval.py --backend prismquant --model m1 --checkpoint c2", "e2b": "c2"},
+             "time": "1:30:00", "batch": {None: 125, "rtx5090": 64}, "cmd": pq("m1", "c2")},
+    # M2: the fixed 200-problem subset. Memory per row is several times M1's, hence the small batches.
+    "m2bf": {"dir": "runs/e1/m2_bf16", "env": "pq", "shards": 2, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
+             "time": "1:30:00", "batch": {None: 50, "pro6000": 100}, "subset": M2_SUBSET,
+             "cmd": "scripts/gen_eval.py --backend bf16 --model m2"},
+    "m2c0": {"dir": "runs/e1/m2_prismquant_c0", "env": "pq", "shards": 4, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
+             "time": "1:30:00", "batch": {None: 8, "pro6000": 16}, "subset": M2_SUBSET,
+             "needs": "runs/quantize/m2_prismquant_c0.json", "cmd": pq("m2", "c0")},
+    "m2fq": {"dir": "runs/e1/m2_flatquant", "env": "fq3", "shards": 4, "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
+             "time": "8:00:00", "batch": {None: 16}, "subset": M2_SUBSET,
+             "needs": "../models/flatquant/m2_w4a4kv4/calibration.json",
+             "cmd": f"scripts/gen_eval.py --backend flatquant --model m2 --checkpoint {FQ_M2}"},
+    "m1abkv": {"dir": "runs/ablation/m1_kv_per_token", **ablation("c0", "w4a4kv4_kvtoken")},
+    "m1abact": {"dir": "runs/ablation/m1_act_per_token", **ablation("c0", "w4a4kv4_acttoken")},
+    "m1abrtn": {"dir": "runs/ablation/m1_rtn_weights", **ablation("rtn", "w4a4kv4", "runs/quantize/m1_prismquant_rtn.json")},
+    "m1abhad": {"dir": "runs/ablation/m1_hadamard", **ablation("had", "w4a4kv4", "runs/quantize/m1_prismquant_had.json")},
 }
-ALL_500 = list(range(500))   # M1: positions in the item list are the MATH-500 indices 0..499
-ABLATION_SUBSET = "configs/m1_ablation_subset_seed0_100.json"
-M1_CORE = ["m1fq", "m1c0", "m1c1", "m1c2"]
-MAX_SUBMISSIONS = 20         # per job name; a job that keeps failing is left for a person to look at
-# Time limits are short on purpose: on a full cluster only short jobs are backfilled quickly. A job that
-# runs out of time keeps its finished traces and the driver submits the shard again.
 
-# One-factor ablations of PrismQuant C0 on a fixed 100-problem subset; they start when M1 is complete.
-PREP = {
-    "rq-quant-m1rtn": {"done": "runs/quantize/m1_prismquant_rtn.json", "after": M1_CORE, "time": "1:30:00",
+
+def traces_of(key: str) -> str:
+    return ",".join(sorted(str(Path(p).relative_to(EXP)) for p in glob.glob(str(EXP / RUNS[key]["dir"] / "traces*.jsonl"))))
+
+
+# Other jobs: started once the runs in "after" are complete and the files in "needs" exist; finished when "done" exists.
+TASKS = {
+    "rq-quant-m2c0": {"done": "runs/quantize/m2_prismquant_c0.json", "env": "pq", "time": "2:00:00",
+                      "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"], "qos": [KILLABLE, ROSE],
+                      "cmd": "scripts/pq_pipeline.py --model m2 --tag c0 --record runs/quantize/m2_prismquant_c0.json"},
+    "rq-fqcal-m2": {"done": "../models/flatquant/m2_w4a4kv4/calibration.json", "env": "fq3", "time": "5:00:00",
+                    "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
+                    "cmd": f"scripts/fq_calibrate.py --model m2 --out {ROOT}/models/flatquant/m2_w4a4kv4"},
+    "rq-e2b-m1c0": {"done": "runs/e2/m1_c0_b/summary_b_own_traces.json", "after": ["m1c0"],
+                    "cmd": lambda: f"scripts/e2_kl.py --model m1 --checkpoint c0 --traces b_own_traces={traces_of('m1c0')} --out runs/e2/m1_c0_b"},
+    "rq-e2b-m1c1": {"done": "runs/e2/m1_c1_b/summary_b_own_traces.json", "after": ["m1c1"],
+                    "cmd": lambda: f"scripts/e2_kl.py --model m1 --checkpoint c1 --traces b_own_traces={traces_of('m1c1')} --out runs/e2/m1_c1_b"},
+    "rq-e2b-m1c2": {"done": "runs/e2/m1_c2_b/summary_b_own_traces.json", "after": ["m1c2"],
+                    "cmd": lambda: f"scripts/e2_kl.py --model m1 --checkpoint c2 --traces b_own_traces={traces_of('m1c2')} --out runs/e2/m1_c2_b"},
+    "rq-e2-m2c0": {"done": "runs/e2/m2_c0/summary_b_own_traces.json", "after": ["m2bf", "m2c0"], "gpus": M2_GPUS,
+                   "cmd": lambda: (f"scripts/e2_kl.py --model m2 --checkpoint c0 --chunk 256 --traces a_bf16_traces={traces_of('m2bf')} "
+                                   f"b_own_traces={traces_of('m2c0')} --out runs/e2/m2_c0")},
+    "rq-quant-m1rtn": {"done": "runs/quantize/m1_prismquant_rtn.json", "after": M1_CORE,
                        "cmd": "scripts/pq_pipeline.py --model m1 --tag rtn --weights rtn "
                               "--record runs/quantize/m1_prismquant_rtn.json"},
-    "rq-quant-m1had": {"done": "runs/quantize/m1_prismquant_had.json", "after": M1_CORE, "time": "1:30:00",
+    "rq-quant-m1had": {"done": "runs/quantize/m1_prismquant_had.json", "after": M1_CORE,
                        "cmd": "scripts/pq_pipeline.py --model m1 --tag had --rotation hadamard "
                               "--record runs/quantize/m1_prismquant_had.json"},
 }
-
-
-def ablation(checkpoint: str, config: str, needs: str | None = None) -> dict:
-    return {"env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE], "time": "1:30:00",
-            "batch": {None: 50}, "subset": ABLATION_SUBSET, "after": M1_CORE, "needs": needs,
-            "cmd": f"scripts/gen_eval.py --backend prismquant --model m1 --checkpoint {checkpoint} "
-                   f"--quant-config {config} --subset-file {ABLATION_SUBSET}"}
-
-
-RUNS.update({
-    "m1abkv": {"dir": "runs/ablation/m1_kv_per_token", **ablation("c0", "w4a4kv4_kvtoken")},
-    "m1abact": {"dir": "runs/ablation/m1_act_per_token", **ablation("c0", "w4a4kv4_acttoken")},
-    "m1abrtn": {"dir": "runs/ablation/m1_rtn_weights", **ablation("rtn", "w4a4kv4", PREP["rq-quant-m1rtn"]["done"])},
-    "m1abhad": {"dir": "runs/ablation/m1_hadamard", **ablation("had", "w4a4kv4", PREP["rq-quant-m1had"]["done"])},
-})
+TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],
+                 "qos": [KILLABLE, ROSE], "after": [], "needs": []}
 
 
 def indices_of(run: dict) -> list[int]:
     if run.get("subset"):
         return sorted(json.loads((EXP / run["subset"]).read_text())["indices"])
-    return ALL_500
-
-
-def submissions(name: str) -> int:
-    path = EXP / "logs" / "commands.log"
-    return sum(f" name={name} " in line for line in open(path)) if path.exists() else 0
+    return list(range(500))   # M1: positions in the item list are the MATH-500 indices 0..499
 
 
 def sh(*args: str) -> str:
@@ -104,17 +135,17 @@ def done_indices(run_dir: str) -> set[int]:
 
 def queue() -> list[dict]:
     rows = []
-    for line in sh("squeue", "-h", "-u", sh("whoami").strip(), "-o", "%i|%j|%T|%q|%r|%V").splitlines():
-        job, name, state, qos, reason, submitted = line.split("|")
-        rows.append({"id": job, "name": name, "state": state, "qos": qos, "reason": reason, "submitted": submitted})
+    for line in sh("squeue", "-h", "-u", sh("whoami").strip(), "-o", "%i|%j|%T|%q|%r|%V|%b").splitlines():
+        job, name, state, qos, reason, submitted, gres = line.split("|")
+        rows.append({"id": job, "name": name, "state": state, "qos": qos, "reason": reason, "submitted": submitted,
+                     "gpu": gres.split(":")[1] if gres.count(":") >= 1 else ""})
     return rows
 
 
 def free_gpus() -> dict[str, int]:
     free: dict[str, int] = {}
-    blocks = sh("scontrol", "show", "node").split("\n\n")
-    for block in blocks:
-        if "Gres=gpu:" not in block or any(flag in block for flag in ("DRAIN", "DOWN", "NOT_RESPONDING")):
+    for block in sh("scontrol", "show", "node").split("\n\n"):
+        if "Gres=gpu:" not in block or any(flag in block for flag in ("DRAIN", "DOWN", "NOT_RESPONDING", "RESERVED", "MAINT")):
             continue
         model = block.split("Gres=gpu:")[1].split(":")[0]
         total = int(block.split("Gres=gpu:")[1].split(":")[1].split("(")[0].split()[0])
@@ -123,8 +154,44 @@ def free_gpus() -> dict[str, int]:
     return free
 
 
+def submissions(name: str) -> int:
+    path = EXP / "logs" / "commands.log"
+    return sum(f" name={name} " in line for line in open(path)) if path.exists() else 0
+
+
+def last_state(name: str) -> str:
+    """State of the last job with this name; empty if that failure was looked at (logs/CLEARED_<name> holds its id)."""
+    rows = [line.split() for line in sh("sacct", "-n", "-X", "--name", name, "-S", "now-7days", "-o", "JobID,State").splitlines()]
+    rows = [row for row in rows if len(row) >= 2]
+    if not rows:
+        return ""
+    cleared = EXP / "logs" / f"CLEARED_{name}"
+    if cleared.exists() and cleared.read_text().strip() == rows[-1][0]:
+        return ""
+    return rows[-1][1]
+
+
+def may_submit(name: str) -> bool:
+    """Not while a hold file exists, not after a hard failure, not past the submission cap."""
+    hold = EXP / "logs" / f"HOLD_{name}"
+    if hold.exists():
+        return False
+    reason = None
+    if submissions(name) >= MAX_SUBMISSIONS:
+        reason = f"submitted {MAX_SUBMISSIONS} times without finishing"
+    elif last_state(name) in ("FAILED", "OUT_OF_MEMORY", "NODE_FAIL"):
+        reason = f"last job ended {last_state(name)}"
+    if reason:
+        hold.write_text(f"{time.strftime('%FT%TZ', time.gmtime())} {reason}; to let the driver submit again, write the failed job's id to logs/CLEARED_<name> and delete this file\n")
+        log(f"{name}: {reason}; on hold (logs/HOLD_{name})")
+        return False
+    return True
+
+
 def submit(name: str, gpus: list[str], qos_order: list[str], time_limit: str, env: str, command: str,
            jobs: list[dict], free: dict[str, int], batch: dict | None = None) -> bool:
+    if not may_submit(name):
+        return False
     for qos in qos_order:
         if sum(job["qos"] == qos for job in jobs) >= SUBMIT_LIMIT[qos]:
             continue
@@ -141,10 +208,37 @@ def submit(name: str, gpus: list[str], qos_order: list[str], time_limit: str, en
         with open(EXP / "logs" / "commands.log", "a") as handle:
             handle.write(f"{stamp} job={out} name={name} gpu={gpu} qos={qos} commit={commit} cmd: {env} {command}\n")
         log(f"submitted {name} job {out} on {gpu} ({qos})")
-        jobs.append({"id": out, "name": name, "state": "PENDING", "qos": qos, "reason": "", "submitted": ""})
+        jobs.append({"id": out, "name": name, "state": "PENDING", "qos": qos, "reason": "", "submitted": "", "gpu": gpu})
         free[gpu] = free.get(gpu, 0) - 1
         return True
     return False
+
+
+def candidates(name: str) -> list[str]:
+    if name in TASKS:
+        return TASKS[name].get("gpus", TASK_DEFAULTS["gpus"])
+    for key, run in RUNS.items():
+        if name.startswith(f"rq-{key}-"):
+            return run["gpus"]
+    return []
+
+
+def retarget(jobs: list[dict], free: dict[str, int]) -> None:
+    """A job waiting long for a GPU type with no free card, while another type it can use has one,
+    is cancelled; the cycle then submits it again on the free type."""
+    now = time.time()
+    for job in list(jobs):
+        if job["state"] != "PENDING" or job["reason"] not in ("Priority", "Resources"):
+            continue
+        try:
+            waited = now - time.mktime(time.strptime(job["submitted"], "%Y-%m-%dT%H:%M:%S"))
+        except ValueError:
+            continue
+        others = [gpu for gpu in candidates(job["name"]) if gpu != job["gpu"] and free.get(gpu, 0) > 0]
+        if waited > RETARGET_AFTER and free.get(job["gpu"], 0) <= 0 and others:
+            sh("scancel", job["id"])
+            jobs.remove(job)
+            log(f"{job['name']} job {job['id']} waited {waited / 60:.0f} min for {job['gpu']}; cancelled to move to {others[0]}")
 
 
 def run_complete(key: str) -> bool:
@@ -154,19 +248,21 @@ def run_complete(key: str) -> bool:
 
 def cycle() -> bool:
     jobs, free = queue(), free_gpus()
+    retarget(jobs, free)
     names = {job["name"] for job in jobs}
     complete = {key: run_complete(key) for key in RUNS}
     all_done = True
-    for name, prep in PREP.items():
-        if (EXP / prep["done"]).exists():
-            continue
-        all_done = False
-        if all(complete[key] for key in prep["after"]) and name not in names:
-            if submissions(name) >= MAX_SUBMISSIONS:
-                log(f"{name}: submitted {MAX_SUBMISSIONS} times without finishing; not submitting again")
-            else:
-                submit(name, PQ_GPUS, [KILLABLE, ROSE], prep["time"], "pq", prep["cmd"], jobs, free)
+    all_done &= runs_pass(jobs, free, names, complete, low=False)
+    all_done &= tasks_pass(jobs, free, names, complete)
+    all_done &= runs_pass(jobs, free, names, complete, low=True)
+    return all_done
+
+
+def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete: dict[str, bool], low: bool) -> bool:
+    all_done = True
     for key, run in RUNS.items():
+        if bool(run.get("low")) != low:
+            continue
         indices = indices_of(run)
         done = done_indices(run["dir"])
         shards = run["shards"]
@@ -179,14 +275,10 @@ def cycle() -> bool:
                 continue
             for shard in missing:
                 name = f"rq-{key}-{shard}of{shards}"
-                if name in names:
-                    continue
-                if submissions(name) >= MAX_SUBMISSIONS:
-                    log(f"{name}: submitted {MAX_SUBMISSIONS} times without finishing; not submitting again")
-                    continue
-                submit(name, run["gpus"], run["qos"], run["time"], run["env"],
-                       f"{run['cmd']} --out {run['dir']} --max-new-tokens 32768 --shard {shard}/{shards}",
-                       jobs, free, run["batch"])
+                if name not in names:
+                    submit(name, run["gpus"], run["qos"], run["time"], run["env"],
+                           f"{run['cmd']} --out {run['dir']} --max-new-tokens 32768 --shard {shard}/{shards}",
+                           jobs, free, run["batch"])
             continue
         if any(job["name"].startswith(f"rq-{key}-") for job in jobs):
             all_done = False        # a job of this run is still closing its files
@@ -195,18 +287,22 @@ def cycle() -> bool:
         if not summary.exists() or not json.loads(summary.read_text()).get("complete"):
             log(f"{key}: all {len(indices)} traces present, grading")
             log(sh(GRADER_PYTHON, "scripts/finalize_run.py", run["dir"], "--expected", str(len(indices))).strip()[-400:])
-        tag = run.get("e2b")
-        if tag:
-            out_dir = f"runs/e2/m1_{tag}_b"
-            if not (EXP / out_dir / "summary_b_own_traces.json").exists():
-                all_done = False
-                name = f"rq-e2b-m1{tag}"
-                if name not in names and submissions(name) < MAX_SUBMISSIONS:
-                    traces = ",".join(sorted(str(Path(p).relative_to(EXP)) for p in
-                                             glob.glob(str(EXP / run["dir"] / "traces*.jsonl"))))
-                    submit(name, ["pro6000", "a6000", "6000ada", "l40", "a40"], [KILLABLE, ROSE], "1:30:00", "pq",
-                           f"scripts/e2_kl.py --model m1 --checkpoint {tag} --traces b_own_traces={traces} --out {out_dir}",
-                           jobs, free)
+    return all_done
+
+
+def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete: dict[str, bool]) -> bool:
+    all_done = True
+    for name, spec in TASKS.items():
+        task = {**TASK_DEFAULTS, **spec}
+        if (EXP / task["done"]).exists():
+            continue
+        all_done = False
+        if name in names or not all(complete[key] for key in task["after"]):
+            continue
+        if any(job["name"].startswith(f"rq-{key}-") for key in task["after"] for job in jobs):
+            continue
+        command = task["cmd"]() if callable(task["cmd"]) else task["cmd"]
+        submit(name, task["gpus"], task["qos"], task["time"], task["env"], command, jobs, free)
     return all_done
 
 
@@ -215,7 +311,7 @@ if __name__ == "__main__":
     if "--once" in sys.argv:      # one cycle
         try:
             if cycle():
-                log("everything on the M1 list is complete")
+                log("everything on the list is complete")
         except Exception as error:
             log(f"cycle error: {error!r}")
         sys.exit(0)
@@ -223,7 +319,7 @@ if __name__ == "__main__":
     while True:
         try:
             if cycle():
-                log("everything on the M1 list is complete; driver exits")
+                log("everything on the list is complete; driver exits")
                 break
         except Exception as error:   # a transient scheduler error must not end the driver
             log(f"cycle error: {error!r}")

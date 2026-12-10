@@ -153,7 +153,8 @@ def use_rtn_weights() -> None:
 
     def identity_hessian(self, inp):
         if self.nsamples == 0:
-            self.hessian = torch.eye(self.columns, device=self.hessian.device, dtype=self.hessian_dtype)
+            # in place: this hook runs in inference mode, and fasterquant edits the Hessian outside it
+            self.hessian.zero_().fill_diagonal_(1)
         self.nsamples += 1
 
     e14.GPTQ.add_batch = identity_hessian
