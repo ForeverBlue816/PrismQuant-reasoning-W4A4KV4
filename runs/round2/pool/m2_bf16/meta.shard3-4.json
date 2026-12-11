@@ -14,6 +14,7 @@
     "quant_config": "w4a4kv4",
     "fq_variant": null,
     "bf16_attention": null,
+    "intervention": null,
     "subset_file": null
   },
   "sampling": {
@@ -28,11 +29,11 @@
   },
   "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
   "n_items": 128,
-  "started": "2026-12-11 10:08:45",
+  "started": "2026-12-11 16:29:35",
   "python": "3.11.16",
   "torch": "2.11.0+cu128",
   "transformers": "5.16.0.dev0",
-  "slurm_job_id": "1781894",
+  "slurm_job_id": "1782467",
   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-  "harness_commit": "4e8d5303e353b76cf451b984aa241210e44de4d9"
+  "harness_commit": "bf26a23b38cae65235830b7e3470576d1e15f5f0"
 }

@@ -4,7 +4,7 @@
 #   chain B: top-200 logit statistics (W0(c), T1) of the four M1 checkpoints
 set -uo pipefail
 export HF_HOME=/projects/nar/nar-validation/cache/huggingface HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1
-export TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 TMPDIR=/projects/river/tmp
+export TOKENIZERS_PARALLELISM=false PYTHONUNBUFFERED=1 TMPDIR=/projects/river/tmp PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export RQ_ROOT=/projects/nar/nar-validation/reasoning-w4a4kv4
 PY=/projects/nar/nar-validation/venv/bin/python
 cd $RQ_ROOT/exp

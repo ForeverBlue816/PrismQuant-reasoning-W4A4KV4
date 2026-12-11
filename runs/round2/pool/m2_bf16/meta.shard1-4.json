@@ -13,6 +13,8 @@
     "checkpoint": null,
     "quant_config": "w4a4kv4",
     "fq_variant": null,
+    "bf16_attention": null,
+    "intervention": null,
     "subset_file": null
   },
   "sampling": {
@@ -22,15 +24,17 @@
   },
   "backend_info": {
     "model_id": "Qwen/Qwen3-4B-Thinking-2507",
-    "model_path": "/projects/nar/nar-validation/cache/huggingface/models--Qwen--Qwen3-4B-Thinking-2507/snapshots/768f209d9ea81521153ed38c47d515654e938aea"
+    "model_path": "/projects/nar/nar-validation/cache/huggingface/models--Qwen--Qwen3-4B-Thinking-2507/snapshots/768f209d9ea81521153ed38c47d515654e938aea",
+    "attention": "default"
   },
   "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
   "n_items": 128,
-  "started": "2026-12-11 09:16:16",
+  "started": "2026-12-11 15:32:16",
   "python": "3.11.16",
   "torch": "2.11.0+cu128",
   "transformers": "5.16.0.dev0",
-  "slurm_job_id": "1781815",
+  "slurm_job_id": "1782242",
   "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
-  "harness_commit": "f7d4190cb623b4944a571ad750fefa2da063aee7"
+  "harness_commit": "bf26a23b38cae65235830b7e3470576d1e15f5f0",
+  "finished": "2026-12-11 16:02:49"
 }
