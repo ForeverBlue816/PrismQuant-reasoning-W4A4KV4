@@ -69,6 +69,8 @@ def _new_cache():
 
 def _backbone_step(model, input_ids, attention_mask, position_ids, cache):
     """Decoder stack, then the head on the last position only."""
+    if hasattr(model, "rq_step"):      # a wrapper that runs more than one model on the same prefix (scripts/r2_swap.py)
+        return model.rq_step(input_ids, attention_mask, position_ids, cache)
     out = model.model(input_ids=input_ids, attention_mask=attention_mask, position_ids=position_ids,
                       past_key_values=cache, use_cache=True)
     hidden = out.last_hidden_state[:, -1, :]
@@ -233,6 +235,8 @@ def run_generation(model, tokenizer, items: list[dict], out_path: Path, *, seed:
                       "hit_max_new_tokens": bool(hit_max), "seed": seed, "output_ids": list(token_ids)}
             if extra:
                 record.update(extra)
+            if hasattr(model, "rq_row_record"):     # per-trace fields kept by a wrapper model
+                record.update(model.rq_row_record(row))
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
             handle.flush()
 

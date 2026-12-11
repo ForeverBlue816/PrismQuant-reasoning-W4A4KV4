@@ -66,6 +66,29 @@ def main(directory: Path) -> None:
           f"{rho[-1]:.4f}, c0 share {c0_share:.2f}; wrote {', '.join(specs)}")
 
 
+def b5(directory: Path) -> None:
+    """B5: the measured mean error per channel after each RMSNorm (unit-rms states), added to BF16 as a constant.
+    Reads an attention pass that recorded `mean_error` (runs/round2/measure_b5/<checkpoint>)."""
+    name = directory.name
+    measured = np.load(directory / f"{name.split('_')[0]}_p1a" / "attention.npz")
+    mean, variance = measured["mean_error"].astype(np.float32), measured["perp_channel_variance"]
+    out = EXP / "configs/round2/interventions"
+    offset = out / f"{name}__offset.npy"
+    np.save(offset, mean)
+    share = (mean[1:] ** 2).sum(-1) / variance[1:].sum(-1)           # index 0 is the embedding output: no error
+    spec = {"norm_offset": str(offset.relative_to(EXP)), "name": f"{name}__B5",
+            "source": {"measurements": str(directory.relative_to(EXP)),
+                       "mean_share_of_orthogonal_error_power": float(share.mean())}}
+    (out / f"{name}__B5.json").write_text(json.dumps(spec))
+    print(f"{name}: B5 offset rms {float(np.sqrt((mean[1:] ** 2).mean())):.4f} (unit-rms state); the mean is "
+          f"{100 * share.mean():.1f}% of the error power orthogonal to the state (mean over norms, "
+          f"range {100 * share.min():.1f}-{100 * share.max():.1f}%)")
+
+
 if __name__ == "__main__":
-    for arg in sys.argv[1:]:
-        main((EXP / arg).resolve() if not Path(arg).is_absolute() else Path(arg))
+    arguments = sys.argv[1:]
+    builder = main
+    if arguments and arguments[0] == "--b5":
+        builder, arguments = b5, arguments[1:]
+    for arg in arguments:
+        builder((EXP / arg).resolve() if not Path(arg).is_absolute() else Path(arg))

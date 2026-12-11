@@ -172,6 +172,7 @@ class Tap:
         self.queries = torch.zeros(len(CENTERS), dtype=torch.float64, device="cuda")
         self.perp_channel = None      # [norms, width]: per-channel sum of squares of the orthogonal error, unit-rms states
         self.perp_count = torch.zeros(2 * layers + 1, dtype=torch.float64, device="cuda")
+        self.mean_error = None        # [norms, width]: per-channel sum of (quantized - BF16), unit-rms states
         self.role = self.layer = self.rows = None
         self.kept = {}
 
@@ -269,6 +270,10 @@ class Tap:
             self.perp_channel = torch.zeros(2 * self.layers + 1, width, dtype=torch.float64, device="cuda")
         self.perp_channel[index] += error.pow(2).sum(0)
         self.perp_count[index] += error.shape[0]
+        # the mean error per channel of the unit-rms state (the systematic part; B5 adds only this to BF16)
+        if self.mean_error is None:
+            self.mean_error = torch.zeros(2 * self.layers + 1, width, dtype=torch.float64, device="cuda")
+        self.mean_error[index] += (unit_q - unit_fp).sum(0)
 
 
 @torch.inference_mode()
@@ -322,6 +327,7 @@ def attention_pass(cli, reference, quantized, unrotate, rows, out_dir: Path):
         output_norm_ratio=(tap.output_ratio / queries.view(-1, 1)).cpu().numpy(),
         norm_sums=tap.norms.cpu().numpy(), norm_stats=np.array(NORM_STATS),
         perp_channel_variance=(tap.perp_channel / tap.perp_count.unsqueeze(1)).float().cpu().numpy(),
+        mean_error=(tap.mean_error / tap.perp_count.unsqueeze(1)).float().cpu().numpy(),
         queries=tap.queries.cpu().numpy(), centers=np.array(CENTERS))
 
 

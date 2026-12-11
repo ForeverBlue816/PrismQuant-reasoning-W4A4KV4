@@ -79,6 +79,10 @@ def main():
                         help="bf16 only: transformers' eager attention instead of the default (round 2 control)")
     parser.add_argument("--intervention", help="round 2, parts B and C: JSON read by scripts/r2_intervene.py")
     parser.add_argument("--subset-file", help="math500 only: JSON with an 'indices' list to restrict to")
+    parser.add_argument("--swap", choices=["U", "V"],
+                        help="round 2 swap test: BF16 runs next to the quantized backend on the same prefix. U: sample "
+                             "from the quantized model at steps where BF16 is uncertain, from BF16 otherwise; V: the reverse")
+    parser.add_argument("--swap-threshold", help="JSON with 'threshold' (scripts/r2_swap.py threshold)")
     args = parser.parse_args()
 
     torch.manual_seed(args.seed)
@@ -106,6 +110,12 @@ def main():
         info["intervention"] = r2_intervene.apply(model, str((exp_root / args.intervention).resolve()), args.seed)
         if "temperature" in info["intervention"]:
             sampling["temperature"] = info["intervention"]["temperature"]
+    if args.swap:
+        import r2_swap
+        threshold = json.loads((exp_root / args.swap_threshold).read_text())["threshold"]
+        model = r2_swap.SwapModel(r2_swap.load_bf16(args.model), model, args.swap, threshold)
+        info["swap"] = {"mode": args.swap, "threshold": threshold, "threshold_file": args.swap_threshold,
+                        "reference": "BF16, default attention"}
     tag = f".shard{shard}-{shards}" if shards > 1 else ""
     meta = {"command": " ".join(sys.argv), "args": vars(args), "sampling": sampling, "backend_info": info,
             "prompt_suffix": rq.MATH_SUFFIX, "n_items": len(items), "started": time.strftime("%F %T"),

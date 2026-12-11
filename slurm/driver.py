@@ -31,6 +31,7 @@ FQ_GPUS = ["a40", "l40", "a6000", "6000ada"]          # the FlatQuant envs have 
 M2_GPUS = ["pro6000", "a6000", "6000ada", "l40", "a40"]   # one M2 row at the token limit does not fit in 32 GB
 M2_SUBSET = "configs/m2_subset_seed0_200.json"
 ABLATION_SUBSET = "configs/m1_ablation_subset_seed0_100.json"
+SWAP_THRESHOLD = "configs/round2/swap_threshold_m1.json"
 AIME = "data/aime120.jsonl"     # AIME-120 = AIME-90 + AIME-2025, as in the papers' tables
 M1_CORE = ["m1fq", "m1c0", "m1c1", "m1c2"]
 LOW_JOBS = 2                 # low-priority runs never hold more than this many queue slots
@@ -90,6 +91,13 @@ RUNS = {
     "m1aimefq": {"dir": "runs/aime/m1_flatquant", "env": "fq", "shards": 4, "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
                  "time": "8:00:00", "batch": {None: 30}, "data": AIME, "after": M1_CORE,
                  "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --data {AIME}"},
+    # Round 2 addendum: decision-point swap test. BF16 and the quantized model run on the same prefix; U samples from
+    # the quantized model at the steps where BF16 is uncertain, V at all other steps. 100-problem subset.
+    **{f"r2swap-{source}-{mode.lower()}": {
+        "dir": f"runs/round2/swap/{source}_{mode.lower()}", "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
+        "time": "2:00:00", "batch": {None: 50}, "subset": ABLATION_SUBSET, "needs": SWAP_THRESHOLD,
+        "cmd": f"{pq('m1', checkpoint, config)} --subset-file {ABLATION_SUBSET} --swap {mode} --swap-threshold {SWAP_THRESHOLD}"}
+       for source, checkpoint, config in (("rtn", "rtn", "w4a4kv4"), ("sym", "c0", "w4a4kv4_acttoken")) for mode in ("U", "V")},
     # Round 2, parts B (factors injected into BF16) and C (closed-form rescaling of PrismQuant), 100-problem subset.
     **{f"r2b-{source}-b{k}": {
         "dir": f"runs/round2/b/{source}_b{k}", "env": "pq", "shards": 1, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
@@ -104,8 +112,9 @@ RUNS = {
         "needs": f"configs/round2/interventions/m1_prismquant_{source}__C{k}.json",
         "cmd": f"{pq('m1', checkpoint, config)} --subset-file {ABLATION_SUBSET} "
                f"--intervention configs/round2/interventions/m1_prismquant_{source}__C{k}.json"}
-       for source, checkpoint, config in (("c0", "c0", "w4a4kv4"), ("rtn", "rtn", "w4a4kv4"), ("sym", "c0", "w4a4kv4_acttoken"))
-       for k in (1, 2, 3, 4, 5)},
+       # Addendum of 2026-12-11: the C runs on C0 and C2-C5 on symmetric activations are cancelled, and so is D.
+       for source, checkpoint, config, ks in (("rtn", "rtn", "w4a4kv4", (1, 2, 3, 4, 5)), ("sym", "c0", "w4a4kv4_acttoken", (1,)))
+       for k in ks},
     # Round 2 (revised scope): FlatQuant baseline rows computed in float32, existing checkpoints. Lowest priority.
     "fq32m1": {"low": True, "dir": "runs/round2/flatquant_fp32/m1_math500", "env": "fq", "shards": 4, "gpus": FQ_GPUS,
                "qos": [KILLABLE], "time": "8:00:00", "batch": {None: 27},
@@ -170,6 +179,10 @@ TASKS.update({     # round 2, part A: M1 C0, C1, RTN weights, symmetric activati
     "rq-r2m-m1sym": measure("m1", "prismquant", "c0", "m1_prismquant_sym", variant="w4a4kv4_acttoken", attention=True),
     "rq-r2m-m2c0": measure("m2", "prismquant", "c0 --chunk 256", "m2_prismquant_c0", attention=True, gpus=["pro6000"], time="2:00:00"),
 })
+TASKS["rq-r2swap-thr"] = {     # threshold on BF16's top probability: 15% of the steps of the round-1 BF16 traces
+    "done": SWAP_THRESHOLD, "time": "0:30:00",
+    "cmd": f"scripts/r2_swap.py threshold --model m1 --traces runs/e1/m1_bf16 --exclude {ABLATION_SUBSET} "
+           f"--share 0.15 --out {SWAP_THRESHOLD}"}
 TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],
                  "qos": [KILLABLE, ROSE], "after": [], "needs": []}
 
@@ -319,10 +332,10 @@ def cycle() -> bool:
     names = {job["name"] for job in jobs}
     complete = {key: run_complete(key) for key in RUNS}
     all_done = True
-    all_done &= runs_pass(jobs, free, names, complete, low=False)
     build_inputs(complete)
     summarize_measurements()
-    all_done &= tasks_pass(jobs, free, names, complete)
+    all_done &= tasks_pass(jobs, free, names, complete)     # measurements first: generation runs wait on them
+    all_done &= runs_pass(jobs, free, names, complete, low=False)
     all_done &= runs_pass(jobs, free, names, complete, low=True)
     return all_done
 

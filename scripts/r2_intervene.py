@@ -10,6 +10,9 @@ An intervention file (JSON, written by scripts/analysis/r2_interventions.py) may
   norm_noise        path of an .npy  [2 * layers + 1, width] per-channel variance of noise added after each
                                      RMSNorm, in units of the unit-rms state, orthogonal to the state of each
                                      token; the signal itself is left as it is.
+  norm_offset       path of an .npy  [2 * layers + 1, width] constant added after each RMSNorm, in units of the
+                                     unit-rms state (multiplied by the norm's weight): the measured mean error
+                                     of the quantized model at that norm, per channel (B5).
   norm_floor        {c0, gain}       each [2 * layers + 1]: the RMSNorm divides by sqrt(max(rms(x)^2 - c0, 0.5 * rms(x)^2))
                                      instead of rms(x), and its output is multiplied by gain.
   temperature       sampling temperature replacing the model card's.
@@ -70,6 +73,14 @@ def apply(model, path: str, seed: int = 0) -> dict:
             applied["norm_scale"] = {"min": float(min(scale)), "max": float(max(scale)), "mean": float(np.mean(scale))}
         if variance is not None:
             applied["norm_noise"] = {"file": spec["norm_noise"], "mean_variance": float(variance.mean())}
+    if spec.get("norm_offset"):
+        offsets = np.load(spec["norm_offset"])
+        assert offsets.shape[0] == len(norms)
+        for index, norm in enumerate(norms):
+            def hook(module, _inputs, output, offset=torch.tensor(offsets[index], dtype=torch.float32, device="cuda")):
+                return (output.float() + module.weight.float() * offset).to(output.dtype)
+            norm.register_forward_hook(hook)
+        applied["norm_offset"] = {"file": spec["norm_offset"], "rms": float(np.sqrt((offsets ** 2).mean()))}
     if spec.get("norm_floor") is not None:
         floors, gains = spec["norm_floor"]["c0"], spec["norm_floor"]["gain"]
         assert len(floors) == len(gains) == len(norms)
