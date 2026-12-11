@@ -1,0 +1,41 @@
+{
+  "command": "scripts/gen_eval.py --backend flatquant --model m2 --checkpoint /projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/flatquant/m2_w4a4kv4/Qwen3-4B-Thinking-2507/w4a4/calib --out runs/e1/m2_flatquant --max-new-tokens 32768 --shard 0/4 --batch-size 16",
+  "args": {
+    "backend": "flatquant",
+    "model": "m2",
+    "out": "runs/e1/m2_flatquant",
+    "seed": 0,
+    "batch_size": 16,
+    "max_new_tokens": 32768,
+    "shard": "0/4",
+    "limit": null,
+    "data": "math500",
+    "checkpoint": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/flatquant/m2_w4a4kv4/Qwen3-4B-Thinking-2507/w4a4/calib",
+    "quant_config": "w4a4kv4",
+    "subset_file": null
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20
+  },
+  "backend_info": {
+    "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+    "model_path": "/projects/nar/nar-validation/cache/huggingface/models--Qwen--Qwen3-4B-Thinking-2507/snapshots/768f209d9ea81521153ed38c47d515654e938aea",
+    "flatquant_commit": "9d88ffcb7d2c6bda59fb5c44dad36adc101aadb1",
+    "flatquant_flags": "--w_bits 4 --a_bits 4 --k_bits 4 --k_asym --k_groupsize 128 --v_bits 4 --v_asym --v_groupsize 128 --cali_bsz 4 --epoch 15 --flat_lr 5e-3 --lwc --lac --cali_trans --add_diag --deactive_amp --direct_inv",
+    "matrix_path": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/flatquant/m2_w4a4kv4/Qwen3-4B-Thinking-2507/w4a4/calib",
+    "weights": "RTN",
+    "compute_dtype": "torch.bfloat16"
+  },
+  "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
+  "n_items": 50,
+  "started": "2026-12-10 12:02:04",
+  "python": "3.10.22",
+  "torch": "2.6.0+cu124",
+  "transformers": "4.51.3",
+  "slurm_job_id": "1780206",
+  "gpu": "NVIDIA L40S",
+  "harness_commit": "eb82aa76721f3f931f3d36fc0310e59827d18219",
+  "finished": "2026-12-10 14:47:56"
+}

@@ -1,0 +1,53 @@
+{
+  "command": "scripts/pq_pipeline.py --model m2 --tag c0 --record runs/quantize/m2_prismquant_c0.json",
+  "model": "m2",
+  "model_key": "qwen3_4b_thinking_2507",
+  "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+  "tag": "c0",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m2_c0",
+  "rotation": "nar_kmax",
+  "protocol": "g128_asym",
+  "weights": "gptq",
+  "activation_kind": "asymmetric_g128",
+  "started": "2026-12-10 17:14:58",
+  "calibration_override": null,
+  "calibration": {
+    "sequences": 128,
+    "sequence_length": 2048,
+    "tokens": 262144
+  },
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_only_control": [
+    {
+      "below_reference_share": "1.0",
+      "chunks": "64",
+      "chunks_below_reference": "64",
+      "fold_dtype": "float32",
+      "max_abs_logit_difference": "0.000164031982421875",
+      "max_abs_nll_delta": "3.0994415283203125e-06",
+      "max_round_trip_relative_error": "7.713300647083088e-07",
+      "mean_nll_delta": "-1.5459954738616943e-06",
+      "model": "qwen3_4b_thinking_2507",
+      "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+      "passed": "True",
+      "ppl_abs_difference": "1.697700563596527e-05",
+      "quantizer": "identity",
+      "r1_rank": "20",
+      "r1_slots": "20",
+      "r2_rank": "1",
+      "r4_rank": "76",
+      "r4_slots": "76",
+      "reference_ppl": "10.981286197909398",
+      "relative_l2_logit_difference": "4.538273969956208e-06",
+      "required_max_abs_nll_delta": "0.001",
+      "required_ppl_abs_difference": "0.01",
+      "rotation": "nar_kmax",
+      "rotation_only_ppl": "10.981269220903762",
+      "round_trip_tolerance": "1e-06",
+      "seed": "0",
+      "sign_balanced": "False",
+      "sign_test_applicable": "False"
+    }
+  ],
+  "finished": "2026-12-10 17:36:11"
+}

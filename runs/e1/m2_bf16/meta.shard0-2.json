@@ -1,0 +1,35 @@
+{
+  "command": "scripts/gen_eval.py --backend bf16 --model m2 --out runs/e1/m2_bf16 --max-new-tokens 32768 --shard 0/2 --batch-size 50",
+  "args": {
+    "backend": "bf16",
+    "model": "m2",
+    "out": "runs/e1/m2_bf16",
+    "seed": 0,
+    "batch_size": 50,
+    "max_new_tokens": 32768,
+    "shard": "0/2",
+    "limit": null,
+    "data": "math500",
+    "checkpoint": null,
+    "quant_config": "w4a4kv4",
+    "subset_file": null
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20
+  },
+  "backend_info": {
+    "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+    "model_path": "/projects/nar/nar-validation/cache/huggingface/models--Qwen--Qwen3-4B-Thinking-2507/snapshots/768f209d9ea81521153ed38c47d515654e938aea"
+  },
+  "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
+  "n_items": 100,
+  "started": "2026-12-11 06:26:21",
+  "python": "3.11.16",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.16.0.dev0",
+  "slurm_job_id": "1781252",
+  "gpu": "NVIDIA A40",
+  "harness_commit": "eb82aa76721f3f931f3d36fc0310e59827d18219"
+}

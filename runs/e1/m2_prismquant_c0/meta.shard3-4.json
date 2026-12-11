@@ -1,0 +1,83 @@
+{
+  "command": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint c0 --quant-config w4a4kv4 --out runs/e1/m2_prismquant_c0 --max-new-tokens 32768 --shard 3/4 --batch-size 16",
+  "args": {
+    "backend": "prismquant",
+    "model": "m2",
+    "out": "runs/e1/m2_prismquant_c0",
+    "seed": 0,
+    "batch_size": 16,
+    "max_new_tokens": 32768,
+    "shard": "3/4",
+    "limit": null,
+    "data": "math500",
+    "checkpoint": "c0",
+    "quant_config": "w4a4kv4",
+    "subset_file": null
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20
+  },
+  "backend_info": {
+    "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+    "model_path": "/projects/nar/nar-validation/cache/huggingface/models--Qwen--Qwen3-4B-Thinking-2507/snapshots/768f209d9ea81521153ed38c47d515654e938aea",
+    "model_key": "qwen3_4b_thinking_2507",
+    "tag": "c0",
+    "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m2_c0",
+    "rotation": "nar_kmax",
+    "weights": "gptq",
+    "gptq_protocol": "g128_asym",
+    "activation_kind": "asymmetric_g128",
+    "quantize_kv": true,
+    "kv_quantizer": "KIVI-style INT4, 32-token window",
+    "kv_runtime": "incremental",
+    "quant_config": "w4a4kv4",
+    "compute_dtype": "float32",
+    "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+    "round_trip_max_relative_error": 7.713300647083088e-07,
+    "ranks": {
+      "r1_rank": 20,
+      "r1_slots": 20,
+      "r4_rank": 76,
+      "r4_slots": 76,
+      "r2_rank": 1
+    },
+    "gptq": {
+      "act_order": false,
+      "bits": 4,
+      "blocksize": 128,
+      "calibration_dataset": "WikiText-2 train",
+      "calibration_seed": 0,
+      "calibration_sequences": 128,
+      "excluded": [
+        "embed_tokens",
+        "lm_head"
+      ],
+      "grid": 100,
+      "groupsize": 128,
+      "hessian_dtype": "torch.float32",
+      "hessian_product_dtype": "torch.float32",
+      "maxshrink": 0.8,
+      "mse_clipping": true,
+      "norm": 2.4,
+      "percdamp": 0.01,
+      "perchannel": true,
+      "protocol": "g128_asym",
+      "sequence_length": 2048,
+      "static_groups": false,
+      "symmetric": false
+    },
+    "calibration_override": null
+  },
+  "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
+  "n_items": 50,
+  "started": "2026-12-11 05:11:48",
+  "python": "3.11.16",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.16.0.dev0",
+  "slurm_job_id": "1781398",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "harness_commit": "eb82aa76721f3f931f3d36fc0310e59827d18219",
+  "finished": "2026-12-11 05:48:41"
+}

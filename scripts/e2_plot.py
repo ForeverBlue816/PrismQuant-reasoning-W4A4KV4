@@ -22,17 +22,18 @@ def main():
     args = parser.parse_args()
     fig, ax = plt.subplots(figsize=(6.4, 4.0), dpi=160)
     labels = None
-    for position, spec in enumerate(args.series):
-        label, path = spec.split("=", 1)
-        buckets = json.loads(Path(path).read_text())["buckets"]
+    loaded = [(spec.split("=", 1)[0], json.loads(Path(spec.split("=", 1)[1]).read_text())["buckets"]) for spec in args.series]
+    for position, (label, buckets) in enumerate(loaded):
         labels = [bucket["bucket"] for bucket in buckets]
         xs = [index for index, bucket in enumerate(buckets) if bucket["mean_kl"] is not None]
         ys = [buckets[index]["mean_kl"] for index in xs]
         ax.plot(xs, ys, marker="o", linewidth=2, markersize=8, markeredgecolor="white", markeredgewidth=1.5,
                 color=COLORS[position], label=label, solid_capstyle="round", solid_joinstyle="round", zorder=3)
         for x, y in zip(xs, ys):  # value labels in text ink; the mark carries the series color
+            others = [other[x]["mean_kl"] for _, other in loaded if other is not buckets and other[x]["mean_kl"] is not None]
+            above = all(y >= other for other in others)   # the label goes on the outer side of the point
             ax.annotate(f"{y:.3f}", (x, y), textcoords="offset points",
-                        xytext=(0, 9 if position % 2 == 0 else -15), ha="center", fontsize=8, color=INK)
+                        xytext=(0, 9 if above else -15), ha="center", fontsize=8, color=INK)
     ax.set_xticks(range(len(labels)))
     ax.set_xticklabels(labels)
     ax.set_xlabel("position in the generated trace (tokens)", color=MUTED)

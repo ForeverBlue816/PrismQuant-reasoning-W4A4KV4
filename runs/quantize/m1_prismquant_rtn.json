@@ -1,0 +1,53 @@
+{
+  "command": "scripts/pq_pipeline.py --model m1 --tag rtn --weights rtn --record runs/quantize/m1_prismquant_rtn.json",
+  "model": "m1",
+  "model_key": "r1_distill_qwen_1.5b",
+  "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+  "tag": "rtn",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_rtn",
+  "rotation": "nar_kmax",
+  "protocol": "g128_asym",
+  "weights": "rtn",
+  "activation_kind": "asymmetric_g128",
+  "started": "2026-12-10 21:50:08",
+  "calibration_override": null,
+  "calibration": {
+    "sequences": 128,
+    "sequence_length": 2048,
+    "tokens": 262144
+  },
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_only_control": [
+    {
+      "below_reference_share": "0.828125",
+      "chunks": "64",
+      "chunks_below_reference": "53",
+      "fold_dtype": "float32",
+      "max_abs_logit_difference": "0.000270843505859375",
+      "max_abs_nll_delta": "3.337860107421875e-06",
+      "max_round_trip_relative_error": "2.6760497462419153e-07",
+      "mean_nll_delta": "-7.934868335723877e-07",
+      "model": "r1_distill_qwen_1.5b",
+      "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "passed": "True",
+      "ppl_abs_difference": "3.0363043450165605e-05",
+      "quantizer": "identity",
+      "r1_rank": "12",
+      "r1_slots": "12",
+      "r2_rank": "1",
+      "r4_rank": "70",
+      "r4_slots": "70",
+      "reference_ppl": "38.26535516029331",
+      "relative_l2_logit_difference": "6.217699137778254e-06",
+      "required_max_abs_nll_delta": "0.001",
+      "required_ppl_abs_difference": "0.01",
+      "rotation": "nar_kmax",
+      "rotation_only_ppl": "38.26532479724986",
+      "round_trip_tolerance": "1e-06",
+      "seed": "0",
+      "sign_balanced": "False",
+      "sign_test_applicable": "False"
+    }
+  ],
+  "finished": "2026-12-10 21:56:42"
+}

@@ -1,7 +1,7 @@
 # PrismQuant on reasoning LLMs at W4A4KV4 — results
 
-Status: **in progress** (last update 2026-12-10). M1 is complete for E1 and E3; E2(b) for C0 and C1 is queued. M2 is queued
-(BF16 evaluation, FlatQuant calibration, PrismQuant quantization).
+Status: **in progress** (last update 2026-12-11). M1 is complete (E1, E2, E3, AIME-120, three ablation variants).
+M2: FlatQuant and PrismQuant evaluations are complete; the BF16 evaluation is at 197 of 200 problems, and E2 follows it.
 
 - M1 = `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B`, M2 = `Qwen/Qwen3-4B-Thinking-2507`
 - Benchmark: `HuggingFaceH4/MATH-500` (M1: all 500 problems; M2: fixed 200-problem subset, seed 0, `configs/m2_subset_seed0_200.json`)
@@ -41,7 +41,14 @@ How FlatQuant fails here: 290 of the 313 traces shorter than 4,000 tokens are co
 
 ### M2 (200 problems)
 
-Queued.
+| Run | Accuracy | Mean tokens | Median tokens | % at max_new_tokens | % without a boxed answer |
+|---|---|---|---|---|---|
+| BF16 | pending (197 / 200 done) | | | | |
+| FlatQuant W4A4KV4 | **92.0** (184) | 7,478 | 4,659.5 | 2.0 | 2.0 |
+| PrismQuant W4A4KV4, default calibration (C0) | **93.5** (187) | 6,620 | 3,556.5 | 2.0 | 2.0 |
+
+FlatQuant does not fail on M2 the way it does on M1: 46 of its traces are longer than 12,000 tokens and 34 of those
+are correct (PrismQuant: 34 traces, 25 correct). The RECAP paper has no numbers for this model.
 
 ## E2. Open-loop vs closed-loop error (PrismQuant W4A4KV4, C0)
 
@@ -51,18 +58,21 @@ Mean KL(p_BF16 || p_quant) per generated position, 50 problems (`configs/m1_e2_s
 
 | Position bucket | (a) BF16 traces | (b) quantized model's own traces |
 |---|---|---|
-| 0-512 | 0.0499 | pending |
-| 512-1K | 0.0412 | pending |
-| 1K-2K | 0.0383 | pending |
-| 2K-4K | 0.0383 | pending |
-| 4K+ | 0.0598 | pending |
-| all positions | 0.0472 | pending |
+| 0-512 | 0.0499 | 0.0516 |
+| 512-1K | 0.0412 | 0.0423 |
+| 1K-2K | 0.0383 | 0.0355 |
+| 2K-4K | 0.0383 | 0.0354 |
+| 4K+ | 0.0598 | 0.0715 |
+| all positions | 0.0472 | 0.0545 |
 
-Top-1 agreement with BF16 on (a) is 93% to 95% in every bucket. Plot: pending (needs (b)).
+Up to 4,000 tokens the error on the model's own traces equals the error on BF16 traces (within 0.003 in every
+bucket); beyond 4,000 tokens it is 20% higher. Top-1 agreement with BF16 is 93% to 95% in every bucket of both sets.
+
+![M1 KL by position](plots/e2_m1_c0.png)
 
 ### M2
 
-Queued (after the M2 BF16 and PrismQuant evaluations).
+Pending (starts when the M2 BF16 evaluation is complete).
 
 ## E3. Calibration data swap (PrismQuant, M1)
 
@@ -81,27 +91,49 @@ E2(b) for each setting: mean KL(p_BF16 || p_quant) on the setting's own traces, 
 
 | Position bucket | C0 | C1 | C2 |
 |---|---|---|---|
-| 0-512 | pending | pending | 0.0355 |
-| 512-1K | pending | pending | 0.0301 |
-| 1K-2K | pending | pending | 0.0250 |
-| 2K-4K | pending | pending | 0.0257 |
-| 4K+ | pending | pending | 0.0234 |
-| all positions | pending | pending | 0.0258 |
+| 0-512 | 0.0516 | 0.0362 | 0.0355 |
+| 512-1K | 0.0423 | 0.0304 | 0.0301 |
+| 1K-2K | 0.0355 | 0.0256 | 0.0250 |
+| 2K-4K | 0.0354 | 0.0250 | 0.0257 |
+| 4K+ | 0.0715 | 0.0261 | 0.0234 |
+| all positions | 0.0545 | 0.0272 | 0.0258 |
+
+Calibrating on reasoning traces halves the KL to BF16 on reasoning traces (0.0545 to 0.0272 and 0.0258) and removes
+the rise beyond 4,000 tokens; accuracy moves by +1.2 and -1.0 points.
 
 ## Additional: AIME-120 on M1 (not in the plan)
 
 A second benchmark for the three M1 models of E1 (BF16, FlatQuant, PrismQuant C0), with the E1 prompt, sampling,
 token limit and grader. AIME-120 is AIME-90 (`xiaoyuanliu/AIME90`) plus AIME-2025 (`yentinglin/aime_2025`), the
 composition used by the papers' evaluation code; problems are in `data/aime120.jsonl`. No new quantization.
+
+| Run | Accuracy | Mean tokens | Median tokens | % at max_new_tokens | % without a boxed answer |
+|---|---|---|---|---|---|
+| BF16 | **26.7** (32 / 120) | 15,374 | 14,371 | 10.8 | 10.8 |
+| FlatQuant W4A4KV4 | **2.5** (3 / 120) | 25,402 | 25,760.5 | 35.8 | 95.8 |
+| PrismQuant W4A4KV4 (C0) | **17.5** (21 / 120) | 15,931 | 13,777.5 | 15.0 | 15.0 |
+
 Reference numbers from the RECAP paper (Table 1, R1-1.5B, W4A4KV4, AIME): QuaRot 0.0, FlatQuant 8.6, RECAP 18.3.
-Queued.
+113 of the 120 FlatQuant traces are longer than 12,000 tokens (BF16: 69, PrismQuant: 70).
 
 ## Additional: one-factor ablations of PrismQuant C0 on M1 (not in the plan)
 
-Each variant changes one component of C0 and is evaluated on a fixed 100-problem subset
-(`configs/m1_ablation_subset_seed0_100.json`): KV quantized per token without the 32-token full-precision window,
-activations symmetric per token, RTN weights on the same grid, Hadamard rotation in place of the calibrated one.
-Queued.
+Each variant changes one component of C0 and is evaluated on a fixed 100-problem subset of MATH-500
+(`configs/m1_ablation_subset_seed0_100.json`). The first three rows are the E1 runs restricted to the same problems.
+
+| Variant | Accuracy (of 100) | Mean tokens | Median tokens | At max_new_tokens | Without a boxed answer | Traces over 12,000 tokens |
+|---|---|---|---|---|---|---|
+| BF16 | 86 | 4,222 | 2,353.5 | 2 | 2 | 6 |
+| FlatQuant | 67 | 8,673 | 2,016.5 | 8 | 30 | 31 |
+| PrismQuant C0 | 83 | 4,591 | 2,260 | 2 | 2 | 8 |
+| C0 with RTN weights (same grid, no GPTQ) | 72 | 5,398 | 2,067.5 | 4 | 5 | 15 |
+| C0 with symmetric per-token activations | 70 | 7,444 | 4,233 | 6 | 6 | 19 |
+| C0 with per-token KV and no full-precision window | 0 | 20,696 | 20,110.5 | 24 | 100 | 89 |
+| C0 with RTN weights and symmetric per-token activations | queued | | | | | |
+
+- The per-token KV variant changes two things at once (key granularity: per token instead of per channel over 32-token
+  chunks; and the 32-token full-precision window is removed). Its output is unreadable from the first generated tokens.
+- The Hadamard-rotation variant was not run: the pipeline has no Hadamard construction for M1's MLP width (8960).
 
 ## Deviations from the plan
 
@@ -115,7 +147,7 @@ Queued.
    `qwen-2.5`. `scripts/fq_backend.py` adds the path at run time and calls FlatQuant's Qwen2 loader directly; the fast
    tokenizer is used because the checkpoint ships no slow one. No FlatQuant file is edited. Flags are the repository's
    Qwen2.5 W4A4KV4 script unchanged.
-3. **FlatQuant on M2 (queued).** FlatQuant has no Qwen3 adapter. `scripts/fq_qwen3_adapter.py` ports its Qwen2.5
+3. **FlatQuant on M2.** FlatQuant has no Qwen3 adapter. `scripts/fq_qwen3_adapter.py` ports its Qwen2.5
    adapter (q_norm/k_norm before RoPE, explicit head_dim, own rotary module); it needs transformers 4.51.3 instead of
    FlatQuant's pinned 4.45.0.
 4. **One run per configuration** (seed 0); the paper averages three.
@@ -140,7 +172,8 @@ Queued.
     output; on identical inputs the two differ by 5.5e-7 on average (relative, 11,200 attention calls,
     `runs/checks/fast_runtime_m1.json`). It was used for the last part of C0, C1 and C2 and for everything after;
     each run's `meta*.json` records which runtime produced it.
-12. **Scheduling.** Jobs run with 1 to 1.5 hour limits on whatever GPU type is free and are resubmitted by
+12. **Additional runs.** AIME-120 on M1 and the ablation variants are not in the plan; they were added on 2026-12-10.
+13. **Scheduling.** Jobs run with 1 to 1.5 hour limits on whatever GPU type is free and are resubmitted by
     `slurm/driver.py` until a run is complete; finished traces are kept across resubmissions.
 
 ## Run log

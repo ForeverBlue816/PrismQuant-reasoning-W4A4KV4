@@ -1,0 +1,20 @@
+{
+  "run": "m1_kv_per_token",
+  "n": 100,
+  "expected": 100,
+  "complete": true,
+  "correct": 0,
+  "accuracy": 0.0,
+  "mean_tokens": 20696.1,
+  "median_tokens": 20110.5,
+  "pct_hit_max_new_tokens": 24.0,
+  "pct_no_boxed_answer": 100.0,
+  "total_generated_tokens": 2069613,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}

@@ -84,7 +84,9 @@ RUNS = {
     "m1abkv": {"dir": "runs/ablation/m1_kv_per_token", **ablation("c0", "w4a4kv4_kvtoken")},
     "m1abact": {"dir": "runs/ablation/m1_act_per_token", **ablation("c0", "w4a4kv4_acttoken")},
     "m1abrtn": {"dir": "runs/ablation/m1_rtn_weights", **ablation("rtn", "w4a4kv4", "runs/quantize/m1_prismquant_rtn.json")},
-    "m1abhad": {"dir": "runs/ablation/m1_hadamard", **ablation("had", "w4a4kv4", "runs/quantize/m1_prismquant_had.json")},
+    "m1abrtnact": {"dir": "runs/ablation/m1_rtn_act_per_token",
+                   **ablation("rtn", "w4a4kv4_acttoken", "runs/quantize/m1_prismquant_rtn.json")},
+    # Hadamard rotation: not run. The pipeline has no Hadamard construction for M1's MLP width (8960).
 }
 
 
@@ -112,9 +114,6 @@ TASKS = {
     "rq-quant-m1rtn": {"done": "runs/quantize/m1_prismquant_rtn.json", "after": M1_CORE,
                        "cmd": "scripts/pq_pipeline.py --model m1 --tag rtn --weights rtn "
                               "--record runs/quantize/m1_prismquant_rtn.json"},
-    "rq-quant-m1had": {"done": "runs/quantize/m1_prismquant_had.json", "after": M1_CORE,
-                       "cmd": "scripts/pq_pipeline.py --model m1 --tag had --rotation hadamard "
-                              "--record runs/quantize/m1_prismquant_had.json"},
 }
 TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],
                  "qos": [KILLABLE, ROSE], "after": [], "needs": []}
