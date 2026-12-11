@@ -1,0 +1,46 @@
+{
+  "command": "scripts/gen_eval.py --backend flatquant --model m1 --checkpoint /projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/flatquant/m1_w4a4kv4/DeepSeek-R1-Distill-Qwen-1.5B/w4a4/calib --fq-variant kv16 --subset-file configs/m1_ablation_subset_seed0_100.json --out runs/round2/p2/gen_m1_flatquant_kv16 --max-new-tokens 32768 --shard 0/2 --batch-size 25",
+  "args": {
+    "backend": "flatquant",
+    "model": "m1",
+    "out": "runs/round2/p2/gen_m1_flatquant_kv16",
+    "seed": 0,
+    "batch_size": 25,
+    "max_new_tokens": 32768,
+    "shard": "0/2",
+    "limit": null,
+    "data": "math500",
+    "checkpoint": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/flatquant/m1_w4a4kv4/DeepSeek-R1-Distill-Qwen-1.5B/w4a4/calib",
+    "quant_config": "w4a4kv4",
+    "fq_variant": "kv16",
+    "subset_file": "configs/m1_ablation_subset_seed0_100.json"
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "backend_info": {
+    "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "model_path": "/projects/nar/nar-validation/cache/huggingface/models--deepseek-ai--DeepSeek-R1-Distill-Qwen-1.5B/snapshots/ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562",
+    "flatquant_commit": "9d88ffcb7d2c6bda59fb5c44dad36adc101aadb1",
+    "flatquant_flags": "--w_bits 4 --a_bits 4 --k_bits 4 --k_asym --k_groupsize 128 --v_bits 4 --v_asym --v_groupsize 128 --cali_bsz 4 --epoch 15 --flat_lr 5e-3 --lwc --lac --cali_trans --add_diag --deactive_amp --direct_inv",
+    "matrix_path": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/flatquant/m1_w4a4kv4/DeepSeek-R1-Distill-Qwen-1.5B/w4a4/calib",
+    "weights": "RTN",
+    "compute_dtype": "torch.bfloat16",
+    "variant": "kv16",
+    "quantizers_disabled": {
+      "k_cache_quantizer": 28,
+      "v_cache_quantizer": 28
+    }
+  },
+  "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
+  "n_items": 50,
+  "started": "2026-12-11 09:11:13",
+  "python": "3.10.22",
+  "torch": "2.6.0+cu124",
+  "transformers": "4.45.0",
+  "slurm_job_id": "1781838",
+  "gpu": "NVIDIA A40",
+  "harness_commit": "f7d4190cb623b4944a571ad750fefa2da063aee7"
+}

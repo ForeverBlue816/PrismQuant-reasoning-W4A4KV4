@@ -1,7 +1,7 @@
 # PrismQuant on reasoning LLMs at W4A4KV4 — results
 
-Status: **in progress** (last update 2026-12-11). M1 is complete (E1, E2, E3, AIME-120, three ablation variants).
-M2: E1 is complete; E2 is queued. Round 2 is reported in `results_round2.md`.
+Status: **complete** (last update 2026-12-11). M1 is complete (E1, E2, E3, AIME-120, three ablation variants).
+M2 is complete (E1, E2). Round 2 is reported in `results_round2.md`.
 
 - M1 = `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B`, M2 = `Qwen/Qwen3-4B-Thinking-2507`
 - Benchmark: `HuggingFaceH4/MATH-500` (M1: all 500 problems; M2: fixed 200-problem subset, seed 0, `configs/m2_subset_seed0_200.json`)
@@ -72,7 +72,20 @@ bucket); beyond 4,000 tokens it is 20% higher. Top-1 agreement with BF16 is 93% 
 
 ### M2
 
-Queued.
+50 problems (`configs/m2_e2_subset_seed0_50.json`).
+
+| Position bucket | (a) BF16 traces | (b) quantized model's own traces |
+|---|---|---|
+| 0-512 | 0.1137 | 0.1167 |
+| 512-1K | 0.1001 | 0.0988 |
+| 1K-2K | 0.1035 | 0.0986 |
+| 2K-4K | 0.1038 | 0.0986 |
+| 4K+ | 0.0997 | 0.0976 |
+| all positions | 0.1023 | 0.0993 |
+
+Top-1 agreement with BF16 is 92% to 93% across buckets and sets.
+
+![M2 KL by position](plots/e2_m2_c0.png)
 
 ## E3. Calibration data swap (PrismQuant, M1)
 
