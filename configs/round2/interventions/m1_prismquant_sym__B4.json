@@ -1,0 +1,1 @@
+{"norm_noise": "configs/round2/interventions/m1_prismquant_sym__noise.npy", "name": "m1_prismquant_sym__B4", "source": {"measurements": "runs/round2/measure/m1_prismquant_sym", "tau": 1.012565061623639, "rho_attn_mean": 0.9494666746301573, "rho_final_norm": 0.9309838285285812, "c0_share_mean": 0.5049476768144355}}

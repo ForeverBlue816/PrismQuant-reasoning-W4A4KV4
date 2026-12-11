@@ -1,0 +1,41 @@
+{
+ "model": "m1",
+ "traces": "runs/e1/m1_bf16",
+ "excluded": "configs/m1_ablation_subset_seed0_100.json",
+ "target_share": 0.15,
+ "threshold": 0.5726,
+ "definition": "top probability of BF16's next-token distribution, temperature 1",
+ "calibration": {
+  "traces": 400,
+  "steps": 1853402,
+  "share_below_threshold": 0.15000145678055812
+ },
+ "share_below": {
+  "0.30": 0.027723613117931242,
+  "0.35": 0.04426454703296964,
+  "0.40": 0.06357660129858499,
+  "0.45": 0.08533173051502049,
+  "0.50": 0.110665683969263,
+  "0.55": 0.13731559586101666,
+  "0.60": 0.1645757369421205,
+  "0.65": 0.1894915404213441,
+  "0.70": 0.2142848664240138,
+  "0.75": 0.23930804002585515,
+  "0.80": 0.2667084636792234,
+  "0.85": 0.29419089868253084,
+  "0.90": 0.3280632048524821,
+  "0.95": 0.37465698213339577
+ },
+ "command": "scripts/r2_swap.py threshold --model m1 --traces runs/e1/m1_bf16 --exclude configs/m1_ablation_subset_seed0_100.json --share 0.15 --out configs/round2/swap_threshold_m1.json",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1782485",
+ "gpu": "NVIDIA A40",
+ "harness_commit": "3680de91129e4e154c20132d128729138020cc75",
+ "subset": {
+  "traces": 100,
+  "steps": 422184,
+  "share_below_threshold": 0.1424900043582893
+ }
+}

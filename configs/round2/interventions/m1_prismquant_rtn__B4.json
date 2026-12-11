@@ -1,0 +1,1 @@
+{"norm_noise": "configs/round2/interventions/m1_prismquant_rtn__noise.npy", "name": "m1_prismquant_rtn__B4", "source": {"measurements": "runs/round2/measure/m1_prismquant_rtn", "tau": 0.9941530435797868, "rho_attn_mean": 0.9760426817570904, "rho_final_norm": 0.9627962246272969, "c0_share_mean": 0.681334744779737}}

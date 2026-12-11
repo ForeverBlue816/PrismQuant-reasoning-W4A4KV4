@@ -78,7 +78,7 @@ RUNS = {
     "r2poolm1": {"dir": "runs/round2/pool/m1_bf16_long", "env": "pq", "shards": 1, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
                  "time": "1:30:00", "batch": {None: 89, "rtx5090": 45}, "data": "data/round2_m1_pool_capped.jsonl",
                  "max_new": 16384, "cmd": "scripts/gen_eval.py --backend bf16 --model m1 --data data/round2_m1_pool_capped.jsonl"},
-    "r2poolm2": {"dir": "runs/round2/pool/m2_bf16", "env": "pq", "shards": 4, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
+    "r2poolm2": {"low": True, "dir": "runs/round2/pool/m2_bf16", "env": "pq", "shards": 4, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
                  "time": "1:30:00", "batch": {None: 32, "pro6000": 64}, "data": "data/calib_pool_seed0_512.jsonl",
                  "max_new": 16384, "cmd": "scripts/gen_eval.py --backend bf16 --model m2 --data data/calib_pool_seed0_512.jsonl"},
     # Second benchmark on M1: AIME-120, same three models, same generation settings.
@@ -106,6 +106,13 @@ RUNS = {
         "cmd": f"scripts/gen_eval.py --backend bf16 --model m1 --subset-file {ABLATION_SUBSET} "
                f"--intervention configs/round2/interventions/m1_prismquant_{source}__B{k}.json"}
        for source in ("c0", "sym") for k in (1, 2, 3, 4)},
+    # Round 3 priorities: the B runs with C0 magnitudes and the M2 pool wait behind the round-3 work (low priority).
+    **{f"r2b-c0-b{k}": {
+        "low": True, "dir": f"runs/round2/b/c0_b{k}", "env": "pq", "shards": 1, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
+        "time": "1:30:00", "batch": {None: 100, "rtx5090": 50}, "subset": ABLATION_SUBSET,
+        "needs": f"configs/round2/interventions/m1_prismquant_c0__B{k}.json",
+        "cmd": f"scripts/gen_eval.py --backend bf16 --model m1 --subset-file {ABLATION_SUBSET} "
+               f"--intervention configs/round2/interventions/m1_prismquant_c0__B{k}.json"} for k in (1, 2, 3, 4)},
     **{f"r2c-{source}-c{k}": {
         "dir": f"runs/round2/c/{source}_c{k}", "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
         "time": "1:30:00", "batch": {None: 50}, "subset": ABLATION_SUBSET,

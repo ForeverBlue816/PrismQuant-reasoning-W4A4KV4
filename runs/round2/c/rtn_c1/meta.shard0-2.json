@@ -1,0 +1,102 @@
+{
+  "command": "scripts/gen_eval.py --backend prismquant --model m1 --checkpoint rtn --quant-config w4a4kv4 --subset-file configs/m1_ablation_subset_seed0_100.json --intervention configs/round2/interventions/m1_prismquant_rtn__C1.json --out runs/round2/c/rtn_c1 --max-new-tokens 32768 --shard 0/2 --batch-size 50",
+  "args": {
+    "backend": "prismquant",
+    "model": "m1",
+    "out": "runs/round2/c/rtn_c1",
+    "seed": 0,
+    "batch_size": 50,
+    "max_new_tokens": 32768,
+    "shard": "0/2",
+    "limit": null,
+    "data": "math500",
+    "checkpoint": "rtn",
+    "quant_config": "w4a4kv4",
+    "fq_variant": null,
+    "bf16_attention": null,
+    "intervention": "configs/round2/interventions/m1_prismquant_rtn__C1.json",
+    "subset_file": "configs/m1_ablation_subset_seed0_100.json"
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "backend_info": {
+    "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "model_path": "/projects/nar/nar-validation/cache/huggingface/models--deepseek-ai--DeepSeek-R1-Distill-Qwen-1.5B/snapshots/ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562",
+    "model_key": "r1_distill_qwen_1.5b",
+    "tag": "rtn",
+    "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_rtn",
+    "rotation": "nar_kmax",
+    "weights": "rtn",
+    "gptq_protocol": "g128_asym",
+    "activation_kind": "asymmetric_g128",
+    "quantize_kv": true,
+    "kv_quantizer": "KIVI-style INT4, 32-token window",
+    "kv_runtime": "incremental",
+    "quant_config": "w4a4kv4",
+    "compute_dtype": "float32",
+    "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+    "round_trip_max_relative_error": 2.6760497462419153e-07,
+    "ranks": {
+      "r1_rank": 12,
+      "r1_slots": 12,
+      "r4_rank": 70,
+      "r4_slots": 70,
+      "r2_rank": 1
+    },
+    "gptq": {
+      "act_order": false,
+      "bits": 4,
+      "blocksize": 128,
+      "calibration_dataset": "WikiText-2 train",
+      "calibration_seed": 0,
+      "calibration_sequences": 128,
+      "excluded": [
+        "embed_tokens",
+        "lm_head"
+      ],
+      "grid": 100,
+      "groupsize": 128,
+      "hessian_dtype": "torch.float32",
+      "hessian_product_dtype": "torch.float32",
+      "maxshrink": 0.8,
+      "mse_clipping": true,
+      "norm": 2.4,
+      "percdamp": 0.01,
+      "perchannel": true,
+      "protocol": "g128_asym",
+      "sequence_length": 2048,
+      "static_groups": false,
+      "symmetric": false
+    },
+    "calibration_override": null,
+    "intervention": {
+      "file": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/exp/configs/round2/interventions/m1_prismquant_rtn__C1.json",
+      "name": "m1_prismquant_rtn__C1",
+      "source": {
+        "measurements": "runs/round2/measure/m1_prismquant_rtn",
+        "tau": 0.9941530435797868,
+        "rho_attn_mean": 0.9760426817570904,
+        "rho_final_norm": 0.9627962246272969,
+        "c0_share_mean": 0.681334744779737
+      },
+      "attention_scale": {
+        "min": 1.0,
+        "max": 1.1026939153671265,
+        "mean": 1.026158332824707
+      }
+    }
+  },
+  "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
+  "n_items": 50,
+  "started": "2026-12-11 14:39:36",
+  "python": "3.11.16",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.16.0.dev0",
+  "slurm_job_id": "1782144",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "harness_commit": "bf26a23b38cae65235830b7e3470576d1e15f5f0",
+  "finished": "2026-12-11 15:09:47"
+}

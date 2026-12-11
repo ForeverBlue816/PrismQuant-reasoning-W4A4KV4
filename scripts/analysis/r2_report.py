@@ -61,8 +61,9 @@ def curves(data: dict, key: str, names: list[str], out: Path) -> None:
         ax.set_yscale("log")
         ax.set_ylabel("mean KL(p_BF16 || p_quant), nats", color=MUTED, fontsize=9)
         style(ax)
-    axes[0].legend(frameon=False, fontsize=8, labelcolor=INK)
-    fig.tight_layout()
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, frameon=False, fontsize=8, labelcolor=INK, loc="lower center", ncol=len(labels))
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(out)
     plt.close(fig)
 
@@ -78,12 +79,12 @@ def heatmaps(data: dict, out: Path) -> None:
         rho = np.array(p3["per_layer"]["rho"]).T                           # [layers, bins]
         gap = (np.array(p3["per_layer"]["entropy_q"]) - np.array(p3["per_layer"]["entropy_fp"])).T
         for row, (values, cmap, low, high, title) in enumerate((
-                (rho, "Blues", 0.0, 1.1, "slope rho_attn"), (gap, "RdBu_r", -1.5, 1.5, "attention entropy, quantized - BF16 (nats)"))):
+                (rho, "Blues_r", 0.88, 1.0, "slope rho_attn"), (gap, "RdBu_r", -0.35, 0.35, "attention entropy, quantized - BF16 (nats)"))):
             ax = axes[row][column]
             image = ax.imshow(values, aspect="auto", cmap=cmap, vmin=low, vmax=high)
             for (y, x), value in np.ndenumerate(values):
                 ax.text(x, y, f"{value:.2f}", ha="center", va="center", fontsize=5.5,
-                        color="white" if (value > 0.75 if row == 0 else abs(value) > 0.9) else INK)
+                        color="white" if (value < 0.935 if row == 0 else abs(value) > 0.22) else INK)
             ax.set_xticks(range(len(centers)))
             ax.set_xticklabels(centers, fontsize=8)
             ax.set_yticks(range(0, values.shape[0], 4))

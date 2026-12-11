@@ -1,0 +1,82 @@
+{
+ "command": "scripts/r3_top200.py --model m1 --checkpoint c1 --inputs data/round2/m1_p1a.jsonl --out runs/round3/top200/m1_prismquant_c1",
+ "args": {
+  "model": "m1",
+  "backend": "prismquant",
+  "checkpoint": "c1",
+  "variant": null,
+  "inputs": [
+   "data/round2/m1_p1a.jsonl"
+  ],
+  "chunk": 512,
+  "limit": null,
+  "out": "runs/round3/top200/m1_prismquant_c1"
+ },
+ "quantized": {
+  "model_key": "r1_distill_qwen_1.5b",
+  "tag": "c1",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_c1",
+  "rotation": "nar_kmax",
+  "weights": "gptq",
+  "gptq_protocol": "g128_asym",
+  "activation_kind": "asymmetric_g128",
+  "quantize_kv": true,
+  "kv_quantizer": "KIVI-style INT4, 32-token window",
+  "kv_runtime": "reference",
+  "quant_config": "w4a4kv4",
+  "compute_dtype": "float32",
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "round_trip_max_relative_error": 3.7851714296266437e-07,
+  "ranks": {
+   "r1_rank": 12,
+   "r1_slots": 12,
+   "r4_rank": 70,
+   "r4_slots": 70,
+   "r2_rank": 1
+  },
+  "gptq": {
+   "act_order": false,
+   "bits": 4,
+   "blocksize": 128,
+   "calibration_dataset": "WikiText-2 train",
+   "calibration_seed": 0,
+   "calibration_sequences": 32,
+   "excluded": [
+    "embed_tokens",
+    "lm_head"
+   ],
+   "grid": 100,
+   "groupsize": 128,
+   "hessian_dtype": "torch.float32",
+   "hessian_product_dtype": "torch.float32",
+   "maxshrink": 0.8,
+   "mse_clipping": true,
+   "norm": 2.4,
+   "percdamp": 0.01,
+   "perchannel": true,
+   "protocol": "g128_asym",
+   "sequence_length": 8192,
+   "static_groups": false,
+   "symmetric": false
+  },
+  "calibration_override": {
+   "source": "data/m1_c1_tokens_n32_l8192.pt",
+   "files": [
+    "r1_distill_qwen_1.5b-train-o0-n32-l8192.pt",
+    "r1_distill_qwen_1.5b-quarot-wikitext2-train-seed0-n32-l8192.pt"
+   ],
+   "sequences": 32,
+   "sequence_length": 8192,
+   "tokens": 262144
+  }
+ },
+ "top": 200,
+ "reference": "BF16, default attention",
+ "started": "2026-12-11 17:06:23",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1782494",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "harness_commit": "bb21fbfd801516bde646ef73fa283f20161deadf"
+}

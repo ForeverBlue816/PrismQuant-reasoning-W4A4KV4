@@ -77,7 +77,7 @@ def setting_of(source: str, factor: str) -> str:
 
 def main():
     base = rows_of(BF16)
-    report, text = {}, []
+    report, text, parts = {}, [], {}
     for part, title in (("b", "B: one factor injected into BF16"), ("c", "C: closed-form rescaling of the quantized model")):
         for source, (label, quantized, _) in SOURCES.items():
             done = {}
@@ -95,6 +95,7 @@ def main():
                      line("BF16 (round 1)", reference["BF16"]), line(f"{label} (round 1)", reference[label])]
             text += [line(FACTORS[factor], entry, setting_of(source, factor)) for factor, entry in done.items()] + [""]
             report[f"{part}_{source}"] = {**reference, **done}
+        parts[part], text = text, []
     threshold = EXP / "configs/round2/swap_threshold_m1.json"
     for source, (label, quantized, _) in SOURCES.items():
         done = {}
@@ -114,9 +115,12 @@ def main():
                  line("BF16 (round 1)", reference["BF16"]), line(f"{label} (round 1)", reference[label])]
         text += [line(SWAP[mode], entry, f"{100 * entry['uncertain_share']:.1f}%") for mode, entry in done.items()] + [""]
         report[f"swap_{source}"] = {**reference, **done}
+    parts["swap"] = text
     (EXP / "runs/round2/bc.json").write_text(json.dumps(report, indent=1))
-    (EXP / "runs/round2/bc_tables.md").write_text("\n".join(text) + "\n")
-    print("\n".join(text))
+    for part, lines in parts.items():
+        if lines:
+            (EXP / f"runs/round2/tables_{part}.md").write_text("\n".join(lines) + "\n")
+            print("\n".join(lines))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,20 @@
+{
+  "run": "rtn_c5",
+  "n": 100,
+  "expected": 100,
+  "complete": true,
+  "correct": 73,
+  "accuracy": 73.0,
+  "mean_tokens": 5961.4,
+  "median_tokens": 2713.5,
+  "pct_hit_max_new_tokens": 4.0,
+  "pct_no_boxed_answer": 3.0,
+  "total_generated_tokens": 596144,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}

@@ -1,0 +1,158 @@
+{
+ "b_sym": {
+  "BF16": {
+   "n": 100,
+   "correct": 86,
+   "hesitation": 14.39744291984164,
+   "both_solve": 86,
+   "length_ratio_median": 1.0,
+   "length_ratio_total": 1.0,
+   "median_tokens": 2353.5,
+   "pct_at_limit": 2.0
+  },
+  "symmetric activations": {
+   "n": 100,
+   "correct": 70,
+   "hesitation": 28.615079438417514,
+   "both_solve": 67,
+   "length_ratio_median": 1.3327800829875518,
+   "length_ratio_total": 1.4992951824358254,
+   "median_tokens": 4233.0,
+   "pct_at_limit": 6.0
+  },
+  "b1": {
+   "n": 100,
+   "correct": 84,
+   "hesitation": 15.282627196156875,
+   "both_solve": 79,
+   "length_ratio_median": 0.9994704091089633,
+   "length_ratio_total": 1.1717409689501026,
+   "median_tokens": 2303.5,
+   "pct_at_limit": 6.0
+  },
+  "b2": {
+   "n": 100,
+   "correct": 83,
+   "hesitation": 13.064601152116408,
+   "both_solve": 80,
+   "length_ratio_median": 0.8041287459056248,
+   "length_ratio_total": 0.9512649994086663,
+   "median_tokens": 1926.0,
+   "pct_at_limit": 5.0
+  },
+  "b3": {
+   "n": 100,
+   "correct": 82,
+   "hesitation": 14.412287263886292,
+   "both_solve": 80,
+   "length_ratio_median": 0.9973112237538202,
+   "length_ratio_total": 1.0276149123292218,
+   "median_tokens": 2298.5,
+   "pct_at_limit": 2.0
+  }
+ },
+ "c_rtn": {
+  "BF16": {
+   "n": 100,
+   "correct": 86,
+   "hesitation": 14.39744291984164,
+   "both_solve": 86,
+   "length_ratio_median": 1.0,
+   "length_ratio_total": 1.0,
+   "median_tokens": 2353.5,
+   "pct_at_limit": 2.0
+  },
+  "RTN weights": {
+   "n": 100,
+   "correct": 72,
+   "hesitation": 26.293979956095846,
+   "both_solve": 70,
+   "length_ratio_median": 0.9456643868207346,
+   "length_ratio_total": 1.0501933245306032,
+   "median_tokens": 2067.5,
+   "pct_at_limit": 4.0
+  },
+  "c1": {
+   "n": 100,
+   "correct": 77,
+   "hesitation": 24.991596393025738,
+   "both_solve": 73,
+   "length_ratio_median": 0.9948652118100129,
+   "length_ratio_total": 1.0676749392386076,
+   "median_tokens": 2828.5,
+   "pct_at_limit": 6.0
+  },
+  "c2": {
+   "n": 100,
+   "correct": 74,
+   "hesitation": 27.336037098676663,
+   "both_solve": 71,
+   "length_ratio_median": 1.1495263870094723,
+   "length_ratio_total": 1.395079908675799,
+   "median_tokens": 3104.5,
+   "pct_at_limit": 4.0
+  },
+  "c3": {
+   "n": 100,
+   "correct": 76,
+   "hesitation": 26.861166002998917,
+   "both_solve": 73,
+   "length_ratio_median": 1.1215277777777777,
+   "length_ratio_total": 1.2646332143343209,
+   "median_tokens": 3148.0,
+   "pct_at_limit": 1.0
+  },
+  "c4": {
+   "n": 100,
+   "correct": 74,
+   "hesitation": 27.031259321123905,
+   "both_solve": 70,
+   "length_ratio_median": 0.9936238337351004,
+   "length_ratio_total": 1.1854065339084152,
+   "median_tokens": 2444.0,
+   "pct_at_limit": 9.0
+  },
+  "c5": {
+   "n": 100,
+   "correct": 73,
+   "hesitation": 27.026274190291154,
+   "both_solve": 70,
+   "length_ratio_median": 1.073130378153297,
+   "length_ratio_total": 1.1969153178512784,
+   "median_tokens": 2713.5,
+   "pct_at_limit": 4.0
+  }
+ },
+ "c_sym": {
+  "BF16": {
+   "n": 100,
+   "correct": 86,
+   "hesitation": 14.39744291984164,
+   "both_solve": 86,
+   "length_ratio_median": 1.0,
+   "length_ratio_total": 1.0,
+   "median_tokens": 2353.5,
+   "pct_at_limit": 2.0
+  },
+  "symmetric activations": {
+   "n": 100,
+   "correct": 70,
+   "hesitation": 28.615079438417514,
+   "both_solve": 67,
+   "length_ratio_median": 1.3327800829875518,
+   "length_ratio_total": 1.4992951824358254,
+   "median_tokens": 4233.0,
+   "pct_at_limit": 6.0
+  },
+  "c1": {
+   "n": 100,
+   "correct": 62,
+   "hesitation": 31.564496918518422,
+   "both_solve": 60,
+   "length_ratio_median": 1.589859266482291,
+   "length_ratio_total": 1.6368433694085733,
+   "median_tokens": 4405.5,
+   "pct_at_limit": 11.0
+  }
+ }
+}
