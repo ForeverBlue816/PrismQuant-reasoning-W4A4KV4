@@ -90,6 +90,22 @@ RUNS = {
     "m1aimefq": {"dir": "runs/aime/m1_flatquant", "env": "fq", "shards": 4, "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
                  "time": "8:00:00", "batch": {None: 30}, "data": AIME, "after": M1_CORE,
                  "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --data {AIME}"},
+    # Round 2, parts B (factors injected into BF16) and C (closed-form rescaling of PrismQuant), 100-problem subset.
+    **{f"r2b-{source}-b{k}": {
+        "dir": f"runs/round2/b/{source}_b{k}", "env": "pq", "shards": 1, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
+        "time": "1:30:00", "batch": {None: 100, "rtx5090": 50}, "subset": ABLATION_SUBSET,
+        "needs": f"configs/round2/interventions/m1_prismquant_{source}__B{k}.json",
+        "cmd": f"scripts/gen_eval.py --backend bf16 --model m1 --subset-file {ABLATION_SUBSET} "
+               f"--intervention configs/round2/interventions/m1_prismquant_{source}__B{k}.json"}
+       for source in ("c0", "sym") for k in (1, 2, 3, 4)},
+    **{f"r2c-{source}-c{k}": {
+        "dir": f"runs/round2/c/{source}_c{k}", "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
+        "time": "1:30:00", "batch": {None: 50}, "subset": ABLATION_SUBSET,
+        "needs": f"configs/round2/interventions/m1_prismquant_{source}__C{k}.json",
+        "cmd": f"{pq('m1', checkpoint, config)} --subset-file {ABLATION_SUBSET} "
+               f"--intervention configs/round2/interventions/m1_prismquant_{source}__C{k}.json"}
+       for source, checkpoint, config in (("c0", "c0", "w4a4kv4"), ("rtn", "rtn", "w4a4kv4"), ("sym", "c0", "w4a4kv4_acttoken"))
+       for k in (1, 2, 3, 4, 5)},
     # Round 2 (revised scope): FlatQuant baseline rows computed in float32, existing checkpoints. Lowest priority.
     "fq32m1": {"low": True, "dir": "runs/round2/flatquant_fp32/m1_math500", "env": "fq", "shards": 4, "gpus": FQ_GPUS,
                "qos": [KILLABLE], "time": "8:00:00", "batch": {None: 27},
@@ -305,6 +321,7 @@ def cycle() -> bool:
     all_done = True
     all_done &= runs_pass(jobs, free, names, complete, low=False)
     build_inputs(complete)
+    summarize_measurements()
     all_done &= tasks_pass(jobs, free, names, complete)
     all_done &= runs_pass(jobs, free, names, complete, low=True)
     return all_done
@@ -323,6 +340,26 @@ def build_inputs(complete: dict[str, bool]) -> None:
         log(f"r2 inputs {model}: {(done.stdout + done.stderr).strip()[-300:]}")
         if done.returncode:
             hold.write_text(done.stderr[-2000:])
+
+
+def summarize_measurements() -> None:
+    """Round 2: a finished measurement is aggregated and turned into intervention files (CPU, seconds)."""
+    for done in sorted(EXP.glob("runs/round2/measure/*/DONE")):
+        directory = done.parent
+        hold = EXP / "logs" / f"HOLD_r2summary_{directory.name}"
+        if (directory / "summary.json").exists() or hold.exists():
+            continue
+        relative = str(directory.relative_to(EXP))
+        steps = [[PQ_PYTHON, "scripts/analysis/r2_summarize.py", relative]]
+        if directory.name.startswith("m1_"):
+            steps.append([PQ_PYTHON, "scripts/analysis/r2_interventions.py", relative])
+        for step in steps:
+            result = subprocess.run(step, capture_output=True, text=True, cwd=EXP)
+            log(f"{' '.join(step[1:])}: {(result.stdout + result.stderr).strip()[-300:]}")
+            if result.returncode:
+                hold.write_text(result.stderr[-2000:])
+                (directory / "summary.json").unlink(missing_ok=True)
+                break
 
 
 def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete: dict[str, bool], low: bool) -> bool:

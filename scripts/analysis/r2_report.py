@@ -17,14 +17,14 @@ EXP = Path(__file__).resolve().parents[2]
 ROOT = EXP / "runs/round2/measure"
 COLORS = ["#257de0", "#f47230", "#00b894", "#8e5bd9", "#d4a017", "#e0457b", "#4a4a4a"]
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
-LABELS = {"m1_flatquant": "M1 FlatQuant", "m1_prismquant_c0": "M1 PrismQuant C0", "m1_prismquant_c1": "M1 PrismQuant C1",
-          "m2_flatquant": "M2 FlatQuant", "m2_prismquant_c0": "M2 PrismQuant C0",
-          "m1_flatquant_kv16": "M1 FlatQuant, KV16", "m1_flatquant_a16": "M1 FlatQuant, A16",
-          "m1_flatquant_k16v4": "M1 FlatQuant, K16 V4", "m1_flatquant_k4v16": "M1 FlatQuant, K4 V16"}
-FIGURES = {"p1_m1": ["m1_flatquant", "m1_prismquant_c0", "m1_prismquant_c1"],
-           "p1_m2": ["m2_flatquant", "m2_prismquant_c0"],
-           "p2_m1": ["m1_flatquant", "m1_flatquant_kv16", "m1_flatquant_k16v4", "m1_flatquant_k4v16", "m1_flatquant_a16"]}
-TITLES = {"p1_m1": "M1", "p1_m2": "M2", "p2_m1": "M1 FlatQuant, quantizers switched off"}
+LABELS = {"m1_prismquant_c0": "M1 C0", "m1_prismquant_c1": "M1 C1", "m1_prismquant_rtn": "M1 RTN weights",
+          "m1_prismquant_sym": "M1 symmetric activations", "m2_prismquant_c0": "M2 C0"}
+FIGURES = {"p1_m1": ["m1_prismquant_c0", "m1_prismquant_c1", "m1_prismquant_rtn", "m1_prismquant_sym"],
+           "p1_m2": ["m2_prismquant_c0"]}
+TITLES = {"p1_m1": "M1 PrismQuant", "p1_m2": "M2 PrismQuant"}
+# accuracy and hesitation on the 100-problem subset: graded runs of round 1
+SUBSET_RUNS = {"BF16": "e1/m1_bf16", "m1_prismquant_c0": "e1/m1_prismquant_c0", "m1_prismquant_c1": "e3/m1_prismquant_c1",
+               "m1_prismquant_rtn": "ablation/m1_rtn_weights", "m1_prismquant_sym": "ablation/m1_act_per_token"}
 
 
 def style(ax):
@@ -68,8 +68,7 @@ def curves(data: dict, key: str, names: list[str], out: Path) -> None:
 
 
 def heatmaps(data: dict, out: Path) -> None:
-    names = [name for name in ("m1_flatquant", "m1_prismquant_c0", "m2_flatquant", "m2_prismquant_c0")
-             if name in data and "p3" in data[name]]
+    names = [name for name in LABELS if name in data and "p3" in data[name]]
     if not names:
         return
     fig, axes = plt.subplots(2, len(names), figsize=(3.1 * len(names), 9.0), dpi=160, squeeze=False)
@@ -152,7 +151,7 @@ def tables(data: dict) -> str:
                          f" | {np.mean(n['cosine']):.3f} | {n['c0'][-1]:.3g}, {n['c1'][-1]:.3g} | "
                          f"{data[name]['tau_vs_final_rho']['tau']:.3f} | {data[name]['tau_vs_final_rho']['one_over_rho']:.3f} |")
         parts.append("\n".join(lines))
-    for name in ("m1_prismquant_c0", "m1_prismquant_c1"):
+    for name in FIGURES["p1_m1"]:
         if name in data and "p4" in data[name]:
             p4 = data[name]["p4"]
             lines = [f"**P4: {LABELS[name]}**", "",
@@ -164,7 +163,45 @@ def tables(data: dict) -> str:
                              f"{g['median_kl']:.4f} | {100 * g['top1_disagreement']:.1f}% | {g['hesitation_mass_bf16']:.4f} | "
                              f"{g['hesitation_mass_quant']:.4f} |")
             parts.append("\n".join(lines))
-    return "\n\n".join(parts)
+    parts.append(summary_table(data))
+    return "\n\n".join(part for part in parts if part)
+
+
+def subset_stats(directory: str) -> dict:
+    """Accuracy, hesitation words per 1,000 tokens (traces under 12,000 tokens) and length on the 100-problem subset."""
+    import gzip
+    import re
+    import statistics
+    pattern = re.compile(json.loads((EXP / "runs/round2/p0/p0.json").read_text())["hesitation_regex"], re.IGNORECASE)
+    subset = set(json.loads((EXP / "configs/m1_ablation_subset_seed0_100.json").read_text())["indices"])
+    rows = [row for row in map(json.loads, gzip.open(EXP / "runs" / directory / "graded_traces.jsonl.gz", "rt"))
+            if row["idx"] in subset]
+    short = [row for row in rows if row["n_tokens"] < 12000]
+    return {"n": len(rows), "correct": sum(bool(row["correct"]) for row in rows),
+            "hesitation": 1000 * sum(len(pattern.findall(row["output"])) for row in short) / sum(row["n_tokens"] for row in short),
+            "median_tokens": statistics.median(row["n_tokens"] for row in rows),
+            "at_limit": sum(row["n_tokens"] >= 32768 for row in rows)}
+
+
+def summary_table(data: dict) -> str:
+    names = [name for name in FIGURES["p1_m1"] if name in data and "p3" in data[name] and "p4" in data[name]]
+    if not names:
+        return ""
+    lines = ["**A4: the four M1 checkpoints side by side**", "",
+             "| Checkpoint | cosine at the final norm (rho) | 1 / rho | tau | mean rho_attn | mean cosine over all norm inputs | "
+             "c0 share of the orthogonal error (mean over norms) | KL where BF16 gives its token p < 0.5 | mean KL | "
+             "hesitation words per 1,000 tokens | accuracy (100 problems) | median tokens |", "|---|" + "---|" * 11]
+    base = subset_stats(SUBSET_RUNS["BF16"])
+    lines.append(f"| BF16 | 1 | 1 | 1 | 1 | 1 | | 0 | 0 | {base['hesitation']:.1f} | {base['correct']} | {base['median_tokens']:,.0f} |")
+    for name in names:
+        entry, stats = data[name], subset_stats(SUBSET_RUNS[name])
+        norms = entry["p3"]["norm_inputs"]
+        uncertain = next(g for g in entry["p4"]["by_bf16_probability_of_next_token"] if g["group"] == "<0.5")
+        lines.append(f"| {LABELS[name]} | {norms['cosine'][-1]:.4f} | {1 / norms['cosine'][-1]:.4f} | {entry['p1a']['tau']:.3f} | "
+                     f"{entry['p3']['rho_attn_mean']:.4f} | {np.mean(norms['cosine']):.4f} | {100 * np.mean(norms['c0_share'][1:]):.0f}% | "
+                     f"{uncertain['mean_kl']:.3f} | {entry['p1a']['mean_kl']:.3f} | {stats['hesitation']:.1f} | {stats['correct']} | "
+                     f"{stats['median_tokens']:,.0f} |")
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":

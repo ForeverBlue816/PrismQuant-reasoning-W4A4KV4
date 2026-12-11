@@ -1,10 +1,16 @@
 # Round 2: the collapse horizon and decision points — results
 
-Status: **in progress** (last update 2026-12-11). P0 is complete. P1-P4 are queued (they need BF16 traces of 12,000+
-tokens on MATH-train problems, which are being generated). P5-P7 have not started.
+Status: **in progress** (last update 2026-12-11). Scope revised on 2026-12-11: round 2 covers PrismQuant only
+(parts A to D below); the FlatQuant investigation (P1 for FlatQuant, P2, P6, P7) was stopped. P0 was finished before
+the revision and is kept. Part A is queued; B and C start from A's measurements; D follows C.
 
 Everything from round 1 is unchanged (models, prompts, sampling, grader, seed 0, checkpoints); no round-1 number is
 re-run or replaced. M1 = `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B`, M2 = `Qwen/Qwen3-4B-Thinking-2507`.
+Reference for every measurement: BF16 with default attention for logits; the same weights in float32 with eager
+attention for attention scores. PrismQuant runs in float32.
+
+Checkpoints: M1 PrismQuant C0 and C1; M1 "RTN weights" (C0 with round-to-nearest weights on the same grid) and
+M1 "symmetric activations" (C0 with symmetric per-token activation quantizers); M2 PrismQuant C0.
 
 ## P0. Analysis of existing traces
 
@@ -102,15 +108,43 @@ On M1, every PrismQuant model hesitates more than BF16 (20.0 against 15.9 per 1,
 19.9 on AIME-120), and the weaker ablation variants more still (26 to 37). On M2 the three models are within 1.3 of
 each other.
 
-## P1-P7
+## A. Measurements (teacher forcing)
 
-Pending.
+Queued. Sequences: `data/round2/` (A1(a): 32 BF16 traces of 12,000+ tokens per model, cut at 16,384; A1(b): 16 BF16
+traces of 1,500-2,500 tokens placed after 0, 2K, 4K, 6K, 8K and 12K tokens of earlier solved problems).
+
+## B. Causal test on the full-precision model
+
+Pending (needs A2).
+
+## C. Closed-form rescaling of PrismQuant
+
+Pending (needs A2).
+
+## D. Scale-up
+
+Pending (needs C).
+
+## FlatQuant baseline in float32
+
+FlatQuant's code calibrates in float32 and evaluates in the checkpoint's bfloat16 with its own attention
+implementation. The existing checkpoints are evaluated once more in float32 (M1 MATH-500, M1 AIME-120, M2 200-problem
+subset) as baseline rows. Lowest priority; pending.
 
 ## Deviations
 
 1. **Onset definition.** The onset window itself must be degenerate (the definition as written would also accept a
    non-degenerate window followed by 85% degenerate ones).
 2. **Hesitation regex.** Matched as whole words (`\b...\b`), so that "but" does not match inside "attribute".
-3. **P1 sequences.** The M1 pool traces of round 1 were generated with an 8,192-token limit, so none reaches 12,000
+3. **Long BF16 traces.** The M1 pool traces of round 1 were generated with an 8,192-token limit, so none reaches 12,000
    tokens. The 89 pool problems whose trace hit that limit are generated again with a 16,384-token limit (same seed and
    settings); for M2, which has no pool traces, all 512 pool problems are generated with a 16,384-token limit.
+4. **Earlier turns in A1(b)** are concatenated token sequences, each problem's own prompt and BF16 trace as generated;
+   the chat templates would drop the reasoning of earlier turns. Offsets are met within 16 tokens.
+5. **Reference for attention scores.** transformers' eager attention in bfloat16 rounds the pre-softmax scores and
+   gives wrong next-token distributions at about 7% of positions (`scripts/checks/bf16_reference.py`: 197 of 3,000
+   positions differ from float32 by more than 0.2 in the probability of the next token; default attention differs at
+   none). Scores are therefore taken from the BF16 weights computed in float32; logits come from the BF16 model with
+   default attention, as in round 1.
+6. **Scaling W_Q and the RMSNorm weight (B1, B2, C1, C2)** is applied to the output of q_proj and of the RMSNorm,
+   which is the same function as folding the factor into the weights.

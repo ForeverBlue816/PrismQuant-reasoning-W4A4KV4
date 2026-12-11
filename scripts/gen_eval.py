@@ -77,6 +77,7 @@ def main():
                         help="flatquant only: quantizers switched off at run time, or float32 arithmetic (round 2, P2)")
     parser.add_argument("--bf16-attention", choices=["eager"],
                         help="bf16 only: transformers' eager attention instead of the default (round 2 control)")
+    parser.add_argument("--intervention", help="round 2, parts B and C: JSON read by scripts/r2_intervene.py")
     parser.add_argument("--subset-file", help="math500 only: JSON with an 'indices' list to restrict to")
     args = parser.parse_args()
 
@@ -99,7 +100,12 @@ def main():
     if args.limit:
         items = items[:args.limit]
     model, tokenizer, info = load_backend(args)
-    sampling = rq.MODELS[args.model]["sampling"]
+    sampling = dict(rq.MODELS[args.model]["sampling"])
+    if args.intervention:
+        import r2_intervene
+        info["intervention"] = r2_intervene.apply(model, str((exp_root / args.intervention).resolve()), args.seed)
+        if "temperature" in info["intervention"]:
+            sampling["temperature"] = info["intervention"]["temperature"]
     tag = f".shard{shard}-{shards}" if shards > 1 else ""
     meta = {"command": " ".join(sys.argv), "args": vars(args), "sampling": sampling, "backend_info": info,
             "prompt_suffix": rq.MATH_SUFFIX, "n_items": len(items), "started": time.strftime("%F %T"),

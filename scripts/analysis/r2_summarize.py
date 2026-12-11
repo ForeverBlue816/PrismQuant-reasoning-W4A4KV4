@@ -109,13 +109,18 @@ def attention(directory: Path) -> dict:
     norms = {"cosine_by_bin": (cos / n).tolist(), "cosine": (cos.sum(0) / n.sum(0)).tolist(),
              "slope": (slope.sum(0) / n.sum(0)).tolist(), "c0": c0.tolist(), "c1": c1.tolist(),
              "mean_rms2": (r.sum(0) / n.sum(0)).tolist(), "mean_perp": (y.sum(0) / n.sum(0)).tolist(),
+             "c0_share": (c0 / np.maximum(y.sum(0) / n.sum(0), 1e-30)).tolist(),
              "order": "index 2l = input of layer l's first norm, 2l+1 = input of its second norm, last = final norm"}
     with open(directory / "norm_inputs.csv", "w", newline="") as handle:
         writer = csv.writer(handle)
         writer.writerow(["norm_index", "cosine", "slope", "c0", "c1", "mean_rms2", "mean_perp_over_d"])
         for k in range(sums.shape[1]):
             writer.writerow([k, *[f"{norms[key][k]:.6g}" for key in ("cosine", "slope", "c0", "c1", "mean_rms2", "mean_perp")]])
+    weights = d["queries"] / d["queries"].sum()
+    pooled = np.tensordot(weights, table, axes=1)            # [layers, heads, stats], all query positions
     return {"centers": centers, "queries": d["queries"].tolist(), "per_layer": per_layer, "per_bin": per_bin,
+            "rho_attn_mean": float(pooled[..., stats.index("rho")].mean()),
+            "rho_attn_by_head": pooled[..., stats.index("rho")].tolist(),
             "relative_residual_median": np.median(relative.reshape(relative.shape[0], -1), axis=1).tolist(),
             "relative_residual_by_layer": np.median(relative, axis=-1).tolist(),
             "output_norm_ratio": d["output_norm_ratio"].tolist(), "norm_inputs": norms}
