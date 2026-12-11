@@ -1,7 +1,8 @@
 # PrismQuant on reasoning LLMs (W4A4KV4)
 
 A minimal test of [PrismQuant](https://github.com/ForeverBlue816/PrismQuant) on long-reasoning models at W4A4KV4,
-against [FlatQuant](https://github.com/ruikangliu/FlatQuant), on MATH-500.
+against [FlatQuant](https://github.com/ruikangliu/FlatQuant), on MATH-500, with AIME-120 and one-factor ablations
+as additional runs.
 
 **Results, tables and the list of deviations: [results.md](results.md).**
 
@@ -10,9 +11,10 @@ Models: `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B` and `Qwen/Qwen3-4B-Thinking-
 | Path | Content |
 |---|---|
 | `results.md` | one table per experiment, plots, deviations |
-| `runs/` | per-run summaries, metadata and graded traces (`graded_traces.jsonl.gz`) |
+| `runs/` | per-run summaries, metadata and graded traces (`graded_traces.jsonl.gz`): `e1/`, `e2/`, `e3/`, `aime/`, `ablation/`, `quantize/` |
+| `plots/` | KL-by-position plots |
 | `configs/` | fixed problem subsets |
-| `data/` | calibration problem pool and calibration token tensors for E3 |
+| `data/` | calibration problem pool and calibration token tensors for E3; AIME-120 problems (`aime120.jsonl`) |
 | `scripts/` | evaluation harness, grader, FlatQuant and PrismQuant drivers, KL analysis |
 | `slurm/`, `logs/commands.log` | job wrappers and the exact command of every run |
 | `third_party/math_eval` | answer checker from `ZubinGou/math-evaluation-harness` |
