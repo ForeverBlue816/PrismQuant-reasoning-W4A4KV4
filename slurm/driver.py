@@ -204,6 +204,19 @@ for _tag, _flags in W1.items():
         "dir": f"runs/round3/w2/m1_prismquant_{_tag}", "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
         "time": "1:30:00", "batch": {None: 50}, "subset": ABLATION_SUBSET, "needs": f"runs/quantize/m1_prismquant_{_tag}.json",
         "cmd": f"{pq('m1', _tag)} --subset-file {ABLATION_SUBSET}"}
+# W3: the W1 variant with the lowest hesitation rate in W2(b), named in configs/round3/w3_best.json: full MATH-500 and
+# AIME-120. C1 has no AIME-120 run from round 1; it is generated here for the paired counts.
+W3_BEST = EXP / "configs/round3/w3_best.json"
+if W3_BEST.exists():
+    _best = json.loads(W3_BEST.read_text())["tag"]
+    RUNS[f"r3w3-{_best}-math"] = {
+        "dir": f"runs/round3/w3/m1_prismquant_{_best}_math500", "env": "pq", "shards": 4, "gpus": PQ_GPUS,
+        "qos": [KILLABLE, ROSE], "time": "1:30:00", "batch": {None: 125, "rtx5090": 64}, "cmd": pq("m1", _best)}
+    for _tag in (_best, "c1"):
+        RUNS[f"r3w3-{_tag}-aime"] = {
+            "dir": f"runs/round3/w3/m1_prismquant_{_tag}_aime120", "env": "pq", "shards": 4, "gpus": PQ_GPUS,
+            "qos": [KILLABLE, ROSE], "time": "1:30:00", "batch": {None: 30}, "data": AIME,
+            "cmd": f"{pq('m1', _tag)} --data {AIME}"}
 TASKS["rq-r2swap-thr"] = {     # threshold on BF16's top probability: 15% of the steps of the round-1 BF16 traces
     "done": SWAP_THRESHOLD, "time": "0:30:00",
     "cmd": f"scripts/r2_swap.py threshold --model m1 --traces runs/e1/m1_bf16 --exclude {ABLATION_SUBSET} "
