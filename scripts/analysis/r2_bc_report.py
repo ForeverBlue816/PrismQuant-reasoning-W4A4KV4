@@ -20,6 +20,7 @@ SOURCES = {     # key in run names -> (label, round-1 run of the quantized check
     "sym": ("symmetric activations", "ablation/m1_act_per_token", "m1_prismquant_sym"),
 }
 FACTORS = {
+    "b5": "B5 mean error only (measured per-channel offset after each RMSNorm)",
     "b1": "B1 attention only (scores x rho_attn)", "b2": "B2 normalization only (RMSNorm output x rho)",
     "b3": "B3 output only (temperature 0.6 x tau)", "b4": "B4 noise only (orthogonal, measured variance)",
     "c1": "C1 attention only (1 / rho_attn, clipped to [1, 1.5])", "c2": "C2 normalization only (RMSNorm weight / rho)",
@@ -48,14 +49,15 @@ def stats(rows: dict[int, dict], base: dict[int, dict], limit: int = 32768) -> d
 
 
 def line(label: str, entry: dict, setting: str = "") -> str:
-    return (f"| {label} | {setting} | {entry['correct']} / {entry['n']} | {entry['hesitation']:.1f} | "
+    return (f"| {label} | {setting} | **{entry['hesitation']:.1f}** | {entry['correct']} / {entry['n']} | "
             f"{entry['length_ratio_median']:.2f} | {entry['length_ratio_total']:.2f} | {entry['both_solve']} | "
             f"{entry['median_tokens']:,.0f} | {entry['pct_at_limit']:.0f}% |")
 
 
-HEADER = ("| Run | setting | correct | hesitation words per 1,000 tokens | length ratio vs BF16 (median, both solve) | "
+HEADER = ("| Run | setting | hesitation words per 1,000 tokens | correct | length ratio vs BF16 (median, both solve) | "
           "length ratio vs BF16 (token totals, both solve) | problems both solve | median tokens | at max_new_tokens |\n"
           "|---|---|---|---|---|---|---|---|---|")
+SWAP = {"u": "U: quantized at uncertain steps, BF16 otherwise", "v": "V: BF16 at uncertain steps, quantized otherwise"}
 
 
 def setting_of(source: str, factor: str) -> str:
@@ -79,7 +81,7 @@ def main():
     for part, title in (("b", "B: one factor injected into BF16"), ("c", "C: closed-form rescaling of the quantized model")):
         for source, (label, quantized, _) in SOURCES.items():
             done = {}
-            for factor in FACTORS:
+            for factor in sorted(FACTORS):
                 if factor[0] != part:
                     continue
                 directory = f"round2/{part}/{source}_{factor}"
@@ -93,6 +95,25 @@ def main():
                      line("BF16 (round 1)", reference["BF16"]), line(f"{label} (round 1)", reference[label])]
             text += [line(FACTORS[factor], entry, setting_of(source, factor)) for factor, entry in done.items()] + [""]
             report[f"{part}_{source}"] = {**reference, **done}
+    threshold = EXP / "configs/round2/swap_threshold_m1.json"
+    for source, (label, quantized, _) in SOURCES.items():
+        done = {}
+        for mode in SWAP:
+            directory = f"round2/swap/{source}_{mode}"
+            summary = EXP / "runs" / directory / "summary.json"
+            if summary.exists() and json.loads(summary.read_text()).get("complete"):
+                rows = rows_of(directory)
+                done[mode] = {**stats(rows, base), "uncertain_share": sum(row["n_uncertain_steps"] for row in rows.values())
+                              / sum(row["n_tokens"] for row in rows.values())}
+        if not done:
+            continue
+        value = json.loads(threshold.read_text())["threshold"]
+        reference = {"BF16": stats(base, base), label: stats(rows_of(quantized), base)}
+        text += [f"**Swap test: BF16 and {label} on the same prefix; uncertain = BF16 top probability below {value}**", "",
+                 HEADER.replace("| setting |", "| share of uncertain steps |"),
+                 line("BF16 (round 1)", reference["BF16"]), line(f"{label} (round 1)", reference[label])]
+        text += [line(SWAP[mode], entry, f"{100 * entry['uncertain_share']:.1f}%") for mode, entry in done.items()] + [""]
+        report[f"swap_{source}"] = {**reference, **done}
     (EXP / "runs/round2/bc.json").write_text(json.dumps(report, indent=1))
     (EXP / "runs/round2/bc_tables.md").write_text("\n".join(text) + "\n")
     print("\n".join(text))

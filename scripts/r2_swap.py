@@ -146,13 +146,50 @@ def threshold_main(cli):
     print(json.dumps({key: report[key] for key in ("threshold", "calibration", "subset") if key in report}))
 
 
+@torch.inference_mode()
+def neff_main(cli):
+    """Addendum T2: N_eff = sum_t (1 - p_max,t) of every BF16 trace of a run (teacher forcing BF16 on its own trace)."""
+    from transformers import AutoTokenizer
+    exp_root = Path(__file__).resolve().parent.parent
+    tokenizer = AutoTokenizer.from_pretrained(rq.snapshot_path(rq.MODELS[cli.model]["id"]))
+    model = load_bf16(cli.model)
+    rows = {}
+    for path in sorted(glob.glob(str(exp_root / cli.traces / "traces*.jsonl"))):
+        for line in open(path):
+            if line.strip():
+                row = json.loads(line)
+                rows[row["idx"]] = row
+    report, started = {}, time.time()
+    for count, idx in enumerate(sorted(rows)):
+        row = rows[idx]
+        prompt = tokenizer(row["prompt"], add_special_tokens=False)["input_ids"]
+        tops = top_probabilities(model, prompt + row["output_ids"], len(prompt), cli.chunk).astype(np.float64)
+        assert tops.shape[0] == row["n_tokens"]
+        report[str(idx)] = {"n_tokens": row["n_tokens"], "n_eff": float((1 - tops).sum()),
+                            "steps_p_max_below_0.5": int((tops < 0.5).sum()), "mean_p_max": float(tops.mean())}
+        if (count + 1) % 50 == 0:
+            print(f"[neff] {count + 1}/{len(rows)} traces {(time.time() - started) / 60:.1f} min", flush=True)
+    out = exp_root / cli.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"model": cli.model, "traces": cli.traces, "command": " ".join(sys.argv),
+                               "definition": "n_eff = sum over generated tokens of 1 - p_max (BF16, temperature 1)",
+                               **rq.environment_record(), "per_problem": report}))
+    print(f"[neff] wrote {len(report)} traces")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="action", required=True)
+    part = sub.add_parser("neff")
+    part.add_argument("--model", required=True, choices=list(rq.MODELS))
+    part.add_argument("--traces", required=True)
+    part.add_argument("--chunk", type=int, default=512)
+    part.add_argument("--out", required=True)
     part = sub.add_parser("threshold")
     part.add_argument("--model", required=True, choices=list(rq.MODELS))
     part.add_argument("--traces", required=True, help="run directory with the BF16 traces")
     part.add_argument("--exclude", help="JSON with an 'indices' list: problems kept out of the threshold choice")
     part.add_argument("--share", type=float, default=0.15)
     part.add_argument("--out", required=True)
-    threshold_main(parser.parse_args())
+    arguments = parser.parse_args()
+    (neff_main if arguments.action == "neff" else threshold_main)(arguments)
