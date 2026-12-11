@@ -50,14 +50,28 @@ def hesitation_ids(tokenizer) -> list[int]:
     return sorted(ids)
 
 
-def load_models(cli, attention: bool):
+def load_reference(cli, kind: str):
+    """'default': the BF16 model as evaluated in round 1. 'fp32-eager': the same weights in float32 with eager
+    attention, for the attention pass (pre-softmax scores are only exposed by eager attention, and eager attention
+    in bfloat16 rounds the scores: scripts/checks/bf16_reference.py)."""
+    from transformers import AutoModelForCausalLM
+    model_path = rq.snapshot_path(rq.MODELS[cli.model]["id"])
+    if kind == "default":
+        return AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch.bfloat16).cuda().eval()
+    return AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch.float32,
+                                                attn_implementation="eager").cuda().eval()
+
+
+def load_quantized(cli):
     from transformers import AutoModelForCausalLM, AutoTokenizer
     model_path = rq.snapshot_path(rq.MODELS[cli.model]["id"])
     tokenizer = AutoTokenizer.from_pretrained(model_path)
-    kwargs = {"attn_implementation": "eager"} if attention else {}
-    reference = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch.bfloat16, **kwargs).cuda().eval()
     unrotate = lambda value: value                                       # noqa: E731
-    if cli.backend == "flatquant":
+    if cli.backend == "bf16":            # control without quantization: BF16 weights, eager attention in bfloat16
+        quantized = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch.bfloat16,
+                                                         attn_implementation="eager").cuda().eval()
+        info = {"weights": "BF16, not quantized", "attention": "eager", "compute_dtype": "torch.bfloat16"}
+    elif cli.backend == "flatquant":
         import fq_backend
         run_args = SimpleNamespace(model=cli.model, checkpoint=str(Path(cli.checkpoint).resolve()), fq_variant=cli.variant)
         quantized, info = fq_backend.load(run_args, model_path)
@@ -67,7 +81,7 @@ def load_models(cli, attention: bool):
         quantized, hooks, info = pq_pipeline.load_runtime(cli.model, cli.checkpoint, cli.variant or "w4a4kv4")
         from nar import e19_qwen3_e2e as e19
         unrotate = lambda value: e19.apply_transpose(hooks.rotations, "r1", 0, value.float())   # noqa: E731
-    return tokenizer, reference, quantized.eval(), info, unrotate
+    return tokenizer, quantized.eval(), info, unrotate
 
 
 class Stepper:
@@ -165,16 +179,20 @@ class Tap:
     def install(self, model, role):
         import torch.nn.functional as F
         handles = []
+
+        def mark(function):
+            function._rq_tap = True
+            return function
         for index, block in enumerate(model.model.layers):
-            handles.append(block.self_attn.register_forward_pre_hook(lambda *_a, index=index: self.enter(role, index)))
+            handles.append(block.self_attn.register_forward_pre_hook(mark(lambda *_a, index=index: self.enter(role, index))))
             handles.append(block.self_attn.register_forward_hook(
-                lambda _m, _i, output, index=index: self.attention_output(role, index, output)))
+                mark(lambda _m, _i, output, index=index: self.attention_output(role, index, output))))
             handles.append(block.input_layernorm.register_forward_pre_hook(
-                lambda _m, inputs, index=index: self.norm_input(role, 2 * index, inputs[0])))
+                mark(lambda _m, inputs, index=index: self.norm_input(role, 2 * index, inputs[0]))))
             handles.append(block.post_attention_layernorm.register_forward_pre_hook(
-                lambda _m, inputs, index=index: self.norm_input(role, 2 * index + 1, inputs[0])))
+                mark(lambda _m, inputs, index=index: self.norm_input(role, 2 * index + 1, inputs[0]))))
         handles.append(model.model.norm.register_forward_pre_hook(
-            lambda _m, inputs: self.norm_input(role, 2 * self.layers, inputs[0])))
+            mark(lambda _m, inputs: self.norm_input(role, 2 * self.layers, inputs[0]))))
         if not hasattr(F, "_rq_original_softmax"):
             F._rq_original_softmax = F.softmax
             tap = self
@@ -247,8 +265,7 @@ class Tap:
 def attention_pass(cli, reference, quantized, unrotate, rows, out_dir: Path):
     config = reference.config
     tap = Tap(config.num_hidden_layers, config.num_attention_heads, unrotate)
-    tap.install(reference, "bf16")
-    tap.install(quantized, "quant")
+    handles = tap.install(reference, "bf16") + tap.install(quantized, "quant")
     started = time.time()
     for count, row in enumerate(rows):
         ids, first = row["ids"], row["measure_start"]
@@ -283,6 +300,11 @@ def attention_pass(cli, reference, quantized, unrotate, rows, out_dir: Path):
         torch.cuda.empty_cache()
         print(f"[attention] {count + 1}/{len(rows)} {row['id']} queries {tap.queries.tolist()} "
               f"{(time.time() - started) / 60:.1f} min", flush=True)
+    import torch.nn.functional as F
+    for handle in handles:                       # the tap is only for this pass
+        handle.remove()
+    F.softmax = F._rq_original_softmax
+    del F._rq_original_softmax
     queries = tap.queries.clamp_min(1)
     np.savez_compressed(
         out_dir / "attention.npz",
@@ -295,9 +317,9 @@ def attention_pass(cli, reference, quantized, unrotate, rows, out_dir: Path):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True, choices=list(rq.MODELS))
-    parser.add_argument("--backend", required=True, choices=["flatquant", "prismquant"])
+    parser.add_argument("--backend", required=True, choices=["flatquant", "prismquant", "bf16"])
     parser.add_argument("--checkpoint", required=True, help="flatquant: matrix dir; prismquant: calibration tag")
-    parser.add_argument("--variant", help="flatquant: kv16 | k16v4 | k4v16 | a16; prismquant: runtime config")
+    parser.add_argument("--variant", help="flatquant: kv16 | k16v4 | k4v16 | a16 | fp32; prismquant: runtime config")
     parser.add_argument("--inputs", required=True, nargs="+", help="JSONL files from scripts/analysis/r2_inputs.py")
     parser.add_argument("--mode", required=True, nargs="+", choices=["logits", "attention"])
     parser.add_argument("--tau", nargs="*", default=[], help="logits: input files (by stem) that also get the temperature grid")
@@ -314,23 +336,30 @@ def main():
         sets[Path(path).stem] = [json.loads(line) for line in open(resolve(path)) if line.strip()][:cli.limit]
     out_root.mkdir(parents=True, exist_ok=True)
     attention = "attention" in cli.mode
-    tokenizer, reference, quantized, info, unrotate = load_models(cli, attention)
+    tokenizer, quantized, info, unrotate = load_quantized(cli)
     meta = {"command": " ".join(sys.argv), "args": vars(cli), "quantized": info, "taus": TAUS,
-            "reference_attention": "eager" if attention else "default",
+            "reference": {"logits": "BF16, default attention", "attention": "BF16 weights in float32, eager attention"},
             "hesitation_token_ids": hesitation_ids(tokenizer),
             "hesitation_tokens": [tokenizer.decode([token]) for token in hesitation_ids(tokenizer)],
             "sequences": {name: [{key: value for key, value in row.items() if key != "ids"} for row in rows]
                           for name, rows in sets.items()},
             "started": time.strftime("%F %T"), **rq.environment_record()}
     (out_root / "meta.json").write_text(json.dumps(meta, indent=1, default=str))
-    for name, rows in sets.items():
-        out_dir = out_root / name
-        out_dir.mkdir(exist_ok=True)
-        if attention and name in cli.attention_inputs and not (out_dir / "attention.npz").exists():
-            attention_pass(cli, reference, quantized, unrotate, rows, out_dir)
-        if "logits" in cli.mode:
+    todo = [name for name in sets if attention and name in cli.attention_inputs
+            and not (out_root / name / "attention.npz").exists()]
+    if todo:
+        reference = load_reference(cli, "fp32-eager")
+        for name in todo:
+            (out_root / name).mkdir(exist_ok=True)
+            attention_pass(cli, reference, quantized, unrotate, sets[name], out_root / name)
+        del reference
+        torch.cuda.empty_cache()
+    if "logits" in cli.mode:
+        reference = load_reference(cli, "default")
+        for name, rows in sets.items():
+            (out_root / name).mkdir(exist_ok=True)
             cli.tau_on = name in cli.tau
-            logits_pass(cli, tokenizer, reference, quantized, rows, out_dir)
+            logits_pass(cli, tokenizer, reference, quantized, rows, out_root / name)
     (out_root / "DONE").write_text(time.strftime("%F %T"))
 
 

@@ -43,7 +43,9 @@ def load_backend(args):
     tokenizer = AutoTokenizer.from_pretrained(model_path)
     info = {"model_id": rq.MODELS[args.model]["id"], "model_path": model_path}
     if args.backend == "bf16":
-        model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch.bfloat16).cuda().eval()
+        extra = {"attn_implementation": args.bf16_attention} if args.bf16_attention else {}
+        model = AutoModelForCausalLM.from_pretrained(model_path, torch_dtype=torch.bfloat16, **extra).cuda().eval()
+        info["attention"] = args.bf16_attention or "default"
     elif args.backend == "flatquant":
         import fq_backend
         model, extra = fq_backend.load(args, model_path)
@@ -71,8 +73,10 @@ def main():
     parser.add_argument("--checkpoint", help="flatquant: matrix dir; prismquant: run tag")
     parser.add_argument("--quant-config", default="w4a4kv4",
                         help="prismquant: w4a4kv4 | w4a4kv16 | w4a16kv4 | w4a4kv4_acttoken | w4a4kv4_kvtoken")
-    parser.add_argument("--fq-variant", choices=["kv16", "k16v4", "k4v16", "a16"],
-                        help="flatquant only: quantizers switched off at run time (round 2, P2)")
+    parser.add_argument("--fq-variant", choices=["kv16", "k16v4", "k4v16", "a16", "fp32"],
+                        help="flatquant only: quantizers switched off at run time, or float32 arithmetic (round 2, P2)")
+    parser.add_argument("--bf16-attention", choices=["eager"],
+                        help="bf16 only: transformers' eager attention instead of the default (round 2 control)")
     parser.add_argument("--subset-file", help="math500 only: JSON with an 'indices' list to restrict to")
     args = parser.parse_args()
 

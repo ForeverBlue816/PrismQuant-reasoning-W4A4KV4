@@ -88,6 +88,15 @@ RUNS = {
                 "qos": [ROSE, KILLABLE], "time": "8:00:00", "batch": {None: 25}, "subset": ABLATION_SUBSET,
                 "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --fq-variant a16 "
                        f"--subset-file {ABLATION_SUBSET}"},
+    # Round 2 controls for the arithmetic, 100-problem subset: FlatQuant computing in float32, and BF16 weights
+    # (no quantization) with eager attention in bfloat16.
+    "r2fqfp32": {"dir": "runs/round2/p2/gen_m1_flatquant_fp32", "env": "fq", "shards": 2, "gpus": FQ_GPUS,
+                 "qos": [KILLABLE, ROSE], "time": "3:00:00", "batch": {None: 25}, "subset": ABLATION_SUBSET,
+                 "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --fq-variant fp32 "
+                        f"--subset-file {ABLATION_SUBSET}"},
+    "r2bfeager": {"dir": "runs/round2/p2/gen_m1_bf16_eager", "env": "pq", "shards": 2, "gpus": PQ_GPUS,
+                  "qos": [KILLABLE, ROSE], "time": "3:00:00", "batch": {None: 25}, "subset": ABLATION_SUBSET,
+                  "cmd": f"scripts/gen_eval.py --backend bf16 --model m1 --bf16-attention eager --subset-file {ABLATION_SUBSET}"},
     # Second benchmark on M1: AIME-120, same three models, same generation settings.
     "m1aimebf": {"dir": "runs/aime/m1_bf16", "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
                  "time": "1:30:00", "batch": {None: 60}, "data": AIME, "after": M1_CORE,
@@ -153,7 +162,11 @@ TASKS.update({
     "rq-r2m-m2fq": measure("m2", "flatquant", FQ_M2, "m2_flatquant", attention=True, **{**FQ_TASK, "env": "fq3"}),
     "rq-r2m-m2c0": measure("m2", "prismquant", "c0 --chunk 256", "m2_prismquant_c0", attention=True, gpus=["pro6000"]),
     **{f"rq-r2m-m1fq-{variant}": measure("m1", "flatquant", FQ_M1, f"m1_flatquant_{variant}", variant=variant, **FQ_TASK)
-       for variant in ("kv16", "a16", "k16v4", "k4v16")},
+       for variant in ("kv16", "a16", "k16v4", "k4v16", "fp32")},
+    # Controls for the arithmetic: BF16 weights without quantization, eager attention in bfloat16.
+    "rq-r2m-m1eager": measure("m1", "bf16", "none", "m1_bf16_eager", attention=True),
+    "rq-r2m-m2eager": measure("m2", "bf16", "none", "m2_bf16_eager", attention=True, gpus=M2_GPUS),
+    "rq-r2m-m2fq-fp32": measure("m2", "flatquant", FQ_M2, "m2_flatquant_fp32", variant="fp32", **{**FQ_TASK, "env": "fq3"}),
 })
 TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],
                  "qos": [KILLABLE, ROSE], "after": [], "needs": []}

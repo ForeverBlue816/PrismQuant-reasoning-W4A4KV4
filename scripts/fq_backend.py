@@ -104,6 +104,7 @@ VARIANTS = {  # round 2, P2: quantizers switched off at run time; calibrated mat
     "k16v4": ("k_cache_quantizer",),
     "k4v16": ("v_cache_quantizer",),
     "a16": ("act_quantizer",),                              # W4 A16 KV4
+    "fp32": (),      # no quantizer switched off; the model computes in float32 instead of the checkpoint's bfloat16
 }
 
 
@@ -111,6 +112,9 @@ def apply_variant(model, variant: str) -> dict:
     """Disable some of FlatQuant's activation-side quantizers through their own `enable` switch."""
     from flatquant.quant_utils import ActivationQuantizer
     names = VARIANTS[variant]
+    if variant == "fp32":
+        model.float()
+        return {"compute_dtype": "float32"}
     counts = {name: 0 for name in names}
     for module_name, module in model.named_modules():
         if isinstance(module, ActivationQuantizer) and module_name.rsplit(".", 1)[-1] in names:
@@ -136,9 +140,11 @@ def load(run_args, model_path: str):
     model = finish(args, logger, model)
     model.eval()
     variant = getattr(run_args, "fq_variant", None)
+    native_dtype = str(next(model.parameters()).dtype)
     disabled = apply_variant(model, variant) if variant else None
     return model, {"flatquant_commit": fq_commit(), "flatquant_flags": " ".join(SCRIPT_FLAGS),
                    "matrix_path": matrix_dir, "weights": "RTN", "compute_dtype": str(next(model.parameters()).dtype),
+                   "checkpoint_dtype": native_dtype,
                    "variant": variant, "quantizers_disabled": disabled}
 
 
