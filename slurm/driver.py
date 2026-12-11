@@ -33,6 +33,7 @@ M2_SUBSET = "configs/m2_subset_seed0_200.json"
 ABLATION_SUBSET = "configs/m1_ablation_subset_seed0_100.json"
 AIME = "data/aime120.jsonl"     # AIME-120 = AIME-90 + AIME-2025, as in the papers' tables
 M1_CORE = ["m1fq", "m1c0", "m1c1", "m1c2"]
+LOW_JOBS = 2                 # low-priority runs never hold more than this many queue slots
 MAX_SUBMISSIONS = 20         # per job name; a job that keeps failing is left for a person to look at
 RETARGET_AFTER = 45 * 60     # seconds a job may wait for a GPU type while another type has a free card
 # Time limits are short on purpose: on a full cluster only short jobs are backfilled quickly. A job that
@@ -79,24 +80,6 @@ RUNS = {
     "r2poolm2": {"dir": "runs/round2/pool/m2_bf16", "env": "pq", "shards": 4, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
                  "time": "1:30:00", "batch": {None: 32, "pro6000": 64}, "data": "data/calib_pool_seed0_512.jsonl",
                  "max_new": 16384, "cmd": "scripts/gen_eval.py --backend bf16 --model m2 --data data/calib_pool_seed0_512.jsonl"},
-    # Round 2, P2(b): FlatQuant on M1 with one group of quantizers switched off, 100-problem subset.
-    "r2fqkv16": {"dir": "runs/round2/p2/gen_m1_flatquant_kv16", "env": "fq", "shards": 2, "gpus": FQ_GPUS,
-                 "qos": [ROSE, KILLABLE], "time": "8:00:00", "batch": {None: 25}, "subset": ABLATION_SUBSET,
-                 "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --fq-variant kv16 "
-                        f"--subset-file {ABLATION_SUBSET}"},
-    "r2fqa16": {"dir": "runs/round2/p2/gen_m1_flatquant_a16", "env": "fq", "shards": 2, "gpus": FQ_GPUS,
-                "qos": [ROSE, KILLABLE], "time": "8:00:00", "batch": {None: 25}, "subset": ABLATION_SUBSET,
-                "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --fq-variant a16 "
-                       f"--subset-file {ABLATION_SUBSET}"},
-    # Round 2 controls for the arithmetic, 100-problem subset: FlatQuant computing in float32, and BF16 weights
-    # (no quantization) with eager attention in bfloat16.
-    "r2fqfp32": {"dir": "runs/round2/p2/gen_m1_flatquant_fp32", "env": "fq", "shards": 2, "gpus": FQ_GPUS,
-                 "qos": [KILLABLE, ROSE], "time": "3:00:00", "batch": {None: 25}, "subset": ABLATION_SUBSET,
-                 "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --fq-variant fp32 "
-                        f"--subset-file {ABLATION_SUBSET}"},
-    "r2bfeager": {"dir": "runs/round2/p2/gen_m1_bf16_eager", "env": "pq", "shards": 2, "gpus": PQ_GPUS,
-                  "qos": [KILLABLE, ROSE], "time": "3:00:00", "batch": {None: 25}, "subset": ABLATION_SUBSET,
-                  "cmd": f"scripts/gen_eval.py --backend bf16 --model m1 --bf16-attention eager --subset-file {ABLATION_SUBSET}"},
     # Second benchmark on M1: AIME-120, same three models, same generation settings.
     "m1aimebf": {"dir": "runs/aime/m1_bf16", "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
                  "time": "1:30:00", "batch": {None: 60}, "data": AIME, "after": M1_CORE,
@@ -107,6 +90,16 @@ RUNS = {
     "m1aimefq": {"dir": "runs/aime/m1_flatquant", "env": "fq", "shards": 4, "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
                  "time": "8:00:00", "batch": {None: 30}, "data": AIME, "after": M1_CORE,
                  "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --data {AIME}"},
+    # Round 2 (revised scope): FlatQuant baseline rows computed in float32, existing checkpoints. Lowest priority.
+    "fq32m1": {"low": True, "dir": "runs/round2/flatquant_fp32/m1_math500", "env": "fq", "shards": 4, "gpus": FQ_GPUS,
+               "qos": [KILLABLE], "time": "8:00:00", "batch": {None: 27},
+               "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --fq-variant fp32"},
+    "fq32aime": {"low": True, "dir": "runs/round2/flatquant_fp32/m1_aime120", "env": "fq", "shards": 2, "gpus": FQ_GPUS,
+                 "qos": [KILLABLE], "time": "8:00:00", "batch": {None: 30}, "data": AIME,
+                 "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --fq-variant fp32 --data {AIME}"},
+    "fq32m2": {"low": True, "dir": "runs/round2/flatquant_fp32/m2_math500", "env": "fq3", "shards": 4, "gpus": FQ_GPUS,
+               "qos": [KILLABLE], "time": "8:00:00", "batch": {None: 8}, "subset": M2_SUBSET,
+               "cmd": f"scripts/gen_eval.py --backend flatquant --model m2 --checkpoint {FQ_M2} --fq-variant fp32"},
     "m1abkv": {"dir": "runs/ablation/m1_kv_per_token", **ablation("c0", "w4a4kv4_kvtoken")},
     "m1abact": {"dir": "runs/ablation/m1_act_per_token", **ablation("c0", "w4a4kv4_acttoken")},
     "m1abrtn": {"dir": "runs/ablation/m1_rtn_weights", **ablation("rtn", "w4a4kv4", "runs/quantize/m1_prismquant_rtn.json")},
@@ -154,19 +147,12 @@ def measure(model: str, backend: str, checkpoint: str, name: str, variant: str |
     return {"done": f"runs/round2/measure/{name}/DONE", "needs": inputs, "cmd": command, "time": "3:00:00", **spec}
 
 
-FQ_TASK = {"env": "fq", "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE]}
-TASKS.update({
-    "rq-r2m-m1fq": measure("m1", "flatquant", FQ_M1, "m1_flatquant", attention=True, **FQ_TASK),
+TASKS.update({     # round 2, part A: M1 C0, C1, RTN weights, symmetric activations; M2 C0
     "rq-r2m-m1c0": measure("m1", "prismquant", "c0", "m1_prismquant_c0", attention=True),
-    "rq-r2m-m1c1": measure("m1", "prismquant", "c1", "m1_prismquant_c1"),
-    "rq-r2m-m2fq": measure("m2", "flatquant", FQ_M2, "m2_flatquant", attention=True, **{**FQ_TASK, "env": "fq3"}),
+    "rq-r2m-m1c1": measure("m1", "prismquant", "c1", "m1_prismquant_c1", attention=True),
+    "rq-r2m-m1rtn": measure("m1", "prismquant", "rtn", "m1_prismquant_rtn", attention=True),
+    "rq-r2m-m1sym": measure("m1", "prismquant", "c0", "m1_prismquant_sym", variant="w4a4kv4_acttoken", attention=True),
     "rq-r2m-m2c0": measure("m2", "prismquant", "c0 --chunk 256", "m2_prismquant_c0", attention=True, gpus=["pro6000"]),
-    **{f"rq-r2m-m1fq-{variant}": measure("m1", "flatquant", FQ_M1, f"m1_flatquant_{variant}", variant=variant, **FQ_TASK)
-       for variant in ("kv16", "a16", "k16v4", "k4v16", "fp32")},
-    # Controls for the arithmetic: BF16 weights without quantization, eager attention in bfloat16.
-    "rq-r2m-m1eager": measure("m1", "bf16", "none", "m1_bf16_eager", attention=True),
-    "rq-r2m-m2eager": measure("m2", "bf16", "none", "m2_bf16_eager", attention=True, gpus=M2_GPUS),
-    "rq-r2m-m2fq-fp32": measure("m2", "flatquant", FQ_M2, "m2_flatquant_fp32", variant="fp32", **{**FQ_TASK, "env": "fq3"}),
 })
 TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],
                  "qos": [KILLABLE, ROSE], "after": [], "needs": []}
@@ -356,6 +342,9 @@ def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete:
                 continue
             for shard in missing:
                 name = f"rq-{key}-{shard}of{shards}"
+                if low and sum(any(job["name"].startswith(f"rq-{other}-") for other, spec in RUNS.items() if spec.get("low"))
+                               for job in jobs) >= LOW_JOBS:
+                    break
                 if name not in names:
                     submit(name, run["gpus"], run["qos"], run["time"], run["env"],
                            f"{run['cmd']} --out {run['dir']} --max-new-tokens {run.get('max_new', 32768)} --shard {shard}/{shards}",

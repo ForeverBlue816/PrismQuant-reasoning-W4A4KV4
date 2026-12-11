@@ -32,5 +32,6 @@
   "transformers": "5.16.0.dev0",
   "slurm_job_id": "1781813",
   "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
-  "harness_commit": "275fb51069f0f849f91f72aebaeae83a3810aa96"
+  "harness_commit": "275fb51069f0f849f91f72aebaeae83a3810aa96",
+  "finished": "2026-12-11 09:44:38"
 }

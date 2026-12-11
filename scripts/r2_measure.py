@@ -170,6 +170,8 @@ class Tap:
         self.output_ratio = torch.zeros(len(CENTERS), layers, dtype=torch.float64, device="cuda")
         self.norms = torch.zeros(len(CENTERS), 2 * layers + 1, len(NORM_STATS), dtype=torch.float64, device="cuda")
         self.queries = torch.zeros(len(CENTERS), dtype=torch.float64, device="cuda")
+        self.perp_channel = None      # [norms, width]: per-channel sum of squares of the orthogonal error, unit-rms states
+        self.perp_count = torch.zeros(2 * layers + 1, dtype=torch.float64, device="cuda")
         self.role = self.layer = self.rows = None
         self.kept = {}
 
@@ -259,6 +261,14 @@ class Tap:
         y = ((q - slope.unsqueeze(-1) * fp) ** 2).sum(-1) / width
         stats = torch.stack([torch.ones_like(r), cosine, slope, r, y, r * r, r * y], dim=-1)
         self.norms[:, index].index_add_(0, self.bins, stats)
+        # the same error after normalization (what the next sublayer reads): both states at unit rms
+        unit_fp = fp / fp.pow(2).mean(-1, keepdim=True).sqrt()
+        unit_q = q / q.pow(2).mean(-1, keepdim=True).sqrt()
+        error = unit_q - ((unit_q * unit_fp).sum(-1, keepdim=True) / width) * unit_fp
+        if self.perp_channel is None:
+            self.perp_channel = torch.zeros(2 * self.layers + 1, width, dtype=torch.float64, device="cuda")
+        self.perp_channel[index] += error.pow(2).sum(0)
+        self.perp_count[index] += error.shape[0]
 
 
 @torch.inference_mode()
@@ -311,6 +321,7 @@ def attention_pass(cli, reference, quantized, unrotate, rows, out_dir: Path):
         attention=(tap.attention / queries.view(-1, 1, 1, 1)).cpu().numpy(), attention_stats=np.array(ATTENTION_STATS),
         output_norm_ratio=(tap.output_ratio / queries.view(-1, 1)).cpu().numpy(),
         norm_sums=tap.norms.cpu().numpy(), norm_stats=np.array(NORM_STATS),
+        perp_channel_variance=(tap.perp_channel / tap.perp_count.unsqueeze(1)).float().cpu().numpy(),
         queries=tap.queries.cpu().numpy(), centers=np.array(CENTERS))
 
 
