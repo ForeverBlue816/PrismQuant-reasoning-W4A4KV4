@@ -9,7 +9,8 @@ The A3 pass stored per-position summaries, not logits, so this pass runs both mo
   kl200 = KL(p || q), q the quantized distribution renormalized over the same tokens
 
 and over the whole vocabulary: kl (BF16 || quantized), p_max and p_next (BF16 probability of its top token and of the
-token that follows in the sequence), hes_bf16 and hes_quant (probability mass of the hesitation-word tokens).
+token that follows in the sequence), hes_bf16 and hes_quant (probability mass of the hesitation-word tokens),
+agree (same top token).
 One file per sequence: <out>/<set>/<id>.t200.npz
 """
 from __future__ import annotations
@@ -63,7 +64,7 @@ def main():
             ids, first = row["ids"], row["measure_start"]
             tensor = torch.tensor(ids, dtype=torch.long)
             ref_step, q_step = rm.Stepper(reference), rm.Stepper(quantized)
-            store = {key: [] for key in ("kl", "kl200", "v", "b", "var200", "p_max", "p_next", "hes_bf16", "hes_quant")}
+            store = {key: [] for key in ("kl", "kl200", "v", "b", "var200", "p_max", "p_next", "hes_bf16", "hes_quant", "agree")}
             for start in range(0, len(ids), cli.chunk):
                 piece = tensor[start:start + cli.chunk].unsqueeze(0)
                 hidden_ref, hidden_q = ref_step(piece, start), q_step(piece, start)
@@ -77,6 +78,7 @@ def main():
                 p_full = a.exp()
                 nxt = tensor[start + low + 1:start + high + 1].to("cuda").unsqueeze(1)
                 store["kl"].append((p_full * (a - c)).sum(-1))
+                store["agree"].append(a.argmax(-1) == c.argmax(-1))
                 store["p_max"].append(p_full.max(-1).values)
                 store["p_next"].append(p_full.gather(1, nxt).squeeze(1))
                 store["hes_bf16"].append(p_full[:, hesitation].sum(-1))

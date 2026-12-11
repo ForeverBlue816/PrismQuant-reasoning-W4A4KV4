@@ -179,6 +179,24 @@ TASKS.update({     # round 2, part A: M1 C0, C1, RTN weights, symmetric activati
     "rq-r2m-m1sym": measure("m1", "prismquant", "c0", "m1_prismquant_sym", variant="w4a4kv4_acttoken", attention=True),
     "rq-r2m-m2c0": measure("m2", "prismquant", "c0 --chunk 256", "m2_prismquant_c0", attention=True, gpus=["pro6000"], time="2:00:00"),
 })
+# Round 3: decision-weighted calibration on the C1 tokens (W1a-c), then teacher forcing (W2a) and generation (W2b).
+W1 = {"w1a": "--weight-lambda 0.5 --weight-scope both", "w1b": "--weight-lambda 0.9 --weight-scope both",
+      "w1c": "--weight-lambda 0.9 --weight-scope gptq"}
+C1_TOKENS, C1_WEIGHTS = "data/m1_c1_tokens_n32_l8192.pt", "data/round3/m1_c1_w.pt"
+for _tag, _flags in W1.items():
+    TASKS[f"rq-quant-m1{_tag}"] = {
+        "done": f"runs/quantize/m1_prismquant_{_tag}.json", "needs": [C1_WEIGHTS], "time": "1:00:00",
+        "cmd": f"scripts/pq_pipeline.py --model m1 --tag {_tag} --calib-tokens {C1_TOKENS} --token-weights {C1_WEIGHTS} "
+               f"{_flags} --record runs/quantize/m1_prismquant_{_tag}.json"}
+    TASKS[f"rq-r3t200-m1{_tag}"] = {
+        "done": f"runs/round3/top200/m1_prismquant_{_tag}/DONE", "needs": [f"runs/quantize/m1_prismquant_{_tag}.json"],
+        "time": "1:00:00",
+        "cmd": f"scripts/r3_top200.py --model m1 --checkpoint {_tag} --inputs data/round2/m1_p1a.jsonl "
+               f"--out runs/round3/top200/m1_prismquant_{_tag}"}
+    RUNS[f"r3gen-{_tag}"] = {
+        "dir": f"runs/round3/w2/m1_prismquant_{_tag}", "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
+        "time": "1:30:00", "batch": {None: 50}, "subset": ABLATION_SUBSET, "needs": f"runs/quantize/m1_prismquant_{_tag}.json",
+        "cmd": f"{pq('m1', _tag)} --subset-file {ABLATION_SUBSET}"}
 TASKS["rq-r2swap-thr"] = {     # threshold on BF16's top probability: 15% of the steps of the round-1 BF16 traces
     "done": SWAP_THRESHOLD, "time": "0:30:00",
     "cmd": f"scripts/r2_swap.py threshold --model m1 --traces runs/e1/m1_bf16 --exclude {ABLATION_SUBSET} "

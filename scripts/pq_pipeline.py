@@ -160,6 +160,80 @@ def use_rtn_weights() -> None:
     e14.GPTQ.add_batch = identity_hessian
 
 
+def use_token_weights(tokens: torch.Tensor, weights: torch.Tensor, lam: float, scope: str) -> dict:
+    """Round 3, W1: decision-weighted calibration statistics.
+
+    v_t = (1 - lam) + lam * w_t / mean(w). In every statistics pass the activation rows of token t are multiplied
+    by sqrt(v_t) before they enter the accumulator; the forward pass itself is not touched, and nothing else of the
+    method changes. scope "both": the rotation statistics (R1 sketch and permutation energies, per-head V second
+    moments, R4 sketch and permutation energies) and the GPTQ Hessian; scope "gptq": the GPTQ Hessian only.
+
+    The pipeline feeds one calibration sequence at a time. Rotation passes run the whole model, so the sequence is
+    recognised from the input ids at the embedding; the GPTQ loop calls the layer on the sequences in order.
+    """
+    from nar import activation_experiments as act
+    from nar import e14_w4a4kv4 as e14
+    from nar import e18_70b as e18
+
+    count, length = tokens.shape
+    assert weights.shape == tokens.shape, (weights.shape, tokens.shape)
+    v = (1 - lam) + lam * weights.double() / weights.double().mean()
+    root = v.sqrt().float()
+    lookup = {tokens[row].numpy().tobytes(): row for row in range(count)}
+    state = {"row": None, "layer_calls": 0}
+    calls = {name: 0 for name in ("r1_sketch", "r2_v_moment", "r1_energy", "r4_sketch", "r4_energy", "gptq_hessian")}
+
+    def scaled(value: torch.Tensor, name: str) -> torch.Tensor:
+        row = state["row"]
+        if row is None or value.shape[0] != 1 or value.shape[-2] != length:
+            raise RuntimeError(f"{name}: statistics for an input that is not one calibration sequence {tuple(value.shape)}")
+        calls[name] += 1
+        return value * root[row].to(value.device, value.dtype).view(1, length, 1)
+
+    def embedding_hook(module, inputs):
+        if isinstance(module, torch.nn.Embedding) and inputs and torch.is_tensor(inputs[0]) and inputs[0].dtype == torch.long:
+            ids = inputs[0]
+            state["row"] = lookup.get(ids[0].cpu().numpy().tobytes()) if tuple(ids.shape) == (1, length) else None
+
+    torch.nn.modules.module.register_module_forward_pre_hook(embedding_hook)
+
+    if scope == "both":
+        consume_r1 = e14.RotationCalibrationCollector.consume_r1
+        e14.RotationCalibrationCollector.consume_r1 = lambda self, value: consume_r1(self, scaled(value, "r1_sketch"))
+        v_hook = e14.RotationCalibrationCollector.v_hook
+
+        def weighted_v_hook(self, layer):
+            inner = v_hook(self, layer)
+
+            def hook(module, inputs, output):
+                inner(module, inputs, scaled(output, "r2_v_moment"))     # returns nothing: the output stays as it is
+            return hook
+        e14.RotationCalibrationCollector.v_hook = weighted_v_hook
+        energy_hook = e14.RotationEnergyCollector.hook
+
+        def weighted_energy_hook(self, module, inputs, output):
+            energy_hook(self, module, inputs, scaled(output, "r1_energy"))
+        e14.RotationEnergyCollector.hook = weighted_energy_hook
+        sketch = act.SketchCollector.consume
+        act.SketchCollector.consume = lambda self, site, layer, value: sketch(self, site, layer, scaled(value, "r4_sketch"))
+        energy = e18.MultiRankEnergyCollector.consume
+        e18.MultiRankEnergyCollector.consume = (
+            lambda self, site, layer, value: energy(self, site, layer, scaled(value, "r4_energy")))
+
+    layer_forward = e14._layer_forward
+
+    def counted_layer_forward(*args, **kwargs):
+        state["row"] = state["layer_calls"] % count        # every loop of the GPTQ stage visits the sequences in order
+        state["layer_calls"] += 1
+        return layer_forward(*args, **kwargs)
+    e14._layer_forward = counted_layer_forward
+    add_batch = e14.GPTQ.add_batch
+    e14.GPTQ.add_batch = lambda self, inp: add_batch(self, scaled(inp, "gptq_hessian"))
+    return {"lambda": lam, "scope": scope, "v_min": float(v.min()), "v_max": float(v.max()), "v_mean": float(v.mean()),
+            "weight_share_top_15pct": float(v.flatten().sort(descending=True).values[: int(0.15 * v.numel())].sum() / v.sum()),
+            "calls": calls, "state": state, "sequences": count}
+
+
 def quantize(cli) -> None:
     key, model_id, workdir, e22 = setup(cli.model, cli.tag)
     rotation = cli.rotation
@@ -178,6 +252,14 @@ def quantize(cli) -> None:
         (workdir / "CALIBRATION_OVERRIDE.json").write_text(json.dumps(record["calibration_override"], indent=2))
     else:
         record["calibration_override"] = None
+    weighting = None
+    if cli.token_weights:
+        if not cli.calib_tokens:
+            raise SystemExit("--token-weights needs --calib-tokens: the weights belong to those sequences")
+        loaded = torch.load(cli.token_weights, map_location="cpu", weights_only=True)
+        weighting = use_token_weights(tokens.long().cpu(), loaded["w"], cli.weight_lambda, cli.weight_scope)
+        record["token_weighting"] = {"file": cli.token_weights, **{k: v for k, v in weighting.items() if k not in ("calls", "state")}}
+        (workdir / "TOKEN_WEIGHTING.json").write_text(json.dumps(record["token_weighting"], indent=2))
     calib = ["--calibration-sequences", str(sequences), "--seq-len", str(length)]
     record["calibration"] = {"sequences": sequences, "sequence_length": length, "tokens": sequences * length}
     from nar import e19_qwen3_e2e as e19
@@ -189,6 +271,11 @@ def quantize(cli) -> None:
     control = json.loads((workdir / "results" / key / "e22_control.json").read_text())
     record["rotation_only_control"] = [row for row in control["rows"] if row["rotation"] == rotation]
     e22.gptq_command(namespace(e22, key, workdir, [*calib, "gptq", "--rotation", rotation]))
+    if weighting is not None:
+        record["token_weighting"]["weighted_statistics_calls"] = weighting["calls"]
+        record["token_weighting"]["layer_forward_calls"] = weighting["state"]["layer_calls"]
+        if weighting["state"]["layer_calls"] % weighting["sequences"]:
+            raise SystemExit("the GPTQ stage did not visit the sequences in whole rounds: weights may be misaligned")
     record["finished"] = time.strftime("%F %T")
     out = Path(cli.record)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -279,4 +366,8 @@ if __name__ == "__main__":
     parser.add_argument("--record", required=True)
     parser.add_argument("--rotation", default=ROTATION, choices=list(ROWS), help="ablation: hadamard")
     parser.add_argument("--weights", default="gptq", choices=["gptq", "rtn"], help="ablation: rtn")
+    parser.add_argument("--token-weights", help="round 3: .pt with 'w' [N, L], one weight per calibration token")
+    parser.add_argument("--weight-lambda", type=float, default=0.5, help="v_t = (1 - lambda) + lambda * w_t / mean(w)")
+    parser.add_argument("--weight-scope", default="both", choices=["both", "gptq"],
+                        help="both: rotation statistics and GPTQ Hessian; gptq: GPTQ Hessian only")
     quantize(parser.parse_args())
