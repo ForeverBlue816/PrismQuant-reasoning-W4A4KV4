@@ -99,6 +99,28 @@ def finish(args, logger, model):
     return model
 
 
+VARIANTS = {  # round 2, P2: quantizers switched off at run time; calibrated matrices and W4 weights unchanged
+    "kv16": ("k_cache_quantizer", "v_cache_quantizer"),     # W4 A4, KV cache full precision
+    "k16v4": ("k_cache_quantizer",),
+    "k4v16": ("v_cache_quantizer",),
+    "a16": ("act_quantizer",),                              # W4 A16 KV4
+}
+
+
+def apply_variant(model, variant: str) -> dict:
+    """Disable some of FlatQuant's activation-side quantizers through their own `enable` switch."""
+    from flatquant.quant_utils import ActivationQuantizer
+    names = VARIANTS[variant]
+    counts = {name: 0 for name in names}
+    for module_name, module in model.named_modules():
+        if isinstance(module, ActivationQuantizer) and module_name.rsplit(".", 1)[-1] in names:
+            module.enable = False
+            counts[module_name.rsplit(".", 1)[-1]] += 1
+    if not all(counts.values()):
+        raise RuntimeError(f"variant {variant}: quantizers not found: {counts}")
+    return counts
+
+
 def load(run_args, model_path: str):
     """Backend entry for gen_eval.py: rebuild the fake-quant model from saved matrices."""
     import flatquant.flat_utils  # noqa: F401  (import check before the long build)
@@ -113,8 +135,11 @@ def load(run_args, model_path: str):
     flat_utils.load_flat_matrices(args, model, path=args.matrix_path)
     model = finish(args, logger, model)
     model.eval()
+    variant = getattr(run_args, "fq_variant", None)
+    disabled = apply_variant(model, variant) if variant else None
     return model, {"flatquant_commit": fq_commit(), "flatquant_flags": " ".join(SCRIPT_FLAGS),
-                   "matrix_path": matrix_dir, "weights": "RTN", "compute_dtype": str(next(model.parameters()).dtype)}
+                   "matrix_path": matrix_dir, "weights": "RTN", "compute_dtype": str(next(model.parameters()).dtype),
+                   "variant": variant, "quantizers_disabled": disabled}
 
 
 sys.path.insert(0, str(FQ_ROOT))

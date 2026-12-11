@@ -6,3 +6,5 @@ runs/**/traces*.jsonl
 logs/driver.log
 logs/HOLD_*
 logs/CLEARED_*
+runs/round2/measure/**/*.npz
+!runs/round2/measure/**/attention.npz

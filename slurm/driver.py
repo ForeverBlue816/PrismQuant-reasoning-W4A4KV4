@@ -21,6 +21,7 @@ from pathlib import Path
 EXP = Path(__file__).resolve().parent.parent
 ROOT = EXP.parent
 GRADER_PYTHON = "/projects/river/envs/fq-reason/bin/python"
+PQ_PYTHON = "/projects/nar/nar-validation/venv/bin/python"
 FQ_M1 = f"{ROOT}/models/flatquant/m1_w4a4kv4/DeepSeek-R1-Distill-Qwen-1.5B/w4a4/calib"
 FQ_M2 = f"{ROOT}/models/flatquant/m2_w4a4kv4/Qwen3-4B-Thinking-2507/w4a4/calib"
 KILLABLE, ROSE = "override-limits-but-killable", "rose"
@@ -78,6 +79,15 @@ RUNS = {
     "r2poolm2": {"dir": "runs/round2/pool/m2_bf16", "env": "pq", "shards": 4, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
                  "time": "1:30:00", "batch": {None: 32, "pro6000": 64}, "data": "data/calib_pool_seed0_512.jsonl",
                  "max_new": 16384, "cmd": "scripts/gen_eval.py --backend bf16 --model m2 --data data/calib_pool_seed0_512.jsonl"},
+    # Round 2, P2(b): FlatQuant on M1 with one group of quantizers switched off, 100-problem subset.
+    "r2fqkv16": {"dir": "runs/round2/p2/gen_m1_flatquant_kv16", "env": "fq", "shards": 2, "gpus": FQ_GPUS,
+                 "qos": [ROSE, KILLABLE], "time": "8:00:00", "batch": {None: 25}, "subset": ABLATION_SUBSET,
+                 "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --fq-variant kv16 "
+                        f"--subset-file {ABLATION_SUBSET}"},
+    "r2fqa16": {"dir": "runs/round2/p2/gen_m1_flatquant_a16", "env": "fq", "shards": 2, "gpus": FQ_GPUS,
+                "qos": [ROSE, KILLABLE], "time": "8:00:00", "batch": {None: 25}, "subset": ABLATION_SUBSET,
+                "cmd": f"scripts/gen_eval.py --backend flatquant --model m1 --checkpoint {FQ_M1} --fq-variant a16 "
+                       f"--subset-file {ABLATION_SUBSET}"},
     # Second benchmark on M1: AIME-120, same three models, same generation settings.
     "m1aimebf": {"dir": "runs/aime/m1_bf16", "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
                  "time": "1:30:00", "batch": {None: 60}, "data": AIME, "after": M1_CORE,
@@ -122,6 +132,29 @@ TASKS = {
                        "cmd": "scripts/pq_pipeline.py --model m1 --tag rtn --weights rtn "
                               "--record runs/quantize/m1_prismquant_rtn.json"},
 }
+
+
+def measure(model: str, backend: str, checkpoint: str, name: str, variant: str | None = None,
+            attention: bool = False, **spec) -> dict:
+    """Round 2, P1-P4: teacher-forcing measurements on the P1(a) and P1(b) sequences."""
+    inputs = [f"data/round2/{model}_p1a.jsonl", f"data/round2/{model}_p1b.jsonl"]
+    command = (f"scripts/r2_measure.py --model {model} --backend {backend} --checkpoint {checkpoint} "
+               f"--inputs {' '.join(inputs)} --mode logits{' attention' if attention else ''} --tau {model}_p1a "
+               + (f"--attention-inputs {model}_p1a " if attention else "") + (f"--variant {variant} " if variant else "")
+               + f"--out runs/round2/measure/{name}")
+    return {"done": f"runs/round2/measure/{name}/DONE", "needs": inputs, "cmd": command, "time": "3:00:00", **spec}
+
+
+FQ_TASK = {"env": "fq", "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE]}
+TASKS.update({
+    "rq-r2m-m1fq": measure("m1", "flatquant", FQ_M1, "m1_flatquant", attention=True, **FQ_TASK),
+    "rq-r2m-m1c0": measure("m1", "prismquant", "c0", "m1_prismquant_c0", attention=True),
+    "rq-r2m-m1c1": measure("m1", "prismquant", "c1", "m1_prismquant_c1"),
+    "rq-r2m-m2fq": measure("m2", "flatquant", FQ_M2, "m2_flatquant", attention=True, **{**FQ_TASK, "env": "fq3"}),
+    "rq-r2m-m2c0": measure("m2", "prismquant", "c0 --chunk 256", "m2_prismquant_c0", attention=True, gpus=["pro6000"]),
+    **{f"rq-r2m-m1fq-{variant}": measure("m1", "flatquant", FQ_M1, f"m1_flatquant_{variant}", variant=variant, **FQ_TASK)
+       for variant in ("kv16", "a16", "k16v4", "k4v16")},
+})
 TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],
                  "qos": [KILLABLE, ROSE], "after": [], "needs": []}
 
@@ -272,9 +305,25 @@ def cycle() -> bool:
     complete = {key: run_complete(key) for key in RUNS}
     all_done = True
     all_done &= runs_pass(jobs, free, names, complete, low=False)
+    build_inputs(complete)
     all_done &= tasks_pass(jobs, free, names, complete)
     all_done &= runs_pass(jobs, free, names, complete, low=True)
     return all_done
+
+
+def build_inputs(complete: dict[str, bool]) -> None:
+    """Round 2: once a model's pool traces are complete and graded, build its P1 sequences (CPU, seconds)."""
+    for model, key in (("m1", "r2poolm1"), ("m2", "r2poolm2")):
+        hold = EXP / "logs" / f"HOLD_r2inputs_{model}"
+        if (EXP / f"data/round2/{model}_inputs.json").exists() or hold.exists() or not complete[key]:
+            continue
+        if not (EXP / RUNS[key]["dir"] / "graded_traces.jsonl.gz").exists():
+            continue
+        done = subprocess.run([PQ_PYTHON, "scripts/analysis/r2_inputs.py", "--model", model],
+                              capture_output=True, text=True, cwd=EXP)
+        log(f"r2 inputs {model}: {(done.stdout + done.stderr).strip()[-300:]}")
+        if done.returncode:
+            hold.write_text(done.stderr[-2000:])
 
 
 def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete: dict[str, bool], low: bool) -> bool:
@@ -317,6 +366,8 @@ def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete
             continue
         all_done = False
         if name in names or not all(complete[key] for key in task["after"]):
+            continue
+        if not all((EXP / path).exists() for path in task["needs"]):
             continue
         if any(job["name"].startswith(f"rq-{key}-") for key in task["after"] for job in jobs):
             continue

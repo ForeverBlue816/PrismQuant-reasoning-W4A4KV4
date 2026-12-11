@@ -71,6 +71,8 @@ def main():
     parser.add_argument("--checkpoint", help="flatquant: matrix dir; prismquant: run tag")
     parser.add_argument("--quant-config", default="w4a4kv4",
                         help="prismquant: w4a4kv4 | w4a4kv16 | w4a16kv4 | w4a4kv4_acttoken | w4a4kv4_kvtoken")
+    parser.add_argument("--fq-variant", choices=["kv16", "k16v4", "k4v16", "a16"],
+                        help="flatquant only: quantizers switched off at run time (round 2, P2)")
     parser.add_argument("--subset-file", help="math500 only: JSON with an 'indices' list to restrict to")
     args = parser.parse_args()
 
