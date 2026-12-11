@@ -144,7 +144,7 @@ def measure(model: str, backend: str, checkpoint: str, name: str, variant: str |
                f"--inputs {' '.join(inputs)} --mode logits{' attention' if attention else ''} --tau {model}_p1a "
                + (f"--attention-inputs {model}_p1a " if attention else "") + (f"--variant {variant} " if variant else "")
                + f"--out runs/round2/measure/{name}")
-    return {"done": f"runs/round2/measure/{name}/DONE", "needs": inputs, "cmd": command, "time": "3:00:00", **spec}
+    return {"done": f"runs/round2/measure/{name}/DONE", "needs": inputs, "cmd": command, "time": "1:00:00", **spec}
 
 
 TASKS.update({     # round 2, part A: M1 C0, C1, RTN weights, symmetric activations; M2 C0
@@ -152,7 +152,7 @@ TASKS.update({     # round 2, part A: M1 C0, C1, RTN weights, symmetric activati
     "rq-r2m-m1c1": measure("m1", "prismquant", "c1", "m1_prismquant_c1", attention=True),
     "rq-r2m-m1rtn": measure("m1", "prismquant", "rtn", "m1_prismquant_rtn", attention=True),
     "rq-r2m-m1sym": measure("m1", "prismquant", "c0", "m1_prismquant_sym", variant="w4a4kv4_acttoken", attention=True),
-    "rq-r2m-m2c0": measure("m2", "prismquant", "c0 --chunk 256", "m2_prismquant_c0", attention=True, gpus=["pro6000"]),
+    "rq-r2m-m2c0": measure("m2", "prismquant", "c0 --chunk 256", "m2_prismquant_c0", attention=True, gpus=["pro6000"], time="2:00:00"),
 })
 TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],
                  "qos": [KILLABLE, ROSE], "after": [], "needs": []}
