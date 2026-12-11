@@ -31,5 +31,6 @@
   "transformers": "5.16.0.dev0",
   "slurm_job_id": "1781252",
   "gpu": "NVIDIA A40",
-  "harness_commit": "eb82aa76721f3f931f3d36fc0310e59827d18219"
+  "harness_commit": "eb82aa76721f3f931f3d36fc0310e59827d18219",
+  "finished": "2026-12-11 07:46:53"
 }

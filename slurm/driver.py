@@ -71,6 +71,13 @@ RUNS = {
              "time": "8:00:00", "batch": {None: 16}, "subset": M2_SUBSET,
              "needs": "../models/flatquant/m2_w4a4kv4/calibration.json",
              "cmd": f"scripts/gen_eval.py --backend flatquant --model m2 --checkpoint {FQ_M2}"},
+    # Round 2: BF16 traces on MATH-train pool problems, 16,384-token limit (long traces, targets and fillers for P1).
+    "r2poolm1": {"dir": "runs/round2/pool/m1_bf16_long", "env": "pq", "shards": 1, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
+                 "time": "1:30:00", "batch": {None: 89, "rtx5090": 45}, "data": "data/round2_m1_pool_capped.jsonl",
+                 "max_new": 16384, "cmd": "scripts/gen_eval.py --backend bf16 --model m1 --data data/round2_m1_pool_capped.jsonl"},
+    "r2poolm2": {"dir": "runs/round2/pool/m2_bf16", "env": "pq", "shards": 4, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
+                 "time": "1:30:00", "batch": {None: 32, "pro6000": 64}, "data": "data/calib_pool_seed0_512.jsonl",
+                 "max_new": 16384, "cmd": "scripts/gen_eval.py --backend bf16 --model m2 --data data/calib_pool_seed0_512.jsonl"},
     # Second benchmark on M1: AIME-120, same three models, same generation settings.
     "m1aimebf": {"dir": "runs/aime/m1_bf16", "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
                  "time": "1:30:00", "batch": {None: 60}, "data": AIME, "after": M1_CORE,
@@ -108,7 +115,7 @@ TASKS = {
                     "cmd": lambda: f"scripts/e2_kl.py --model m1 --checkpoint c1 --traces b_own_traces={traces_of('m1c1')} --out runs/e2/m1_c1_b"},
     "rq-e2b-m1c2": {"done": "runs/e2/m1_c2_b/summary_b_own_traces.json", "after": ["m1c2"],
                     "cmd": lambda: f"scripts/e2_kl.py --model m1 --checkpoint c2 --traces b_own_traces={traces_of('m1c2')} --out runs/e2/m1_c2_b"},
-    "rq-e2-m2c0": {"done": "runs/e2/m2_c0/summary_b_own_traces.json", "after": ["m2bf", "m2c0"], "gpus": M2_GPUS,
+    "rq-e2-m2c0": {"done": "runs/e2/m2_c0/summary_b_own_traces.json", "after": ["m2bf", "m2c0"], "gpus": ["pro6000"],   # 48 GB is not enough
                    "cmd": lambda: (f"scripts/e2_kl.py --model m2 --checkpoint c0 --chunk 256 --traces a_bf16_traces={traces_of('m2bf')} "
                                    f"b_own_traces={traces_of('m2c0')} --out runs/e2/m2_c0")},
     "rq-quant-m1rtn": {"done": "runs/quantize/m1_prismquant_rtn.json", "after": M1_CORE,
@@ -289,7 +296,7 @@ def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete:
                 name = f"rq-{key}-{shard}of{shards}"
                 if name not in names:
                     submit(name, run["gpus"], run["qos"], run["time"], run["env"],
-                           f"{run['cmd']} --out {run['dir']} --max-new-tokens 32768 --shard {shard}/{shards}",
+                           f"{run['cmd']} --out {run['dir']} --max-new-tokens {run.get('max_new', 32768)} --shard {shard}/{shards}",
                            jobs, free, run["batch"])
             continue
         if any(job["name"].startswith(f"rq-{key}-") for job in jobs):

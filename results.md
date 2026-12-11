@@ -1,7 +1,7 @@
 # PrismQuant on reasoning LLMs at W4A4KV4 — results
 
 Status: **in progress** (last update 2026-12-11). M1 is complete (E1, E2, E3, AIME-120, three ablation variants).
-M2: FlatQuant and PrismQuant evaluations are complete; the BF16 evaluation is at 197 of 200 problems, and E2 follows it.
+M2: E1 is complete; E2 is queued. Round 2 is reported in `results_round2.md`.
 
 - M1 = `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B`, M2 = `Qwen/Qwen3-4B-Thinking-2507`
 - Benchmark: `HuggingFaceH4/MATH-500` (M1: all 500 problems; M2: fixed 200-problem subset, seed 0, `configs/m2_subset_seed0_200.json`)
@@ -43,7 +43,7 @@ How FlatQuant fails here: 290 of the 313 traces shorter than 4,000 tokens are co
 
 | Run | Accuracy | Mean tokens | Median tokens | % at max_new_tokens | % without a boxed answer |
 |---|---|---|---|---|---|
-| BF16 | pending (197 / 200 done) | | | | |
+| BF16 | **95.0** (190) | 6,112 | 3,641.5 | 0.5 | 0.5 |
 | FlatQuant W4A4KV4 | **92.0** (184) | 7,478 | 4,659.5 | 2.0 | 2.0 |
 | PrismQuant W4A4KV4, default calibration (C0) | **93.5** (187) | 6,620 | 3,556.5 | 2.0 | 2.0 |
 
@@ -72,7 +72,7 @@ bucket); beyond 4,000 tokens it is 20% higher. Top-1 agreement with BF16 is 93% 
 
 ### M2
 
-Pending (starts when the M2 BF16 evaluation is complete).
+Queued.
 
 ## E3. Calibration data swap (PrismQuant, M1)
 
@@ -129,7 +129,7 @@ Each variant changes one component of C0 and is evaluated on a fixed 100-problem
 | C0 with RTN weights (same grid, no GPTQ) | 72 | 5,398 | 2,067.5 | 4 | 5 | 15 |
 | C0 with symmetric per-token activations | 70 | 7,444 | 4,233 | 6 | 6 | 19 |
 | C0 with per-token KV and no full-precision window | 0 | 20,696 | 20,110.5 | 24 | 100 | 89 |
-| C0 with RTN weights and symmetric per-token activations | queued | | | | | |
+| C0 with RTN weights and symmetric per-token activations | 71 | 8,743 | 4,561.0 | 12 | 11 | 21 |
 
 - The per-token KV variant changes two things at once (key granularity: per token instead of per channel over 32-token
   chunks; and the 32-token full-precision window is removed). Its output is unreadable from the first generated tokens.
