@@ -204,6 +204,18 @@ for _tag, _flags in W1.items():
         "dir": f"runs/round3/w2/m1_prismquant_{_tag}", "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
         "time": "1:30:00", "batch": {None: 50}, "subset": ABLATION_SUBSET, "needs": f"runs/quantize/m1_prismquant_{_tag}.json",
         "cmd": f"{pq('m1', _tag)} --subset-file {ABLATION_SUBSET}"}
+# W4 (optional): the W1b weighting under symmetric per-token activations, against C1 under the same activations
+# (same tokens, unweighted). Both are run-time settings of existing checkpoints: no new quantization.
+for _name, _tag in (("c1sym", "c1"), ("w4", "w1b")):
+    TASKS[f"rq-r3t200-m1{_name}"] = {
+        "done": f"runs/round3/top200/m1_prismquant_{_name}/DONE", "needs": [f"runs/quantize/m1_prismquant_{_tag}.json"],
+        "time": "1:00:00",
+        "cmd": f"scripts/r3_top200.py --model m1 --checkpoint {_tag} --variant w4a4kv4_acttoken "
+               f"--inputs data/round2/m1_p1a.jsonl --out runs/round3/top200/m1_prismquant_{_name}"}
+    RUNS[f"r3gen-{_name}"] = {
+        "dir": f"runs/round3/w4/m1_prismquant_{_name}", "env": "pq", "shards": 2, "gpus": PQ_GPUS, "qos": [KILLABLE, ROSE],
+        "time": "2:00:00", "batch": {None: 50}, "subset": ABLATION_SUBSET,
+        "cmd": f"{pq('m1', _tag, 'w4a4kv4_acttoken')} --subset-file {ABLATION_SUBSET}"}
 # W3: the W1 variant with the lowest hesitation rate in W2(b), named in configs/round3/w3_best.json: full MATH-500 and
 # AIME-120. C1 has no AIME-120 run from round 1; it is generated here for the paired counts.
 W3_BEST = EXP / "configs/round3/w3_best.json"

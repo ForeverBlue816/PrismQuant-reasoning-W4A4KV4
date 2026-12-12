@@ -47,13 +47,24 @@ def w1() -> None:
         (EXP / "runs/round3/w1_tables.md").write_text("\n".join(text) + "\n")
 
 
-def w2() -> None:
+def w2(tags_labels=None, gen=None, target="w2_tables.md", title="W2") -> None:
+    global TAGS, GEN
+    saved = TAGS, GEN
+    if tags_labels:
+        TAGS, GEN = tags_labels, gen
+    try:
+        _w2(target, title)
+    finally:
+        TAGS, GEN = saved
+
+
+def _w2(target: str, title: str) -> None:
     text = []
     theory = EXP / "runs/round3/theory/t1_w0c.json"
     data = json.loads(theory.read_text()) if theory.exists() else {}
     tags = [tag for tag in TAGS if f"m1_prismquant_{tag}" in data]
     if len(tags) > 1:
-        text += ["**W2(a): teacher forcing on the 32 long BF16 traces (500,515 positions)**", "",
+        text += [f"**{title}(a): teacher forcing on the 32 long BF16 traces (500,515 positions)**", "",
                  "| Checkpoint | mean KL | KL where BF16 gives its token >0.99 | 0.9-0.99 | 0.5-0.9 | <0.5 | top-1 disagreement at <0.5 | all positions | "
                  "P_quant(H) - P_BF16(H) at <0.5 | all positions | variance of the logit difference (top-200), mean |", "|---|" + "---|" * 10]
         for tag in tags:
@@ -65,12 +76,12 @@ def w2() -> None:
     done = [tag for tag in TAGS if complete(GEN[tag])]
     if len(done) > 1:
         base = bc.rows_of(bc.BF16)
-        text += ["**W2(b): generation on the 100-problem subset**", "", bc.HEADER.replace("| setting |", "| |"),
+        text += [f"**{title}(b): generation on the 100-problem subset**", "", bc.HEADER.replace("| setting |", "| |"),
                  bc.line("BF16 (round 1)", bc.stats(base, base))]
-        text += [bc.line(TAGS[tag] + (" (round 1)" if tag == "c1" else ""), bc.stats(bc.rows_of(GEN[tag]), base)) for tag in done]
+        text += [bc.line(TAGS[tag] + (" (round 1)" if GEN[tag].startswith(("e3/", "ablation/")) else ""), bc.stats(bc.rows_of(GEN[tag]), base)) for tag in done]
         text.append("")
     if text:
-        (EXP / "runs/round3/w2_tables.md").write_text("\n".join(text) + "\n")
+        (EXP / "runs/round3" / target).write_text("\n".join(text) + "\n")
 
 
 def graded(directory: str) -> dict:
@@ -116,4 +127,8 @@ def w3() -> None:
 if __name__ == "__main__":
     w1()
     w2()
+    w2({"sym": "C0, symmetric activations", "c1sym": "C1, symmetric activations (unweighted)",
+        "w4": "W1b (lambda 0.9), symmetric activations"},
+       {"sym": "ablation/m1_act_per_token", "c1sym": "round3/w4/m1_prismquant_c1sym", "w4": "round3/w4/m1_prismquant_w4"},
+       "w4_tables.md", "W4")
     w3()

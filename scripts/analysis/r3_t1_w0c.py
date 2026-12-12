@@ -16,7 +16,8 @@ import numpy as np
 EXP = Path(__file__).resolve().parents[2]
 LABELS = {"m1_prismquant_c0": "C0", "m1_prismquant_c1": "C1", "m1_prismquant_rtn": "RTN weights",
           "m1_prismquant_sym": "symmetric activations", "m1_prismquant_w1a": "W1a (lambda 0.5)",
-          "m1_prismquant_w1b": "W1b (lambda 0.9)", "m1_prismquant_w1c": "W1c (lambda 0.9, GPTQ only)"}
+          "m1_prismquant_w1b": "W1b (lambda 0.9)", "m1_prismquant_w1c": "W1c (lambda 0.9, GPTQ only)",
+          "m1_prismquant_c1sym": "C1, symmetric activations", "m1_prismquant_w4": "W1b, symmetric activations (W4)"}
 GROUPS = [(">0.99", 0.99, 2.0), ("0.9-0.99", 0.9, 0.99), ("0.5-0.9", 0.5, 0.9), ("<0.5", -1.0, 0.5)]
 
 
