@@ -1,0 +1,20 @@
+{
+  "run": "m2_bf16",
+  "n": 512,
+  "expected": 512,
+  "complete": true,
+  "correct": 470,
+  "accuracy": 91.8,
+  "mean_tokens": 5884.1,
+  "median_tokens": 4461.0,
+  "pct_hit_max_new_tokens": 6.45,
+  "pct_no_boxed_answer": 6.05,
+  "total_generated_tokens": 3012651,
+  "max_new_tokens": 16384,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20
+  },
+  "seed": 0
+}

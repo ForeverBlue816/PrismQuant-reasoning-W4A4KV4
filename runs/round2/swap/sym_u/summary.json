@@ -1,0 +1,20 @@
+{
+  "run": "sym_u",
+  "n": 100,
+  "expected": 100,
+  "complete": true,
+  "correct": 80,
+  "accuracy": 80.0,
+  "mean_tokens": 6174.9,
+  "median_tokens": 3108.0,
+  "pct_hit_max_new_tokens": 5.0,
+  "pct_no_boxed_answer": 5.0,
+  "total_generated_tokens": 617494,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}

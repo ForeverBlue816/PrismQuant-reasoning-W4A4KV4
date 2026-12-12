@@ -119,10 +119,12 @@ each other.
 ## A. Measurements (teacher forcing)
 
 Sequences: `data/round2/` (A1(a): 32 BF16 traces of 12,000+ tokens, cut at 16,384; A1(b): 16 BF16 traces of
-1,500-2,500 tokens placed after 0, 2K, 4K, 6K, 8K and 12K tokens of earlier solved problems). The four M1 checkpoints
-are measured; M2 C0 waits for the M2 pool of long traces (426 of 512 generated).
+1,500-2,500 tokens placed after 0, 2K, 4K, 6K, 8K and 12K tokens of earlier solved problems), for the four M1
+checkpoints and M2 C0.
 
-![KL by position and by offset](plots/r2_p1_m1_kl.png)
+![KL by position and by offset, M1](plots/r2_p1_m1_kl.png)
+
+![KL by position and by offset, M2](plots/r2_p1_m2_kl.png)
 
 ![rho_attn and attention entropy by layer and position](plots/r2_p3_attention.png)
 
@@ -161,6 +163,39 @@ are measured; M2 C0 waits for the M2 pool of long traces (426 of 512 generated).
 | 8,000 | 0.042 / 94% | 0.027 / 96% | 0.051 / 94% | 0.116 / 90% |
 | 12,000 | 0.044 / 94% | 0.028 / 96% | 0.052 / 94% | 0.120 / 90% |
 
+**M2 PrismQuant, P1(a): mean / median KL and top-1 agreement by position**
+
+| Position | M2 C0 | BF16 entropy | entropy, M2 C0 |
+|---|---|---|---|
+| 0-1K (32) | 0.139 / 0.001 / 90% | 0.25 | 0.29 |
+| 1-2K (32) | 0.124 / 0.001 / 90% | 0.27 | 0.31 |
+| 2-3K (32) | 0.113 / 0.001 / 91% | 0.25 | 0.29 |
+| 3-4K (32) | 0.113 / 0.001 / 91% | 0.25 | 0.29 |
+| 4-5K (32) | 0.106 / 0.000 / 92% | 0.24 | 0.28 |
+| 5-6K (32) | 0.111 / 0.001 / 91% | 0.24 | 0.28 |
+| 6-7K (32) | 0.118 / 0.001 / 91% | 0.27 | 0.31 |
+| 7-8K (32) | 0.111 / 0.001 / 91% | 0.25 | 0.29 |
+| 8-9K (32) | 0.113 / 0.001 / 91% | 0.25 | 0.29 |
+| 9-10K (32) | 0.103 / 0.000 / 92% | 0.23 | 0.27 |
+| 10-11K (32) | 0.105 / 0.000 / 92% | 0.24 | 0.28 |
+| 11-12K (32) | 0.105 / 0.000 / 92% | 0.24 | 0.28 |
+| 12-13K (32) | 0.107 / 0.000 / 91% | 0.25 | 0.28 |
+| 13-14K (31) | 0.106 / 0.001 / 91% | 0.27 | 0.31 |
+| 14-15K (26) | 0.092 / 0.000 / 93% | 0.22 | 0.25 |
+| 15-16K (21) | 0.091 / 0.000 / 93% | 0.22 | 0.26 |
+| 16-17K (15) | 0.103 / 0.000 / 92% | 0.24 | 0.28 |
+
+**M2 PrismQuant, P1(b): mean KL on the target tokens / top-1 agreement by offset**
+
+| Offset (tokens before the target) | M2 C0 |
+|---|---|
+| 0 | 0.076 / 94% |
+| 2,000 | 0.073 / 94% |
+| 4,000 | 0.072 / 94% |
+| 6,000 | 0.071 / 94% |
+| 8,000 | 0.071 / 94% |
+| 12,000 | 0.073 / 94% |
+
 **P3: attention statistics by query position (mean over layers and heads)**
 
 | Checkpoint | Position | rho_attn | residual variance / BF16 score variance (median over heads) | entropy BF16 | entropy quantized | mass on BF16's top-8 keys (BF16 / quantized) | attention output norm / BF16 |
@@ -185,6 +220,11 @@ are measured; M2 C0 waits for the M2 pool of long traces (426 of 512 generated).
 | M1 symmetric activations | 4,000 | 0.951 | 0.099 | 4.25 | 4.30 | 0.51 / 0.48 | 1.03 |
 | M1 symmetric activations | 8,000 | 0.952 | 0.086 | 4.86 | 4.89 | 0.42 / 0.39 | 1.02 |
 | M1 symmetric activations | 12,000 | 0.957 | 0.076 | 5.01 | 5.02 | 0.40 / 0.37 | 1.02 |
+| M2 C0 | 1,000 | 0.966 | 0.072 | 2.92 | 2.96 | 0.70 / 0.66 | 1.02 |
+| M2 C0 | 2,000 | 0.966 | 0.074 | 3.09 | 3.13 | 0.68 / 0.64 | 1.02 |
+| M2 C0 | 4,000 | 0.967 | 0.072 | 3.28 | 3.32 | 0.66 / 0.62 | 1.02 |
+| M2 C0 | 8,000 | 0.968 | 0.067 | 3.50 | 3.54 | 0.64 / 0.59 | 1.02 |
+| M2 C0 | 12,000 | 0.968 | 0.061 | 3.60 | 3.64 | 0.62 / 0.58 | 1.02 |
 
 **P3: normalization-layer inputs and the output temperature**
 
@@ -194,6 +234,7 @@ are measured; M2 C0 waits for the M2 pool of long traces (426 of 512 generated).
 | M1 C1 | 0.984 / 0.984 / 0.983 / 0.983 / 0.982 | 0.986 | 4.84, 0.00872 | 1.000 | 1.017 |
 | M1 RTN weights | 0.967 / 0.966 / 0.963 / 0.960 / 0.959 | 0.972 | 11.5, 0.0174 | 0.994 | 1.039 |
 | M1 symmetric activations | 0.938 / 0.936 / 0.931 / 0.925 / 0.925 | 0.950 | 23, 0.0348 | 1.013 | 1.074 |
+| M2 C0 | 0.959 / 0.960 / 0.961 / 0.963 / 0.963 | 0.979 | 3.49, 0.0447 | 0.856 | 1.040 |
 
 **P4: M1 C0**
 
@@ -259,6 +300,10 @@ Per head and per normalization input: `runs/round2/measure/<checkpoint>/attentio
 
 **A1.** KL does not grow with position (0.054 at 0-1K to 0.038 at 16-17K for C0) or with the amount of earlier
 context (0.037 at offset 0, 0.044 at 12K for C0). The first 1,000 tokens carry the largest KL in all four checkpoints.
+M2 C0 is the same (0.139 at 0-1K, 0.103 at 16-17K; 0.076 at offset 0, 0.071 at 8K), at a higher level (mean KL 0.111),
+with rho 0.961 at the final norm and mean rho_attn 0.967. Its fitted output temperature is 0.856: unlike M1, the
+quantized M2 is sharper than BF16 would be at the same logits. Positions where BF16 gives its token less than 0.5
+are 7.6% of M2's positions and carry 31% of its KL; those between 0.5 and 0.9 are 17% and carry 50%.
 
 **A4: do contraction and uncertain-position KL track hesitation and accuracy?** Across the two groups, yes: RTN weights
 and symmetric activations have lower rho at the final norm (0.963, 0.931 against 0.974, 0.983), lower rho_attn
@@ -271,11 +316,22 @@ to 1.07: the loss of logit scale is not what the next-token distribution shows.
 
 ## B. Causal test on the full-precision model
 
-One factor injected into BF16 per run, magnitudes from A2 of the symmetric-activations checkpoint. B3 (temperature
-0.6075 against 0.6) is in effect a second sample of BF16: its 82 against 86 correct, with the same hesitation rate,
-is the accuracy noise of this 100-problem subset.
+One factor injected into BF16 per run, with the magnitudes measured in A2 on (i) C0 and (ii) symmetric activations.
+B3 (temperature 0.6074 and 0.6075 against 0.6) is in effect a second and third sample of BF16: 83 and 82 correct
+against 86, hesitation rate 17.0 and 14.4 against 14.4. That is the noise of this 100-problem subset in both readouts.
 
 <!-- include: runs/round2/tables_b.md -->
+
+**B: one factor injected into BF16; magnitudes measured on PrismQuant C0**
+
+| Run | setting | hesitation words per 1,000 tokens | correct | length ratio vs BF16 (median, both solve) | length ratio vs BF16 (token totals, both solve) | problems both solve | median tokens | at max_new_tokens |
+|---|---|---|---|---|---|---|---|---|
+| BF16 (round 1) |  | **14.4** | 86 / 100 | 1.00 | 1.00 | 86 | 2,354 | 2% |
+| PrismQuant C0 (round 1) |  | **18.5** | 83 / 100 | 1.04 | 0.99 | 80 | 2,260 | 2% |
+| B1 attention only (scores x rho_attn) |  | **13.9** | 83 / 100 | 0.94 | 1.04 | 81 | 2,538 | 2% |
+| B2 normalization only (RMSNorm output x rho) |  | **15.1** | 78 / 100 | 0.90 | 0.95 | 76 | 2,218 | 5% |
+| B3 output only (temperature 0.6 x tau) | temperature 0.6074 | **17.0** | 83 / 100 | 1.02 | 1.18 | 78 | 2,344 | 2% |
+| B4 noise only (orthogonal, measured variance) |  | **28.8** | 72 / 100 | 1.83 | 1.75 | 70 | 4,916 | 5% |
 
 **B: one factor injected into BF16; magnitudes measured on symmetric activations**
 
@@ -289,13 +345,23 @@ is the accuracy noise of this 100-problem subset.
 
 <!-- /include -->
 
-Attention contraction (B1), normalization contraction (B2) and the output temperature (B3) leave the hesitation rate
-at BF16's level (15.3, 13.1, 14.4 against 14.4; the quantized checkpoint: 28.6). B4 (noise) is running. The runs with
-the magnitudes of C0 (B1-B4) are queued behind the round-3 work.
+**Which factor reproduces the hesitation increase and the accuracy loss?** The noise. Attention contraction (B1),
+normalization contraction (B2) and the output temperature (B3) leave the hesitation rate between 13.1 and 17.0, the
+range of the two B3 samples. Orthogonal noise with the per-channel variance measured on C0 (B4) raises it to 28.8,
+nearly doubles the trace length on problems both solve (median ratio 1.83) and costs 14 problems (72 correct). That
+is more than C0 itself (18.5, ratio 1.04, 83 correct): B4 adds at each of the 57 normalization outputs the whole error
+measured there, and the error measured at a layer already contains what the earlier layers passed on.
+
+B4 with the noise of symmetric activations is not finished: after three 1.5-hour jobs 19 of 100 traces had ended,
+and in the batch of the other 86 problems 81 were still generating at step 15,000 (5 of the 100 BF16 traces exceed
+15,000 tokens). The run continues with a 4-hour limit.
+
+B5 (the mean error alone) is conditional on B4 not reproducing the hesitation increase; B4 reproduces it, so B5 is
+not run.
 
 ## C. Closed-form rescaling of PrismQuant
 
-Run before the addendum: C1-C4 on RTN weights and C1 on symmetric activations (C5 on RTN weights is finishing).
+Run before the addendum: C1-C5 on RTN weights and C1 on symmetric activations.
 Cancelled by the addendum: C2-C5 on symmetric activations and every C run on C0.
 
 <!-- include: runs/round2/tables_c.md -->
@@ -341,9 +407,34 @@ BF16 traces (a full 256-token prefix on one of 8 problems, 9 to 238 tokens on th
 
 <!-- include: runs/round2/tables_swap.md -->
 
-_Pending._
+**Swap test: BF16 and RTN weights on the same prefix; uncertain = BF16 top probability below 0.5726**
+
+| Run | share of uncertain steps | hesitation words per 1,000 tokens | correct | length ratio vs BF16 (median, both solve) | length ratio vs BF16 (token totals, both solve) | problems both solve | median tokens | at max_new_tokens |
+|---|---|---|---|---|---|---|---|---|
+| BF16 (round 1) |  | **14.4** | 86 / 100 | 1.00 | 1.00 | 86 | 2,354 | 2% |
+| RTN weights (round 1) |  | **26.3** | 72 / 100 | 0.95 | 1.05 | 70 | 2,068 | 4% |
+| U: quantized at uncertain steps, BF16 otherwise | 15.7% | **19.8** | 85 / 100 | 0.89 | 0.99 | 81 | 2,265 | 0% |
+| V: BF16 at uncertain steps, quantized otherwise | 15.6% | **16.8** | 79 / 100 | 1.04 | 1.03 | 77 | 2,691 | 1% |
+
+**Swap test: BF16 and symmetric activations on the same prefix; uncertain = BF16 top probability below 0.5726**
+
+| Run | share of uncertain steps | hesitation words per 1,000 tokens | correct | length ratio vs BF16 (median, both solve) | length ratio vs BF16 (token totals, both solve) | problems both solve | median tokens | at max_new_tokens |
+|---|---|---|---|---|---|---|---|---|
+| BF16 (round 1) |  | **14.4** | 86 / 100 | 1.00 | 1.00 | 86 | 2,354 | 2% |
+| symmetric activations (round 1) |  | **28.6** | 70 / 100 | 1.33 | 1.50 | 67 | 4,233 | 6% |
+| U: quantized at uncertain steps, BF16 otherwise | 15.2% | **22.8** | 80 / 100 | 1.25 | 1.26 | 75 | 3,108 | 5% |
+| V: BF16 at uncertain steps, quantized otherwise | 19.0% | **20.5** | 78 / 100 | 1.26 | 1.31 | 74 | 3,078 | 1% |
 
 <!-- /include -->
+
+The quantized model's distribution at the 15% of steps where BF16 is uncertain (U) gives 5.4 of the 11.9 extra
+hesitation words of RTN weights (19.8 against 14.4 and 26.3) and 8.4 of the 14.2 of symmetric activations (22.8
+against 14.4 and 28.6). Its distribution at the other 85% of steps (V) gives 2.4 and 6.1 (16.8, 20.5). Neither part
+alone reaches the quantized model's rate, and for both variants the uncertain steps contribute more than the rest.
+Accuracy goes the other way for RTN weights: U keeps BF16's accuracy (85 against 86) and V loses 7 problems (79);
+for symmetric activations both lose 6 to 8 (80, 78). In V with symmetric activations 19.0% of the steps are flagged
+instead of 15%: after quantized choices at confident steps, BF16 is uncertain more often.
+
 
 ## Addendum T: checks for the theory
 
@@ -353,33 +444,33 @@ _Pending._
 
 **W0(c): shift of the hesitation-token mass, P_quant(H) - P_BF16(H), mean per position, by BF16 confidence group**
 
-| Positions (BF16 probability of its token) | share of positions | C0 | C1 | RTN weights | symmetric activations | BF16 mass P(H) |
-|---|---|---|---|---|---|---|
-| >0.99 | 51.4% | +0.00003 | +0.00001 | +0.00002 | +0.00014 | 0.0010 |
-| 0.9-0.99 | 13.5% | +0.00017 | +0.00012 | +0.00003 | +0.00071 | 0.0175 |
-| 0.5-0.9 | 19.8% | +0.00028 | +0.00019 | +0.00093 | +0.00159 | 0.0433 |
-| <0.5 | 15.4% | +0.00129 | +0.00163 | +0.00684 | +0.00504 | 0.0712 |
-| all | 100.0% | +0.00029 | +0.00031 | +0.00125 | +0.00126 | 0.0224 |
+| Positions (BF16 probability of its token) | share of positions | C0 | C1 | RTN weights | symmetric activations | W1a (lambda 0.5) | W1b (lambda 0.9) | W1c (lambda 0.9, GPTQ only) | BF16 mass P(H) |
+|---|---|---|---|---|---|---|---|---|---|
+| >0.99 | 51.4% | +0.00003 | +0.00001 | +0.00002 | +0.00014 | +0.00001 | +0.00001 | +0.00002 | 0.0010 |
+| 0.9-0.99 | 13.5% | +0.00017 | +0.00012 | +0.00003 | +0.00071 | +0.00013 | +0.00007 | +0.00020 | 0.0175 |
+| 0.5-0.9 | 19.8% | +0.00028 | +0.00019 | +0.00093 | +0.00159 | +0.00051 | +0.00031 | +0.00077 | 0.0433 |
+| <0.5 | 15.4% | +0.00129 | +0.00163 | +0.00684 | +0.00504 | +0.00193 | +0.00107 | +0.00284 | 0.0712 |
+| all | 100.0% | +0.00029 | +0.00031 | +0.00125 | +0.00126 | +0.00042 | +0.00024 | +0.00062 | 0.0224 |
 
 **W0(c): variance of z_quant - z_BF16 over BF16's top-200 tokens, mean / median per position**
 
-| Positions | C0 | C1 | RTN weights | symmetric activations |
-|---|---|---|---|---|
-| >0.99 | 0.723 / 0.648 | 0.450 / 0.395 | 0.990 / 0.897 | 1.761 / 1.605 |
-| 0.9-0.99 | 0.685 / 0.613 | 0.444 / 0.392 | 0.957 / 0.872 | 1.639 / 1.493 |
-| 0.5-0.9 | 0.655 / 0.592 | 0.425 / 0.379 | 0.934 / 0.858 | 1.584 / 1.452 |
-| <0.5 | 0.613 / 0.552 | 0.398 / 0.353 | 0.900 / 0.825 | 1.488 / 1.365 |
-| all | 0.688 / 0.616 | 0.436 / 0.385 | 0.961 / 0.873 | 1.668 / 1.517 |
+| Positions | C0 | C1 | RTN weights | symmetric activations | W1a (lambda 0.5) | W1b (lambda 0.9) | W1c (lambda 0.9, GPTQ only) |
+|---|---|---|---|---|---|---|---|
+| >0.99 | 0.723 / 0.648 | 0.450 / 0.395 | 0.990 / 0.897 | 1.761 / 1.605 | 0.456 / 0.400 | 0.482 / 0.424 | 0.469 / 0.412 |
+| 0.9-0.99 | 0.685 / 0.613 | 0.444 / 0.392 | 0.957 / 0.872 | 1.639 / 1.493 | 0.442 / 0.389 | 0.446 / 0.392 | 0.446 / 0.392 |
+| 0.5-0.9 | 0.655 / 0.592 | 0.425 / 0.379 | 0.934 / 0.858 | 1.584 / 1.452 | 0.417 / 0.369 | 0.419 / 0.369 | 0.421 / 0.373 |
+| <0.5 | 0.613 / 0.552 | 0.398 / 0.353 | 0.900 / 0.825 | 1.488 / 1.365 | 0.384 / 0.340 | 0.382 / 0.335 | 0.389 / 0.344 |
+| all | 0.688 / 0.616 | 0.436 / 0.385 | 0.961 / 0.873 | 1.668 / 1.517 | 0.435 / 0.383 | 0.449 / 0.395 | 0.444 / 0.391 |
 
 **KL (whole vocabulary) by BF16 confidence group: mean KL / share of total KL / top-1 disagreement**
 
-| Positions | C0 | C1 | RTN weights | symmetric activations |
-|---|---|---|---|---|
-| >0.99 | 0.0027 / 3% / 0.0% | 0.0014 / 3% / 0.0% | 0.0040 / 3% / 0.1% | 0.0154 / 7% / 0.2% |
-| 0.9-0.99 | 0.0356 / 11% / 0.4% | 0.0219 / 11% / 0.2% | 0.0492 / 11% / 0.7% | 0.1144 / 13% / 2.7% |
-| 0.5-0.9 | 0.0864 / 41% / 7.1% | 0.0581 / 42% / 5.0% | 0.1219 / 40% / 9.5% | 0.2310 / 39% / 16.8% |
-| <0.5 | 0.1216 / 45% / 30.6% | 0.0817 / 45% / 26.0% | 0.1748 / 45% / 34.9% | 0.3148 / 41% / 43.8% |
-| all | 0.0420 / 100% / 6.2% | 0.0277 / 100% / 5.0% | 0.0597 / 100% / 7.4% | 0.1174 / 100% / 10.5% |
+| Positions | C0 | C1 | RTN weights | symmetric activations | W1a (lambda 0.5) | W1b (lambda 0.9) | W1c (lambda 0.9, GPTQ only) |
+|---|---|---|---|---|---|---|---|
+| >0.99 | 0.0027 / 3% / 0.0% | 0.0014 / 3% / 0.0% | 0.0040 / 3% / 0.1% | 0.0154 / 7% / 0.2% | 0.0014 / 3% / 0.0% | 0.0016 / 3% / 0.0% | 0.0014 / 3% / 0.0% |
+| 0.9-0.99 | 0.0356 / 11% / 0.4% | 0.0219 / 11% / 0.2% | 0.0492 / 11% / 0.7% | 0.1144 / 13% / 2.7% | 0.0218 / 11% / 0.2% | 0.0222 / 11% / 0.2% | 0.0219 / 11% / 0.2% |
+| 0.5-0.9 | 0.0864 / 41% / 7.1% | 0.0581 / 42% / 5.0% | 0.1219 / 40% / 9.5% | 0.2310 / 39% / 16.8% | 0.0577 / 42% / 5.0% | 0.0572 / 42% / 4.8% | 0.0579 / 42% / 5.0% |
+| <0.5 | 0.1216 / 45% / 30.6% | 0.0817 / 45% / 26.0% | 0.1748 / 45% / 34.9% | 0.3148 / 41% / 43.8% | 0.0795 / 45% / 26.0% | 0.0784 / 44% / 25.8% | 0.0800 / 45% / 25.7% |
+| all | 0.0420 / 100% / 6.2% | 0.0277 / 100% / 5.0% | 0.0597 / 100% / 7.4% | 0.1174 / 100% / 10.5% | 0.0273 / 100% / 5.0% | 0.0272 / 100% / 5.0% | 0.0274 / 100% / 5.0% |
 
 **T1: log(1 + phi(-b) V) <= KL <= phi(b) V on BF16's top-200 tokens**
 
@@ -389,6 +480,9 @@ _Pending._
 | C1 | 500,515 | 100.00% | 100.00% | 2.93 | 4.05 | 1.19 | 0.0277 | 0.00064 / 0.00205 / 0.00917 | 3.64 | 0.47 | 0.93 | 0.95 | 0.36 | 0.25 |
 | RTN weights | 500,515 | 100.00% | 100.00% | 4.69 | 9.66 | 1.42 | 0.0596 | 0.00099 / 0.00546 / 0.05889 | 5.45 | 0.53 | 0.92 | 0.93 | 0.46 | 0.15 |
 | symmetric activations | 500,515 | 100.00% | 100.00% | 8.34 | 22.38 | 2.02 | 0.1170 | 0.00154 / 0.01648 / 0.40283 | 7.26 | 0.52 | 0.89 | 0.90 | 0.45 | 0.11 |
+| W1a (lambda 0.5) | 500,515 | 100.00% | 100.00% | 2.90 | 4.03 | 1.18 | 0.0272 | 0.00063 / 0.00205 / 0.00914 | 3.63 | 0.50 | 0.93 | 0.95 | 0.37 | 0.20 |
+| W1b (lambda 0.9) | 500,515 | 100.00% | 100.00% | 2.96 | 4.07 | 1.19 | 0.0271 | 0.00064 / 0.00212 / 0.00956 | 3.68 | 0.48 | 0.93 | 0.94 | 0.36 | 0.19 |
+| W1c (lambda 0.9, GPTQ only) | 500,515 | 100.00% | 100.00% | 2.99 | 4.02 | 1.20 | 0.0274 | 0.00064 / 0.00209 / 0.00944 | 3.67 | 0.49 | 0.93 | 0.94 | 0.38 | 0.20 |
 
 <!-- /include -->
 
@@ -482,6 +576,10 @@ Paragraphs are the pieces of a trace between blank lines. H = the paragraph begi
 | M2 MATH-500 (200) PrismQuant C0 | 200 | 4 | 28,440 | 0.141 | 0.327 | 0.673 | 0.111 | 0.881 | 0.0000 | 0.0080 | 0.9931 | 22.0 | 124.6 | 20.5 | 124.6 | 145.1 | 142.2 | 131.0 | 1.4e-14 |
 | **Round-2 runs (M1 MATH-500, 100 problems)** |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | BF16 on the same 100 problems (e1/m1_bf16) | 100 | 2 | 10,762 | 0.259 | 0.548 | 0.452 | 0.158 | 0.830 | 0.0000 | 0.0123 | 0.9909 | 30.7 | 81.4 | 28.5 | 81.4 | 109.8 | 107.6 | 98.9 |  |
+| round2/b/c0_b1 | 100 | 2 | 18,400 | 0.477 | 0.816 | 0.184 | 0.168 | 0.821 | 0.0000 | 0.0102 | 0.9948 | 95.1 | 98.1 | 89.7 | 98.1 | 187.8 | 184.0 | 133.7 | 5.1e-13 |
+| round2/b/c0_b2 | 100 | 5 | 15,446 | 0.280 | 0.602 | 0.398 | 0.155 | 0.837 | 0.0000 | 0.0085 | 0.9939 | 48.0 | 117.1 | 45.5 | 117.1 | 162.6 | 154.5 | 126.3 | 2.8e-14 |
+| round2/b/c0_b3 | 100 | 2 | 18,791 | 0.369 | 0.726 | 0.274 | 0.160 | 0.831 | 0.0000 | 0.0083 | 0.9948 | 74.4 | 121.0 | 70.8 | 121.0 | 191.8 | 187.9 | 150.0 | 3.1e-13 |
+| round2/b/c0_b4 | 100 | 5 | 29,198 | 0.530 | 0.713 | 0.287 | 0.324 | 0.669 | 0.0000 | 0.0069 | 0.9968 | 166.6 | 144.3 | 163.1 | 144.3 | 307.4 | 292.0 | 225.3 | 1.4e-12 |
 | round2/b/sym_b1 | 100 | 6 | 20,487 | 0.334 | 0.644 | 0.356 | 0.179 | 0.814 | 0.0000 | 0.0069 | 0.9954 | 75.7 | 145.0 | 72.9 | 145.0 | 217.9 | 204.9 | 113.9 | 4.0e-13 |
 | round2/b/sym_b2 | 100 | 5 | 16,233 | 0.368 | 0.652 | 0.348 | 0.203 | 0.788 | 0.0000 | 0.0093 | 0.9942 | 65.9 | 107.9 | 63.0 | 107.9 | 170.9 | 162.3 | 113.5 | 3.4e-13 |
 | round2/b/sym_b3 | 100 | 2 | 14,377 | 0.281 | 0.595 | 0.405 | 0.159 | 0.832 | 0.0000 | 0.0095 | 0.9932 | 43.8 | 105.4 | 41.3 | 105.4 | 146.7 | 143.8 | 126.7 | 2.7e-13 |
@@ -489,7 +587,12 @@ Paragraphs are the pieces of a trace between blank lines. H = the paragraph begi
 | round2/c/rtn_c2 | 100 | 4 | 25,907 | 0.466 | 0.703 | 0.297 | 0.260 | 0.733 | 0.0000 | 0.0069 | 0.9963 | 129.2 | 144.1 | 125.8 | 144.1 | 269.9 | 259.1 | 187.8 | 8.0e-13 |
 | round2/c/rtn_c3 | 100 | 1 | 21,444 | 0.482 | 0.727 | 0.273 | 0.254 | 0.737 | 0.0000 | 0.0089 | 0.9954 | 108.1 | 112.2 | 104.5 | 112.2 | 216.6 | 214.4 | 202.7 | 8.2e-13 |
 | round2/c/rtn_c4 | 100 | 9 | 26,635 | 0.396 | 0.604 | 0.396 | 0.259 | 0.735 | 0.0000 | 0.0057 | 0.9966 | 118.4 | 176.9 | 115.9 | 176.9 | 292.7 | 266.4 | 163.1 | 6.0e-13 |
+| round2/c/rtn_c5 | 100 | 4 | 23,174 | 0.461 | 0.616 | 0.384 | 0.329 | 0.664 | 0.0000 | 0.0077 | 0.9959 | 113.9 | 130.1 | 111.3 | 130.1 | 241.4 | 231.7 | 168.6 | 6.8e-13 |
 | round2/c/sym_c1 | 100 | 11 | 50,058 | 0.411 | 0.787 | 0.213 | 0.149 | 0.848 | 0.0000 | 0.0030 | 0.9982 | 236.0 | 331.3 | 231.3 | 331.3 | 562.6 | 500.6 | 230.9 | 2.0e-12 |
+| round2/swap/rtn_u | 100 | 0 | 12,066 | 0.302 | 0.605 | 0.395 | 0.171 | 0.818 | 0.0000 | 0.0119 | 0.9918 | 39.0 | 84.2 | 36.4 | 84.2 | 120.7 | 120.7 | 120.7 | 1.6e-13 |
+| round2/swap/rtn_v | 100 | 1 | 16,763 | 0.288 | 0.570 | 0.430 | 0.174 | 0.817 | 0.0000 | 0.0083 | 0.9941 | 51.2 | 120.5 | 48.8 | 120.5 | 169.3 | 167.6 | 161.8 | 2.1e-13 |
+| round2/swap/sym_u | 100 | 5 | 18,103 | 0.450 | 0.726 | 0.274 | 0.225 | 0.766 | 0.0000 | 0.0095 | 0.9948 | 89.5 | 104.8 | 85.8 | 104.8 | 190.7 | 181.0 | 140.5 | 7.7e-13 |
+| round2/swap/sym_v | 100 | 1 | 21,900 | 0.361 | 0.587 | 0.413 | 0.234 | 0.759 | 0.0001 | 0.0070 | 0.9955 | 82.3 | 141.2 | 79.9 | 141.3 | 221.2 | 219.0 | 213.2 | 5.1e-13 |
 
 **T4: trace length quantiles (generated tokens)**
 
@@ -519,6 +622,10 @@ Ratios are to BF16 on the same problems.
 | M2 MATH-500 (200) PrismQuant C0 | 3,556.5 | 9,166.0 | 16,156.6 | 23,450.5 | 0.98 | 1.08 | 1.16 | 1.31 |
 | **Round-2 runs (M1 MATH-500, 100 problems)** |  |  |  |  |  |  |  |  |
 | BF16 on the same 100 problems (e1/m1_bf16) | 2,353.5 | 4,350.8 | 7,928.4 | 12,659.2 | 1.00 | 1.00 | 1.00 | 1.00 |
+| round2/b/c0_b1 | 2,538.5 | 5,011.0 | 12,606.6 | 23,023.2 | 1.08 | 1.15 | 1.59 | 1.82 |
+| round2/b/c0_b2 | 2,218.0 | 5,419.2 | 16,165.0 | 19,951.5 | 0.94 | 1.25 | 2.04 | 1.58 |
+| round2/b/c0_b3 | 2,343.5 | 5,899.8 | 11,934.2 | 25,431.8 | 1.00 | 1.36 | 1.51 | 2.01 |
+| round2/b/c0_b4 | 4,916.0 | 9,861.0 | 21,332.7 | 27,169.6 | 2.09 | 2.27 | 2.69 | 2.15 |
 | round2/b/sym_b1 | 2,303.5 | 5,014.2 | 15,025.4 | 32,768.0 | 0.98 | 1.15 | 1.90 | 2.59 |
 | round2/b/sym_b2 | 1,926.0 | 3,817.8 | 17,002.5 | 29,724.2 | 0.82 | 0.88 | 2.14 | 2.35 |
 | round2/b/sym_b3 | 2,298.5 | 4,649.2 | 12,468.6 | 19,407.5 | 0.98 | 1.07 | 1.57 | 1.53 |
@@ -526,12 +633,17 @@ Ratios are to BF16 on the same problems.
 | round2/c/rtn_c2 | 3,104.5 | 8,743.2 | 15,936.2 | 24,412.1 | 1.32 | 2.01 | 2.01 | 1.93 |
 | round2/c/rtn_c3 | 3,148.0 | 8,272.2 | 13,950.8 | 18,261.1 | 1.34 | 1.90 | 1.76 | 1.44 |
 | round2/c/rtn_c4 | 2,444.0 | 8,077.0 | 22,358.6 | 32,768.0 | 1.04 | 1.86 | 2.82 | 2.59 |
+| round2/c/rtn_c5 | 2,713.5 | 7,261.2 | 15,047.7 | 19,929.9 | 1.15 | 1.67 | 1.90 | 1.57 |
 | round2/c/sym_c1 | 4,405.5 | 12,957.0 | 32,768.0 | 32,768.0 | 1.87 | 2.98 | 4.13 | 2.59 |
+| round2/swap/rtn_u | 2,265.0 | 4,126.2 | 10,469.2 | 12,695.2 | 0.96 | 0.95 | 1.32 | 1.00 |
+| round2/swap/rtn_v | 2,691.0 | 4,688.2 | 12,528.1 | 21,834.5 | 1.14 | 1.08 | 1.58 | 1.72 |
+| round2/swap/sym_u | 3,108.0 | 5,408.5 | 18,175.4 | 25,497.6 | 1.32 | 1.24 | 2.29 | 2.01 |
+| round2/swap/sym_v | 3,078.0 | 7,002.8 | 17,846.4 | 24,075.0 | 1.31 | 1.61 | 2.25 | 1.90 |
 
 <!-- /include -->
 
-Every trace starts with a progress paragraph, and over all runs only 4 traces end after a hesitation paragraph
-(a_H = 0), so the predicted length is the P row of N. The chain reproduces the observed mean paragraph count
+Every trace starts with a progress paragraph, and over all 32 runs only 5 traces end after a hesitation
+paragraph (a_H = 0), so the predicted length is the P row of N. The chain reproduces the observed mean paragraph count
 of the runs with few censored traces within 2% (M1 MATH-500 BF16: 132.8 predicted, 130.7 observed; C0: 156.3, 154.4;
 C1: 158.3, 155.8) and overshoots where many traces hit the token limit. Against BF16, PrismQuant raises P -> H
 (0.161 to 0.192 for C0, 0.180 for C1; 0.262 for RTN weights, 0.244 for per-token activations) and lowers the
@@ -600,21 +712,63 @@ input). W1a: lambda 0.5; W1b: lambda 0.9; W1c: lambda 0.9 in the GPTQ Hessian on
 
 <!-- include: runs/round3/w1_tables.md -->
 
-_Pending._
+| Checkpoint | lambda | weighted statistics | v_t: min / max | share of the weight on the top 15% of positions | rotation-only control (rotated, unquantized model against the reference) | weighted calls: R1 sketch / R2 / R1 energy / R4 sketch / R4 energy / GPTQ Hessian |
+|---|---|---|---|---|---|---|
+| W1a (lambda 0.5) | 0.5 | rotations and GPTQ Hessian | 0.500 / 2.768 | 33.5% | passed, max logit difference 5.1e-04 | 2688 / 2688 / 1792 / 5376 / 1792 / 6272 |
+| W1b (lambda 0.9) | 0.9 | rotations and GPTQ Hessian | 0.100 / 4.182 | 48.3% | passed, max logit difference 5.3e-04 | 2688 / 2688 / 1792 / 5376 / 1792 / 6272 |
+| W1c (lambda 0.9, GPTQ only) | 0.9 | GPTQ Hessian only | 0.100 / 4.182 | 48.3% | passed, max logit difference 5.4e-04 | 0 / 0 / 0 / 0 / 0 / 6272 |
 
 <!-- /include -->
+
+All three pass the pipeline's rotation-only control. The call counts are those of the pipeline's passes (for the R1
+sketch: 3 passes over 32 sequences and 28 layers), and W1c weights no rotation statistic.
+
 
 ### W2. Evaluation against C1
 
 <!-- include: runs/round3/w2_tables.md -->
 
-_Pending._
+**W2(a): teacher forcing on the 32 long BF16 traces (500,515 positions)**
+
+| Checkpoint | mean KL | KL where BF16 gives its token >0.99 | 0.9-0.99 | 0.5-0.9 | <0.5 | top-1 disagreement at <0.5 | all positions | P_quant(H) - P_BF16(H) at <0.5 | all positions | variance of the logit difference (top-200), mean |
+|---|---|---|---|---|---|---|---|---|---|---|
+| C1 (unweighted) | 0.0277 | 0.0014 | 0.0219 | 0.0581 | 0.0817 | 26.0% | 5.0% | +0.00163 | +0.00031 | 0.436 |
+| W1a (lambda 0.5) | 0.0273 | 0.0014 | 0.0218 | 0.0577 | 0.0795 | 26.0% | 5.0% | +0.00193 | +0.00042 | 0.435 |
+| W1b (lambda 0.9) | 0.0272 | 0.0016 | 0.0222 | 0.0572 | 0.0784 | 25.8% | 5.0% | +0.00107 | +0.00024 | 0.449 |
+| W1c (lambda 0.9, GPTQ only) | 0.0274 | 0.0014 | 0.0219 | 0.0579 | 0.0800 | 25.7% | 5.0% | +0.00284 | +0.00062 | 0.444 |
+
+**W2(b): generation on the 100-problem subset**
+
+| Run | | hesitation words per 1,000 tokens | correct | length ratio vs BF16 (median, both solve) | length ratio vs BF16 (token totals, both solve) | problems both solve | median tokens | at max_new_tokens |
+|---|---|---|---|---|---|---|---|---|
+| BF16 (round 1) |  | **14.4** | 86 / 100 | 1.00 | 1.00 | 86 | 2,354 | 2% |
+| C1 (unweighted) (round 1) |  | **19.4** | 80 / 100 | 1.17 | 1.23 | 77 | 2,868 | 1% |
+| W1a (lambda 0.5) |  | **17.3** | 79 / 100 | 1.11 | 1.13 | 77 | 2,733 | 4% |
+| W1b (lambda 0.9) |  | **18.4** | 79 / 100 | 1.09 | 1.22 | 76 | 2,822 | 4% |
+| W1c (lambda 0.9, GPTQ only) |  | **19.9** | 81 / 100 | 1.10 | 1.20 | 78 | 2,866 | 1% |
 
 <!-- /include -->
 
+**W2(a).** Weighting moves the teacher-forcing numbers little: KL at uncertain positions goes from 0.0817 to 0.0795
+(W1a), 0.0784 (W1b) and 0.0800 (W1c), top-1 disagreement there from 26.0% to 25.7-26.0%. The shift of hesitation-token
+mass at uncertain positions falls with W1b (0.0011 against 0.0016) and rises with W1a (0.0019) and W1c (0.0028).
+
+**W2(b).** Hesitation rate: W1a 17.3, W1b 18.4, W1c 19.9, against 19.4 for C1 and 14.4 for BF16. Weighting the
+rotations and the Hessian lowers it by 1.0 to 2.1; weighting the Hessian alone does not. Accuracy is 79, 79 and 81
+against 80. The two B3 runs put the spread of this subset at 14.4 to 17.0 in hesitation rate and 82 to 86 in
+accuracy for one and the same model, so these differences are inside it. W1a goes to W3.
+
+
 ### W3. Scale-up
 
-Pending (needs W2).
+W1a (lowest hesitation rate in W2(b), `configs/round3/w3_best.json`) on the full MATH-500 and on AIME-120. C1 has no
+AIME-120 run from round 1; it is generated here for the paired counts.
+
+<!-- include: runs/round3/w3_tables.md -->
+
+_Pending._
+
+<!-- /include -->
 
 ## FlatQuant baseline in float32
 
@@ -655,5 +809,8 @@ subset) as baseline rows. Lowest priority; pending.
 12. **W0(b).** S and S_w come from the activations of the BF16 forward pass (the pipeline computes R4 statistics in
     float32); k = width / 128 for R1 and R4 and 1 for R2, as nar_kmax uses.
 13. **Queue order.** The B runs with the magnitudes of C0, the M2 pool of long traces (for M2 C0 in part A) and the
-    FlatQuant float32 rows run behind the round-3 work.
+    FlatQuant float32 rows ran behind the round-3 work.
+14. **W1 weighting is applied from outside the pipeline.** The collectors of the rotation statistics and the GPTQ
+    Hessian receive the activation rows already multiplied by sqrt(v_t); the pipeline's files are unchanged.
+15. **W3 adds C1 on AIME-120**, which round 1 did not run, for the paired counts.
 

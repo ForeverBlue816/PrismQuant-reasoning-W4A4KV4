@@ -217,6 +217,9 @@ if W3_BEST.exists():
             "dir": f"runs/round3/w3/m1_prismquant_{_tag}_aime120", "env": "pq", "shards": 4, "gpus": PQ_GPUS,
             "qos": [KILLABLE, ROSE], "time": "1:30:00", "batch": {None: 30}, "data": AIME,
             "cmd": f"{pq('m1', _tag)} --data {AIME}"}
+# B4 with the noise of symmetric activations: 81 of the last 86 rows were still generating after 15,000 steps at
+# 0.25 s per step, so a 1.5 h job never finishes its batch. One long job on the queue that is not preempted.
+RUNS["r2b-sym-b4"].update({"time": "4:00:00", "qos": [ROSE, KILLABLE]})
 TASKS["rq-r2swap-thr"] = {     # threshold on BF16's top probability: 15% of the steps of the round-1 BF16 traces
     "done": SWAP_THRESHOLD, "time": "0:30:00",
     "cmd": f"scripts/r2_swap.py threshold --model m1 --traces runs/e1/m1_bf16 --exclude {ABLATION_SUBSET} "

@@ -1,11 +1,11 @@
 {
-  "command": "scripts/gen_eval.py --backend bf16 --model m2 --data data/calib_pool_seed0_512.jsonl --out runs/round2/pool/m2_bf16 --max-new-tokens 16384 --shard 2/4 --batch-size 32",
+  "command": "scripts/gen_eval.py --backend bf16 --model m2 --data data/calib_pool_seed0_512.jsonl --out runs/round2/pool/m2_bf16 --max-new-tokens 16384 --shard 2/4 --batch-size 64",
   "args": {
     "backend": "bf16",
     "model": "m2",
     "out": "runs/round2/pool/m2_bf16",
     "seed": 0,
-    "batch_size": 32,
+    "batch_size": 64,
     "max_new_tokens": 16384,
     "shard": "2/4",
     "limit": null,
@@ -15,7 +15,9 @@
     "fq_variant": null,
     "bf16_attention": null,
     "intervention": null,
-    "subset_file": null
+    "subset_file": null,
+    "swap": null,
+    "swap_threshold": null
   },
   "sampling": {
     "temperature": 0.6,
@@ -29,11 +31,12 @@
   },
   "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
   "n_items": 128,
-  "started": "2026-12-11 16:11:48",
+  "started": "2026-12-11 19:50:51",
   "python": "3.11.16",
   "torch": "2.11.0+cu128",
   "transformers": "5.16.0.dev0",
-  "slurm_job_id": "1782348",
-  "gpu": "NVIDIA RTX A6000",
-  "harness_commit": "bf26a23b38cae65235830b7e3470576d1e15f5f0"
+  "slurm_job_id": "1782808",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "harness_commit": "da662e2903eab996c8ab2337211c9c16fe2b2b36",
+  "finished": "2026-12-11 20:43:03"
 }

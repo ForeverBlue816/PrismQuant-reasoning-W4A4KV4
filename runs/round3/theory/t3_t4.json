@@ -20,12 +20,9 @@
  },
  "skipped_incomplete": [
   "round2/b/sym_b4",
-  "round2/c/rtn_c5",
   "round2/c/sym_c2",
   "round2/c/sym_c3",
-  "round2/c/sym_c5",
-  "round2/swap/rtn_u",
-  "round2/swap/rtn_v"
+  "round2/c/sym_c5"
  ],
  "runs": {
   "M1 MATH-500 BF16": {
@@ -2956,6 +2953,886 @@
     "decomposition_residual": 0.0
    }
   },
+  "round2/b/c0_b1": {
+   "directory": "round2/b/c0_b1",
+   "model": "m1",
+   "group": "Round-2 runs (M1 MATH-500, 100 problems)",
+   "is_reference": false,
+   "reference_directory": "e1/m1_bf16",
+   "reference_is_full_run": false,
+   "reference_idx_key": "100:0-489:25802",
+   "n_idx_missing_in_reference": 0,
+   "t3": {
+    "n_traces": 100,
+    "n_censored": 2,
+    "n_empty_traces": 0,
+    "n_paragraphs": 18400,
+    "n_h_paragraphs": 8783,
+    "h_share": 0.47733695652173913,
+    "transition_counts": [
+     [
+      7164.0,
+      1617.0
+     ],
+     [
+      1619.0,
+      7900.0
+     ]
+    ],
+    "absorption_counts": [
+     0.0,
+     98.0
+    ],
+    "first_paragraph_counts": [
+     0.0,
+     100.0
+    ],
+    "outgoing_events": [
+     8781.0,
+     9617.0
+    ],
+    "rows_without_events": [],
+    "pi0": [
+     0.0,
+     1.0
+    ],
+    "Q": [
+     [
+      0.8158524086094978,
+      0.1841475913905022
+     ],
+     [
+      0.168347717583446,
+      0.8214619943849434
+     ]
+    ],
+    "a": [
+     0.0,
+     0.01019028803161069
+    ],
+    "observed_mean_paragraphs_all": 184.0,
+    "observed_mean_paragraphs_uncensored": 133.71428571428572,
+    "observed_mean_paragraphs_censored": 2648.0,
+    "observed_mean_h_paragraphs_all": 87.83,
+    "observed_mean_h_paragraphs_uncensored": 38.1530612244898,
+    "spectral_radius": 0.994750056469315,
+    "N": [
+     [
+      95.14329256749168,
+      98.13265306122541
+     ],
+     [
+      89.71286585135067,
+      98.1326530612254
+     ]
+    ],
+    "predicted_paragraphs": 187.84551891257607,
+    "predicted_h_paragraphs": 89.71286585135067,
+    "predicted_p_paragraphs": 98.1326530612254,
+    "expected_remaining_paragraphs_from": [
+     193.2759456287171,
+     187.84551891257607
+    ]
+   },
+   "t4": {
+    "q50": 2538.5,
+    "q75": 5011.0,
+    "q90": 12606.600000000004,
+    "q95": 23023.249999999978,
+    "mean": 5206.04,
+    "ratio_to_reference": {
+     "q50": 1.0786063309963883,
+     "q75": 1.1517554444635982,
+     "q90": 1.5900560012108371,
+     "q95": 1.8186898907913185,
+     "mean": 1.2331211035946412
+    }
+   },
+   "reference": {
+    "t3": {
+     "n_traces": 100,
+     "n_censored": 2,
+     "n_empty_traces": 0,
+     "n_paragraphs": 10762,
+     "n_h_paragraphs": 2786,
+     "h_share": 0.25887381527597103,
+     "transition_counts": [
+      [
+       1525.0,
+       1259.0
+      ],
+      [
+       1261.0,
+       6617.0
+      ]
+     ],
+     "absorption_counts": [
+      0.0,
+      98.0
+     ],
+     "first_paragraph_counts": [
+      0.0,
+      100.0
+     ],
+     "outgoing_events": [
+      2784.0,
+      7976.0
+     ],
+     "rows_without_events": [],
+     "pi0": [
+      0.0,
+      1.0
+     ],
+     "Q": [
+      [
+       0.5477729885057471,
+       0.4522270114942529
+      ],
+      [
+       0.15809929789368105,
+       0.8296138415245737
+      ]
+     ],
+     "a": [
+      0.0,
+      0.012286860581745235
+     ],
+     "observed_mean_paragraphs_all": 107.62,
+     "observed_mean_paragraphs_uncensored": 98.85714285714286,
+     "observed_mean_paragraphs_censored": 537.0,
+     "observed_mean_h_paragraphs_all": 27.86,
+     "observed_mean_h_paragraphs_uncensored": 23.714285714285715,
+     "spectral_radius": 0.9909438734323379,
+     "N": [
+      [
+       30.66457019662515,
+       81.38775510204093
+      ],
+      [
+       28.45329140393254,
+       81.38775510204093
+      ]
+     ],
+     "predicted_paragraphs": 109.84104650597347,
+     "predicted_h_paragraphs": 28.45329140393254,
+     "predicted_p_paragraphs": 81.38775510204093,
+     "expected_remaining_paragraphs_from": [
+      112.05232529866608,
+      109.84104650597347
+     ]
+    },
+    "t4": {
+     "q50": 2353.5,
+     "q75": 4350.75,
+     "q90": 7928.400000000002,
+     "q95": 12659.249999999989,
+     "mean": 4221.84
+    }
+   },
+   "t3_vs_reference": {
+    "identity_max_abs_residual": 5.115907697472721e-13,
+    "delta_Q": [
+     [
+      0.26807942010375074,
+      -0.26807942010375063
+     ],
+     [
+      0.010248419689764948,
+      -0.008151847139630353
+     ]
+    ],
+    "delta_N": [
+     [
+      64.47872237086654,
+      16.744897959184485
+     ],
+     [
+      61.25957444741813,
+      16.74489795918447
+     ]
+    ],
+    "predicted_paragraphs_run": 187.84551891257607,
+    "predicted_paragraphs_reference": 109.84104650597347,
+    "predicted_change": 78.0044724066026,
+    "predicted_change_from_pi0": 0.0,
+    "predicted_change_from_Q": 78.0044724066026,
+    "predicted_change_from_Q_by_entry": [
+     [
+      2694.8778144548587,
+      -2641.6961768215615
+     ],
+     [
+      112.69154054454101,
+      -87.86870577123456
+     ]
+    ],
+    "predicted_change_from_Q_by_row": [
+     53.181637633297214,
+     24.822834773306454
+    ],
+    "decomposition_residual": -1.0516032489249483e-12
+   }
+  },
+  "round2/b/c0_b2": {
+   "directory": "round2/b/c0_b2",
+   "model": "m1",
+   "group": "Round-2 runs (M1 MATH-500, 100 problems)",
+   "is_reference": false,
+   "reference_directory": "e1/m1_bf16",
+   "reference_is_full_run": false,
+   "reference_idx_key": "100:0-489:25802",
+   "n_idx_missing_in_reference": 0,
+   "t3": {
+    "n_traces": 100,
+    "n_censored": 5,
+    "n_empty_traces": 0,
+    "n_paragraphs": 15446,
+    "n_h_paragraphs": 4320,
+    "h_share": 0.2796840605982131,
+    "transition_counts": [
+     [
+      2599.0,
+      1718.0
+     ],
+     [
+      1721.0,
+      9308.0
+     ]
+    ],
+    "absorption_counts": [
+     0.0,
+     95.0
+    ],
+    "first_paragraph_counts": [
+     0.0,
+     100.0
+    ],
+    "outgoing_events": [
+     4317.0,
+     11124.0
+    ],
+    "rows_without_events": [],
+    "pi0": [
+     0.0,
+     1.0
+    ],
+    "Q": [
+     [
+      0.6020384526291406,
+      0.39796154737085937
+     ],
+     [
+      0.15471053577849694,
+      0.8367493707299533
+     ]
+    ],
+    "a": [
+     0.0,
+     0.008540093491549803
+    ],
+    "observed_mean_paragraphs_all": 154.46,
+    "observed_mean_paragraphs_uncensored": 126.27368421052631,
+    "observed_mean_paragraphs_censored": 690.0,
+    "observed_mean_h_paragraphs_all": 43.2,
+    "observed_mean_h_paragraphs_uncensored": 32.51578947368421,
+    "spectral_radius": 0.993877331910928,
+    "N": [
+     [
+      48.03426260645794,
+      117.09473684210528
+     ],
+     [
+      45.52145701856505,
+      117.0947368421053
+     ]
+    ],
+    "predicted_paragraphs": 162.61619386067036,
+    "predicted_h_paragraphs": 45.52145701856505,
+    "predicted_p_paragraphs": 117.0947368421053,
+    "expected_remaining_paragraphs_from": [
+     165.1289994485632,
+     162.61619386067036
+    ]
+   },
+   "t4": {
+    "q50": 2218.0,
+    "q75": 5419.25,
+    "q90": 16165.000000000016,
+    "q95": 19951.549999999963,
+    "mean": 5624.7,
+    "ratio_to_reference": {
+     "q50": 0.9424261737837264,
+     "q75": 1.2455898408320405,
+     "q90": 2.0388729125674803,
+     "q95": 1.576045184351362,
+     "mean": 1.3322863964527314
+    }
+   },
+   "reference": {
+    "t3": {
+     "n_traces": 100,
+     "n_censored": 2,
+     "n_empty_traces": 0,
+     "n_paragraphs": 10762,
+     "n_h_paragraphs": 2786,
+     "h_share": 0.25887381527597103,
+     "transition_counts": [
+      [
+       1525.0,
+       1259.0
+      ],
+      [
+       1261.0,
+       6617.0
+      ]
+     ],
+     "absorption_counts": [
+      0.0,
+      98.0
+     ],
+     "first_paragraph_counts": [
+      0.0,
+      100.0
+     ],
+     "outgoing_events": [
+      2784.0,
+      7976.0
+     ],
+     "rows_without_events": [],
+     "pi0": [
+      0.0,
+      1.0
+     ],
+     "Q": [
+      [
+       0.5477729885057471,
+       0.4522270114942529
+      ],
+      [
+       0.15809929789368105,
+       0.8296138415245737
+      ]
+     ],
+     "a": [
+      0.0,
+      0.012286860581745235
+     ],
+     "observed_mean_paragraphs_all": 107.62,
+     "observed_mean_paragraphs_uncensored": 98.85714285714286,
+     "observed_mean_paragraphs_censored": 537.0,
+     "observed_mean_h_paragraphs_all": 27.86,
+     "observed_mean_h_paragraphs_uncensored": 23.714285714285715,
+     "spectral_radius": 0.9909438734323379,
+     "N": [
+      [
+       30.66457019662515,
+       81.38775510204093
+      ],
+      [
+       28.45329140393254,
+       81.38775510204093
+      ]
+     ],
+     "predicted_paragraphs": 109.84104650597347,
+     "predicted_h_paragraphs": 28.45329140393254,
+     "predicted_p_paragraphs": 81.38775510204093,
+     "expected_remaining_paragraphs_from": [
+      112.05232529866608,
+      109.84104650597347
+     ]
+    },
+    "t4": {
+     "q50": 2353.5,
+     "q75": 4350.75,
+     "q90": 7928.400000000002,
+     "q95": 12659.249999999989,
+     "mean": 4221.84
+    }
+   },
+   "t3_vs_reference": {
+    "identity_max_abs_residual": 2.842170943040401e-14,
+    "delta_Q": [
+     [
+      0.0542654641233935,
+      -0.0542654641233935
+     ],
+     [
+      -0.003388762115184102,
+      0.0071355292053795205
+     ]
+    ],
+    "delta_N": [
+     [
+      17.369692409832794,
+      35.70698174006435
+     ],
+     [
+      17.068165614632512,
+      35.70698174006438
+     ]
+    ],
+    "predicted_paragraphs_run": 162.61619386067036,
+    "predicted_paragraphs_reference": 109.84104650597347,
+    "predicted_change": 52.7751473546969,
+    "predicted_change_from_pi0": 0.0,
+    "predicted_change_from_Q": 52.77514735469689,
+    "predicted_change_from_Q_by_entry": [
+     [
+      276.7964713831507,
+      -271.3340754406276
+     ],
+     [
+      -44.46305831032488,
+      91.77580972249869
+     ]
+    ],
+    "predicted_change_from_Q_by_row": [
+     5.462395942523074,
+     47.31275141217381
+    ],
+    "decomposition_residual": 1.4210854715202004e-14
+   }
+  },
+  "round2/b/c0_b3": {
+   "directory": "round2/b/c0_b3",
+   "model": "m1",
+   "group": "Round-2 runs (M1 MATH-500, 100 problems)",
+   "is_reference": false,
+   "reference_directory": "e1/m1_bf16",
+   "reference_is_full_run": false,
+   "reference_idx_key": "100:0-489:25802",
+   "n_idx_missing_in_reference": 0,
+   "t3": {
+    "n_traces": 100,
+    "n_censored": 2,
+    "n_empty_traces": 0,
+    "n_paragraphs": 18791,
+    "n_h_paragraphs": 6935,
+    "h_share": 0.3690596562184024,
+    "transition_counts": [
+     [
+      5034.0,
+      1900.0
+     ],
+     [
+      1901.0,
+      9856.0
+     ]
+    ],
+    "absorption_counts": [
+     0.0,
+     98.0
+    ],
+    "first_paragraph_counts": [
+     0.0,
+     100.0
+    ],
+    "outgoing_events": [
+     6934.0,
+     11855.0
+    ],
+    "rows_without_events": [],
+    "pi0": [
+     0.0,
+     1.0
+    ],
+    "Q": [
+     [
+      0.7259878857802134,
+      0.27401211421978655
+     ],
+     [
+      0.1603542808941375,
+      0.831379164909321
+     ]
+    ],
+    "a": [
+     0.0,
+     0.008266554196541544
+    ],
+    "observed_mean_paragraphs_all": 187.91,
+    "observed_mean_paragraphs_uncensored": 149.9591836734694,
+    "observed_mean_paragraphs_censored": 2047.5,
+    "observed_mean_h_paragraphs_all": 69.35,
+    "observed_mean_h_paragraphs_uncensored": 44.265306122448976,
+    "spectral_radius": 0.9948220132665473,
+    "N": [
+     [
+      74.44181525241677,
+      120.96938775510205
+     ],
+     [
+      70.79234156820625,
+      120.96938775510206
+     ]
+    ],
+    "predicted_paragraphs": 191.76172932330832,
+    "predicted_h_paragraphs": 70.79234156820625,
+    "predicted_p_paragraphs": 120.96938775510206,
+    "expected_remaining_paragraphs_from": [
+     195.41120300751882,
+     191.76172932330832
+    ]
+   },
+   "t4": {
+    "q50": 2343.5,
+    "q75": 5899.75,
+    "q90": 11934.2,
+    "q95": 25431.849999999995,
+    "mean": 5543.41,
+    "ratio_to_reference": {
+     "q50": 0.9957510091353303,
+     "q75": 1.3560305694420502,
+     "q90": 1.5052469602946366,
+     "q95": 2.0089539269703987,
+     "mean": 1.3130317586644684
+    }
+   },
+   "reference": {
+    "t3": {
+     "n_traces": 100,
+     "n_censored": 2,
+     "n_empty_traces": 0,
+     "n_paragraphs": 10762,
+     "n_h_paragraphs": 2786,
+     "h_share": 0.25887381527597103,
+     "transition_counts": [
+      [
+       1525.0,
+       1259.0
+      ],
+      [
+       1261.0,
+       6617.0
+      ]
+     ],
+     "absorption_counts": [
+      0.0,
+      98.0
+     ],
+     "first_paragraph_counts": [
+      0.0,
+      100.0
+     ],
+     "outgoing_events": [
+      2784.0,
+      7976.0
+     ],
+     "rows_without_events": [],
+     "pi0": [
+      0.0,
+      1.0
+     ],
+     "Q": [
+      [
+       0.5477729885057471,
+       0.4522270114942529
+      ],
+      [
+       0.15809929789368105,
+       0.8296138415245737
+      ]
+     ],
+     "a": [
+      0.0,
+      0.012286860581745235
+     ],
+     "observed_mean_paragraphs_all": 107.62,
+     "observed_mean_paragraphs_uncensored": 98.85714285714286,
+     "observed_mean_paragraphs_censored": 537.0,
+     "observed_mean_h_paragraphs_all": 27.86,
+     "observed_mean_h_paragraphs_uncensored": 23.714285714285715,
+     "spectral_radius": 0.9909438734323379,
+     "N": [
+      [
+       30.66457019662515,
+       81.38775510204093
+      ],
+      [
+       28.45329140393254,
+       81.38775510204093
+      ]
+     ],
+     "predicted_paragraphs": 109.84104650597347,
+     "predicted_h_paragraphs": 28.45329140393254,
+     "predicted_p_paragraphs": 81.38775510204093,
+     "expected_remaining_paragraphs_from": [
+      112.05232529866608,
+      109.84104650597347
+     ]
+    },
+    "t4": {
+     "q50": 2353.5,
+     "q75": 4350.75,
+     "q90": 7928.400000000002,
+     "q95": 12659.249999999989,
+     "mean": 4221.84
+    }
+   },
+   "t3_vs_reference": {
+    "identity_max_abs_residual": 3.126388037344441e-13,
+    "delta_Q": [
+     [
+      0.17821489727446638,
+      -0.17821489727446632
+     ],
+     [
+      0.0022549830004564564,
+      0.0017653233847472194
+     ]
+    ],
+    "delta_N": [
+     [
+      43.777245055791624,
+      39.58163265306112
+     ],
+     [
+      42.339050164273715,
+      39.581632653061135
+     ]
+    ],
+    "predicted_paragraphs_run": 191.76172932330832,
+    "predicted_paragraphs_reference": 109.84104650597347,
+    "predicted_change": 81.92068281733485,
+    "predicted_change_from_pi0": 0.0,
+    "predicted_change_from_Q": 81.92068281733485,
+    "predicted_change_from_Q_by_entry": [
+     [
+      1413.6801356474807,
+      -1385.7820898436482
+     ],
+     [
+      30.566071751615734,
+      23.456565261886915
+     ]
+    ],
+    "predicted_change_from_Q_by_row": [
+     27.898045803832474,
+     54.022637013502646
+    ],
+    "decomposition_residual": -2.7000623958883807e-13
+   }
+  },
+  "round2/b/c0_b4": {
+   "directory": "round2/b/c0_b4",
+   "model": "m1",
+   "group": "Round-2 runs (M1 MATH-500, 100 problems)",
+   "is_reference": false,
+   "reference_directory": "e1/m1_bf16",
+   "reference_is_full_run": false,
+   "reference_idx_key": "100:0-489:25802",
+   "n_idx_missing_in_reference": 0,
+   "t3": {
+    "n_traces": 100,
+    "n_censored": 5,
+    "n_empty_traces": 0,
+    "n_paragraphs": 29198,
+    "n_h_paragraphs": 15485,
+    "h_share": 0.5303445441468594,
+    "transition_counts": [
+     [
+      11045.0,
+      4436.0
+     ],
+     [
+      4440.0,
+      9177.0
+     ]
+    ],
+    "absorption_counts": [
+     0.0,
+     95.0
+    ],
+    "first_paragraph_counts": [
+     0.0,
+     100.0
+    ],
+    "outgoing_events": [
+     15481.0,
+     13712.0
+    ],
+    "rows_without_events": [],
+    "pi0": [
+     0.0,
+     1.0
+    ],
+    "Q": [
+     [
+      0.7134552031522512,
+      0.28654479684774886
+     ],
+     [
+      0.32380396732788796,
+      0.6692677946324388
+     ]
+    ],
+    "a": [
+     0.0,
+     0.006928238039673279
+    ],
+    "observed_mean_paragraphs_all": 291.98,
+    "observed_mean_paragraphs_uncensored": 225.26315789473685,
+    "observed_mean_paragraphs_censored": 1559.6,
+    "observed_mean_h_paragraphs_all": 154.85,
+    "observed_mean_h_paragraphs_uncensored": 102.21052631578948,
+    "spectral_radius": 0.9967669241951529,
+    "N": [
+     [
+      166.59469175644517,
+      144.3368421052655
+     ],
+     [
+      163.10483603056596,
+      144.33684210526548
+     ]
+    ],
+    "predicted_paragraphs": 307.44167813583147,
+    "predicted_h_paragraphs": 163.10483603056596,
+    "predicted_p_paragraphs": 144.33684210526548,
+    "expected_remaining_paragraphs_from": [
+     310.9315338617107,
+     307.44167813583147
+    ]
+   },
+   "t4": {
+    "q50": 4916.0,
+    "q75": 9861.0,
+    "q90": 21332.700000000004,
+    "q95": 27169.649999999983,
+    "mean": 8261.79,
+    "ratio_to_reference": {
+     "q50": 2.0888039090715953,
+     "q75": 2.266505774866402,
+     "q90": 2.690668987437566,
+     "q95": 2.1462290420048586,
+     "mean": 1.9569168893184017
+    }
+   },
+   "reference": {
+    "t3": {
+     "n_traces": 100,
+     "n_censored": 2,
+     "n_empty_traces": 0,
+     "n_paragraphs": 10762,
+     "n_h_paragraphs": 2786,
+     "h_share": 0.25887381527597103,
+     "transition_counts": [
+      [
+       1525.0,
+       1259.0
+      ],
+      [
+       1261.0,
+       6617.0
+      ]
+     ],
+     "absorption_counts": [
+      0.0,
+      98.0
+     ],
+     "first_paragraph_counts": [
+      0.0,
+      100.0
+     ],
+     "outgoing_events": [
+      2784.0,
+      7976.0
+     ],
+     "rows_without_events": [],
+     "pi0": [
+      0.0,
+      1.0
+     ],
+     "Q": [
+      [
+       0.5477729885057471,
+       0.4522270114942529
+      ],
+      [
+       0.15809929789368105,
+       0.8296138415245737
+      ]
+     ],
+     "a": [
+      0.0,
+      0.012286860581745235
+     ],
+     "observed_mean_paragraphs_all": 107.62,
+     "observed_mean_paragraphs_uncensored": 98.85714285714286,
+     "observed_mean_paragraphs_censored": 537.0,
+     "observed_mean_h_paragraphs_all": 27.86,
+     "observed_mean_h_paragraphs_uncensored": 23.714285714285715,
+     "spectral_radius": 0.9909438734323379,
+     "N": [
+      [
+       30.66457019662515,
+       81.38775510204093
+      ],
+      [
+       28.45329140393254,
+       81.38775510204093
+      ]
+     ],
+     "predicted_paragraphs": 109.84104650597347,
+     "predicted_h_paragraphs": 28.45329140393254,
+     "predicted_p_paragraphs": 81.38775510204093,
+     "expected_remaining_paragraphs_from": [
+      112.05232529866608,
+      109.84104650597347
+     ]
+    },
+    "t4": {
+     "q50": 2353.5,
+     "q75": 4350.75,
+     "q90": 7928.400000000002,
+     "q95": 12659.249999999989,
+     "mean": 4221.84
+    }
+   },
+   "t3_vs_reference": {
+    "identity_max_abs_residual": 1.3926637620897964e-12,
+    "delta_Q": [
+     [
+      0.16568221464650412,
+      -0.165682214646504
+     ],
+     [
+      0.16570466943420692,
+      -0.16034604689213494
+     ]
+    ],
+    "delta_N": [
+     [
+      135.93012155982,
+      62.94908700322458
+     ],
+     [
+      134.65154462663344,
+      62.94908700322455
+     ]
+    ],
+    "predicted_paragraphs_run": 307.44167813583147,
+    "predicted_paragraphs_reference": 109.84104650597347,
+    "predicted_change": 197.60063162985801,
+    "predicted_change_from_pi0": 0.0,
+    "predicted_change_from_Q": 197.600631629858,
+    "predicted_change_from_Q_by_entry": [
+     [
+      3028.0539071420803,
+      -2968.2972588963057
+     ],
+     [
+      2679.987814596738,
+      -2542.1438312126543
+     ]
+    ],
+    "predicted_change_from_Q_by_row": [
+     59.75664824577461,
+     137.8439833840839
+    ],
+    "decomposition_residual": -5.115907697472721e-13
+   }
+  },
   "round2/b/sym_b1": {
    "directory": "round2/b/sym_b1",
    "model": "m1",
@@ -4496,6 +5373,226 @@
     "decomposition_residual": -9.094947017729282e-13
    }
   },
+  "round2/c/rtn_c5": {
+   "directory": "round2/c/rtn_c5",
+   "model": "m1",
+   "group": "Round-2 runs (M1 MATH-500, 100 problems)",
+   "is_reference": false,
+   "reference_directory": "e1/m1_bf16",
+   "reference_is_full_run": false,
+   "reference_idx_key": "100:0-489:25802",
+   "n_idx_missing_in_reference": 0,
+   "t3": {
+    "n_traces": 100,
+    "n_censored": 4,
+    "n_empty_traces": 0,
+    "n_paragraphs": 23174,
+    "n_h_paragraphs": 10682,
+    "h_share": 0.46094761370501425,
+    "transition_counts": [
+     [
+      6576.0,
+      4103.0
+     ],
+     [
+      4106.0,
+      8289.0
+     ]
+    ],
+    "absorption_counts": [
+     0.0,
+     96.0
+    ],
+    "first_paragraph_counts": [
+     0.0,
+     100.0
+    ],
+    "outgoing_events": [
+     10679.0,
+     12491.0
+    ],
+    "rows_without_events": [],
+    "pi0": [
+     0.0,
+     1.0
+    ],
+    "Q": [
+     [
+      0.6157879951306302,
+      0.3842120048693698
+     ],
+     [
+      0.32871667600672483,
+      0.6635977904090945
+     ]
+    ],
+    "a": [
+     0.0,
+     0.00768553358418061
+    ],
+    "observed_mean_paragraphs_all": 231.74,
+    "observed_mean_paragraphs_uncensored": 168.63541666666666,
+    "observed_mean_paragraphs_censored": 1746.25,
+    "observed_mean_h_paragraphs_all": 106.82,
+    "observed_mean_h_paragraphs_uncensored": 63.229166666666664,
+    "spectral_radius": 0.9958787112041186,
+    "N": [
+     [
+      113.92364834673727,
+      130.11458333333232
+     ],
+     [
+      111.32091863676897,
+      130.11458333333232
+     ]
+    ],
+    "predicted_paragraphs": 241.43550197010128,
+    "predicted_h_paragraphs": 111.32091863676897,
+    "predicted_p_paragraphs": 130.11458333333232,
+    "expected_remaining_paragraphs_from": [
+     244.0382316800696,
+     241.43550197010128
+    ]
+   },
+   "t4": {
+    "q50": 2713.5,
+    "q75": 7261.25,
+    "q90": 15047.700000000003,
+    "q95": 19929.899999999998,
+    "mean": 5961.44,
+    "ratio_to_reference": {
+     "q50": 1.152963671128107,
+     "q75": 1.668965120956157,
+     "q90": 1.8979491448463748,
+     "q95": 1.5743349724509759,
+     "mean": 1.4120478274875408
+    }
+   },
+   "reference": {
+    "t3": {
+     "n_traces": 100,
+     "n_censored": 2,
+     "n_empty_traces": 0,
+     "n_paragraphs": 10762,
+     "n_h_paragraphs": 2786,
+     "h_share": 0.25887381527597103,
+     "transition_counts": [
+      [
+       1525.0,
+       1259.0
+      ],
+      [
+       1261.0,
+       6617.0
+      ]
+     ],
+     "absorption_counts": [
+      0.0,
+      98.0
+     ],
+     "first_paragraph_counts": [
+      0.0,
+      100.0
+     ],
+     "outgoing_events": [
+      2784.0,
+      7976.0
+     ],
+     "rows_without_events": [],
+     "pi0": [
+      0.0,
+      1.0
+     ],
+     "Q": [
+      [
+       0.5477729885057471,
+       0.4522270114942529
+      ],
+      [
+       0.15809929789368105,
+       0.8296138415245737
+      ]
+     ],
+     "a": [
+      0.0,
+      0.012286860581745235
+     ],
+     "observed_mean_paragraphs_all": 107.62,
+     "observed_mean_paragraphs_uncensored": 98.85714285714286,
+     "observed_mean_paragraphs_censored": 537.0,
+     "observed_mean_h_paragraphs_all": 27.86,
+     "observed_mean_h_paragraphs_uncensored": 23.714285714285715,
+     "spectral_radius": 0.9909438734323379,
+     "N": [
+      [
+       30.66457019662515,
+       81.38775510204093
+      ],
+      [
+       28.45329140393254,
+       81.38775510204093
+      ]
+     ],
+     "predicted_paragraphs": 109.84104650597347,
+     "predicted_h_paragraphs": 28.45329140393254,
+     "predicted_p_paragraphs": 81.38775510204093,
+     "expected_remaining_paragraphs_from": [
+      112.05232529866608,
+      109.84104650597347
+     ]
+    },
+    "t4": {
+     "q50": 2353.5,
+     "q75": 4350.75,
+     "q90": 7928.400000000002,
+     "q95": 12659.249999999989,
+     "mean": 4221.84
+    }
+   },
+   "t3_vs_reference": {
+    "identity_max_abs_residual": 6.821210263296962e-13,
+    "delta_Q": [
+     [
+      0.06801500662488313,
+      -0.06801500662488308
+     ],
+     [
+      0.17061737811304378,
+      -0.16601605111547924
+     ]
+    ],
+    "delta_N": [
+     [
+      83.25907815011212,
+      48.72682823129139
+     ],
+     [
+      82.86762723283643,
+      48.72682823129139
+     ]
+    ],
+    "predicted_paragraphs_run": 241.43550197010128,
+    "predicted_paragraphs_reference": 109.84104650597347,
+    "predicted_change": 131.5944554641278,
+    "predicted_change_from_pi0": 0.0,
+    "predicted_change_from_Q": 131.5944554641278,
+    "predicted_change_from_Q_by_entry": [
+     [
+      848.4033987131514,
+      -831.6607167721713
+     ],
+     [
+      2487.540226651213,
+      -2372.6884531280643
+     ]
+    ],
+    "predicted_change_from_Q_by_row": [
+     16.742681940980106,
+     114.8517735231485
+    ],
+    "decomposition_residual": -9.094947017729282e-13
+   }
+  },
   "round2/c/sym_c1": {
    "directory": "round2/c/sym_c1",
    "model": "m1",
@@ -4714,6 +5811,886 @@
      330.53551416728953
     ],
     "decomposition_residual": -2.2168933355715126e-12
+   }
+  },
+  "round2/swap/rtn_u": {
+   "directory": "round2/swap/rtn_u",
+   "model": "m1",
+   "group": "Round-2 runs (M1 MATH-500, 100 problems)",
+   "is_reference": false,
+   "reference_directory": "e1/m1_bf16",
+   "reference_is_full_run": false,
+   "reference_idx_key": "100:0-489:25802",
+   "n_idx_missing_in_reference": 0,
+   "t3": {
+    "n_traces": 100,
+    "n_censored": 0,
+    "n_empty_traces": 0,
+    "n_paragraphs": 12066,
+    "n_h_paragraphs": 3642,
+    "h_share": 0.30183988065638984,
+    "transition_counts": [
+     [
+      2205.0,
+      1437.0
+     ],
+     [
+      1437.0,
+      6887.0
+     ]
+    ],
+    "absorption_counts": [
+     0.0,
+     100.0
+    ],
+    "first_paragraph_counts": [
+     0.0,
+     100.0
+    ],
+    "outgoing_events": [
+     3642.0,
+     8424.0
+    ],
+    "rows_without_events": [],
+    "pi0": [
+     0.0,
+     1.0
+    ],
+    "Q": [
+     [
+      0.6054365733113674,
+      0.39456342668863265
+     ],
+     [
+      0.17058404558404558,
+      0.8175451092117759
+     ]
+    ],
+    "a": [
+     0.0,
+     0.011870845204178538
+    ],
+    "observed_mean_paragraphs_all": 120.66,
+    "observed_mean_paragraphs_uncensored": 120.66,
+    "observed_mean_paragraphs_censored": null,
+    "observed_mean_h_paragraphs_all": 36.42,
+    "observed_mean_h_paragraphs_uncensored": 36.42,
+    "spectral_radius": 0.9917652305919289,
+    "N": [
+     [
+      38.954446764091976,
+      84.24000000000028
+     ],
+     [
+      36.420000000000115,
+      84.24000000000028
+     ]
+    ],
+    "predicted_paragraphs": 120.6600000000004,
+    "predicted_h_paragraphs": 36.420000000000115,
+    "predicted_p_paragraphs": 84.24000000000028,
+    "expected_remaining_paragraphs_from": [
+     123.19444676409225,
+     120.6600000000004
+    ]
+   },
+   "t4": {
+    "q50": 2265.0,
+    "q75": 4126.25,
+    "q90": 10469.200000000003,
+    "q95": 12695.24999999999,
+    "mean": 3961.36,
+    "ratio_to_reference": {
+     "q50": 0.9623964308476737,
+     "q75": 0.9483997012009424,
+     "q90": 1.3204681903032136,
+     "q95": 1.002843770365543,
+     "mean": 0.9383017831087866
+    }
+   },
+   "reference": {
+    "t3": {
+     "n_traces": 100,
+     "n_censored": 2,
+     "n_empty_traces": 0,
+     "n_paragraphs": 10762,
+     "n_h_paragraphs": 2786,
+     "h_share": 0.25887381527597103,
+     "transition_counts": [
+      [
+       1525.0,
+       1259.0
+      ],
+      [
+       1261.0,
+       6617.0
+      ]
+     ],
+     "absorption_counts": [
+      0.0,
+      98.0
+     ],
+     "first_paragraph_counts": [
+      0.0,
+      100.0
+     ],
+     "outgoing_events": [
+      2784.0,
+      7976.0
+     ],
+     "rows_without_events": [],
+     "pi0": [
+      0.0,
+      1.0
+     ],
+     "Q": [
+      [
+       0.5477729885057471,
+       0.4522270114942529
+      ],
+      [
+       0.15809929789368105,
+       0.8296138415245737
+      ]
+     ],
+     "a": [
+      0.0,
+      0.012286860581745235
+     ],
+     "observed_mean_paragraphs_all": 107.62,
+     "observed_mean_paragraphs_uncensored": 98.85714285714286,
+     "observed_mean_paragraphs_censored": 537.0,
+     "observed_mean_h_paragraphs_all": 27.86,
+     "observed_mean_h_paragraphs_uncensored": 23.714285714285715,
+     "spectral_radius": 0.9909438734323379,
+     "N": [
+      [
+       30.66457019662515,
+       81.38775510204093
+      ],
+      [
+       28.45329140393254,
+       81.38775510204093
+      ]
+     ],
+     "predicted_paragraphs": 109.84104650597347,
+     "predicted_h_paragraphs": 28.45329140393254,
+     "predicted_p_paragraphs": 81.38775510204093,
+     "expected_remaining_paragraphs_from": [
+      112.05232529866608,
+      109.84104650597347
+     ]
+    },
+    "t4": {
+     "q50": 2353.5,
+     "q75": 4350.75,
+     "q90": 7928.400000000002,
+     "q95": 12659.249999999989,
+     "mean": 4221.84
+    }
+   },
+   "t3_vs_reference": {
+    "identity_max_abs_residual": 1.5631940186722204e-13,
+    "delta_Q": [
+     [
+      0.05766358480562028,
+      -0.05766358480562023
+     ],
+     [
+      0.012484747690364534,
+      -0.012068732312797814
+     ]
+    ],
+    "delta_N": [
+     [
+      8.289876567466827,
+      2.852244897959352
+     ],
+     [
+      7.966708596067576,
+      2.852244897959352
+     ]
+    ],
+    "predicted_paragraphs_run": 120.6600000000004,
+    "predicted_paragraphs_reference": 109.84104650597347,
+    "predicted_change": 10.818953494026928,
+    "predicted_change_from_pi0": 0.0,
+    "predicted_change_from_Q": 10.818953494026928,
+    "predicted_change_from_Q_by_entry": [
+     [
+      235.32195773121887,
+      -230.67803398221153
+     ],
+     [
+      117.84712759796352,
+      -111.67209785294375
+     ]
+    ],
+    "predicted_change_from_Q_by_row": [
+     4.643923749007342,
+     6.175029745019771
+    ],
+    "decomposition_residual": -1.8474111129762605e-13
+   }
+  },
+  "round2/swap/rtn_v": {
+   "directory": "round2/swap/rtn_v",
+   "model": "m1",
+   "group": "Round-2 runs (M1 MATH-500, 100 problems)",
+   "is_reference": false,
+   "reference_directory": "e1/m1_bf16",
+   "reference_is_full_run": false,
+   "reference_idx_key": "100:0-489:25802",
+   "n_idx_missing_in_reference": 0,
+   "t3": {
+    "n_traces": 100,
+    "n_censored": 1,
+    "n_empty_traces": 0,
+    "n_paragraphs": 16763,
+    "n_h_paragraphs": 4835,
+    "h_share": 0.2884328580802959,
+    "transition_counts": [
+     [
+      2754.0,
+      2081.0
+     ],
+     [
+      2081.0,
+      9747.0
+     ]
+    ],
+    "absorption_counts": [
+     0.0,
+     99.0
+    ],
+    "first_paragraph_counts": [
+     0.0,
+     100.0
+    ],
+    "outgoing_events": [
+     4835.0,
+     11927.0
+    ],
+    "rows_without_events": [],
+    "pi0": [
+     0.0,
+     1.0
+    ],
+    "Q": [
+     [
+      0.5695966907962772,
+      0.43040330920372283
+     ],
+     [
+      0.17447807495598222,
+      0.8172214303680725
+     ]
+    ],
+    "a": [
+     0.0,
+     0.008300494675945335
+    ],
+    "observed_mean_paragraphs_all": 167.63,
+    "observed_mean_paragraphs_uncensored": 161.83838383838383,
+    "observed_mean_paragraphs_censored": 741.0,
+    "observed_mean_h_paragraphs_all": 48.35,
+    "observed_mean_h_paragraphs_uncensored": 46.61616161616162,
+    "spectral_radius": 0.9941172975105135,
+    "N": [
+     [
+      51.16178604885983,
+      120.47474747474811
+     ],
+     [
+      48.8383838383841,
+      120.4747474747481
+     ]
+    ],
+    "predicted_paragraphs": 169.3131313131322,
+    "predicted_h_paragraphs": 48.8383838383841,
+    "predicted_p_paragraphs": 120.4747474747481,
+    "expected_remaining_paragraphs_from": [
+     171.63653352360794,
+     169.3131313131322
+    ]
+   },
+   "t4": {
+    "q50": 2691.0,
+    "q75": 4688.25,
+    "q90": 12528.10000000001,
+    "q95": 21834.55,
+    "mean": 5162.05,
+    "ratio_to_reference": {
+     "q50": 1.1434034416826004,
+     "q75": 1.0775728322702982,
+     "q90": 1.5801548862317751,
+     "q95": 1.724790173193516,
+     "mean": 1.222701476133629
+    }
+   },
+   "reference": {
+    "t3": {
+     "n_traces": 100,
+     "n_censored": 2,
+     "n_empty_traces": 0,
+     "n_paragraphs": 10762,
+     "n_h_paragraphs": 2786,
+     "h_share": 0.25887381527597103,
+     "transition_counts": [
+      [
+       1525.0,
+       1259.0
+      ],
+      [
+       1261.0,
+       6617.0
+      ]
+     ],
+     "absorption_counts": [
+      0.0,
+      98.0
+     ],
+     "first_paragraph_counts": [
+      0.0,
+      100.0
+     ],
+     "outgoing_events": [
+      2784.0,
+      7976.0
+     ],
+     "rows_without_events": [],
+     "pi0": [
+      0.0,
+      1.0
+     ],
+     "Q": [
+      [
+       0.5477729885057471,
+       0.4522270114942529
+      ],
+      [
+       0.15809929789368105,
+       0.8296138415245737
+      ]
+     ],
+     "a": [
+      0.0,
+      0.012286860581745235
+     ],
+     "observed_mean_paragraphs_all": 107.62,
+     "observed_mean_paragraphs_uncensored": 98.85714285714286,
+     "observed_mean_paragraphs_censored": 537.0,
+     "observed_mean_h_paragraphs_all": 27.86,
+     "observed_mean_h_paragraphs_uncensored": 23.714285714285715,
+     "spectral_radius": 0.9909438734323379,
+     "N": [
+      [
+       30.66457019662515,
+       81.38775510204093
+      ],
+      [
+       28.45329140393254,
+       81.38775510204093
+      ]
+     ],
+     "predicted_paragraphs": 109.84104650597347,
+     "predicted_h_paragraphs": 28.45329140393254,
+     "predicted_p_paragraphs": 81.38775510204093,
+     "expected_remaining_paragraphs_from": [
+      112.05232529866608,
+      109.84104650597347
+     ]
+    },
+    "t4": {
+     "q50": 2353.5,
+     "q75": 4350.75,
+     "q90": 7928.400000000002,
+     "q95": 12659.249999999989,
+     "mean": 4221.84
+    }
+   },
+   "t3_vs_reference": {
+    "identity_max_abs_residual": 2.1316282072803006e-13,
+    "delta_Q": [
+     [
+      0.0218237022905301,
+      -0.021823702290530045
+     ],
+     [
+      0.016378777062301175,
+      -0.012392411156501248
+     ]
+    ],
+    "delta_N": [
+     [
+      20.49721585223468,
+      39.086992372707186
+     ],
+     [
+      20.385092434451558,
+      39.08699237270717
+     ]
+    ],
+    "predicted_paragraphs_run": 169.3131313131322,
+    "predicted_paragraphs_reference": 109.84104650597347,
+    "predicted_change": 59.47208480715874,
+    "predicted_change_from_pi0": 0.0,
+    "predicted_change_from_Q": 59.47208480715873,
+    "predicted_change_from_Q_by_entry": [
+     [
+      119.42921721548002,
+      -117.07236032248302
+     ],
+     [
+      221.10490121726306,
+      -163.98967330310106
+     ]
+    ],
+    "predicted_change_from_Q_by_row": [
+     2.3568568929970013,
+     57.115227914162006
+    ],
+    "decomposition_residual": -2.7000623958883807e-13
+   }
+  },
+  "round2/swap/sym_u": {
+   "directory": "round2/swap/sym_u",
+   "model": "m1",
+   "group": "Round-2 runs (M1 MATH-500, 100 problems)",
+   "is_reference": false,
+   "reference_directory": "e1/m1_bf16",
+   "reference_is_full_run": false,
+   "reference_idx_key": "100:0-489:25802",
+   "n_idx_missing_in_reference": 0,
+   "t3": {
+    "n_traces": 100,
+    "n_censored": 5,
+    "n_empty_traces": 0,
+    "n_paragraphs": 18103,
+    "n_h_paragraphs": 8145,
+    "h_share": 0.44992542672485225,
+    "transition_counts": [
+     [
+      5908.0,
+      2233.0
+     ],
+     [
+      2237.0,
+      7625.0
+     ]
+    ],
+    "absorption_counts": [
+     0.0,
+     95.0
+    ],
+    "first_paragraph_counts": [
+     0.0,
+     100.0
+    ],
+    "outgoing_events": [
+     8141.0,
+     9957.0
+    ],
+    "rows_without_events": [],
+    "pi0": [
+     0.0,
+     1.0
+    ],
+    "Q": [
+     [
+      0.7257093723129837,
+      0.27429062768701634
+     ],
+     [
+      0.22466606407552475,
+      0.7657929095108968
+     ]
+    ],
+    "a": [
+     0.0,
+     0.009541026413578388
+    ],
+    "observed_mean_paragraphs_all": 181.03,
+    "observed_mean_paragraphs_uncensored": 140.54736842105262,
+    "observed_mean_paragraphs_censored": 950.2,
+    "observed_mean_h_paragraphs_all": 81.45,
+    "observed_mean_h_paragraphs_uncensored": 51.33684210526316,
+    "spectral_radius": 0.994800269044968,
+    "N": [
+     [
+      89.49401088929234,
+      104.81052631578963
+     ],
+     [
+      85.84824286421396,
+      104.81052631578962
+     ]
+    ],
+    "predicted_paragraphs": 190.65876918000356,
+    "predicted_h_paragraphs": 85.84824286421396,
+    "predicted_p_paragraphs": 104.81052631578962,
+    "expected_remaining_paragraphs_from": [
+     194.30453720508197,
+     190.65876918000356
+    ]
+   },
+   "t4": {
+    "q50": 3108.0,
+    "q75": 5408.5,
+    "q90": 18175.40000000002,
+    "q95": 25497.64999999998,
+    "mean": 6174.94,
+    "ratio_to_reference": {
+     "q50": 1.3205863607393244,
+     "q75": 1.2431190024708383,
+     "q90": 2.2924423591140726,
+     "q95": 2.0141517072496398,
+     "mean": 1.462618194910276
+    }
+   },
+   "reference": {
+    "t3": {
+     "n_traces": 100,
+     "n_censored": 2,
+     "n_empty_traces": 0,
+     "n_paragraphs": 10762,
+     "n_h_paragraphs": 2786,
+     "h_share": 0.25887381527597103,
+     "transition_counts": [
+      [
+       1525.0,
+       1259.0
+      ],
+      [
+       1261.0,
+       6617.0
+      ]
+     ],
+     "absorption_counts": [
+      0.0,
+      98.0
+     ],
+     "first_paragraph_counts": [
+      0.0,
+      100.0
+     ],
+     "outgoing_events": [
+      2784.0,
+      7976.0
+     ],
+     "rows_without_events": [],
+     "pi0": [
+      0.0,
+      1.0
+     ],
+     "Q": [
+      [
+       0.5477729885057471,
+       0.4522270114942529
+      ],
+      [
+       0.15809929789368105,
+       0.8296138415245737
+      ]
+     ],
+     "a": [
+      0.0,
+      0.012286860581745235
+     ],
+     "observed_mean_paragraphs_all": 107.62,
+     "observed_mean_paragraphs_uncensored": 98.85714285714286,
+     "observed_mean_paragraphs_censored": 537.0,
+     "observed_mean_h_paragraphs_all": 27.86,
+     "observed_mean_h_paragraphs_uncensored": 23.714285714285715,
+     "spectral_radius": 0.9909438734323379,
+     "N": [
+      [
+       30.66457019662515,
+       81.38775510204093
+      ],
+      [
+       28.45329140393254,
+       81.38775510204093
+      ]
+     ],
+     "predicted_paragraphs": 109.84104650597347,
+     "predicted_h_paragraphs": 28.45329140393254,
+     "predicted_p_paragraphs": 81.38775510204093,
+     "expected_remaining_paragraphs_from": [
+      112.05232529866608,
+      109.84104650597347
+     ]
+    },
+    "t4": {
+     "q50": 2353.5,
+     "q75": 4350.75,
+     "q90": 7928.400000000002,
+     "q95": 12659.249999999989,
+     "mean": 4221.84
+    }
+   },
+   "t3_vs_reference": {
+    "identity_max_abs_residual": 7.673861546209082e-13,
+    "delta_Q": [
+     [
+      0.17793638380723664,
+      -0.17793638380723653
+     ],
+     [
+      0.0665667661818437,
+      -0.06382093201367689
+     ]
+    ],
+    "delta_N": [
+     [
+      58.82944069266719,
+      23.422771213748703
+     ],
+     [
+      57.39495146028142,
+      23.42277121374869
+     ]
+    ],
+    "predicted_paragraphs_run": 190.65876918000356,
+    "predicted_paragraphs_reference": 109.84104650597347,
+    "predicted_change": 80.8177226740301,
+    "predicted_change_from_pi0": 0.0,
+    "predicted_change_from_Q": 80.81772267403011,
+    "predicted_change_from_Q_by_entry": [
+     [
+      1711.6581962984799,
+      -1677.8797498474585
+     ],
+     [
+      781.7776217109017,
+      -734.7383454878923
+     ]
+    ],
+    "predicted_change_from_Q_by_row": [
+     33.77844645102141,
+     47.03927622300944
+    ],
+    "decomposition_residual": -7.531752999057062e-13
+   }
+  },
+  "round2/swap/sym_v": {
+   "directory": "round2/swap/sym_v",
+   "model": "m1",
+   "group": "Round-2 runs (M1 MATH-500, 100 problems)",
+   "is_reference": false,
+   "reference_directory": "e1/m1_bf16",
+   "reference_is_full_run": false,
+   "reference_idx_key": "100:0-489:25802",
+   "n_idx_missing_in_reference": 0,
+   "t3": {
+    "n_traces": 100,
+    "n_censored": 1,
+    "n_empty_traces": 0,
+    "n_paragraphs": 21900,
+    "n_h_paragraphs": 7912,
+    "h_share": 0.3612785388127854,
+    "transition_counts": [
+     [
+      4644.0,
+      3267.0
+     ],
+     [
+      3268.0,
+      10621.0
+     ]
+    ],
+    "absorption_counts": [
+     1.0,
+     98.0
+    ],
+    "first_paragraph_counts": [
+     0.0,
+     100.0
+    ],
+    "outgoing_events": [
+     7912.0,
+     13987.0
+    ],
+    "rows_without_events": [],
+    "pi0": [
+     0.0,
+     1.0
+    ],
+    "Q": [
+     [
+      0.5869565217391305,
+      0.4129170879676441
+     ],
+     [
+      0.23364552799027669,
+      0.7593479659683993
+     ]
+    ],
+    "a": [
+     0.0001263902932254803,
+     0.0070065060413240865
+    ],
+    "observed_mean_paragraphs_all": 219.0,
+    "observed_mean_paragraphs_uncensored": 213.15151515151516,
+    "observed_mean_paragraphs_censored": 798.0,
+    "observed_mean_h_paragraphs_all": 79.12,
+    "observed_mean_h_paragraphs_uncensored": 75.94949494949495,
+    "spectral_radius": 0.9954966769455603,
+    "N": [
+     [
+      82.31578947368499,
+      141.23959608323267
+     ],
+     [
+      79.91919191919267,
+      141.2828282828296
+     ]
+    ],
+    "predicted_paragraphs": 221.20202020202225,
+    "predicted_h_paragraphs": 79.91919191919267,
+    "predicted_p_paragraphs": 141.2828282828296,
+    "expected_remaining_paragraphs_from": [
+     223.55538555691766,
+     221.20202020202225
+    ]
+   },
+   "t4": {
+    "q50": 3078.0,
+    "q75": 7002.75,
+    "q90": 17846.400000000023,
+    "q95": 24075.049999999996,
+    "mean": 6423.67,
+    "ratio_to_reference": {
+     "q50": 1.3078393881453154,
+     "q75": 1.6095500775728322,
+     "q90": 2.250945966399276,
+     "q95": 1.9017753816379341,
+     "mean": 1.5215332651166316
+    }
+   },
+   "reference": {
+    "t3": {
+     "n_traces": 100,
+     "n_censored": 2,
+     "n_empty_traces": 0,
+     "n_paragraphs": 10762,
+     "n_h_paragraphs": 2786,
+     "h_share": 0.25887381527597103,
+     "transition_counts": [
+      [
+       1525.0,
+       1259.0
+      ],
+      [
+       1261.0,
+       6617.0
+      ]
+     ],
+     "absorption_counts": [
+      0.0,
+      98.0
+     ],
+     "first_paragraph_counts": [
+      0.0,
+      100.0
+     ],
+     "outgoing_events": [
+      2784.0,
+      7976.0
+     ],
+     "rows_without_events": [],
+     "pi0": [
+      0.0,
+      1.0
+     ],
+     "Q": [
+      [
+       0.5477729885057471,
+       0.4522270114942529
+      ],
+      [
+       0.15809929789368105,
+       0.8296138415245737
+      ]
+     ],
+     "a": [
+      0.0,
+      0.012286860581745235
+     ],
+     "observed_mean_paragraphs_all": 107.62,
+     "observed_mean_paragraphs_uncensored": 98.85714285714286,
+     "observed_mean_paragraphs_censored": 537.0,
+     "observed_mean_h_paragraphs_all": 27.86,
+     "observed_mean_h_paragraphs_uncensored": 23.714285714285715,
+     "spectral_radius": 0.9909438734323379,
+     "N": [
+      [
+       30.66457019662515,
+       81.38775510204093
+      ],
+      [
+       28.45329140393254,
+       81.38775510204093
+      ]
+     ],
+     "predicted_paragraphs": 109.84104650597347,
+     "predicted_h_paragraphs": 28.45329140393254,
+     "predicted_p_paragraphs": 81.38775510204093,
+     "expected_remaining_paragraphs_from": [
+      112.05232529866608,
+      109.84104650597347
+     ]
+    },
+    "t4": {
+     "q50": 2353.5,
+     "q75": 4350.75,
+     "q90": 7928.400000000002,
+     "q95": 12659.249999999989,
+     "mean": 4221.84
+    }
+   },
+   "t3_vs_reference": {
+    "identity_max_abs_residual": 5.115907697472721e-13,
+    "delta_Q": [
+     [
+      0.039183533233383416,
+      -0.03930992352660878
+     ],
+     [
+      0.07554623009659564,
+      -0.07026587555617447
+     ]
+    ],
+    "delta_N": [
+     [
+      51.65121927705984,
+      59.85184098119174
+     ],
+     [
+      51.46590051526013,
+      59.89507318078867
+     ]
+    ],
+    "predicted_paragraphs_run": 221.20202020202225,
+    "predicted_paragraphs_reference": 109.84104650597347,
+    "predicted_change": 111.36097369604879,
+    "predicted_change_from_pi0": 0.0,
+    "predicted_change_from_Q": 111.3609736960488,
+    "predicted_change_from_Q_by_entry": [
+     [
+      350.89368453202525,
+      -345.07853444137197
+     ],
+     [
+      1195.9776141258114,
+      -1090.4317905204155
+     ]
+    ],
+    "predicted_change_from_Q_by_row": [
+     5.815150090653276,
+     105.54582360539598
+    ],
+    "decomposition_residual": -5.258016244624741e-13
    }
   }
  }

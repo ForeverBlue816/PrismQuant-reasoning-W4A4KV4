@@ -1,0 +1,20 @@
+{
+  "run": "c0_b3",
+  "n": 100,
+  "expected": 100,
+  "complete": true,
+  "correct": 83,
+  "accuracy": 83.0,
+  "mean_tokens": 5543.4,
+  "median_tokens": 2343.5,
+  "pct_hit_max_new_tokens": 2.0,
+  "pct_no_boxed_answer": 2.0,
+  "total_generated_tokens": 554341,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6073880698179787,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}

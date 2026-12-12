@@ -1,0 +1,58 @@
+{
+  "command": "scripts/gen_eval.py --backend bf16 --model m1 --subset-file configs/m1_ablation_subset_seed0_100.json --intervention configs/round2/interventions/m1_prismquant_c0__B1.json --out runs/round2/b/c0_b1 --max-new-tokens 32768 --shard 0/1 --batch-size 100",
+  "args": {
+    "backend": "bf16",
+    "model": "m1",
+    "out": "runs/round2/b/c0_b1",
+    "seed": 0,
+    "batch_size": 100,
+    "max_new_tokens": 32768,
+    "shard": "0/1",
+    "limit": null,
+    "data": "math500",
+    "checkpoint": null,
+    "quant_config": "w4a4kv4",
+    "fq_variant": null,
+    "bf16_attention": null,
+    "intervention": "configs/round2/interventions/m1_prismquant_c0__B1.json",
+    "subset_file": "configs/m1_ablation_subset_seed0_100.json",
+    "swap": null,
+    "swap_threshold": null
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "backend_info": {
+    "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+    "model_path": "/projects/nar/nar-validation/cache/huggingface/models--deepseek-ai--DeepSeek-R1-Distill-Qwen-1.5B/snapshots/ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562",
+    "attention": "default",
+    "intervention": {
+      "file": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/exp/configs/round2/interventions/m1_prismquant_c0__B1.json",
+      "name": "m1_prismquant_c0__B1",
+      "source": {
+        "measurements": "runs/round2/measure/m1_prismquant_c0",
+        "tau": 1.012313449696631,
+        "rho_attn_mean": 0.9794999410353941,
+        "rho_final_norm": 0.9734842643256914,
+        "c0_share_mean": 0.6396314725367305
+      },
+      "attention_scale": {
+        "min": 0.9441584944725037,
+        "max": 1.008224368095398,
+        "mean": 0.9794999957084656
+      }
+    }
+  },
+  "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
+  "n_items": 100,
+  "started": "2026-12-11 19:50:28",
+  "python": "3.11.16",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.16.0.dev0",
+  "slurm_job_id": "1782809",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "harness_commit": "da662e2903eab996c8ab2337211c9c16fe2b2b36",
+  "finished": "2026-12-11 20:26:32"
+}

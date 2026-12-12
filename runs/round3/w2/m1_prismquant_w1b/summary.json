@@ -1,0 +1,20 @@
+{
+  "run": "m1_prismquant_w1b",
+  "n": 100,
+  "expected": 100,
+  "complete": true,
+  "correct": 79,
+  "accuracy": 79.0,
+  "mean_tokens": 6159.9,
+  "median_tokens": 2822.5,
+  "pct_hit_max_new_tokens": 4.0,
+  "pct_no_boxed_answer": 3.0,
+  "total_generated_tokens": 615994,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}

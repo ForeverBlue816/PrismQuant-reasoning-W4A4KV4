@@ -1,0 +1,81 @@
+{
+  "command": "scripts/pq_pipeline.py --model m1 --tag w1a --calib-tokens data/m1_c1_tokens_n32_l8192.pt --token-weights data/round3/m1_c1_w.pt --weight-lambda 0.5 --weight-scope both --record runs/quantize/m1_prismquant_w1a.json",
+  "model": "m1",
+  "model_key": "r1_distill_qwen_1.5b",
+  "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+  "tag": "w1a",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_w1a",
+  "rotation": "nar_kmax",
+  "protocol": "g128_asym",
+  "weights": "gptq",
+  "activation_kind": "asymmetric_g128",
+  "started": "2026-12-11 17:22:38",
+  "calibration_override": {
+    "source": "data/m1_c1_tokens_n32_l8192.pt",
+    "files": [
+      "r1_distill_qwen_1.5b-train-o0-n32-l8192.pt",
+      "r1_distill_qwen_1.5b-quarot-wikitext2-train-seed0-n32-l8192.pt"
+    ],
+    "sequences": 32,
+    "sequence_length": 8192,
+    "tokens": 262144
+  },
+  "token_weighting": {
+    "file": "data/round3/m1_c1_w.pt",
+    "lambda": 0.5,
+    "scope": "both",
+    "v_min": 0.5,
+    "v_max": 2.7677137827465907,
+    "v_mean": 1.0,
+    "weight_share_top_15pct": 0.335264137582616,
+    "sequences": 32,
+    "weighted_statistics_calls": {
+      "r1_sketch": 2688,
+      "r2_v_moment": 2688,
+      "r1_energy": 1792,
+      "r4_sketch": 5376,
+      "r4_energy": 1792,
+      "gptq_hessian": 6272
+    },
+    "layer_forward_calls": 4480
+  },
+  "calibration": {
+    "sequences": 32,
+    "sequence_length": 8192,
+    "tokens": 262144
+  },
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_only_control": [
+    {
+      "below_reference_share": "0.25",
+      "chunks": "64",
+      "chunks_below_reference": "16",
+      "fold_dtype": "float32",
+      "max_abs_logit_difference": "0.0005092620849609375",
+      "max_abs_nll_delta": "4.5299530029296875e-06",
+      "max_round_trip_relative_error": "3.895968347933376e-07",
+      "mean_nll_delta": "3.390014171600342e-07",
+      "model": "r1_distill_qwen_1.5b",
+      "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "passed": "True",
+      "ppl_abs_difference": "1.2972011830925112e-05",
+      "quantizer": "identity",
+      "r1_rank": "12",
+      "r1_slots": "12",
+      "r2_rank": "1",
+      "r4_rank": "70",
+      "r4_slots": "70",
+      "reference_ppl": "38.26535516029331",
+      "relative_l2_logit_difference": "6.9975176302250475e-06",
+      "required_max_abs_nll_delta": "0.001",
+      "required_ppl_abs_difference": "0.01",
+      "rotation": "nar_kmax",
+      "rotation_only_ppl": "38.26536813230514",
+      "round_trip_tolerance": "1e-06",
+      "seed": "0",
+      "sign_balanced": "True",
+      "sign_test_applicable": "False"
+    }
+  ],
+  "finished": "2026-12-11 17:38:33"
+}
