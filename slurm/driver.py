@@ -206,7 +206,8 @@ for _tag, _flags in W1.items():
         "cmd": f"{pq('m1', _tag)} --subset-file {ABLATION_SUBSET}"}
 # W4 (optional): the W1b weighting under symmetric per-token activations, against C1 under the same activations
 # (same tokens, unweighted). Both are run-time settings of existing checkpoints: no new quantization.
-for _name, _tag in (("c1sym", "c1"), ("w4", "w1b")):
+# Round 4: "Do not launch additional W4 work." The W4 block is defined only while configs/round3/w4_enabled exists.
+for _name, _tag in ((("c1sym", "c1"), ("w4", "w1b")) if (EXP / "configs/round3/w4_enabled").exists() else ()):
     TASKS[f"rq-r3t200-m1{_name}"] = {
         "done": f"runs/round3/top200/m1_prismquant_{_name}/DONE", "needs": [f"runs/quantize/m1_prismquant_{_tag}.json"],
         "time": "1:00:00",
@@ -229,6 +230,23 @@ if W3_BEST.exists():
             "dir": f"runs/round3/w3/m1_prismquant_{_tag}_aime120", "env": "pq", "shards": 4, "gpus": PQ_GPUS,
             "qos": [KILLABLE, ROSE], "time": "1:30:00", "batch": {None: 30}, "data": AIME,
             "cmd": f"{pq('m1', _tag)} --data {AIME}"}
+# Round 4 (reduced): G2, offline replay of R4 sign masks with GPTQ refit, and G1, controls on the rotation.
+# Every variant is scored by teacher forcing on the P1(a) sequences (the 22 held-out ones are reported).
+TASKS["rq-r4g2"] = {"done": "runs/round4/g2/DONE", "needs": ["configs/round4/freeze.json"], "time": "2:30:00",
+                    "cmd": "scripts/r4_g2.py --out runs/round4/g2"}
+G1 = {"g1haar": '{"r1":"haar","r2":"haar","r4":"haar"}', "g1id": '{"r1":"identity","r2":"identity","r4":"identity"}',
+      "g1r4haar": '{"r1":"c0","r2":"c0","r4":"haar"}', "g1r4id": '{"r1":"c0","r2":"c0","r4":"identity"}'}
+for _tag, _spec in G1.items():
+    TASKS[f"rq-quant-m1{_tag}"] = {
+        "done": f"runs/quantize/m1_prismquant_{_tag}.json", "needs": ["configs/round4/freeze.json"], "time": "1:30:00",
+        "cmd": f"scripts/pq_pipeline.py --model m1 --tag {_tag} --rotation-set {_spec} --factors-from c0 "
+               f"--record runs/quantize/m1_prismquant_{_tag}.json"}
+for _tag, _need in [("c0", "configs/round4/freeze.json"), *((t, f"runs/quantize/m1_prismquant_{t}.json") for t in G1),
+                    *((t, "runs/round4/g2/DONE") for t in ("g2sel", "g2range", "g2worst", "g2rand", "g2c0refit"))]:
+    TASKS[f"rq-r4t-{_tag}"] = {
+        "done": f"runs/round4/tf/m1_{_tag}/DONE", "needs": [_need], "time": "1:00:00",
+        "cmd": f"scripts/r3_top200.py --model m1 --checkpoint {_tag} --inputs data/round2/m1_p1a.jsonl "
+               f"--out runs/round4/tf/m1_{_tag}"}
 # B4 with the noise of symmetric activations: 81 of the last 86 rows were still generating after 15,000 steps at
 # 0.25 s per step, so a 1.5 h job never finishes its batch. One long job on the queue that is not preempted.
 RUNS["r2b-sym-b4"].update({"time": "4:00:00", "qos": [ROSE, KILLABLE]})

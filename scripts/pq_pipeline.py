@@ -123,6 +123,17 @@ def setup(model: str, tag: str):
                     "problems": []}
 
     e19.architecture_audit = audit_with_waivers
+    # Round 4: a workdir whose RQ_VARIANT.json carries "rotation_set" replaces the pipeline's rotation set (controls
+    # on the rotation: Haar, identity, alternative R4 sign masks; scripts/r4_rotations.py).
+    spec = variant_of(workdir).get("rotation_set")
+    if spec:
+        import r4_rotations
+        from nar import e14_w4a4kv4 as e14
+        r4_rotations.install(spec, e14, e19)
+    elif hasattr(e19, "_rq_original_rotation_set"):
+        e19.Qwen3RotationSet = e19._rq_original_rotation_set
+        e19.apply_transpose = e19._rq_original_apply_transpose
+        e19.install_extension_hooks()
     return key, model_id, workdir, e22
 
 
@@ -234,16 +245,41 @@ def use_token_weights(tokens: torch.Tensor, weights: torch.Tensor, lam: float, s
             "calls": calls, "state": state, "sequences": count}
 
 
+def share_factors(model: str, tag: str, source_tag: str) -> dict:
+    """Round 4 controls reuse a finished calibration: the factor directory is linked, the token caches copied."""
+    import shutil
+    workdir, source = workdir_for(model, tag), workdir_for(model, source_tag)
+    link = workdir / "activations"
+    if not link.exists():
+        link.symlink_to(source / "activations")
+    copied = []
+    for path in sorted((source / "cache" / "tokenized").glob("*.pt")):
+        target = workdir / "cache" / "tokenized" / path.name
+        if not target.exists():
+            shutil.copy2(path, target)
+        copied.append(path.name)
+    return {"factors_from": source_tag, "activations": str(link.resolve()), "token_caches": copied}
+
+
 def quantize(cli) -> None:
-    key, model_id, workdir, e22 = setup(cli.model, cli.tag)
     rotation = cli.rotation
-    (workdir / "RQ_VARIANT.json").write_text(json.dumps({"rotation": rotation, "weights": cli.weights}))
+    rotation_set = json.loads(cli.rotation_set) if cli.rotation_set else None
+    shared = None
+    variant = {"rotation": rotation, "weights": cli.weights}
+    if rotation_set:
+        if not cli.factors_from:
+            raise SystemExit("--rotation-set needs --factors-from: the sites it keeps read that calibration's factors")
+        shared = share_factors(cli.model, cli.tag, cli.factors_from)
+        variant["rotation_set"] = rotation_set
+    (workdir_for(cli.model, cli.tag) / "RQ_VARIANT.json").write_text(json.dumps(variant))
+    key, model_id, workdir, e22 = setup(cli.model, cli.tag)
     if cli.weights == "rtn":
         use_rtn_weights()
     record = {"command": " ".join(sys.argv), "model": cli.model, "model_key": key, "model_id": model_id,
               "tag": cli.tag, "workdir": str(workdir), "rotation": rotation, "protocol": e22.PROTOCOL,
               "weights": cli.weights,
-              "activation_kind": e22.ACTIVATION_KIND, "started": time.strftime("%F %T")}
+              "activation_kind": e22.ACTIVATION_KIND, "started": time.strftime("%F %T"),
+              "rotation_set": rotation_set, "shared_calibration": shared}
     sequences, length = 128, 2048
     if cli.calib_tokens:
         tokens = torch.load(cli.calib_tokens, map_location="cpu", weights_only=True)
@@ -265,7 +301,8 @@ def quantize(cli) -> None:
     from nar import e19_qwen3_e2e as e19
     record["research_commit"] = e19.git_commit()
 
-    e22.calibrate_command(namespace(e22, key, workdir, [*calib, "calibrate"]))
+    if rotation_set is None:     # a control on the rotation reuses the linked factors: nothing is calibrated again
+        e22.calibrate_command(namespace(e22, key, workdir, [*calib, "calibrate"]))
     # The control evaluates on WikiText-2 test windows; it keeps the default 2048 length.
     e22.control_command(namespace(e22, key, workdir, ["control", "--rotations", rotation]))
     control = json.loads((workdir / "results" / key / "e22_control.json").read_text())
@@ -351,6 +388,7 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
                              else "KIVI-style INT4, 32-token window" if quantize_kv else None),
             "kv_runtime": "reference" if reference_runtime else "incremental",
             "quant_config": quant_config, "compute_dtype": "float32", "research_commit": e19.git_commit(),
+            "rotation_set": variant.get("rotation_set"),
             "round_trip_max_relative_error": max(e["round_trip_relative_error"] for e in trip),
             "ranks": rotations.ranks(), "gptq": done["gptq"],
             "calibration_override": (json.loads((workdir / "CALIBRATION_OVERRIDE.json").read_text())
@@ -370,4 +408,6 @@ if __name__ == "__main__":
     parser.add_argument("--weight-lambda", type=float, default=0.5, help="v_t = (1 - lambda) + lambda * w_t / mean(w)")
     parser.add_argument("--weight-scope", default="both", choices=["both", "gptq"],
                         help="both: rotation statistics and GPTQ Hessian; gptq: GPTQ Hessian only")
+    parser.add_argument("--rotation-set", help="round 4: JSON specification of a rotation control (r4_rotations.py)")
+    parser.add_argument("--factors-from", help="round 4: tag whose calibrated factors and token caches are reused")
     quantize(parser.parse_args())
