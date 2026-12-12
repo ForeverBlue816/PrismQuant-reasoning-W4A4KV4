@@ -247,6 +247,70 @@ for _tag, _need in [("c0", "configs/round4/freeze.json"), *((t, f"runs/quantize/
         "done": f"runs/round4/tf/m1_{_tag}/DONE", "needs": [_need], "time": "1:00:00",
         "cmd": f"scripts/r3_top200.py --model m1 --checkpoint {_tag} --inputs data/round2/m1_p1a.jsonl "
                f"--out runs/round4/tf/m1_{_tag}"}
+# Generalization phase 1 (priority update of 2026-12-12): BF16, PrismQuant C0 (default WikiText-2 calibration) and
+# FlatQuant (round-1 configuration) on M3 = DeepSeek-R1-Distill-Qwen-7B, MATH-500 and AIME-120; M2 on the 300 MATH-500
+# problems outside its round-1 subset (those 200 traces are reused, not generated again) and on AIME-120. Seed 0.
+FQ_M3 = f"{ROOT}/models/flatquant/m3_w4a4kv4/DeepSeek-R1-Distill-Qwen-7B/w4a4/calib"
+M2_REST, M3_READY, M3_MEM = "configs/m2_rest_300.json", "configs/phase1/m3_model_ready", "72G"
+M3_C0, M3_FQ = "runs/quantize/m3_prismquant_c0.json", "../models/flatquant/m3_w4a4kv4/calibration.json"
+TASKS["rq-quant-m3c0"] = {"done": M3_C0, "needs": [M3_READY], "time": "4:00:00", "mem": M3_MEM,
+                          "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"], "qos": [KILLABLE, ROSE],
+                          "cmd": f"scripts/pq_pipeline.py --model m3 --tag c0 --record {M3_C0}"}
+TASKS["rq-fqcal-m3"] = {"done": M3_FQ, "needs": [M3_READY], "env": "fq", "time": "12:00:00", "mem": M3_MEM,
+                        "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
+                        "cmd": f"scripts/fq_calibrate.py --model m3 --out {ROOT}/models/flatquant/m3_w4a4kv4"}
+# Calibration cost of the finished checkpoints: the same calibrations repeated into scratch directories, only to
+# record GPU time and peak memory (the round-1 records have the time but not the memory). Nothing is evaluated from them.
+TASKS["rq-calcost-pq-m1"] = {"done": "runs/phase1/calibration_cost/m1_prismquant.json", "time": "1:00:00",
+                             "cmd": "scripts/pq_pipeline.py --model m1 --tag costprobe --record runs/phase1/calibration_cost/m1_prismquant.json"}
+TASKS["rq-calcost-pq-m2"] = {"done": "runs/phase1/calibration_cost/m2_prismquant.json", "time": "1:30:00", "mem": "48G",
+                             "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],
+                             "cmd": "scripts/pq_pipeline.py --model m2 --tag costprobe --record runs/phase1/calibration_cost/m2_prismquant.json"}
+for _model, _env, _time in (("m1", "fq", "2:00:00"), ("m2", "fq3", "5:00:00")):
+    TASKS[f"rq-calcost-fq-{_model}"] = {
+        "done": f"../models/flatquant/costprobe_{_model}/calibration.json", "env": _env, "time": _time, "mem": "48G",
+        "after": ["p1m2fq", "p1m2aimefq", "p1m3fq", "p1m3aimefq"],      # behind the FlatQuant generation runs
+        "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
+        "cmd": f"scripts/fq_calibrate.py --model {_model} --out {ROOT}/models/flatquant/costprobe_{_model}"}
+BIG = ["pro6000", "a6000", "6000ada", "l40", "a40"]
+RUNS.update({
+    # M2, rest of MATH-500 and AIME-120
+    "p1m2bf": {"dir": "runs/phase1/m2_bf16_math500_rest", "env": "pq", "shards": 3, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
+               "time": "2:00:00", "batch": {None: 50, "pro6000": 100}, "subset": M2_REST,
+               "cmd": f"scripts/gen_eval.py --backend bf16 --model m2 --all-problems --subset-file {M2_REST}"},
+    "p1m2c0": {"dir": "runs/phase1/m2_prismquant_c0_math500_rest", "env": "pq", "shards": 6, "gpus": M2_GPUS,
+               "qos": [KILLABLE, ROSE], "time": "2:00:00", "batch": {None: 8, "pro6000": 16}, "subset": M2_REST,
+               "cmd": f"{pq('m2', 'c0')} --all-problems --subset-file {M2_REST}"},
+    "p1m2fq": {"dir": "runs/phase1/m2_flatquant_math500_rest", "env": "fq3", "shards": 6, "gpus": FQ_GPUS,
+               "qos": [ROSE, KILLABLE], "time": "8:00:00", "batch": {None: 16}, "subset": M2_REST,
+               "cmd": f"scripts/gen_eval.py --backend flatquant --model m2 --checkpoint {FQ_M2} --all-problems --subset-file {M2_REST}"},
+    "p1m2aimebf": {"dir": "runs/aime/m2_bf16", "env": "pq", "shards": 2, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
+                   "time": "2:00:00", "batch": {None: 30, "pro6000": 60}, "data": AIME,
+                   "cmd": f"scripts/gen_eval.py --backend bf16 --model m2 --data {AIME}"},
+    "p1m2aimec0": {"dir": "runs/aime/m2_prismquant_c0", "env": "pq", "shards": 4, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
+                   "time": "3:00:00", "batch": {None: 8, "pro6000": 16}, "data": AIME, "cmd": f"{pq('m2', 'c0')} --data {AIME}"},
+    "p1m2aimefq": {"dir": "runs/aime/m2_flatquant", "env": "fq3", "shards": 4, "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
+                   "time": "8:00:00", "batch": {None: 16}, "data": AIME,
+                   "cmd": f"scripts/gen_eval.py --backend flatquant --model m2 --checkpoint {FQ_M2} --data {AIME}"},
+    # M3 (7B): MATH-500 and AIME-120
+    "p1m3bf": {"dir": "runs/phase1/m3_bf16_math500", "env": "pq", "shards": 4, "gpus": BIG, "qos": [KILLABLE, ROSE],
+               "time": "2:00:00", "batch": {None: 40, "pro6000": 80}, "mem": "48G", "needs": M3_READY,
+               "cmd": "scripts/gen_eval.py --backend bf16 --model m3"},
+    "p1m3c0": {"dir": "runs/phase1/m3_prismquant_c0_math500", "env": "pq", "shards": 8, "gpus": BIG, "qos": [KILLABLE, ROSE],
+               "time": "3:00:00", "batch": {None: 4, "pro6000": 16}, "mem": M3_MEM, "needs": M3_C0, "cmd": pq("m3", "c0")},
+    "p1m3fq": {"dir": "runs/phase1/m3_flatquant_math500", "env": "fq", "shards": 8, "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
+               "time": "8:00:00", "batch": {None: 12}, "mem": "48G", "needs": M3_FQ,
+               "cmd": f"scripts/gen_eval.py --backend flatquant --model m3 --checkpoint {FQ_M3}"},
+    "p1m3aimebf": {"dir": "runs/aime/m3_bf16", "env": "pq", "shards": 2, "gpus": BIG, "qos": [KILLABLE, ROSE],
+                   "time": "3:00:00", "batch": {None: 20, "pro6000": 60}, "mem": "48G", "data": AIME, "needs": M3_READY,
+                   "cmd": f"scripts/gen_eval.py --backend bf16 --model m3 --data {AIME}"},
+    "p1m3aimec0": {"dir": "runs/aime/m3_prismquant_c0", "env": "pq", "shards": 4, "gpus": BIG, "qos": [KILLABLE, ROSE],
+                   "time": "4:00:00", "batch": {None: 4, "pro6000": 16}, "mem": M3_MEM, "data": AIME, "needs": M3_C0,
+                   "cmd": f"{pq('m3', 'c0')} --data {AIME}"},
+    "p1m3aimefq": {"dir": "runs/aime/m3_flatquant", "env": "fq", "shards": 4, "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
+                   "time": "8:00:00", "batch": {None: 12}, "mem": "48G", "data": AIME, "needs": M3_FQ,
+                   "cmd": f"scripts/gen_eval.py --backend flatquant --model m3 --checkpoint {FQ_M3} --data {AIME}"},
+})
 # B4 with the noise of symmetric activations: 81 of the last 86 rows were still generating after 15,000 steps at
 # 0.25 s per step, so a 1.5 h job never finishes its batch. One long job on the queue that is not preempted.
 RUNS["r2b-sym-b4"].update({"time": "4:00:00", "qos": [ROSE, KILLABLE]})
@@ -340,7 +404,7 @@ def may_submit(name: str) -> bool:
 
 
 def submit(name: str, gpus: list[str], qos_order: list[str], time_limit: str, env: str, command: str,
-           jobs: list[dict], free: dict[str, int], batch: dict | None = None) -> bool:
+           jobs: list[dict], free: dict[str, int], batch: dict | None = None, mem: str | None = None) -> bool:
     if not may_submit(name):
         return False
     for qos in qos_order:
@@ -350,7 +414,7 @@ def submit(name: str, gpus: list[str], qos_order: list[str], time_limit: str, en
         if batch is not None:
             command = f"{command} --batch-size {batch.get(gpu, batch[None])}"
         out = sh("sbatch", "--parsable", "--requeue", f"--gres=gpu:{gpu}:1", "--time", time_limit, "--qos", qos,
-                 "--job-name", name, "--output", f"logs/{name}-%j.out", "slurm/job.sh", env, *command.split()).strip()
+                 *(["--mem", mem] if mem else []), "--job-name", name, "--output", f"logs/{name}-%j.out", "slurm/job.sh", env, *command.split()).strip()
         if not out.isdigit():
             log(f"submit failed for {name}: {out!r}")
             return False
@@ -469,7 +533,7 @@ def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete:
                 if name not in names:
                     submit(name, run["gpus"], run["qos"], run["time"], run["env"],
                            f"{run['cmd']} --out {run['dir']} --max-new-tokens {run.get('max_new', 32768)} --shard {shard}/{shards}",
-                           jobs, free, run["batch"])
+                           jobs, free, run["batch"], run.get("mem"))
             continue
         if any(job["name"].startswith(f"rq-{key}-") for job in jobs):
             all_done = False        # a job of this run is still closing its files
@@ -495,7 +559,7 @@ def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete
         if any(job["name"].startswith(f"rq-{key}-") for key in task["after"] for job in jobs):
             continue
         command = task["cmd"]() if callable(task["cmd"]) else task["cmd"]
-        submit(name, task["gpus"], task["qos"], task["time"], task["env"], command, jobs, free)
+        submit(name, task["gpus"], task["qos"], task["time"], task["env"], command, jobs, free, mem=task.get("mem"))
     return all_done
 
 

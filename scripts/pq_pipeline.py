@@ -55,7 +55,7 @@ SHARED_CACHE = Path("/projects/nar/nar-validation/cache")
 sys.path.insert(0, str(RESEARCH))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-KEYS = {"m1": "r1_distill_qwen_1.5b", "m2": "qwen3_4b_thinking_2507"}
+KEYS = {"m1": "r1_distill_qwen_1.5b", "m2": "qwen3_4b_thinking_2507", "m3": "r1_distill_qwen_7b"}
 ROTATION = "nar_kmax"
 ROWS = {"nar_kmax": "nar_kmax_asym_g128", "hadamard": "hadamard_asym_g128"}
 RUNTIME_CONFIGS = ("w4a4kv4", "w4a4kv16", "w4a16kv4", "w4a4kv4_acttoken", "w4a4kv4_kvtoken")
@@ -262,6 +262,7 @@ def share_factors(model: str, tag: str, source_tag: str) -> dict:
 
 
 def quantize(cli) -> None:
+    clock = time.time()
     rotation = cli.rotation
     rotation_set = json.loads(cli.rotation_set) if cli.rotation_set else None
     shared = None
@@ -314,6 +315,10 @@ def quantize(cli) -> None:
         if weighting["state"]["layer_calls"] % weighting["sequences"]:
             raise SystemExit("the GPTQ stage did not visit the sequences in whole rounds: weights may be misaligned")
     record["finished"] = time.strftime("%F %T")
+    record["seconds"] = time.time() - clock
+    record["peak_gpu_memory_gib"] = {"allocated": torch.cuda.max_memory_allocated() / 2 ** 30,
+                                     "reserved": torch.cuda.max_memory_reserved() / 2 ** 30}
+    record["gpu"] = torch.cuda.get_device_name(0)
     out = Path(cli.record)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(record, indent=2, default=str))

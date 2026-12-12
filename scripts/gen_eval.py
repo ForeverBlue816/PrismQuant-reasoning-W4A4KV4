@@ -24,9 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rq_common as rq  # noqa: E402
 
 
-def subset_indices(model_key: str, exp_root: Path) -> list[int]:
-    """M1: all 500. M2: a fixed 200-problem subset, seed 0, indices saved."""
-    if model_key == "m1":
+def subset_indices(model_key: str, exp_root: Path, everything: bool = False) -> list[int]:
+    """M1, M3: all 500. M2: a fixed 200-problem subset, seed 0, indices saved (round 1); all 500 with --all-problems."""
+    if model_key != "m2" or everything:
         return list(range(500))
     path = exp_root / "configs" / "m2_subset_seed0_200.json"
     if not path.exists():
@@ -79,6 +79,8 @@ def main():
                         help="bf16 only: transformers' eager attention instead of the default (round 2 control)")
     parser.add_argument("--intervention", help="round 2, parts B and C: JSON read by scripts/r2_intervene.py")
     parser.add_argument("--subset-file", help="math500 only: JSON with an 'indices' list to restrict to")
+    parser.add_argument("--all-problems", action="store_true",
+                        help="M2: all of MATH-500 instead of the round-1 subset of 200 (generalization phase 1)")
     parser.add_argument("--swap", choices=["U", "V"],
                         help="round 2 swap test: BF16 runs next to the quantized backend on the same prefix. U: sample "
                              "from the quantized model at steps where BF16 is uncertain, from BF16 otherwise; V: the reverse")
@@ -94,7 +96,7 @@ def main():
     shard, shards = (int(part) for part in args.shard.split("/"))
     if args.data == "math500":
         rows = rq.load_math500()
-        wanted = set(subset_indices(args.model, exp_root))
+        wanted = set(subset_indices(args.model, exp_root, args.all_problems))
         if args.subset_file:
             wanted &= set(json.loads(Path(args.subset_file).read_text())["indices"])
         items = [row for row in rows if row["idx"] in wanted]

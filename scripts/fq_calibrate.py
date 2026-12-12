@@ -39,6 +39,9 @@ def main():
     model = apply_flatquant(args, model)
     logger.info("Finished applying FlatQuant to model.")
     train_utils.cali_flat_quant(args, model, trainloader, utils.DEV, logger=logger)
+    import torch
+    calibration_minutes = (time.time() - started) / 60        # without the perplexity check that follows
+    peak = {"allocated": torch.cuda.max_memory_allocated() / 2 ** 30, "reserved": torch.cuda.max_memory_reserved() / 2 ** 30}
     flat_utils.save_flat_matrices(args, model)
     model = fq_backend.finish(args, logger, model)
     testloader = data_utils.get_loaders(args, "wikitext2", tokenizer, seqlen=model.seqlen, eval_mode=True)
@@ -48,6 +51,7 @@ def main():
               "flatquant_commit": fq_backend.fq_commit(), "flatquant_flags": " ".join(fq_backend.SCRIPT_FLAGS),
               "args": {key: value for key, value in vars(args).items() if isinstance(value, (int, float, str, bool, type(None)))},
               "matrix_dir": args.exp_dir, "wikitext2_ppl": ppl, "minutes": (time.time() - started) / 60,
+              "calibration_minutes": calibration_minutes, "peak_gpu_memory_gib": peak,
               **rq.environment_record()}
     (out / "calibration.json").write_text(json.dumps(record, indent=2))
     print(json.dumps(record, indent=2))

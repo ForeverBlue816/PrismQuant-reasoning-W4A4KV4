@@ -29,6 +29,8 @@ MODELS = {
            "sampling": {"temperature": 0.6, "top_p": 0.95, "top_k": 0}},
     "m2": {"id": "Qwen/Qwen3-4B-Thinking-2507",
            "sampling": {"temperature": 0.6, "top_p": 0.95, "top_k": 20}},
+    "m3": {"id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",          # generalization phase 1; M1's settings
+           "sampling": {"temperature": 0.6, "top_p": 0.95, "top_k": 0}},
 }
 
 
