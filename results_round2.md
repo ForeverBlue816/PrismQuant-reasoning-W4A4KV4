@@ -1,9 +1,11 @@
 # Round 2: the collapse horizon and decision points — results
 
 Status (2026-12-13): P0, A, B, C as far as it was run, the swap test, Addendum T, W0 to W3 and the reduced
-Round 4 (G1, G2) are finished. **Paused for review at the Round 4 decision table.** W4 was stopped when Round 4
-started. The FlatQuant float32 rows continue at the lowest priority. The generalization runs set on 2026-12-12
-(7B model, full M2) are reported separately.
+Round 4 (G1, G2) are finished. Decisions of 2026-12-13 after the review: **G2 is closed** (no further search over
+fixed R4 sign masks), **G1 is kept** as the evidence for what the rotation contributes, and C0 and the all-site Haar
+control are teacher-forced once more in one job on one GPU (below, when it has run). W4 was stopped when Round 4
+started. The FlatQuant float32 rows were stopped on 2026-12-13 and stay at what had been generated. The
+generalization runs (7B model, full M2) are reported separately in `results_phase1.md`.
 
 Scope, in the order it was set on 2026-12-11:
 
@@ -1081,8 +1083,12 @@ Measured positions: 345,238 on 22 prompts. Historical bin (p_BF16 of the observe
 | **No transferable gain for the fixed R4 masks** | **Stop this mask family. Says nothing about R1, R2 or continuous rotations** | **yes** |
 | Estimates too imprecise on 22 prompts | Add independent prompts | no: intervals are +-0.0005 on 0.0404 overall; the 48 reserved prompts were not used |
 
-Not started, waiting for review: the confirmation on fresh prompts and any generation pilot (not triggered), the
-analysis backlog N4, N1(a), N3, N2(a), Fisher collection, any Round 5 search.
+Decisions taken on this table (2026-12-13): G2 is closed, with no further search over fixed R4 sign masks. G1 stays
+as the evidence for the contribution of the rotation. Not started and not planned: Fisher collection, new rotation
+optimization, N3, N2(a). N4 and N1(a) wait until the Phase 1 generalization runs are complete. The confirmation on
+fresh prompts and the generation pilot were not triggered.
+
+Same-GPU repeat of C0 and the all-site Haar control (one job, `scripts/r4_pair.py`, existing checkpoints): pending.
 
 GPU time of Round 4 (one GPU per job):
 
@@ -1113,8 +1119,11 @@ GPU time of Round 4 (one GPU per job):
 ## FlatQuant baseline in float32
 
 FlatQuant's code calibrates in float32 and evaluates in the checkpoint's bfloat16 with its own attention
-implementation. The existing checkpoints are evaluated once more in float32 (M1 MATH-500, M1 AIME-120, M2 200-problem
-subset) as baseline rows. Lowest priority; pending.
+implementation. The existing checkpoints were to be evaluated once more in float32 (M1 MATH-500, M1 AIME-120, M2
+200-problem subset) as baseline rows. **Stopped on 2026-12-13** (FlatQuant is kept at its existing results): M1 MATH-500
+has 250 of 500 traces and is not a benchmark result; M1 AIME-120 and M2 were not started. The traces are kept in
+`runs/round2/flatquant_fp32/`. On the 214 questions graded while it ran, float32 had 126 correct (58.9%) and the round-1
+configuration 131 (61.2%).
 
 ## Deviations
 

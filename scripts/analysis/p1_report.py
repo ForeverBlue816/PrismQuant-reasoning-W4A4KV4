@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""Generalization phase 1: one table per model and benchmark, from the graded traces (existing ones are reused).
+"""Generalization phase 1: tables from the graded traces (existing traces are reused; nothing is generated here).
 
-Per run: accuracy, mean and median generated tokens, share at the generation limit, share without a boxed final
-answer, accuracy by completion budget (a question counts if it is answered correctly within B generated tokens),
-paired counts against BF16 and FlatQuant, and the calibration cost of each quantized checkpoint.
-Writes runs/phase1/tables.md and runs/phase1/phase1.json. Runs that are not finished are listed with their progress.
+Per model, benchmark and question set, for every method whose run is complete on that set:
+  summary   accuracy, mean and median generated tokens, share at the generation limit, share without a final answer,
+            paired counts against BF16 and FlatQuant
+  budgets   correct completions within each token budget (a question counts if its trace is correct and has at most
+            B generated tokens), the accuracy that gives, and its difference from BF16 at the same budget
+  long      number of generations longer than 8192, 12288 and 16384 tokens with how many of them end correct, and
+            the generated tokens beyond each of those lengths
+A run that is not complete on a question set is listed with its progress only. M2 MATH-500 is reported on its
+round-1 200 questions, on the other 300, and on all 500. Cross-model tables use one set of question ids.
+Writes runs/phase1/tables.md and runs/phase1/phase1.json.
 """
 from __future__ import annotations
 
@@ -12,127 +18,231 @@ import glob
 import gzip
 import json
 import statistics
+import time
 from pathlib import Path
 
 EXP = Path(__file__).resolve().parents[2]
-BUDGETS = [2000, 4000, 8000, 12000, 16000, 24000, 32000]
+BUDGETS = [2048, 4096, 8192, 12288, 16384, 24576, 32768]
+LONG = [8192, 12288, 16384]
 MODELS = {"m1": "DeepSeek-R1-Distill-Qwen-1.5B", "m3": "DeepSeek-R1-Distill-Qwen-7B", "m2": "Qwen3-4B-Thinking-2507"}
 METHODS = {"bf16": "BF16", "prismquant_c0": "PrismQuant C0", "flatquant": "FlatQuant"}
-RUNS = {      # (model, benchmark) -> method -> run directories whose traces are merged
-    ("m1", "MATH-500"): {m: [f"runs/e1/m1_{m}"] for m in METHODS},
-    ("m1", "AIME-120"): {m: [f"runs/aime/m1_{m}"] for m in METHODS},
-    ("m3", "MATH-500"): {m: [f"runs/phase1/m3_{m}_math500"] for m in METHODS},
-    ("m3", "AIME-120"): {m: [f"runs/aime/m3_{m}"] for m in METHODS},
-    ("m2", "MATH-500"): {m: [f"runs/e1/m2_{m}", f"runs/phase1/m2_{m}_math500_rest"] for m in METHODS},
-    ("m2", "AIME-120"): {m: [f"runs/aime/m2_{m}"] for m in METHODS},
-}
-EXPECTED = {"MATH-500": 500, "AIME-120": 120}
+M2_FIRST, M2_REST = "runs/e1/m2_{m}", "runs/phase1/m2_{m}_math500_rest"
+SECTIONS = [      # (model, benchmark, question set, run directories merged, questions)
+    ("m3", "MATH-500", "all 500", ["runs/phase1/m3_{m}_math500"], 500),
+    ("m3", "AIME-120", "all 120", ["runs/aime/m3_{m}"], 120),
+    ("m2", "MATH-500", "all 500", [M2_FIRST, M2_REST], 500),
+    ("m2", "MATH-500", "original 200", [M2_FIRST], 200),
+    ("m2", "MATH-500", "additional 300", [M2_REST], 300),
+    ("m2", "AIME-120", "all 120", ["runs/aime/m2_{m}"], 120),
+    ("m1", "MATH-500", "all 500", ["runs/e1/m1_{m}"], 500),
+    ("m1", "AIME-120", "all 120", ["runs/aime/m1_{m}"], 120),
+]
 
 
-def load(directories: list[str]) -> tuple[dict[int, dict], int]:
-    """Graded rows of the finished directories, and the number of traces written so far in all of them."""
-    rows, written = {}, 0
+def load(directory: str) -> tuple[dict[int, dict], int]:
+    """Graded rows of a finished run directory (empty if it is not finished), and the traces written so far."""
+    path, summary = EXP / directory / "graded_traces.jsonl.gz", EXP / directory / "summary.json"
+    if path.exists() and summary.exists() and json.loads(summary.read_text()).get("complete"):
+        rows = {row["idx"]: row for row in map(json.loads, gzip.open(path, "rt"))}
+        return rows, len(rows)
+    seen = set()
+    for file in glob.glob(str(EXP / directory / "traces*.jsonl")):
+        for line in open(file):
+            if line.strip():
+                seen.add(json.loads(line)["idx"])
+    return {}, len(seen)
+
+
+def merged(directories: list[str], method: str) -> tuple[dict[int, dict], int, bool]:
+    rows, written, complete = {}, 0, True
     for directory in directories:
-        path = EXP / directory / "graded_traces.jsonl.gz"
-        count = sum(sum(1 for line in open(p) if line.strip()) for p in glob.glob(str(EXP / directory / "traces*.jsonl")))
-        summary = EXP / directory / "summary.json"
-        if path.exists() and summary.exists() and json.loads(summary.read_text()).get("complete"):
-            part = {row["idx"]: row for row in map(json.loads, gzip.open(path, "rt"))}
-            rows.update(part)
-            written += len(part)
-        else:
-            written += count
-    return rows, written
+        part, count = load(directory.format(m=method))
+        complete &= bool(part)
+        rows.update(part)
+        written += count
+    return (rows if complete else {}), written, complete
 
 
-def stats(rows: dict[int, dict]) -> dict:
-    values = list(rows.values())
+def stats(rows: dict[int, dict], ids: list[int]) -> dict:
+    values = [rows[i] for i in ids]
     tokens = [row["n_tokens"] for row in values]
-    count = len(values)
-    return {"n": count, "correct": sum(bool(row["correct"]) for row in values),
-            "accuracy": 100 * sum(bool(row["correct"]) for row in values) / count,
-            "mean_tokens": statistics.mean(tokens), "median_tokens": statistics.median(tokens),
-            "at_limit": 100 * sum(bool(row["hit_max_new_tokens"]) for row in values) / count,
-            "no_answer": 100 * sum(row["pred"] is None for row in values) / count,
-            "budget": {b: 100 * sum(bool(row["correct"]) and row["n_tokens"] <= b for row in values) / count for b in BUDGETS},
-            "tokens_per_correct": sum(tokens) / max(sum(bool(row["correct"]) for row in values), 1)}
+    good = [bool(row["correct"]) for row in values]
+    count, total = len(values), sum(tokens)
+    return {"n": count, "correct": sum(good), "accuracy": 100 * sum(good) / count,
+            "mean_tokens": statistics.mean(tokens), "median_tokens": statistics.median(tokens), "total_tokens": total,
+            "at_limit": sum(bool(row["hit_max_new_tokens"]) for row in values),
+            "no_answer": sum(row["pred"] is None for row in values),
+            "within": {b: sum(g and t <= b for g, t in zip(good, tokens)) for b in BUDGETS},
+            "long": {b: {"n": sum(t > b for t in tokens), "correct": sum(g and t > b for g, t in zip(good, tokens))} for b in LONG},
+            "beyond": {b: sum(max(t - b, 0) for t in tokens) for b in LONG}}
 
 
-def paired(a: dict[int, dict], b: dict[int, dict]) -> dict:
-    ids = sorted(set(a) & set(b))
+def paired(a: dict[int, dict], b: dict[int, dict], ids: list[int]) -> dict:
     ca, cb = [bool(a[i]["correct"]) for i in ids], [bool(b[i]["correct"]) for i in ids]
     return {"n": len(ids), "both": sum(x and y for x, y in zip(ca, cb)), "only_this": sum(x and not y for x, y in zip(ca, cb)),
             "only_other": sum(y and not x for x, y in zip(ca, cb)), "neither": sum(not x and not y for x, y in zip(ca, cb))}
 
 
+def tables(title: str, runs: dict[str, dict[int, dict]], ids: list[int], progress: dict[str, str]) -> tuple[list[str], dict]:
+    """The three tables of one question set. runs: method -> graded rows (complete on ids)."""
+    s = {method: stats(rows, ids) for method, rows in runs.items()}
+    lines = [f"### {title}", "", "| method | questions | correct | accuracy | mean tokens | median tokens | at the limit | "
+             "no final answer | vs BF16: both / only this / only BF16 / neither | vs FlatQuant: both / only this / only FlatQuant / neither |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
+    for method, label in METHODS.items():
+        if method not in runs:
+            lines.append(f"| {label} | {progress[method]} | | | | | | | | |")
+            continue
+        r, cells = s[method], []
+        for other in ("bf16", "flatquant"):
+            if other == method or other not in runs:
+                cells.append("-")
+                continue
+            c = paired(runs[method], runs[other], ids)
+            r[f"vs_{other}"] = c
+            cells.append(f"{c['both']} / {c['only_this']} / {c['only_other']} / {c['neither']}")
+        lines.append(f"| {label} | {r['n']} | {r['correct']} | **{r['accuracy']:.1f}** | {r['mean_tokens']:,.0f} | {r['median_tokens']:,.0f} | "
+                     f"{r['at_limit']} ({100 * r['at_limit'] / r['n']:.1f}%) | {r['no_answer']} ({100 * r['no_answer'] / r['n']:.1f}%) | "
+                     + " | ".join(cells) + " |")
+    lines += ["", "Correct completions within each token budget: count (accuracy; difference from BF16 in points).", "",
+              "| method | " + " | ".join(f"{b:,}" for b in BUDGETS) + " |", "|---|" + "---|" * len(BUDGETS)]
+    for method, label in METHODS.items():
+        if method not in runs:
+            continue
+        r, cells = s[method], []
+        r["accuracy_within"] = {b: 100 * r["within"][b] / r["n"] for b in BUDGETS}
+        for b in BUDGETS:
+            if method == "bf16" or "bf16" not in runs:
+                cells.append(f"{r['within'][b]} ({r['accuracy_within'][b]:.1f})")
+            else:
+                delta = 100 * (r["within"][b] - s["bf16"]["within"][b]) / r["n"]
+                r.setdefault("delta_vs_bf16", {})[b] = delta
+                cells.append(f"{r['within'][b]} ({r['accuracy_within'][b]:.1f}; {delta:+.1f})")
+        lines.append(f"| {label} | " + " | ".join(cells) + " |")
+    lines += ["", "Long generations: number (of which correct in the end), and generated tokens beyond each length (share of all generated tokens).", "",
+              "| method | " + " | ".join(f"longer than {b:,}" for b in LONG) + " | " + " | ".join(f"tokens beyond {b:,}" for b in LONG) + " | all tokens |",
+              "|---|" + "---|" * (2 * len(LONG) + 1)]
+    for method, label in METHODS.items():
+        if method not in runs:
+            continue
+        r = s[method]
+        lines.append(f"| {label} | " + " | ".join(f"{r['long'][b]['n']} ({r['long'][b]['correct']} correct)" for b in LONG) + " | "
+                     + " | ".join(f"{r['beyond'][b]:,} ({100 * r['beyond'][b] / r['total_tokens']:.1f}%)" for b in LONG)
+                     + f" | {r['total_tokens']:,} |")
+    lines.append("")
+    return lines, s
+
+
+def hours_of(record: dict) -> float:
+    if "seconds" in record:
+        return record["seconds"] / 3600
+    stamp = lambda text: time.mktime(time.strptime(text, "%Y-%m-%d %H:%M:%S"))  # noqa: E731
+    return (stamp(record["finished"]) - stamp(record["started"])) / 3600
+
+
 def calibration() -> list[str]:
-    lines = ["| model | method | calibration | GPU-hours (one GPU) | peak GPU memory, allocated / reserved (GiB) | GPU |", "|---|---|---|---|---|---|"]
+    lines = ["### Calibration time and peak GPU memory", "",
+             "| model | method | what was timed | hours on one GPU | peak GPU memory, allocated / reserved (GiB) | GPU |", "|---|---|---|---|---|---|"]
+
     def memory(record):
         peak = record.get("peak_gpu_memory_gib")
         return f"{peak['allocated']:.1f} / {peak['reserved']:.1f}" if peak else "not recorded"
     for model, name in MODELS.items():
         for path, note in ((f"runs/quantize/{model}_prismquant_c0.json", "the evaluated checkpoint"),
-                           (f"runs/phase1/calibration_cost/{model}_prismquant.json", "repeat, cost measurement only")):
+                           (f"runs/phase1/calibration_cost/{model}_prismquant.json", "repeat of the same calibration, for the cost only")):
             file = EXP / path
             if not file.exists():
                 continue
             record = json.loads(file.read_text())
-            if "seconds" in record:
-                hours = record["seconds"] / 3600
-            else:
-                import time
-                hours = (time.mktime(time.strptime(record["finished"], "%Y-%m-%d %H:%M:%S"))
-                         - time.mktime(time.strptime(record["started"], "%Y-%m-%d %H:%M:%S"))) / 3600
-            lines.append(f"| {name} | PrismQuant C0 | {note}: rotations + control + GPTQ, 128 x 2048 WikiText-2 tokens | {hours:.2f} | "
-                         f"{memory(record)} | {record.get('gpu', '')} |")
-        for path, note in ((f"../models/flatquant/{model}_w4a4kv4/calibration.json", "the evaluated checkpoint"),
-                           (f"../models/flatquant/costprobe_{model}/calibration.json", "repeat, cost measurement only")):
-            file = EXP / path
-            if not file.exists():
-                continue
+            lines.append(f"| {name} | PrismQuant C0 | {note}: rotations, rotation-only control and GPTQ on 128 x 2048 WikiText-2 tokens | "
+                         f"{hours_of(record):.2f} | {memory(record)} | {record.get('gpu', '')} |")
+        file = EXP / f"../models/flatquant/{model}_w4a4kv4/calibration.json"
+        if file.exists():
             record = json.loads(file.read_text())
             minutes = record.get("calibration_minutes", record["minutes"])
-            extra = "" if "calibration_minutes" in record else " (includes the perplexity check)"
-            lines.append(f"| {name} | FlatQuant | {note}: 15 epochs, 128 x 2048 WikiText-2 tokens{extra} | {minutes / 60:.2f} | "
+            extra = "" if "calibration_minutes" in record else " (includes its perplexity check)"
+            lines.append(f"| {name} | FlatQuant | the existing checkpoint: 15 epochs on 128 x 2048 WikiText-2 tokens{extra} | {minutes / 60:.2f} | "
                          f"{memory(record)} | {record.get('gpu', '')} |")
-    return lines
+    return lines + [""]
+
+
+def verification() -> list[str]:
+    files = sorted(glob.glob(str(EXP / "runs/phase1/verify/*_prismquant_c0.json")))
+    if not files:
+        return []
+    lines = ["### PrismQuant C0 checkpoints: reload, configuration, rotation-only equivalence, perplexity", "",
+             "WikiText-2 test, 146 windows of 2,048 tokens, float32 NLL.", "",
+             "| model | layer files | weight groups checked | most distinct values in a group of 128 | rotation-only: max abs logit difference | "
+             "rotation-only: perplexity difference | PPL float32 | PPL weights only (W4) | PPL W4A4KV4, pipeline evaluation | "
+             "PPL W4A4KV4, harness reload |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for file in files:
+        v = json.loads(Path(file).read_text())
+        control = (v["rotation_only"]["control"] or [{}])[0]
+        p = v["perplexity"]
+        number = lambda key, form: format(float(control[key]), form) if key in control else "not recorded"  # noqa: E731
+        lines.append(f"| {MODELS[v['model']]} | {v['reload']['layer_files']} | {v['reload']['groups_checked']:,} | "
+                     f"{v['reload']['max_distinct_values_in_a_group']} | {number('max_abs_logit_difference', '.2e')} | "
+                     f"{number('ppl_abs_difference', '.2e')} | {p['fp32']:.3f} | {p['w4_only']:.3f} | {p['w4a4kv4_pipeline']:.3f} | "
+                     f"{p['w4a4kv4_harness_reload']:.3f} |")
+    return lines + [""]
 
 
 def main() -> None:
     out = EXP / "runs/phase1"
     out.mkdir(parents=True, exist_ok=True)
-    result, lines = {}, []
-    for (model, benchmark), methods in RUNS.items():
-        expected = EXPECTED[benchmark]
-        loaded = {method: load(directories) for method, directories in methods.items()}
-        lines += [f"### {MODELS[model]}, {benchmark}", "",
-                  "| method | questions | accuracy | mean tokens | median tokens | at the limit | no final answer | "
-                  + " | ".join(f"acc. within {b // 1000}K" for b in BUDGETS) + " | vs BF16: both / only this / only BF16 / neither | "
-                  "vs FlatQuant: both / only this / only FlatQuant / neither |", "|---|---|---|---|---|---|---|" + "---|" * (len(BUDGETS) + 2)]
-        entry = {}
-        for method, label in METHODS.items():
-            rows, written = loaded[method]
-            if len(rows) < expected:
-                lines.append(f"| {label} | {written} of {expected} generated | not finished |" + " |" * (len(BUDGETS) + 6))
-                entry[method] = {"finished": False, "written": written}
+    result, lines, complete_runs = {}, [], {}
+    for model, benchmark, subset, directories, expected in SECTIONS:
+        runs, progress = {}, {}
+        for method in METHODS:
+            rows, written, complete = merged(directories, method)
+            if complete and len(rows) == expected:
+                runs[method] = rows
+            else:
+                progress[method] = f"not complete: {written} of {expected} traces" if written else "not run"
+        key = f"{model}/{benchmark}/{subset}"
+        complete_runs[(model, benchmark, subset)] = runs
+        if not runs:
+            lines += [f"### {MODELS[model]}, {benchmark}, {subset}", "", "| method | status |", "|---|---|",
+                      *(f"| {METHODS[m]} | {progress[m]} |" for m in METHODS), ""]
+            result[key] = {"complete": [], "progress": progress}
+            continue
+        ids = sorted(next(iter(runs.values())))
+        part, s = tables(f"{MODELS[model]}, {benchmark}, {subset}", runs, ids, progress)
+        lines += part
+        result[key] = {"complete": list(runs), "progress": progress, **s}
+
+    # Cross-model comparison on one set of question ids per table: for every model and method the largest complete
+    # question set, then the ids common to all models in the table.
+    for benchmark in ("MATH-500", "AIME-120"):
+        pool = {m: {} for m in MODELS}
+        for (model, bench, subset), runs in complete_runs.items():
+            if bench == benchmark:
+                for method, rows in runs.items():
+                    if len(rows) > len(pool[model].get(method, {})):
+                        pool[model][method] = rows
+        for methods in (("bf16", "prismquant_c0"), ("bf16", "prismquant_c0", "flatquant")):
+            models = [m for m in MODELS if all(method in pool[m] for method in methods)]
+            if len(models) < 2:
                 continue
-            s = stats(rows)
-            cells = []
-            for other in ("bf16", "flatquant"):
-                other_rows = loaded[other][0]
-                if other == method or len(other_rows) < expected:
-                    cells.append("-")
-                    continue
-                c = paired(rows, other_rows)
-                s[f"vs_{other}"] = c
-                cells.append(f"{c['both']} / {c['only_this']} / {c['only_other']} / {c['neither']}")
-            entry[method] = {"finished": True, **s}
-            lines.append(f"| {label} | {s['n']} | **{s['accuracy']:.1f}** ({s['correct']}) | {s['mean_tokens']:,.0f} | {s['median_tokens']:,.0f} | "
-                         f"{s['at_limit']:.1f}% | {s['no_answer']:.1f}% | " + " | ".join(f"{s['budget'][b]:.1f}" for b in BUDGETS)
-                         + " | " + " | ".join(cells) + " |")
-        lines.append("")
-        result[f"{model}/{benchmark}"] = entry
-    lines += ["### Calibration cost", ""] + calibration() + [""]
+            ids = sorted(set.intersection(*(set(pool[m][method]) for m in models for method in methods)))
+            lines += [f"### Cross-model, {benchmark}, the same {len(ids)} question ids: " + ", ".join(METHODS[m] for m in methods), "",
+                      "| model | " + " | ".join(f"{METHODS[m]}: correct (accuracy)" for m in methods) + " | "
+                      + " | ".join(f"{METHODS[m]} - BF16 (points)" for m in methods[1:]) + " | "
+                      + " | ".join(f"{METHODS[m]}: mean tokens" for m in methods) + " | "
+                      + " | ".join(f"{METHODS[m]} within 8,192: correct; difference from BF16 (points)" for m in methods[1:]) + " |",
+                      "|---|" + "---|" * (len(methods) * 2 + 2 * (len(methods) - 1))]
+            entry = {}
+            for m in models:
+                s = {method: stats(pool[m][method], ids) for method in methods}
+                entry[m] = s
+                lines.append(f"| {MODELS[m]} | " + " | ".join(f"{s[x]['correct']} ({s[x]['accuracy']:.1f})" for x in methods) + " | "
+                             + " | ".join(f"{s[x]['accuracy'] - s['bf16']['accuracy']:+.1f}" for x in methods[1:]) + " | "
+                             + " | ".join(f"{s[x]['mean_tokens']:,.0f}" for x in methods) + " | "
+                             + " | ".join(f"{s[x]['within'][8192]}; {100 * (s[x]['within'][8192] - s['bf16']['within'][8192]) / len(ids):+.1f}"
+                                          for x in methods[1:]) + " |")
+            lines.append("")
+            result[f"cross/{benchmark}/{'+'.join(methods)}"] = {"ids": ids, "models": entry}
+    lines += calibration() + verification()
     (out / "tables.md").write_text("\n".join(lines) + "\n")
     (out / "phase1.json").write_text(json.dumps(result, indent=1))
     print("\n".join(lines))

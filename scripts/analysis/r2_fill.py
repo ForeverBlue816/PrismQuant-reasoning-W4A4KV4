@@ -1,6 +1,7 @@
-"""Refresh the generated blocks of results_round2.md: text between `<!-- include: PATH -->` and `<!-- /include -->`
+"""Refresh the generated blocks of a report (default results_round2.md; other reports are named as arguments): text between `<!-- include: PATH -->` and `<!-- /include -->`
 is replaced by the content of PATH (relative to the repository), or by a "pending" line while PATH does not exist."""
 import re
+import sys
 from pathlib import Path
 
 EXP = Path(__file__).resolve().parents[2]
@@ -13,5 +14,6 @@ def block(match: re.Match) -> str:
     return f"{match.group(1)}\n{body}\n{match.group(3)}"
 
 
-target = EXP / "results_round2.md"
-target.write_text(PATTERN.sub(block, target.read_text()))
+for name in sys.argv[1:] or ["results_round2.md"]:
+    target = EXP / name
+    target.write_text(PATTERN.sub(block, target.read_text()))
