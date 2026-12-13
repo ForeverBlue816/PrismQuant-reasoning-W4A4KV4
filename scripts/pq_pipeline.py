@@ -261,6 +261,23 @@ def share_factors(model: str, tag: str, source_tag: str) -> dict:
     return {"factors_from": source_tag, "activations": str(link.resolve()), "token_caches": copied}
 
 
+def keep_model_on_gpu(record: dict) -> None:
+    """The GPTQ stage moves the whole model to the CPU and one layer at a time back to the GPU. A float32 7B model
+    (30 GB) does not fit in the host memory of a one-GPU job here, so the moves to the CPU are switched off: every
+    module stays on the GPU it was loaded to. The embedding then needs its token ids on that GPU. The arithmetic is
+    the same; only where idle layers wait differs."""
+    torch.nn.Module.cpu = lambda self: self
+
+    def ids_to_weight_device(module, inputs):
+        if isinstance(module, torch.nn.Embedding) and inputs and torch.is_tensor(inputs[0]) \
+                and inputs[0].device != module.weight.device:
+            return (inputs[0].to(module.weight.device),) + tuple(inputs[1:])
+        return None
+
+    torch.nn.modules.module.register_module_forward_pre_hook(ids_to_weight_device)
+    record["keep_model_on_gpu"] = "GPTQ stage: no module is moved to the CPU (host memory of the job is below the model size)"
+
+
 def quantize(cli) -> None:
     clock = time.time()
     rotation = cli.rotation
@@ -308,6 +325,8 @@ def quantize(cli) -> None:
     e22.control_command(namespace(e22, key, workdir, ["control", "--rotations", rotation]))
     control = json.loads((workdir / "results" / key / "e22_control.json").read_text())
     record["rotation_only_control"] = [row for row in control["rows"] if row["rotation"] == rotation]
+    if cli.keep_model_on_gpu:
+        keep_model_on_gpu(record)
     e22.gptq_command(namespace(e22, key, workdir, [*calib, "gptq", "--rotation", rotation]))
     if weighting is not None:
         record["token_weighting"]["weighted_statistics_calls"] = weighting["calls"]
@@ -414,5 +433,7 @@ if __name__ == "__main__":
     parser.add_argument("--weight-scope", default="both", choices=["both", "gptq"],
                         help="both: rotation statistics and GPTQ Hessian; gptq: GPTQ Hessian only")
     parser.add_argument("--rotation-set", help="round 4: JSON specification of a rotation control (r4_rotations.py)")
+    parser.add_argument("--keep-model-on-gpu", action="store_true",
+                        help="GPTQ stage without the pipeline's moves to the CPU, for a model larger than the host memory")
     parser.add_argument("--factors-from", help="round 4: tag whose calibrated factors and token caches are reused")
     quantize(parser.parse_args())
