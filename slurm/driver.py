@@ -253,6 +253,9 @@ for _tag, _need in [("c0", "configs/round4/freeze.json"), *((t, f"runs/quantize/
 FQ_M3 = f"{ROOT}/models/flatquant/m3_w4a4kv4/DeepSeek-R1-Distill-Qwen-7B/w4a4/calib"
 M2_REST, M3_READY, M3_MEM = "configs/m2_rest_300.json", "configs/phase1/m3_model_ready", "72G"
 M3_C0, M3_FQ = "runs/quantize/m3_prismquant_c0.json", "../models/flatquant/m3_w4a4kv4/calibration.json"
+# Written by scripts/pq_verify.py only when every check of the checkpoint passes (4-bit grid, rotation-only equivalence,
+# run-time configuration, finite logits, reload consistency). The M3 PrismQuant generation runs wait for it.
+M3_VERIFIED = "runs/phase1/verify/m3_prismquant_c0.PASSED"
 # The cluster fixes host memory per GPU (33 GB with a pro6000, 22 GB with the 48 GB cards) whatever --mem asks for.
 # The float32 7B model (30 GB) therefore loads only on a pro6000 node, and the GPTQ stage must not park it on the CPU.
 TASKS["rq-quant-m3c0"] = {"done": M3_C0, "needs": [M3_READY], "time": "4:00:00",
@@ -300,7 +303,7 @@ RUNS.update({
                "time": "2:00:00", "batch": {None: 24, "pro6000": 80}, "needs": M3_READY,
                "cmd": "scripts/gen_eval.py --backend bf16 --model m3"},
     "p1m3c0": {"dir": "runs/phase1/m3_prismquant_c0_math500", "env": "pq", "shards": 8, "gpus": ["pro6000"], "qos": [KILLABLE, ROSE],
-               "time": "3:00:00", "batch": {None: 16}, "needs": M3_C0, "cmd": pq("m3", "c0")},
+               "time": "3:00:00", "batch": {None: 16}, "needs": M3_VERIFIED, "cmd": pq("m3", "c0")},
     "p1m3fq": {"dir": "runs/phase1/m3_flatquant_math500", "env": "fq", "shards": 8, "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
                "time": "8:00:00", "batch": {None: 12}, "mem": "48G", "needs": M3_FQ,
                "cmd": f"scripts/gen_eval.py --backend flatquant --model m3 --checkpoint {FQ_M3}"},
@@ -308,7 +311,7 @@ RUNS.update({
                    "time": "3:00:00", "batch": {None: 16, "pro6000": 60}, "data": AIME, "needs": M3_READY,
                    "cmd": f"scripts/gen_eval.py --backend bf16 --model m3 --data {AIME}"},
     "p1m3aimec0": {"dir": "runs/aime/m3_prismquant_c0", "env": "pq", "shards": 4, "gpus": ["pro6000"], "qos": [KILLABLE, ROSE],
-                   "time": "4:00:00", "batch": {None: 16}, "data": AIME, "needs": M3_C0,
+                   "time": "4:00:00", "batch": {None: 16}, "data": AIME, "needs": M3_VERIFIED,
                    "cmd": f"{pq('m3', 'c0')} --data {AIME}"},
     "p1m3aimefq": {"dir": "runs/aime/m3_flatquant", "env": "fq", "shards": 4, "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
                    "time": "8:00:00", "batch": {None: 12}, "mem": "48G", "data": AIME, "needs": M3_FQ,

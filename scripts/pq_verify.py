@@ -10,6 +10,10 @@
 4. Perplexity after quantization, WikiText-2 test, 146 windows of 2048 tokens, float32 NLL: the float32 model, the
    weights-only row, W4A4KV4 through the pipeline's own evaluation, and W4A4KV4 through the harness loader that the
    generation runs use (a second, independent reload).
+
+The result file carries one entry per check under "checks". <out without .json>.PASSED is written only if every check
+passes; the driver submits the generation runs of the checkpoint only when that file exists. Tolerances of the reload
+comparison are the ones the pipeline's rotation-only control uses (perplexity 0.01, per-window NLL 0.001).
 """
 from __future__ import annotations
 
@@ -28,6 +32,7 @@ import r2_measure as rm  # noqa: E402
 import rq_common as rq  # noqa: E402
 
 GROUP, LEVELS = 128, 16
+PPL_TOLERANCE, NLL_TOLERANCE = 0.01, 0.001
 
 
 def distinct_per_group(weight: torch.Tensor) -> torch.Tensor:
@@ -157,6 +162,8 @@ def run(cli, exp_root: Path, resources) -> None:
         e22.evaluate_command(pq.namespace(e22, key, workdir, ["evaluate", "--row", pipeline_row, "--benchmark", "wikitext"]))
         result = json.loads((e22.result_dir(key) / f"{e22.PREFIX}_{pipeline_row}_wikitext.json").read_text())
         ppl[name] = result["ppl"]
+        if name == "w4a4kv4_pipeline":
+            pipeline_nll = [chunk["nll"] for chunk in result["chunks"]]
         out.setdefault("pipeline_rows", {})[name] = {
             field: result.get(field) for field in ("row", "gptq_protocol", "activation_kind", "kv_policy", "component",
                                                    "effective_bits", "chunks_evaluated", "sequence_length", "dataset",
@@ -177,18 +184,53 @@ def run(cli, exp_root: Path, resources) -> None:
     resources.stage("incremental path, first window")
     out["finite_logits"]["incremental_path_first_window"] = {**cached_path(net, tokens[0]), "full_sequence_nll": rows[0]["nll"]}
     ppl["reload_abs_difference"] = abs(ppl["w4a4kv4_harness_reload"] - ppl["w4a4kv4_pipeline"])
+    ppl["reload_max_abs_window_nll_difference"] = max(abs(row["nll"] - other) for row, other in zip(rows, pipeline_nll))
     out["perplexity"] = {**ppl, "windows": len(rows), "sequence_length": args.seq_len,
                          "dataset": "WikiText-2 raw test, first 146 windows at context 2048", "nll_dtype": "float32"}
     out["finished"] = time.strftime("%F %T")
     out["seconds"] = time.time() - clock
     out["peak_gpu_memory_gib"] = {"allocated": torch.cuda.max_memory_allocated() / 2 ** 30,
                                   "reserved": torch.cuda.max_memory_reserved() / 2 ** 30}
-    out["resources"] = resources.close("finished")
+    control = (out["rotation_only"]["control"] or [{}])[0]
+    drift = out["rotation_only"]["fold_drift_in_checkpoint"] or {}
+    finite_full, finite_step = out["finite_logits"]["full_sequence_windows"], out["finite_logits"]["incremental_path_first_window"]
+    out["checks"] = {
+        "grid": {"passed": bool(out["reload"]["passed"]), "max_distinct_values_in_a_group": out["reload"]["max_distinct_values_in_a_group"],
+                 "layer_files": out["reload"]["layer_files"]},
+        "rotation_only_equivalence": {
+            "passed": str(control.get("passed")) == "True" and drift.get("exceeds_previous_bf16_gate") is False,
+            "control_passed": control.get("passed"), "max_abs_logit_difference": control.get("max_abs_logit_difference"),
+            "ppl_abs_difference": control.get("ppl_abs_difference"), "max_round_trip_relative_error": control.get("max_round_trip_relative_error"),
+            "fold_drift_max_abs_logit_error": drift.get("max_abs_logit_error")},
+        "configuration": {
+            "passed": info["gptq_protocol"] == e22.PROTOCOL and info["activation_kind"] == e22.ACTIVATION_KIND and info["quantize_kv"] is True
+                      and len(hooks.handles) > 0 and info["round_trip_max_relative_error"] <= args.round_trip_tolerance,
+            "gptq_protocol": info["gptq_protocol"], "activation_kind": info["activation_kind"], "kv_quantizer": info["kv_quantizer"],
+            "hooks_installed": len(hooks.handles), "round_trip_max_relative_error": info["round_trip_max_relative_error"]},
+        "finite_logits": {
+            "passed": finite_full["passed"] and finite_step["nonfinite_logit_values"] == 0
+                      and all(value == value and value != float("inf") for value in (ppl["fp32"], ppl["w4_only"], ppl["w4a4kv4_pipeline"],
+                                                                                     ppl["w4a4kv4_harness_reload"])),
+            "nonfinite_full_sequence": finite_full["nonfinite_logit_values"], "nonfinite_incremental": finite_step["nonfinite_logit_values"]},
+        "reload_consistency": {
+            "passed": ppl["reload_abs_difference"] <= PPL_TOLERANCE and ppl["reload_max_abs_window_nll_difference"] <= NLL_TOLERANCE,
+            "ppl_abs_difference": ppl["reload_abs_difference"], "max_abs_window_nll_difference": ppl["reload_max_abs_window_nll_difference"],
+            "ppl_tolerance": PPL_TOLERANCE, "nll_tolerance": NLL_TOLERANCE},
+    }
+    out["passed"] = all(check["passed"] for check in out["checks"].values())
+    out["resources"] = resources.close("finished" if out["passed"] else "finished, checks failed")
     out.update(rq.environment_record())
     target = exp_root / cli.out
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(out, indent=1, default=str))
     print(json.dumps(out["perplexity"], indent=1), flush=True)
+    print(json.dumps(out["checks"], indent=1), flush=True)
+    marker = target.with_suffix(".PASSED")
+    if out["passed"]:
+        marker.write_text(out["finished"] + "\n")
+    else:
+        marker.unlink(missing_ok=True)
+        raise SystemExit("checkpoint verification failed: " + ", ".join(name for name, check in out["checks"].items() if not check["passed"]))
 
 
 if __name__ == "__main__":
