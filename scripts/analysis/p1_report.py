@@ -8,6 +8,9 @@ Per model, benchmark and question set, for every method whose run is complete on
   bootstrap paired by question index (20,000 resamples of the questions, numpy default_rng(20261213), conditional on
             the one decoding per question): differences in final accuracy, in accuracy within each budget, and in
             tokens per correct question
+  tokens    the paired difference in generated tokens, split at each budget B into min(L, B) (up to the budget) and
+            max(L - B, 0) (beyond it), on all questions, and descriptively on the questions where both models exceed
+            B and on the questions both answer correctly (conditional subsets: resampled within the subset)
   budgets   correct completions within each token budget (a question counts if its trace is correct and has at most
             B generated tokens), the accuracy that gives, and its difference from BF16 at the same budget
   long      number of generations longer than 8192, 12288 and 16384 tokens with how many of them end correct, and
@@ -37,9 +40,9 @@ M2_FIRST, M2_REST = "runs/e1/m2_{m}", "runs/phase1/m2_{m}_math500_rest"
 SECTIONS = [      # (model, benchmark, question set, run directories merged, questions)
     ("m3", "MATH-500", "all 500", ["runs/phase1/m3_{m}_math500"], 500),
     ("m3", "AIME-120", "all 120", ["runs/aime/m3_{m}"], 120),
-    ("m2", "MATH-500", "all 500", [M2_FIRST, M2_REST], 500),
+    ("m2", "MATH-500", "additional 300", [M2_REST], 300),      # reported on its own before it is combined
     ("m2", "MATH-500", "original 200", [M2_FIRST], 200),
-    ("m2", "MATH-500", "additional 300", [M2_REST], 300),
+    ("m2", "MATH-500", "all 500", [M2_FIRST, M2_REST], 500),
     ("m2", "AIME-120", "all 120", ["runs/aime/m2_{m}"], 120),
     ("m1", "MATH-500", "all 500", ["runs/e1/m1_{m}"], 500),
     ("m1", "AIME-120", "all 120", ["runs/aime/m1_{m}"], 120),
@@ -119,6 +122,51 @@ def bootstrap(a: dict[int, dict], b: dict[int, dict], ids: list[int]) -> dict:
     return out
 
 
+def decomposition(a: dict[int, dict], b: dict[int, dict], ids: list[int]) -> dict:
+    """Paired difference a minus b in generated tokens per question, split at each budget into the part up to the
+    budget, min(L, B), and the part beyond it, max(L - B, 0). Mean per question with a 95% bootstrap interval."""
+    length = {key: np.array([rows[i]["n_tokens"] for i in ids], dtype=np.int64) for key, rows in (("a", a), ("b", b))}
+    good = {key: np.array([bool(rows[i]["correct"]) for i in ids]) for key, rows in (("a", a), ("b", b))}
+
+    def mean_ci(values: np.ndarray) -> dict:
+        if len(values) == 0:
+            return {"n": 0}
+        rng = np.random.default_rng(BOOT_SEED)
+        samples = values[rng.integers(0, len(values), size=(RESAMPLES, len(values)))].mean(1) if len(values) > 1 else np.array([np.nan])
+        low, high = (np.percentile(samples, [2.5, 97.5]) if len(values) > 1 else (np.nan, np.nan))
+        return {"n": int(len(values)), "mean": float(values.mean()), "sum": int(values.sum()), "low": float(low), "high": float(high)}
+    both_correct = good["a"] & good["b"]
+    out = {"total": mean_ci(length["a"] - length["b"]), "both_correct_total": mean_ci((length["a"] - length["b"])[both_correct]),
+           "budgets": {}}
+    for budget in BUDGETS[:-1]:
+        within = np.minimum(length["a"], budget) - np.minimum(length["b"], budget)
+        beyond = np.maximum(length["a"] - budget, 0) - np.maximum(length["b"] - budget, 0)
+        both_long = (length["a"] > budget) & (length["b"] > budget)
+        out["budgets"][budget] = {
+            "within": mean_ci(within), "beyond": mean_ci(beyond),
+            "exceed": {"a": int((length["a"] > budget).sum()), "b": int((length["b"] > budget).sum())},
+            "both_exceed_beyond": mean_ci(beyond[both_long]),
+            "both_correct_within": mean_ci(within[both_correct]), "both_correct_beyond": mean_ci(beyond[both_correct])}
+    return out
+
+
+def decomposition_lines(first: str, second: str, d: dict) -> list[str]:
+    def cell(e: dict) -> str:
+        if not e.get("n"):
+            return "-"
+        return f"{e['mean']:+,.0f} [{e['low']:+,.0f}, {e['high']:+,.0f}]" if e["n"] > 1 else f"{e['mean']:+,.0f}"
+    total, correct = d["total"], d["both_correct_total"]
+    lines = ["", f"Generated tokens, {first} - {second}, mean paired difference per question with 95% interval: all {total['n']} questions "
+             f"{cell(total)} (sum {total['sum']:+,}); the {correct.get('n', 0)} questions both answer correctly {cell(correct)}. "
+             "Split at each budget B into min(L, B) and max(L - B, 0); the two conditional subsets are descriptive.", "",
+             f"| B | all questions: up to B | all questions: beyond B | longer than B: {first} / {second} / both | both longer than B: beyond B | "
+             "both correct: up to B | both correct: beyond B |", "|---|---|---|---|---|---|---|"]
+    for budget, e in d["budgets"].items():
+        lines.append(f"| {budget:,} | {cell(e['within'])} | {cell(e['beyond'])} | {e['exceed']['a']} / {e['exceed']['b']} / {e['both_exceed_beyond'].get('n', 0)} | "
+                     f"{cell(e['both_exceed_beyond'])} | {cell(e['both_correct_within'])} | {cell(e['both_correct_beyond'])} |")
+    return lines
+
+
 def tables(title: str, runs: dict[str, dict[int, dict]], ids: list[int], progress: dict[str, str]) -> tuple[list[str], dict]:
     """The three tables of one question set. runs: method -> graded rows (complete on ids)."""
     s = {method: stats(rows, ids) for method, rows in runs.items()}
@@ -179,6 +227,9 @@ def tables(title: str, runs: dict[str, dict[int, dict]], ids: list[int], progres
         for budget in BUDGETS[:-1]:
             lines.append(f"| correct within {budget:,} | " + " | ".join(cell(b[str(budget)]) for b in boots) + " |")
         lines.append("| tokens per correct question | " + " | ".join(cell(b["tokens_per_correct"], "%") if "tokens_per_correct" in b else "-" for b in boots) + " |")
+        for m, o in pairs:
+            s[m][f"tokens_vs_{o}"] = decomposition(runs[m], runs[o], ids)
+            lines += decomposition_lines(METHODS[m], METHODS[o], s[m][f"tokens_vs_{o}"])
     lines.append("")
     return lines, s
 
