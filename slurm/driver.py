@@ -274,13 +274,14 @@ for _model, _env, _time in (("m1", "fq", "2:00:00"), ("m2", "fq3", "5:00:00")):
         "after": ["p1m2fq", "p1m2aimefq", "p1m3fq", "p1m3aimefq"],      # behind the FlatQuant generation runs
         "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
         "cmd": f"scripts/fq_calibrate.py --model {_model} --out {ROOT}/models/flatquant/costprobe_{_model}"}
-BIG = ["pro6000", "a6000", "6000ada", "l40", "a40"]
+BIG = ["a6000", "6000ada", "l40", "a40", "pro6000"]      # 48 GB cards first: the pro6000 cards are kept for float32 M3
+M2_PQ = ["a6000", "6000ada", "l40", "a40", "pro6000"]
 RUNS.update({
     # M2, rest of MATH-500 and AIME-120
     "p1m2bf": {"dir": "runs/phase1/m2_bf16_math500_rest", "env": "pq", "shards": 3, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
                "time": "2:00:00", "batch": {None: 50, "pro6000": 100}, "subset": M2_REST,
                "cmd": f"scripts/gen_eval.py --backend bf16 --model m2 --all-problems --subset-file {M2_REST}"},
-    "p1m2c0": {"dir": "runs/phase1/m2_prismquant_c0_math500_rest", "env": "pq", "shards": 6, "gpus": M2_GPUS,
+    "p1m2c0": {"dir": "runs/phase1/m2_prismquant_c0_math500_rest", "env": "pq", "shards": 6, "gpus": M2_PQ,
                "qos": [KILLABLE, ROSE], "time": "2:00:00", "batch": {None: 8, "pro6000": 16}, "subset": M2_REST,
                "cmd": f"{pq('m2', 'c0')} --all-problems --subset-file {M2_REST}"},
     "p1m2fq": {"dir": "runs/phase1/m2_flatquant_math500_rest", "env": "fq3", "shards": 6, "gpus": FQ_GPUS,
@@ -289,14 +290,14 @@ RUNS.update({
     "p1m2aimebf": {"dir": "runs/aime/m2_bf16", "env": "pq", "shards": 2, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
                    "time": "2:00:00", "batch": {None: 30, "pro6000": 60}, "data": AIME,
                    "cmd": f"scripts/gen_eval.py --backend bf16 --model m2 --data {AIME}"},
-    "p1m2aimec0": {"dir": "runs/aime/m2_prismquant_c0", "env": "pq", "shards": 4, "gpus": M2_GPUS, "qos": [KILLABLE, ROSE],
+    "p1m2aimec0": {"dir": "runs/aime/m2_prismquant_c0", "env": "pq", "shards": 4, "gpus": M2_PQ, "qos": [KILLABLE, ROSE],
                    "time": "3:00:00", "batch": {None: 8, "pro6000": 16}, "data": AIME, "cmd": f"{pq('m2', 'c0')} --data {AIME}"},
     "p1m2aimefq": {"dir": "runs/aime/m2_flatquant", "env": "fq3", "shards": 4, "gpus": FQ_GPUS, "qos": [ROSE, KILLABLE],
                    "time": "8:00:00", "batch": {None: 16}, "data": AIME,
                    "cmd": f"scripts/gen_eval.py --backend flatquant --model m2 --checkpoint {FQ_M2} --data {AIME}"},
     # M3 (7B): MATH-500 and AIME-120
     "p1m3bf": {"dir": "runs/phase1/m3_bf16_math500", "env": "pq", "shards": 4, "gpus": BIG, "qos": [KILLABLE, ROSE],
-               "time": "2:00:00", "batch": {None: 40, "pro6000": 80}, "mem": "48G", "needs": M3_READY,
+               "time": "2:00:00", "batch": {None: 24, "pro6000": 80}, "needs": M3_READY,
                "cmd": "scripts/gen_eval.py --backend bf16 --model m3"},
     "p1m3c0": {"dir": "runs/phase1/m3_prismquant_c0_math500", "env": "pq", "shards": 8, "gpus": ["pro6000"], "qos": [KILLABLE, ROSE],
                "time": "3:00:00", "batch": {None: 16}, "needs": M3_C0, "cmd": pq("m3", "c0")},
@@ -304,7 +305,7 @@ RUNS.update({
                "time": "8:00:00", "batch": {None: 12}, "mem": "48G", "needs": M3_FQ,
                "cmd": f"scripts/gen_eval.py --backend flatquant --model m3 --checkpoint {FQ_M3}"},
     "p1m3aimebf": {"dir": "runs/aime/m3_bf16", "env": "pq", "shards": 2, "gpus": BIG, "qos": [KILLABLE, ROSE],
-                   "time": "3:00:00", "batch": {None: 20, "pro6000": 60}, "mem": "48G", "data": AIME, "needs": M3_READY,
+                   "time": "3:00:00", "batch": {None: 16, "pro6000": 60}, "data": AIME, "needs": M3_READY,
                    "cmd": f"scripts/gen_eval.py --backend bf16 --model m3 --data {AIME}"},
     "p1m3aimec0": {"dir": "runs/aime/m3_prismquant_c0", "env": "pq", "shards": 4, "gpus": ["pro6000"], "qos": [KILLABLE, ROSE],
                    "time": "4:00:00", "batch": {None: 16}, "data": AIME, "needs": M3_C0,
@@ -313,6 +314,27 @@ RUNS.update({
                    "time": "8:00:00", "batch": {None: 12}, "mem": "48G", "data": AIME, "needs": M3_FQ,
                    "cmd": f"scripts/gen_eval.py --backend flatquant --model m3 --checkpoint {FQ_M3} --data {AIME}"},
 })
+# Priority update of 2026-12-13: FlatQuant is frozen at its existing results. No further FlatQuant generation, float32
+# re-evaluation, calibration or cost probe is scheduled; finished outputs stay where they are.
+for _key in [key for key in RUNS if key.startswith("fq32") or key in ("p1m2fq", "p1m2aimefq", "p1m3fq", "p1m3aimefq")]:
+    del RUNS[_key]
+for _key in [key for key in TASKS if key.startswith("rq-calcost-fq") or key.startswith("rq-fqcal")]:
+    del TASKS[_key]
+# Phase 1 order: M3 BF16 first (it does not wait for the quantization), then PrismQuant on M2 MATH-500 and on M3, then
+# AIME-120. While an M3 run is unfinished, M2 runs hold at most M2_SLOTS queue slots, so M3 always finds room.
+P1_ORDER = ["p1m3bf", "p1m3aimebf", "p1m2c0", "p1m3c0", "p1m3aimec0", "p1m2aimebf", "p1m2aimec0", "p1m2bf"]
+RUNS = {**{key: RUNS[key] for key in P1_ORDER}, **{key: run for key, run in RUNS.items() if key not in P1_ORDER}}
+M2_SLOTS = 4
+# Round 4 follow-up, when capacity allows: C0 and all-site Haar teacher forcing in one job (same GPU, same settings).
+TASKS["rq-r4pair"] = {"done": "runs/round4/tf_same_gpu/DONE", "time": "1:00:00", "late": True,
+                      "cmd": "scripts/r4_pair.py --out runs/round4/tf_same_gpu"}
+TASKS["rq-verify-m3c0"] = {"done": "runs/phase1/verify/m3_prismquant_c0.json", "needs": [M3_C0], "time": "1:30:00",
+                           "gpus": ["pro6000"], "cmd": "scripts/pq_verify.py --model m3 --tag c0 --out runs/phase1/verify/m3_prismquant_c0.json"}
+# The same checks on the M1 and M2 checkpoints (reference points for the M3 perplexities), when capacity allows.
+for _model in ("m1", "m2"):
+    TASKS[f"rq-verify-{_model}c0"] = {
+        "done": f"runs/phase1/verify/{_model}_prismquant_c0.json", "time": "1:00:00", "late": True,
+        "cmd": f"scripts/pq_verify.py --model {_model} --tag c0 --out runs/phase1/verify/{_model}_prismquant_c0.json"}
 # B4 with the noise of symmetric activations: 81 of the last 86 rows were still generating after 15,000 steps at
 # 0.25 s per step, so a 1.5 h job never finishes its batch. One long job on the queue that is not preempted.
 RUNS["r2b-sym-b4"].update({"time": "4:00:00", "qos": [ROSE, KILLABLE]})
@@ -474,6 +496,7 @@ def cycle() -> bool:
     all_done &= tasks_pass(jobs, free, names, complete)     # measurements first: generation runs wait on them
     all_done &= runs_pass(jobs, free, names, complete, low=False)
     all_done &= runs_pass(jobs, free, names, complete, low=True)
+    all_done &= tasks_pass(jobs, free, names, complete, late=True)
     return all_done
 
 
@@ -529,6 +552,9 @@ def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete:
                 continue
             for shard in missing:
                 name = f"rq-{key}-{shard}of{shards}"
+                if key.startswith("p1m2") and not all(complete[k] for k in complete if k.startswith("p1m3")) \
+                        and sum(job["name"].startswith("rq-p1m2") for job in jobs) >= M2_SLOTS and name not in names:
+                    break
                 if low and sum(any(job["name"].startswith(f"rq-{other}-") for other, spec in RUNS.items() if spec.get("low"))
                                for job in jobs) >= LOW_JOBS:
                     break
@@ -547,10 +573,14 @@ def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete:
     return all_done
 
 
-def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete: dict[str, bool]) -> bool:
+def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete: dict[str, bool], late: bool = False) -> bool:
     all_done = True
     for name, spec in TASKS.items():
         task = {**TASK_DEFAULTS, **spec}
+        if bool(task.get("late")) != late:      # "late" tasks are submitted after the runs, into whatever is left
+            continue
+        if late and any(TASKS.get(job["name"], {}).get("late") for job in jobs):      # one late job in the queue at a time
+            continue
         if (EXP / task["done"]).exists():
             continue
         all_done = False

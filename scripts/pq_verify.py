@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Checks on a finished PrismQuant checkpoint before it is used for generation (Phase 1, M3).
+
+1. Reload: every layer file is present with the pipeline's schema, and every stored weight lies on its 4-bit grid
+   (at most 16 distinct values in each group of 128 input columns of each output row).
+2. Quantization configuration: what the harness installs at run time (GPTQ protocol, activation and KV quantizers,
+   ranks, effective bits, number of hooks).
+3. Rotation-only equivalence: the pipeline's control from the quantization record and the fold audit of the checkpoint.
+4. Perplexity after quantization, WikiText-2 test, 146 windows of 2048 tokens, float32 NLL: the float32 model, the
+   weights-only row, W4A4KV4 through the pipeline's own evaluation, and W4A4KV4 through the harness loader that the
+   generation runs use (a second, independent reload).
+"""
+from __future__ import annotations
+
+import argparse
+import gc
+import json
+import sys
+import time
+from pathlib import Path
+
+import torch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pq_pipeline as pq  # noqa: E402
+import rq_common as rq  # noqa: E402
+
+GROUP, LEVELS = 128, 16
+
+
+def distinct_per_group(weight: torch.Tensor) -> torch.Tensor:
+    """Number of distinct values in each group of GROUP input columns, per output row."""
+    rows, columns = weight.shape
+    ordered = weight.float().reshape(rows, columns // GROUP, GROUP).sort(dim=-1).values
+    return (ordered[..., 1:] != ordered[..., :-1]).sum(-1) + 1
+
+
+def grid_check(root: Path, layers: int, device: str) -> dict:
+    worst, groups, over, matrices, missing = 0, 0, 0, 0, []
+    names = None
+    for index in range(layers):
+        path = root / f"layer_{index:02d}.pt"
+        if not path.exists():
+            missing.append(path.name)
+            continue
+        payload = torch.load(path, map_location="cpu", weights_only=True)
+        names = sorted(payload) if names is None else names
+        if sorted(payload) != names:
+            raise SystemExit(f"layer file with a different schema: {path}")
+        for weight in payload.values():
+            if weight.shape[1] % GROUP:
+                raise SystemExit(f"{path}: {weight.shape[1]} input columns are not a multiple of {GROUP}")
+            counts = distinct_per_group(weight.to(device))
+            worst = max(worst, int(counts.max()))
+            over += int((counts > LEVELS).sum())
+            groups += counts.numel()
+            matrices += 1
+    return {"layer_files": layers - len(missing), "missing": missing, "matrices": matrices, "matrix_names": names,
+            "groups_checked": groups, "max_distinct_values_in_a_group": worst, "groups_above_16_values": over,
+            "passed": not missing and over == 0}
+
+
+def release() -> None:
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
+@torch.inference_mode()
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", required=True, choices=list(pq.KEYS))
+    parser.add_argument("--tag", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--grid-only", action="store_true", help="only the 4-bit grid check of the layer files")
+    cli = parser.parse_args()
+    exp_root = Path(__file__).resolve().parent.parent
+    clock = time.time()
+    from nar import e14_w4a4kv4 as e14
+    from nar import e19_qwen3_e2e as e19
+
+    key, model_id, workdir, e22 = pq.setup(cli.model, cli.tag)
+    rotation = pq.variant_of(workdir)["rotation"]
+    row = pq.ROWS[rotation]
+    args = pq.namespace(e22, key, workdir, ["evaluate", "--row", row, "--benchmark", "wikitext"])
+    root = e14.checkpoint_dir(e22.artifact_root(), key, rotation, args.seed, e22.PROTOCOL)
+    done = json.loads((root / "DONE.json").read_text())
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    out = {"command": " ".join(sys.argv), "model": cli.model, "model_id": model_id, "tag": cli.tag,
+           "checkpoint": str(root.relative_to(pq.RQ_ROOT)), "started": time.strftime("%F %T"),
+           "reload": grid_check(root, e19.EXPECTED["num_hidden_layers"], device)}
+    print(json.dumps(out["reload"], indent=1), flush=True)
+    if cli.grid_only:
+        return
+
+    # 3. rotation-only equivalence, as recorded when the checkpoint was made
+    record_path = exp_root / f"runs/quantize/{cli.model}_prismquant_{cli.tag}.json"
+    record = json.loads(record_path.read_text()) if record_path.exists() else {}
+    out["rotation_only"] = {"control": record.get("rotation_only_control"),
+                            "fold_drift_in_checkpoint": done.get("bf16_reparameterization_drift")}
+    out["quantization_record"] = {name: record.get(name) for name in (
+        "command", "protocol", "activation_kind", "calibration", "seconds", "peak_gpu_memory_gib", "gpu",
+        "keep_model_on_gpu", "research_commit")}
+
+    # 4. perplexity: the pipeline's own evaluation, one row at a time (each writes its JSON and frees the model)
+    ppl = {}
+    for name, pipeline_row in (("fp32", "bf16"), ("w4_only", "w_only_" + rotation), ("w4a4kv4_pipeline", row)):
+        e22.evaluate_command(pq.namespace(e22, key, workdir, ["evaluate", "--row", pipeline_row, "--benchmark", "wikitext"]))
+        result = json.loads((e22.result_dir(key) / f"{e22.PREFIX}_{pipeline_row}_wikitext.json").read_text())
+        ppl[name] = result["ppl"]
+        out.setdefault("pipeline_rows", {})[name] = {
+            field: result.get(field) for field in ("row", "gptq_protocol", "activation_kind", "kv_policy", "component",
+                                                   "effective_bits", "chunks_evaluated", "sequence_length", "dataset",
+                                                   "round_trip_max_relative_error", "ranks")}
+        print(f"[verify] {name} PPL {ppl[name]:.4f}", flush=True)
+        release()
+
+    # 1 and 2. the harness loader used by the generation runs: second reload, its configuration, the same windows
+    net, hooks, info = pq.load_runtime(cli.model, cli.tag)
+    out["harness_configuration"] = {**info, "hooks_installed": len(hooks.handles), "hooks_class": type(hooks).__name__,
+                                    "weight_dtype": str(next(net.parameters()).dtype)}
+    tokens = e19.eval_tokens(workdir, args.seq_len)
+    ppl["w4a4kv4_harness_reload"], rows = e19.evaluate_ppl_fp32(net, tokens, f"{key} harness reload")
+    ppl["reload_abs_difference"] = abs(ppl["w4a4kv4_harness_reload"] - ppl["w4a4kv4_pipeline"])
+    out["perplexity"] = {**ppl, "windows": len(rows), "sequence_length": args.seq_len,
+                         "dataset": "WikiText-2 raw test, first 146 windows at context 2048", "nll_dtype": "float32"}
+    out["finished"] = time.strftime("%F %T")
+    out["seconds"] = time.time() - clock
+    out["peak_gpu_memory_gib"] = {"allocated": torch.cuda.max_memory_allocated() / 2 ** 30,
+                                  "reserved": torch.cuda.max_memory_reserved() / 2 ** 30}
+    out.update(rq.environment_record())
+    target = exp_root / cli.out
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(out, indent=1, default=str))
+    print(json.dumps(out["perplexity"], indent=1), flush=True)
+
+
+if __name__ == "__main__":
+    main()
