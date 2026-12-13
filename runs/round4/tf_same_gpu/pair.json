@@ -1,0 +1,19 @@
+{
+ "command": "scripts/r4_pair.py --out runs/round4/tf_same_gpu",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+ "torch": "2.11.0+cu128",
+ "started": "2026-12-13 10:57:33",
+ "passes": [
+  {
+   "tag": "c0",
+   "command": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/exp/scripts/r3_top200.py --model m1 --checkpoint c0 --inputs data/round2/m1_p1a.jsonl --out runs/round4/tf_same_gpu/m1_c0",
+   "seconds": 338.9485230445862
+  },
+  {
+   "tag": "g1haar",
+   "command": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/exp/scripts/r3_top200.py --model m1 --checkpoint g1haar --inputs data/round2/m1_p1a.jsonl --out runs/round4/tf_same_gpu/m1_g1haar",
+   "seconds": 418.10605239868164
+  }
+ ],
+ "finished": "2026-12-13 11:10:10"
+}

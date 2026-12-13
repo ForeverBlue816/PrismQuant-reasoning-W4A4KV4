@@ -1,0 +1,62 @@
+{
+  "command": "scripts/pq_pipeline.py --model m3 --tag c0 --keep-model-on-gpu --record runs/quantize/m3_prismquant_c0.json",
+  "model": "m3",
+  "model_key": "r1_distill_qwen_7b",
+  "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+  "tag": "c0",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m3_c0",
+  "rotation": "nar_kmax",
+  "protocol": "g128_asym",
+  "weights": "gptq",
+  "activation_kind": "asymmetric_g128",
+  "started": "2026-12-13 06:02:37",
+  "rotation_set": null,
+  "shared_calibration": null,
+  "calibration_override": null,
+  "calibration": {
+    "sequences": 128,
+    "sequence_length": 2048,
+    "tokens": 262144
+  },
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_only_control": [
+    {
+      "below_reference_share": "0.984375",
+      "chunks": "64",
+      "chunks_below_reference": "63",
+      "fold_dtype": "float32",
+      "max_abs_logit_difference": "0.002239227294921875",
+      "max_abs_nll_delta": "4.76837158203125e-06",
+      "max_round_trip_relative_error": "8.502105970364937e-07",
+      "mean_nll_delta": "-2.648681402206421e-06",
+      "model": "r1_distill_qwen_7b",
+      "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+      "passed": "True",
+      "ppl_abs_difference": "6.0050553845059085e-05",
+      "quantizer": "identity",
+      "r1_rank": "28",
+      "r1_slots": "28",
+      "r2_rank": "1",
+      "r4_rank": "148",
+      "r4_slots": "148",
+      "reference_ppl": "22.67189754098721",
+      "relative_l2_logit_difference": "2.630717062857002e-05",
+      "required_max_abs_nll_delta": "0.001",
+      "required_ppl_abs_difference": "0.01",
+      "rotation": "nar_kmax",
+      "rotation_only_ppl": "22.671837490433365",
+      "round_trip_tolerance": "1e-06",
+      "seed": "0",
+      "sign_balanced": "False",
+      "sign_test_applicable": "False"
+    }
+  ],
+  "keep_model_on_gpu": "GPTQ stage: no module is moved to the CPU (host memory of the job is below the model size)",
+  "finished": "2026-12-13 06:27:18",
+  "seconds": 1509.4813585281372,
+  "peak_gpu_memory_gib": {
+    "allocated": 35.03974914550781,
+    "reserved": 36.78515625
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition"
+}

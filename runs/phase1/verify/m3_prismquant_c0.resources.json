@@ -1,0 +1,59 @@
+{
+ "state": "finished",
+ "stage": "incremental path, first window",
+ "stages_entered": [
+  {
+   "stage": "layer files and 4-bit grid",
+   "at_seconds": 26.65961241722107,
+   "rss": 0.5521202087402344,
+   "peak_rss": 0.5521202087402344
+  },
+  {
+   "stage": "perplexity, pipeline evaluation: fp32",
+   "at_seconds": 139.21716284751892,
+   "rss": 0.8975257873535156,
+   "peak_rss": 2.6183815002441406
+  },
+  {
+   "stage": "perplexity, pipeline evaluation: w4_only",
+   "at_seconds": 309.1839110851288,
+   "rss": 1.728515625,
+   "peak_rss": 33.07606506347656
+  },
+  {
+   "stage": "perplexity, pipeline evaluation: w4a4kv4_pipeline",
+   "at_seconds": 556.8580734729767,
+   "rss": 2.0689010620117188,
+   "peak_rss": 33.12350082397461
+  },
+  {
+   "stage": "harness reload",
+   "at_seconds": 821.1160304546356,
+   "rss": 2.489604949951172,
+   "peak_rss": 33.124610900878906
+  },
+  {
+   "stage": "perplexity and finite logits, harness reload",
+   "at_seconds": 895.199978351593,
+   "rss": 2.6408042907714844,
+   "peak_rss": 33.12855529785156
+  },
+  {
+   "stage": "incremental path, first window",
+   "at_seconds": 1089.788642168045,
+   "rss": 2.641498565673828,
+   "peak_rss": 33.12855529785156
+  }
+ ],
+ "seconds": 1090.9350001811981,
+ "host_memory_gib": {
+  "rss": 2.6415023803710938,
+  "peak_rss": 33.12855529785156
+ },
+ "gpu_memory_gib": {
+  "allocated_peak": 68.40220165252686,
+  "reserved_peak": 74.302734375
+ },
+ "slurm_job_id": "1785475",
+ "written": "2026-12-13 10:47:49"
+}

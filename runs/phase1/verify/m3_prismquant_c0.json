@@ -1,0 +1,349 @@
+{
+ "command": "scripts/pq_verify.py --model m3 --tag c0 --out runs/phase1/verify/m3_prismquant_c0.json",
+ "model": "m3",
+ "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+ "tag": "c0",
+ "checkpoint": "pq_work/m3_c0/artifacts/e22/r1_distill_qwen_7b/gptq_nar_kmax_seed0_g128_asym",
+ "started": "2026-12-13 10:30:05",
+ "reload": {
+  "layer_files": 28,
+  "missing": [],
+  "matrices": 196,
+  "matrix_names": [
+   "mlp.down_proj",
+   "mlp.gate_proj",
+   "mlp.up_proj",
+   "self_attn.k_proj",
+   "self_attn.o_proj",
+   "self_attn.q_proj",
+   "self_attn.v_proj"
+  ],
+  "groups_checked": 50978816,
+  "max_distinct_values_in_a_group": 16,
+  "groups_above_16_values": 0,
+  "passed": true
+ },
+ "rotation_only": {
+  "control": [
+   {
+    "below_reference_share": "0.984375",
+    "chunks": "64",
+    "chunks_below_reference": "63",
+    "fold_dtype": "float32",
+    "max_abs_logit_difference": "0.002239227294921875",
+    "max_abs_nll_delta": "4.76837158203125e-06",
+    "max_round_trip_relative_error": "8.502105970364937e-07",
+    "mean_nll_delta": "-2.648681402206421e-06",
+    "model": "r1_distill_qwen_7b",
+    "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+    "passed": "True",
+    "ppl_abs_difference": "6.0050553845059085e-05",
+    "quantizer": "identity",
+    "r1_rank": "28",
+    "r1_slots": "28",
+    "r2_rank": "1",
+    "r4_rank": "148",
+    "r4_slots": "148",
+    "reference_ppl": "22.67189754098721",
+    "relative_l2_logit_difference": "2.630717062857002e-05",
+    "required_max_abs_nll_delta": "0.001",
+    "required_ppl_abs_difference": "0.01",
+    "rotation": "nar_kmax",
+    "rotation_only_ppl": "22.671837490433365",
+    "round_trip_tolerance": "1e-06",
+    "seed": "0",
+    "sign_balanced": "False",
+    "sign_test_applicable": "False"
+   }
+  ],
+  "fold_drift_in_checkpoint": {
+   "exceeds_previous_bf16_gate": false,
+   "max_abs_logit_error": 0.0009632110595703125,
+   "previous_bf16_gate": 0.01,
+   "probe_tokens": 128,
+   "relative_l2_logit_error": 1.603507735126186e-05
+  }
+ },
+ "quantization_record": {
+  "command": "scripts/pq_pipeline.py --model m3 --tag c0 --keep-model-on-gpu --record runs/quantize/m3_prismquant_c0.json",
+  "protocol": "g128_asym",
+  "activation_kind": "asymmetric_g128",
+  "calibration": {
+   "sequences": 128,
+   "sequence_length": 2048,
+   "tokens": 262144
+  },
+  "seconds": 1509.4813585281372,
+  "peak_gpu_memory_gib": {
+   "allocated": 35.03974914550781,
+   "reserved": 36.78515625
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "keep_model_on_gpu": "GPTQ stage: no module is moved to the CPU (host memory of the job is below the model size)",
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf"
+ },
+ "pipeline_rows": {
+  "fp32": {
+   "row": "bf16",
+   "gptq_protocol": null,
+   "activation_kind": null,
+   "kv_policy": null,
+   "component": "all quantizers",
+   "effective_bits": {
+    "activation": 16.0,
+    "context": 2048,
+    "key": 16.0,
+    "key_definition": "KIVI per-channel K, token group 32, fp16 scale+zero, newest 32 tokens bf16, at context 2048",
+    "value": 16.0,
+    "value_definition": "per-token V, group head_dim=128, fp16 scale+zero, newest 32 tokens bf16, at context 2048",
+    "weight": 16.0
+   },
+   "chunks_evaluated": 146,
+   "sequence_length": 2048,
+   "dataset": "WikiText-2 raw test, first 146 windows at context 2048",
+   "round_trip_max_relative_error": null,
+   "ranks": null
+  },
+  "w4_only": {
+   "row": "w_only_nar_kmax",
+   "gptq_protocol": "g128_asym",
+   "activation_kind": null,
+   "kv_policy": "16-bit (not quantized)",
+   "component": "weights only",
+   "effective_bits": {
+    "activation": 16.0,
+    "context": 2048,
+    "key": 16.0,
+    "key_definition": "KIVI per-channel K, token group 32, fp16 scale+zero, newest 32 tokens bf16, at context 2048",
+    "value": 16.0,
+    "value_definition": "per-token V, group head_dim=128, fp16 scale+zero, newest 32 tokens bf16, at context 2048",
+    "weight": 4.15625
+   },
+   "chunks_evaluated": 146,
+   "sequence_length": 2048,
+   "dataset": "WikiText-2 raw test, first 146 windows at context 2048",
+   "round_trip_max_relative_error": 8.502105970364937e-07,
+   "ranks": {
+    "r1_rank": 28,
+    "r1_slots": 28,
+    "r2_rank": 1,
+    "r4_rank": 148,
+    "r4_slots": 148
+   }
+  },
+  "w4a4kv4_pipeline": {
+   "row": "nar_kmax_asym_g128",
+   "gptq_protocol": "g128_asym",
+   "activation_kind": "asymmetric_g128",
+   "kv_policy": "E14 KIVI",
+   "component": "all quantizers",
+   "effective_bits": {
+    "activation": 4.25,
+    "context": 2048,
+    "key": 5.171875,
+    "key_definition": "KIVI per-channel K, token group 32, fp16 scale+zero, newest 32 tokens bf16, at context 2048",
+    "value": 4.43359375,
+    "value_definition": "per-token V, group head_dim=128, fp16 scale+zero, newest 32 tokens bf16, at context 2048",
+    "weight": 4.15625
+   },
+   "chunks_evaluated": 146,
+   "sequence_length": 2048,
+   "dataset": "WikiText-2 raw test, first 146 windows at context 2048",
+   "round_trip_max_relative_error": 8.502105970364937e-07,
+   "ranks": {
+    "r1_rank": 28,
+    "r1_slots": 28,
+    "r2_rank": 1,
+    "r4_rank": 148,
+    "r4_slots": 148
+   }
+  }
+ },
+ "harness_configuration": {
+  "model_key": "r1_distill_qwen_7b",
+  "tag": "c0",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m3_c0",
+  "rotation": "nar_kmax",
+  "weights": "gptq",
+  "gptq_protocol": "g128_asym",
+  "activation_kind": "asymmetric_g128",
+  "quantize_kv": true,
+  "kv_quantizer": "KIVI-style INT4, 32-token window",
+  "kv_runtime": "incremental",
+  "quant_config": "w4a4kv4",
+  "compute_dtype": "float32",
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_set": null,
+  "round_trip_max_relative_error": 7.819078291504411e-07,
+  "ranks": {
+   "r1_rank": 28,
+   "r1_slots": 28,
+   "r4_rank": 148,
+   "r4_slots": 148,
+   "r2_rank": 1
+  },
+  "gptq": {
+   "act_order": false,
+   "bits": 4,
+   "blocksize": 128,
+   "calibration_dataset": "WikiText-2 train",
+   "calibration_seed": 0,
+   "calibration_sequences": 128,
+   "excluded": [
+    "embed_tokens",
+    "lm_head"
+   ],
+   "grid": 100,
+   "groupsize": 128,
+   "hessian_dtype": "torch.float32",
+   "hessian_product_dtype": "torch.float32",
+   "maxshrink": 0.8,
+   "mse_clipping": true,
+   "norm": 2.4,
+   "percdamp": 0.01,
+   "perchannel": true,
+   "protocol": "g128_asym",
+   "sequence_length": 2048,
+   "static_groups": false,
+   "symmetric": false
+  },
+  "calibration_override": null,
+  "hooks_installed": 252,
+  "hooks_class": "IncrementalKV",
+  "weight_dtype": "torch.float32"
+ },
+ "finite_logits": {
+  "full_sequence_windows": {
+   "logit_values_checked": 45468352512,
+   "nonfinite_logit_values": 0,
+   "max_abs_logit": 43.44912338256836,
+   "passed": true
+  },
+  "incremental_path_first_window": {
+   "tokens_scored": 2047,
+   "nonfinite_logit_values": 0,
+   "nll": 2.837431802828835,
+   "chunk": 512,
+   "full_sequence_nll": 2.8184757232666016
+  }
+ },
+ "perplexity": {
+  "fp32": 23.401012678493014,
+  "w4_only": 23.43770494507124,
+  "w4a4kv4_pipeline": 24.300818460835302,
+  "w4a4kv4_harness_reload": 24.300818460835302,
+  "reload_abs_difference": 0.0,
+  "reload_max_abs_window_nll_difference": 0.0,
+  "windows": 146,
+  "sequence_length": 2048,
+  "dataset": "WikiText-2 raw test, first 146 windows at context 2048",
+  "nll_dtype": "float32"
+ },
+ "finished": "2026-12-13 10:47:49",
+ "seconds": 1090.9306783676147,
+ "peak_gpu_memory_gib": {
+  "allocated": 68.40220165252686,
+  "reserved": 74.302734375
+ },
+ "checks": {
+  "grid": {
+   "passed": true,
+   "max_distinct_values_in_a_group": 16,
+   "layer_files": 28
+  },
+  "rotation_only_equivalence": {
+   "passed": true,
+   "control_passed": "True",
+   "max_abs_logit_difference": "0.002239227294921875",
+   "ppl_abs_difference": "6.0050553845059085e-05",
+   "max_round_trip_relative_error": "8.502105970364937e-07",
+   "fold_drift_max_abs_logit_error": 0.0009632110595703125
+  },
+  "configuration": {
+   "passed": true,
+   "gptq_protocol": "g128_asym",
+   "activation_kind": "asymmetric_g128",
+   "kv_quantizer": "KIVI-style INT4, 32-token window",
+   "hooks_installed": 252,
+   "round_trip_max_relative_error": 7.819078291504411e-07
+  },
+  "finite_logits": {
+   "passed": true,
+   "nonfinite_full_sequence": 0,
+   "nonfinite_incremental": 0
+  },
+  "reload_consistency": {
+   "passed": true,
+   "ppl_abs_difference": 0.0,
+   "max_abs_window_nll_difference": 0.0,
+   "ppl_tolerance": 0.01,
+   "nll_tolerance": 0.001
+  }
+ },
+ "passed": true,
+ "resources": {
+  "state": "finished",
+  "stage": "incremental path, first window",
+  "stages_entered": [
+   {
+    "stage": "layer files and 4-bit grid",
+    "at_seconds": 26.65961241722107,
+    "rss": 0.5521202087402344,
+    "peak_rss": 0.5521202087402344
+   },
+   {
+    "stage": "perplexity, pipeline evaluation: fp32",
+    "at_seconds": 139.21716284751892,
+    "rss": 0.8975257873535156,
+    "peak_rss": 2.6183815002441406
+   },
+   {
+    "stage": "perplexity, pipeline evaluation: w4_only",
+    "at_seconds": 309.1839110851288,
+    "rss": 1.728515625,
+    "peak_rss": 33.07606506347656
+   },
+   {
+    "stage": "perplexity, pipeline evaluation: w4a4kv4_pipeline",
+    "at_seconds": 556.8580734729767,
+    "rss": 2.0689010620117188,
+    "peak_rss": 33.12350082397461
+   },
+   {
+    "stage": "harness reload",
+    "at_seconds": 821.1160304546356,
+    "rss": 2.489604949951172,
+    "peak_rss": 33.124610900878906
+   },
+   {
+    "stage": "perplexity and finite logits, harness reload",
+    "at_seconds": 895.199978351593,
+    "rss": 2.6408042907714844,
+    "peak_rss": 33.12855529785156
+   },
+   {
+    "stage": "incremental path, first window",
+    "at_seconds": 1089.788642168045,
+    "rss": 2.641498565673828,
+    "peak_rss": 33.12855529785156
+   }
+  ],
+  "seconds": 1090.9350001811981,
+  "host_memory_gib": {
+   "rss": 2.6415023803710938,
+   "peak_rss": 33.12855529785156
+  },
+  "gpu_memory_gib": {
+   "allocated_peak": 68.40220165252686,
+   "reserved_peak": 74.302734375
+  },
+  "slurm_job_id": "1785475",
+  "written": "2026-12-13 10:47:49"
+ },
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1785475",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "harness_commit": "14899f41d02195c2b218182be07b8fe1292e2a7f"
+}
