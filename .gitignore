@@ -9,3 +9,7 @@ logs/CLEARED_*
 runs/round2/measure/**/*.npz
 !runs/round2/measure/**/attention.npz
 runs/round3/top200/**/*.npz
+runs/round4/tf/**/*.npz
+runs/round4/g2/replay/
+runs/round4/g2/*.pt
+logs/download_m3.log

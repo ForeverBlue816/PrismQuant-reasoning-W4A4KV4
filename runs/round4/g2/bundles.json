@@ -1,0 +1,52 @@
+{
+ "g2sel": {
+  "kind": "winner",
+  "choice": {
+   "0": 5,
+   "9": 5,
+   "18": 1,
+   "27": 1
+  },
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_g2sel"
+ },
+ "g2range": {
+  "kind": "range_only",
+  "choice": {
+   "0": 6,
+   "9": 0,
+   "18": 1,
+   "27": 1
+  },
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_g2range"
+ },
+ "g2worst": {
+  "kind": "worst",
+  "choice": {
+   "0": 4,
+   "9": 1,
+   "18": 4,
+   "27": 2
+  },
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_g2worst"
+ },
+ "g2rand": {
+  "kind": "random",
+  "choice": {
+   "0": 1,
+   "9": 1,
+   "18": 1,
+   "27": 1
+  },
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_g2rand"
+ },
+ "g2c0refit": {
+  "kind": "c0_refit",
+  "choice": {
+   "0": 0,
+   "9": 0,
+   "18": 0,
+   "27": 0
+  },
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_g2c0refit"
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "command": "scripts/r4_g2.py --out runs/round4/g2",
+ "args": {
+  "out": "runs/round4/g2",
+  "freeze": "configs/round4/freeze.json",
+  "chunk": 512
+ },
+ "started": "2026-12-12 12:46:58",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1783950",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "0eb06575c623625d9447d4e1be1cd6a21f24c4e7",
+ "finished": "2026-12-12 13:11:17",
+ "seconds": 1458.9730739593506
+}

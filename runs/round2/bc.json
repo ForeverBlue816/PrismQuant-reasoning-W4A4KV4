@@ -111,6 +111,16 @@
    "length_ratio_total": 1.0276149123292218,
    "median_tokens": 2298.5,
    "pct_at_limit": 2.0
+  },
+  "b4": {
+   "n": 100,
+   "correct": 3,
+   "hesitation": 60.67361062843185,
+   "both_solve": 3,
+   "length_ratio_median": 2.764126712328767,
+   "length_ratio_total": 4.881503860355824,
+   "median_tokens": 32768.0,
+   "pct_at_limit": 58.0
   }
  },
  "c_rtn": {

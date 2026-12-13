@@ -46,11 +46,12 @@
   },
   "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
   "n_items": 100,
-  "started": "2026-12-11 16:57:06",
+  "started": "2026-12-12 10:00:55",
   "python": "3.11.16",
   "torch": "2.11.0+cu128",
   "transformers": "5.16.0.dev0",
-  "slurm_job_id": "1782460",
+  "slurm_job_id": "1783751",
   "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
-  "harness_commit": "bb21fbfd801516bde646ef73fa283f20161deadf"
+  "harness_commit": "533e53d040d51aad8e9e642a40b7cea60d4d1723",
+  "finished": "2026-12-12 13:30:17"
 }

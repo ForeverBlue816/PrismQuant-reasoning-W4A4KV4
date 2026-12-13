@@ -1,8 +1,9 @@
 # Round 2: the collapse horizon and decision points — results
 
-Status: **in progress** (last update 2026-12-12). Finished: P0, A, B (except B4 with the noise of symmetric
-activations, running), C as far as it was run, the swap test, Addendum T, W0 to W3. Running: W4, the FlatQuant float32
-rows.
+Status (2026-12-13): P0, A, B, C as far as it was run, the swap test, Addendum T, W0 to W3 and the reduced
+Round 4 (G1, G2) are finished. **Paused for review at the Round 4 decision table.** W4 was stopped when Round 4
+started. The FlatQuant float32 rows continue at the lowest priority. The generalization runs set on 2026-12-12
+(7B model, full M2) are reported separately.
 
 Scope, in the order it was set on 2026-12-11:
 
@@ -11,6 +12,8 @@ Scope, in the order it was set on 2026-12-11:
 2. Addendum: the remaining C runs (C2-C5 on symmetric activations, every C run on C0) and D were cancelled and replaced
    by the decision-point swap test and, if B4 does not reproduce the hesitation increase, B5.
 3. Round 3 (decision-weighted calibration, W0-W4) and Addendum T (checks for the theory, T1-T4) run together.
+4. Reduced Round 4 (2026-12-12): G2, headroom of a fixed R4 sign mask, and G1, what the current rotation contributes;
+   first report, then pause. No further W4 work.
 
 Hesitation words per 1,000 generated tokens is the primary readout of every 100-problem run.
 
@@ -344,6 +347,7 @@ against 86, hesitation rate 17.0 and 14.4 against 14.4. That is the noise of thi
 | B1 attention only (scores x rho_attn) |  | **15.3** | 84 / 100 | 1.00 | 1.17 | 79 | 2,304 | 6% |
 | B2 normalization only (RMSNorm output x rho) |  | **13.1** | 83 / 100 | 0.80 | 0.95 | 80 | 1,926 | 5% |
 | B3 output only (temperature 0.6 x tau) | temperature 0.6075 | **14.4** | 82 / 100 | 1.00 | 1.03 | 80 | 2,298 | 2% |
+| B4 noise only (orthogonal, measured variance) |  | **60.7** | 3 / 100 | 2.76 | 4.88 | 3 | 32,768 | 58% |
 
 <!-- /include -->
 
@@ -354,9 +358,11 @@ nearly doubles the trace length on problems both solve (median ratio 1.83) and c
 is more than C0 itself (18.5, ratio 1.04, 83 correct): B4 adds at each of the 57 normalization outputs the whole error
 measured there, and the error measured at a layer already contains what the earlier layers passed on.
 
-B4 with the noise of symmetric activations is not finished: after three 1.5-hour jobs 19 of 100 traces had ended,
-and in the batch of the other 86 problems 81 were still generating at step 15,000 (5 of the 100 BF16 traces exceed
-15,000 tokens). The run continues with a 4-hour limit.
+B4 with the noise of symmetric activations (finished 2026-12-12, one 4-hour job): 3 of 100 correct, 60.7 hesitation
+words per 1,000 tokens, 58 traces at max_new_tokens, median length 32,768. The checkpoint the variances were measured
+on solves 70 with a rate of 28.6. Independent noise at the measured per-channel variance, added at all 57
+normalization outputs, is far more damaging than the quantization error it was measured from, here as with the C0
+magnitudes (72 correct against 83).
 
 B5 (the mean error alone) is conditional on B4 not reproducing the hesitation increase; B4 reproduces it, so B5 is
 not run.
@@ -807,9 +813,299 @@ The W1b checkpoint run with symmetric per-token activations, against C1 with the
 unweighted). Both are run-time settings of existing checkpoints. The round-1 row "C0, symmetric activations" is the
 checkpoint of parts A to C.
 
+W4 was stopped on 2026-12-12 by the Round 4 instructions ("Do not launch additional W4 work") before either run
+started; there are no W4 results.
+
 <!-- include: runs/round3/w4_tables.md -->
 
 _Pending._
+
+<!-- /include -->
+
+
+## Round 4 (reduced): rotation headroom
+
+Two questions on M1 C0, both answered by teacher forcing on identical prefixes; no generation run was started.
+G2: can a calibration rule pick a better fixed R4 sign mask than the one C0 has? G1: what does the calibrated rotation
+contribute against a random orthogonal transform and against no rotation?
+
+**Answers.** G2: no. The eight masks per layer differ by 0.1% to 0.4% in local output error (0.2% to 1.0% with
+refitted W4 weights), the calibration choice is not stable, and the bundle of selected masks moves the KL by +0.0001
+on 0.0404, the same as repeating C0's own GPTQ fit. G1: the rotation matters a great deal and the calibration matters
+moderately. KL(BF16 || variant) is 0.0404 for C0, 0.0488 with Haar matrices at every site (+21%), 0.1892 with no
+rotation (4.7 times); replacing R4 alone gives 0.0424 with Haar (+5%) and 0.0582 with identity (+44%).
+
+### W3 context
+
+Recomputed from the graded traces. The 400-question slice removes the W2 selection questions; it also supplied the
+BF16 swap threshold. Intervals: 20,000 paired bootstrap draws over questions, one decoding seed.
+
+<!-- include: runs/round4/w3_context.md -->
+
+| Split | questions | W1a / C1 correct | W1a / C1 tokens per correct | relative change [95% interval] |
+|---|---|---|---|---|
+| MATH-500 | 500 | 418 / 415 | 7,042 / 6,443 | +9.3% [-2.7%, +22.9%] |
+| MATH excluding W2 | 400 | 335 / 335 | 7,129 / 6,456 | +10.4% [-2.8%, +25.8%] |
+| AIME-120 | 120 | 18 / 24 | 110,694 / 81,533 | +35.8% [-13.3%, +124.8%] |
+
+MATH-500, W1a minus C1: +269,676 tokens in total; +226,135 of them (83.9%) in the part of each trace past 12,000 tokens (L = min(L, 12,000) + max(L - 12,000, 0)), +43,541 in the part up to it.
+
+Same 100 questions under W1a: W2 run 79 correct, 17.26 markers per 1,000 tokens (88 traces under 12,000 tokens); W3 run 83 correct, 19.97 (89 traces). Prompt strings identical: True; correctness differs on 12 questions; 0 of 100 outputs are identical.
+
+<!-- /include -->
+
+The decomposition is an accounting identity on the observed outputs, not the effect of a stopping rule. W2 and W3
+ran the same 100 prompts with the same seed in different batch layouts and on different GPUs: no output is identical.
+
+### Frozen comparison
+
+Written to `configs/round4/freeze.json` and pushed (commit 0eb0657) before any held-out score existed;
+`runs/round4/g2/selection.json` was written by the G2 job before it read the first held-out prompt.
+
+- Checkpoint M1 C0, reference BF16 with default attention, seed 0, 512-token chunks, float32 runtime, activation and
+  weight groups of 128, KV with the 32-token window, GPTQ calibration data of C0 (128 WikiText-2 windows).
+- Held-out: the 22 P1(a) prompts whose problems are not among the 32 C1 calibration problems (345,238 measured
+  positions). They were used before for diagnostics. IDs in the freeze file.
+- Mask selection: the 32 C1 calibration sequences (train-pool prompts with BF16 traces, 8,192 tokens each), disjoint
+  from the held-out prompts by problem. C0's own WikiText-2 windows (the first 32) are replayed as a second selector
+  and reported, not used.
+- R4 sites, preselected: layers 0, 9, 18, 27 (zero-based).
+- Rule: per layer, the mask with the lowest mean over calibration prompts of the relative down_proj output squared
+  error (A4 only, full-precision weights in the mask's basis), C0 among the candidates. Controls: the mask with the
+  lowest mean group range, the mask with the highest error, and alternative 1 as the random mask.
+- KL(BF16 || variant) over the whole vocabulary at T = 1; two bins: historical, p_BF16(observed next token) < 0.5,
+  and prospective, max p_BF16 < 0.5726. Variants paired by prompt; intervals from 20,000 bootstrap draws over prompts.
+- Reserved, untouched: 48 train-pool prompts outside every set used so far (BF16 traces of 809 to 8,073 tokens).
+
+### G2. A better fixed R4 mask?
+
+R4 at one layer is x -> H(s * P G x): Householder maps G, permutation P, a sign vector s, a Hadamard transform in
+groups of 128. C0's s is a seeded random vector. The seven alternatives per layer are the sign vectors the pipeline
+would draw for base seeds 1 to 7, with the signs of the first slot of every group (the slot that carries the protected
+directions and becomes the group mean) copied from C0. G, P and the groups are C0's.
+
+<!-- include: runs/round4/g2_tables.md -->
+
+**Checks.**
+
+- Full-precision equivalence with the mask mirrored in the down_proj weight basis (all four layers switched to mask j, 128 tokens): relative logit error 7.48e-06 to 7.77e-06 over the eight masks (C0's own mask: 7.55e-06); maximum absolute logit difference 2.40e-04.
+- Unfused reference: W_orig x against the fused full-precision weight on R4 x with R1 undone, relative error 7.1e-07 at most over the four layers.
+- Invariance at fixed input, before quantization, over every position of the three sets: group means differ from C0's by at most 6.2e-07 of the largest group mean (the DC slot, which carries the protected directions, and its sign are frozen, so the protected energy is the same number); total energy differs from the input's by at most 3.4e-06 (relative).
+- MSE after the inverse rotation equals the MSE in the rotated basis: ratio within 3.0e-07 of 1 (first chunk of every sequence).
+- Masks equivalent to a permutation of the outputs inside each group (product with C0's mask is a Walsh function in every group): 0 of 28 removed. The alternatives differ from C0 in 48.5% to 50.4% of the signs.
+- GPTQ refit with C0's own mask against the C0 checkpoint (same weights, same calibration stream): relative difference 6.8e-03, 5.8e-03, 6.5e-03, 9.9e-03 at layers 0, 9, 18, 27; identical entries 44.49%, 49.01%, 45.29%, 37.32%.
+- Degenerate groups, summed over the eight masks: calib_c1: 0 zero-range, 0 scale-underflow; calib_wiki: 0 zero-range, 0 scale-underflow; heldout: 0 zero-range, 0 scale-underflow.
+
+**Per mask, calibration prompts (32 C1 sequences, mean over prompts).** Range: mean group range (max - min) after the rotation. MSE: activation quantization error per element. Output error: sum_t |error at the down_proj output|^2 / sum_t |reference output|^2. Range-matched: the A4-only output error divided by the activation MSE, relative to C0 (the part of a mask's effect that its step size does not explain).
+
+| layer | mask | range | MSE | MSE / step^2 | output error, A4 only | range-matched vs C0 | output error, W4A4 (refit) | output error, W4 only (refit) | held-out: A4 only | held-out: W4A4 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | C0 | 0.2975 | 3.627e-01 | 0.0821 | 0.00273 | 1.0000 | 0.00693 | 0.00420 | 0.00274 | 0.00718 |
+| 0 | alt 1 (random) | 0.2975 | 3.626e-01 | 0.0821 | 0.00273 | 0.9998 | 0.00693 | 0.00420 | 0.00273 | 0.00718 |
+| 0 | alt 2 | 0.2976 | 3.627e-01 | 0.0821 | 0.00273 | 0.9998 | 0.00690 | 0.00417 | 0.00273 | 0.00714 |
+| 0 | alt 3 | 0.2975 | 3.627e-01 | 0.0821 | 0.00273 | 0.9997 | 0.00690 | 0.00416 | 0.00273 | 0.00715 |
+| 0 | alt 4 (worst) | 0.2976 | 3.629e-01 | 0.0821 | 0.00273 | 1.0000 | 0.00693 | 0.00419 | 0.00274 | 0.00719 |
+| 0 | alt 5 (winner) | 0.2975 | 3.625e-01 | 0.0821 | 0.00273 | 0.9997 | 0.00690 | 0.00417 | 0.00273 | 0.00715 |
+| 0 | alt 6 (range-only) | 0.2975 | 3.626e-01 | 0.0821 | 0.00273 | 0.9998 | 0.00692 | 0.00419 | 0.00273 | 0.00717 |
+| 0 | alt 7 | 0.2975 | 3.626e-01 | 0.0821 | 0.00273 | 1.0001 | 0.00691 | 0.00418 | 0.00273 | 0.00716 |
+| 9 | C0 (range-only) | 0.6998 | 1.737e+00 | 0.0821 | 0.00583 | 1.0000 | 0.01338 | 0.00755 | 0.00570 | 0.01313 |
+| 9 | alt 1 (worst, random) | 0.7000 | 1.738e+00 | 0.0821 | 0.00583 | 1.0000 | 0.01338 | 0.00755 | 0.00570 | 0.01311 |
+| 9 | alt 2 | 0.7000 | 1.738e+00 | 0.0821 | 0.00583 | 0.9998 | 0.01337 | 0.00754 | 0.00570 | 0.01310 |
+| 9 | alt 3 | 0.6999 | 1.738e+00 | 0.0821 | 0.00583 | 1.0000 | 0.01337 | 0.00754 | 0.00570 | 0.01310 |
+| 9 | alt 4 | 0.6999 | 1.738e+00 | 0.0821 | 0.00583 | 1.0001 | 0.01339 | 0.00756 | 0.00570 | 0.01311 |
+| 9 | alt 5 (winner) | 0.6999 | 1.737e+00 | 0.0821 | 0.00583 | 0.9999 | 0.01337 | 0.00753 | 0.00570 | 0.01311 |
+| 9 | alt 6 | 0.6999 | 1.738e+00 | 0.0821 | 0.00583 | 0.9998 | 0.01339 | 0.00756 | 0.00570 | 0.01313 |
+| 9 | alt 7 | 0.6999 | 1.738e+00 | 0.0821 | 0.00583 | 0.9998 | 0.01338 | 0.00755 | 0.00570 | 0.01311 |
+| 18 | C0 | 1.2207 | 5.231e+00 | 0.0821 | 0.00656 | 1.0000 | 0.01528 | 0.00872 | 0.00656 | 0.01538 |
+| 18 | alt 1 (winner, range-only, random) | 1.2204 | 5.229e+00 | 0.0821 | 0.00655 | 0.9999 | 0.01529 | 0.00873 | 0.00655 | 0.01539 |
+| 18 | alt 2 | 1.2207 | 5.231e+00 | 0.0821 | 0.00656 | 0.9999 | 0.01527 | 0.00871 | 0.00656 | 0.01538 |
+| 18 | alt 3 | 1.2206 | 5.230e+00 | 0.0821 | 0.00656 | 0.9999 | 0.01526 | 0.00871 | 0.00656 | 0.01536 |
+| 18 | alt 4 (worst) | 1.2206 | 5.231e+00 | 0.0821 | 0.00656 | 1.0001 | 0.01526 | 0.00870 | 0.00656 | 0.01536 |
+| 18 | alt 5 | 1.2205 | 5.229e+00 | 0.0821 | 0.00655 | 0.9998 | 0.01526 | 0.00871 | 0.00656 | 0.01538 |
+| 18 | alt 6 | 1.2206 | 5.231e+00 | 0.0821 | 0.00656 | 0.9998 | 0.01526 | 0.00871 | 0.00656 | 0.01536 |
+| 18 | alt 7 | 1.2208 | 5.231e+00 | 0.0821 | 0.00656 | 0.9998 | 0.01527 | 0.00871 | 0.00656 | 0.01537 |
+| 27 | C0 | 4.1781 | 6.913e+01 | 0.0821 | 0.00076 | 1.0000 | 0.00182 | 0.00106 | 0.00088 | 0.00169 |
+| 27 | alt 1 (winner, range-only, random) | 4.1761 | 6.908e+01 | 0.0821 | 0.00076 | 1.0001 | 0.00178 | 0.00102 | 0.00088 | 0.00168 |
+| 27 | alt 2 (worst) | 4.1849 | 6.935e+01 | 0.0821 | 0.00077 | 1.0001 | 0.00180 | 0.00103 | 0.00088 | 0.00169 |
+| 27 | alt 3 | 4.1779 | 6.909e+01 | 0.0821 | 0.00076 | 1.0000 | 0.00181 | 0.00104 | 0.00088 | 0.00169 |
+| 27 | alt 4 | 4.1811 | 6.916e+01 | 0.0821 | 0.00076 | 1.0001 | 0.00180 | 0.00104 | 0.00088 | 0.00169 |
+| 27 | alt 5 | 4.1783 | 6.911e+01 | 0.0821 | 0.00076 | 1.0001 | 0.00178 | 0.00102 | 0.00088 | 0.00168 |
+| 27 | alt 6 | 4.1808 | 6.923e+01 | 0.0821 | 0.00076 | 1.0001 | 0.00178 | 0.00101 | 0.00088 | 0.00169 |
+| 27 | alt 7 | 4.1787 | 6.911e+01 | 0.0821 | 0.00076 | 1.0002 | 0.00180 | 0.00104 | 0.00088 | 0.00168 |
+
+**Frozen choice per layer and its stability.** Winner, range-only and worst come from the 32 calibration prompts (A4 only, full-precision weights). Resampled: share of 2,000 resamples of the calibration prompts in which the same winner is chosen. Rank correlation (Spearman, eight masks) of the calibration ordering with the ordering on the other half, on C0's WikiText-2 calibration windows, and on the held-out prompts.
+
+| layer | winner | range-only | worst | winner on halves (first / second / even / odd) | resampled: winner kept | winner on WikiText-2 windows | rank corr. between halves | calibration vs WikiText-2 | calibration vs held-out (A4 only) | calibration vs held-out (W4A4) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 0 | alt 5 | alt 6 | alt 4 | alt 1 / alt 2 / alt 1 / alt 5 | 58% | alt 5 | +0.05 | +0.40 | +0.74 | +0.36 |
+| 9 | alt 5 | C0 | alt 1 | alt 5 / alt 6 / C0 / alt 7 | 34% | alt 3 | +0.19 | -0.12 | -0.48 | -0.62 |
+| 18 | alt 1 | alt 1 | alt 4 | alt 1 / alt 5 / alt 1 / alt 5 | 50% | alt 5 | +0.74 | +0.33 | +0.36 | -0.10 |
+| 27 | alt 1 | alt 1 | alt 2 | alt 1 / alt 3 / alt 1 / alt 1 | 55% | alt 6 | +0.81 | -0.40 | +0.98 | +0.43 |
+
+**Held-out prompts (22), local down_proj output error against C0, same inputs.** Relative change of the mean over prompts; interval: paired bootstrap over prompts of the mean prompt-level difference, divided by C0's mean. Token-weighted: errors and reference energies summed over all tokens of all prompts.
+
+| layer | choice | mask | A4 only: change vs C0 [95%] | prompts lower / 22 | A4 only, token-weighted | W4A4 (refit): change vs C0 [95%] | prompts lower / 22 | W4A4, token-weighted |
+|---|---|---|---|---|---|---|---|---|
+| 0 | winner | alt 5 | -0.05% [-0.12%, +0.02%] | 14 | -0.05% | -0.39% [-0.56%, -0.23%] | 20 | -0.39% |
+| 0 | range-only | alt 6 | -0.07% [-0.15%, +0.00%] | 13 | -0.07% | -0.04% [-0.20%, +0.12%] | 14 | -0.05% |
+| 0 | worst | alt 4 | +0.02% [-0.02%, +0.07%] | 10 | +0.03% | +0.14% [+0.02%, +0.27%] | 9 | +0.14% |
+| 0 | random (alt 1) | alt 1 | -0.08% [-0.18%, +0.01%] | 15 | -0.07% | +0.07% [-0.07%, +0.20%] | 8 | +0.07% |
+| 9 | winner | alt 5 | +0.02% [-0.02%, +0.06%] | 10 | +0.02% | -0.11% [-0.22%, -0.01%] | 14 | -0.11% |
+| 9 | range-only | C0 | 0 (C0) | - | 0 | 0 (C0) | - | 0 |
+| 9 | worst | alt 1 | +0.01% [-0.03%, +0.04%] | 11 | +0.01% | -0.18% [-0.27%, -0.09%] | 18 | -0.18% |
+| 9 | random (alt 1) | alt 1 | +0.01% [-0.03%, +0.04%] | 11 | +0.01% | -0.18% [-0.27%, -0.09%] | 18 | -0.18% |
+| 18 | winner | alt 1 | -0.05% [-0.09%, -0.01%] | 15 | -0.05% | +0.03% [-0.03%, +0.09%] | 11 | +0.03% |
+| 18 | range-only | alt 1 | -0.05% [-0.09%, -0.01%] | 15 | -0.05% | +0.03% [-0.03%, +0.09%] | 11 | +0.03% |
+| 18 | worst | alt 4 | -0.03% [-0.06%, -0.01%] | 15 | -0.04% | -0.14% [-0.18%, -0.10%] | 20 | -0.14% |
+| 18 | random (alt 1) | alt 1 | -0.05% [-0.09%, -0.01%] | 15 | -0.05% | +0.03% [-0.03%, +0.09%] | 11 | +0.03% |
+| 27 | winner | alt 1 | -0.05% [-0.13%, +0.03%] | 15 | -0.05% | -0.53% [-0.66%, -0.40%] | 21 | -0.52% |
+| 27 | range-only | alt 1 | -0.05% [-0.13%, +0.03%] | 15 | -0.05% | -0.53% [-0.66%, -0.40%] | 21 | -0.52% |
+| 27 | worst | alt 2 | +0.38% [+0.30%, +0.49%] | 0 | +0.38% | -0.27% [-0.40%, -0.13%] | 18 | -0.26% |
+| 27 | random (alt 1) | alt 1 | -0.05% [-0.13%, +0.03%] | 15 | -0.05% | -0.53% [-0.66%, -0.40%] | 21 | -0.52% |
+
+**Context only.** Best-to-worst spread of the eight masks on the held-out prompts (mean over prompts), and the per-token oracle (for every token the mask with the lowest error; no fixed mask can do this).
+
+| layer | A4 only: best / C0 / worst | spread (worst / best - 1) | per-token oracle vs C0 | W4A4: best / C0 / worst | spread | per-token oracle vs C0 |
+|---|---|---|---|---|---|---|
+| 0 | 0.00273 / 0.00274 / 0.00274 | 0.1% | -6.6% | 0.00714 / 0.00718 / 0.00719 | 0.6% | -5.5% |
+| 9 | 0.00570 / 0.00570 / 0.00570 | 0.1% | -6.6% | 0.01310 / 0.01313 / 0.01313 | 0.3% | -5.5% |
+| 18 | 0.00655 / 0.00656 / 0.00656 | 0.1% | -6.7% | 0.01536 / 0.01538 / 0.01539 | 0.2% | -5.5% |
+| 27 | 0.00088 / 0.00088 / 0.00088 | 0.4% | -6.2% | 0.00168 / 0.00169 / 0.00169 | 1.0% | -5.9% |
+
+<!-- /include -->
+
+- **Local headroom is absent.** Group range differs between masks by at most 0.2% (layer 27; 0.03% elsewhere), the
+  error per squared step is 0.0821 for every mask at every layer (1/12 = 0.0833 for uniform rounding), and the
+  A4-only output error spreads by 0.1% at layers 0, 9, 18 and 0.4% at layer 27 on the held-out prompts.
+- **The choice does not transfer.** The winner is kept in 34% to 58% of the resampled calibration sets; the two
+  halves pick different winners at every layer; the WikiText-2 windows pick a different mask at three of four layers.
+  Selected minus C0 on the held-out prompts, A4 only: -0.05%, +0.02%, -0.05%, -0.05%.
+- **With refitted W4 weights** the selected masks change the local W4A4 error by -0.39%, -0.11%, +0.03%, -0.53%.
+  The "worst" masks change it by +0.14%, -0.18%, -0.14%, -0.27%, and repeating C0's own fit changes 51% to 63% of the
+  weight entries (relative difference 0.6% to 1.0%): differences of this size come with any refit.
+- A per-token oracle over the eight masks would lower the error by 5.5% to 6.7%; a fixed mask cannot do that.
+
+**Bundles at W4A4KV4, same prefixes.** The selected masks at all four layers with their refitted down_proj matrices,
+against C0; controls: C0's masks with the repeated fit, the range-only masks, alternative 1 everywhere, the worst
+masks.
+
+<!-- include: runs/round4/g2_kl_tables.md -->
+
+Measured positions: 345,238 on 22 prompts. Historical bin (p_BF16 of the observed next token < 0.5): 49,275 (14.3%). Prospective bin (max p_BF16 < 0.5726): 53,469 (15.5%). In both: 43,805 (88.9% of the historical bin, 81.9% of the prospective bin).
+
+| variant | bin | KL: token-weighted | difference vs C0 [95%] | KL: mean over prompts | prompt-level difference [95%] | prompts lower / 22 | top-1 disagreement | difference vs C0 [95%] |
+|---|---|---|---|---|---|---|---|---|
+| C0 | all | 0.0404 | - | 0.0405 | - | - | 5.88% | - |
+| C0 | historical | 0.1234 | - | 0.1261 | - | - | 30.93% | - |
+| C0 | prospective | 0.1242 | - | 0.1271 | - | - | 30.61% | - |
+| C0 masks, GPTQ fit repeated | all | 0.0405 | +0.0001 [-0.0003, +0.0006] | 0.0406 | +0.0002 [-0.0003, +0.0006] | 9 | 5.83% | -0.05 pt [-0.13, +0.03] |
+| C0 masks, GPTQ fit repeated | historical | 0.1233 | -0.0002 [-0.0014, +0.0010] | 0.1257 | -0.0004 [-0.0020, +0.0011] | 9 | 30.73% | -0.20 pt [-0.63, +0.22] |
+| C0 masks, GPTQ fit repeated | prospective | 0.1240 | -0.0002 [-0.0014, +0.0008] | 0.1266 | -0.0005 [-0.0019, +0.0008] | 12 | 30.45% | -0.16 pt [-0.60, +0.26] |
+| selected masks (bundle) | all | 0.0405 | +0.0001 [-0.0003, +0.0005] | 0.0405 | +0.0001 [-0.0004, +0.0005] | 13 | 5.83% | -0.04 pt [-0.12, +0.04] |
+| selected masks (bundle) | historical | 0.1237 | +0.0003 [-0.0011, +0.0017] | 0.1262 | +0.0001 [-0.0014, +0.0016] | 10 | 30.63% | -0.30 pt [-0.77, +0.25] |
+| selected masks (bundle) | prospective | 0.1239 | -0.0003 [-0.0017, +0.0009] | 0.1266 | -0.0005 [-0.0019, +0.0008] | 10 | 30.24% | -0.37 pt [-0.83, +0.14] |
+| range-only masks (bundle) | all | 0.0403 | -0.0000 [-0.0004, +0.0003] | 0.0405 | -0.0000 [-0.0004, +0.0004] | 13 | 5.78% | -0.09 pt [-0.16, -0.04] |
+| range-only masks (bundle) | historical | 0.1235 | +0.0001 [-0.0016, +0.0015] | 0.1257 | -0.0004 [-0.0027, +0.0016] | 11 | 30.63% | -0.30 pt [-0.63, +0.04] |
+| range-only masks (bundle) | prospective | 0.1244 | +0.0002 [-0.0012, +0.0014] | 0.1269 | -0.0002 [-0.0022, +0.0015] | 10 | 30.29% | -0.32 pt [-0.67, +0.02] |
+| random masks: alt 1 (bundle) | all | 0.0404 | +0.0000 [-0.0003, +0.0003] | 0.0405 | +0.0000 [-0.0003, +0.0003] | 13 | 5.82% | -0.05 pt [-0.12, +0.02] |
+| random masks: alt 1 (bundle) | historical | 0.1227 | -0.0008 [-0.0020, +0.0003] | 0.1249 | -0.0012 [-0.0027, +0.0002] | 11 | 30.74% | -0.19 pt [-0.62, +0.28] |
+| random masks: alt 1 (bundle) | prospective | 0.1239 | -0.0003 [-0.0013, +0.0006] | 0.1265 | -0.0007 [-0.0018, +0.0004] | 11 | 30.43% | -0.19 pt [-0.62, +0.23] |
+| worst masks (bundle) | all | 0.0405 | +0.0002 [-0.0002, +0.0005] | 0.0407 | +0.0002 [-0.0002, +0.0005] | 9 | 5.84% | -0.04 pt [-0.11, +0.04] |
+| worst masks (bundle) | historical | 0.1243 | +0.0009 [-0.0004, +0.0021] | 0.1267 | +0.0006 [-0.0008, +0.0020] | 7 | 30.70% | -0.23 pt [-0.68, +0.28] |
+| worst masks (bundle) | prospective | 0.1248 | +0.0006 [-0.0006, +0.0018] | 0.1274 | +0.0003 [-0.0008, +0.0015] | 10 | 30.30% | -0.31 pt [-0.76, +0.19] |
+
+<!-- /include -->
+
+Every bundle is within 0.0002 of C0 overall and within 0.0009 in either bin, with intervals that contain zero; the
+selected bundle (+0.0001) equals the repeated C0 fit (+0.0001), and the worst bundle is +0.0002. Prompt-level
+differences range from -0.0021 to +0.0023 for every bundle including the repeated fit.
+
+Scale of run-to-run differences: the C0 pass of round 3 and its repeat in this round (same checkpoint, another GPU
+model) differ by 0.0288 per position on average (mean KL 0.0404; linear correlation 0.61, correlation of the logs
+0.94) and by at most 0.0014 in a prompt mean. BF16's top probability is bit-identical at 99.3% of the positions, so
+the difference is in the quantized model. A mask effect would have to exceed that to be visible.
+
+### G1. What does the current rotation contribute?
+
+The pipeline's randomized Hadamard has no construction for the MLP width 8960, so the random family is the Haar
+measure: dense orthogonal matrices from the QR decomposition of a Gaussian matrix (float64, sign-fixed, seed 0), one
+R1 for the residual stream, one R2 per layer applied to every head, one R4 per layer. Identity is the same pipeline
+with no rotation at the site (RMSNorm fusion unchanged). Each variant passed the pipeline's rotation-only control
+before GPTQ (maximum logit difference to the unrotated model 0.00007 to 0.0005, perplexity difference below 0.00002)
+and was quantized by a full GPTQ pass in its own basis (WikiText-2, as C0).
+
+<!-- include: runs/round4/g1_kl_tables.md -->
+
+Measured positions: 345,238 on 22 prompts. Historical bin (p_BF16 of the observed next token < 0.5): 49,275 (14.3%). Prospective bin (max p_BF16 < 0.5726): 53,469 (15.5%). In both: 43,805 (88.9% of the historical bin, 81.9% of the prospective bin).
+
+| variant | bin | KL: token-weighted | difference vs C0 [95%] | KL: mean over prompts | prompt-level difference [95%] | prompts lower / 22 | top-1 disagreement | difference vs C0 [95%] |
+|---|---|---|---|---|---|---|---|---|
+| C0 | all | 0.0404 | - | 0.0405 | - | - | 5.88% | - |
+| C0 | historical | 0.1234 | - | 0.1261 | - | - | 30.93% | - |
+| C0 | prospective | 0.1242 | - | 0.1271 | - | - | 30.61% | - |
+| Haar at R1, R2, R4 | all | 0.0488 | +0.0085 [+0.0072, +0.0097] | 0.0491 | +0.0086 [+0.0073, +0.0098] | 0 | 6.47% | +0.59 pt [+0.48, +0.71] |
+| Haar at R1, R2, R4 | historical | 0.1516 | +0.0282 [+0.0259, +0.0305] | 0.1539 | +0.0279 [+0.0258, +0.0301] | 0 | 33.41% | +2.48 pt [+2.02, +2.95] |
+| Haar at R1, R2, R4 | prospective | 0.1528 | +0.0286 [+0.0265, +0.0308] | 0.1555 | +0.0284 [+0.0264, +0.0305] | 0 | 33.11% | +2.50 pt [+2.07, +2.95] |
+| identity at R1, R2, R4 | all | 0.1892 | +0.1488 [+0.1358, +0.1611] | 0.1898 | +0.1493 [+0.1364, +0.1615] | 0 | 12.88% | +7.00 pt [+6.33, +7.63] |
+| identity at R1, R2, R4 | historical | 0.5199 | +0.3965 [+0.3827, +0.4127] | 0.5265 | +0.4005 [+0.3856, +0.4168] | 0 | 50.57% | +19.64 pt [+18.99, +20.38] |
+| identity at R1, R2, R4 | prospective | 0.5231 | +0.3989 [+0.3846, +0.4155] | 0.5304 | +0.4032 [+0.3879, +0.4198] | 0 | 50.29% | +19.67 pt [+19.10, +20.35] |
+| Haar at R4 only (C0's R1, R2) | all | 0.0424 | +0.0020 [+0.0014, +0.0027] | 0.0426 | +0.0021 [+0.0014, +0.0027] | 3 | 5.98% | +0.10 pt [+0.02, +0.19] |
+| Haar at R4 only (C0's R1, R2) | historical | 0.1315 | +0.0081 [+0.0061, +0.0100] | 0.1337 | +0.0076 [+0.0053, +0.0098] | 2 | 31.34% | +0.41 pt [-0.06, +0.92] |
+| Haar at R4 only (C0's R1, R2) | prospective | 0.1322 | +0.0080 [+0.0059, +0.0099] | 0.1346 | +0.0075 [+0.0053, +0.0096] | 1 | 31.05% | +0.44 pt [-0.03, +0.92] |
+| identity at R4 only (C0's R1, R2) | all | 0.0582 | +0.0179 [+0.0161, +0.0194] | 0.0584 | +0.0179 [+0.0163, +0.0195] | 0 | 7.22% | +1.34 pt [+1.17, +1.50] |
+| identity at R4 only (C0's R1, R2) | historical | 0.1776 | +0.0542 [+0.0525, +0.0558] | 0.1804 | +0.0543 [+0.0527, +0.0559] | 0 | 36.57% | +5.64 pt [+5.08, +6.17] |
+| identity at R4 only (C0's R1, R2) | prospective | 0.1788 | +0.0546 [+0.0528, +0.0565] | 0.1820 | +0.0548 [+0.0530, +0.0568] | 0 | 36.18% | +5.56 pt [+4.98, +6.13] |
+
+<!-- /include -->
+
+| variant | KL, all positions | ratio to C0 | KL, historical bin | top-1 disagreement |
+|---|---|---|---|---|
+| C0 (calibrated R1, R2, R4) | 0.0404 | 1.00 | 0.1234 | 5.88% |
+| Haar at R4 only | 0.0424 | 1.05 | 0.1315 | 5.98% |
+| Haar at R1, R2, R4 | 0.0488 | 1.21 | 0.1516 | 6.47% |
+| identity at R4 only | 0.0582 | 1.44 | 0.1776 | 7.22% |
+| identity at R1, R2, R4 | 0.1892 | 4.69 | 0.5199 | 12.88% |
+
+- Against no rotation, C0 removes 79% of the KL (0.1892 to 0.0404); removing R4 alone costs 0.0179.
+- Against Haar matrices, C0 is lower by 0.0085 at all sites (22 of 22 prompts) and by 0.0020 when only R4 is
+  replaced (19 of 22 prompts).
+- The all-site comparison does not separate R1 from R2, and the single-site differences are not additive parts of it.
+
+### Decision table
+
+| Observation | Next decision | Applies |
+|---|---|---|
+| Frozen choice improves held-out reconstruction and KL over C0 and a simple control | Confirm on fresh prompts, then a small free-generation pilot | no |
+| Substantial effects in both directions but calibration cannot pick the better choice | Investigate the selector | no: the effects are not substantial (spread 0.1% to 1.0%) |
+| Local error improves but total KL barely moves | Check a joint bundle once | no: the local error does not improve beyond refit differences; the joint bundle was run and is at +0.0001 |
+| **No transferable gain for the fixed R4 masks** | **Stop this mask family. Says nothing about R1, R2 or continuous rotations** | **yes** |
+| Estimates too imprecise on 22 prompts | Add independent prompts | no: intervals are +-0.0005 on 0.0404 overall; the 48 reserved prompts were not used |
+
+Not started, waiting for review: the confirmation on fresh prompts and any generation pilot (not triggered), the
+analysis backlog N4, N1(a), N3, N2(a), Fisher collection, any Round 5 search.
+
+GPU time of Round 4 (one GPU per job):
+
+<!-- include: runs/round4/gpu_time.md -->
+
+| job | id | state | elapsed (one GPU) |
+|---|---|---|---|
+| rq-r4g2 | 1783950 | COMPLETED | 00:24:31 |
+| rq-quant-m1g1r4haar | 1783953 | COMPLETED | 00:13:46 |
+| rq-quant-m1g1r4id | 1783954 | COMPLETED | 00:08:13 |
+| rq-r4t-c0 | 1783955 | COMPLETED | 00:04:50 |
+| rq-r4t-g1r4haar | 1784011 | COMPLETED | 00:14:07 |
+| rq-r4t-g2sel | 1784012 | COMPLETED | 00:10:49 |
+| rq-r4t-g1r4id | 1784041 | COMPLETED | 00:05:06 |
+| rq-r4t-g2worst | 1784065 | COMPLETED | 00:10:42 |
+| rq-r4t-g2rand | 1784066 | COMPLETED | 00:05:54 |
+| rq-r4t-g2c0refit | 1784081 | COMPLETED | 00:05:17 |
+| rq-r4t-g2range | 1784064 | COMPLETED | 00:06:01 |
+| rq-quant-m1g1haar | 1785054 | COMPLETED | 00:07:58 |
+| rq-quant-m1g1id | 1785055 | COMPLETED | 00:06:46 |
+| rq-r4t-g1haar | 1785066 | COMPLETED | 00:13:58 |
+| rq-r4t-g1id | 1785067 | COMPLETED | 00:07:00 |
+| total | | | 2.42 GPU-hours |
 
 <!-- /include -->
 
@@ -857,4 +1153,17 @@ subset) as baseline rows. Lowest priority; pending.
 14. **W1 weighting is applied from outside the pipeline.** The collectors of the rotation statistics and the GPTQ
     Hessian receive the activation rows already multiplied by sqrt(v_t); the pipeline's files are unchanged.
 15. **W3 adds C1 on AIME-120**, which round 1 did not run, for the paired counts.
+16. **Round 4, mask selection set.** The masks are selected on the 32 C1 calibration sequences (reasoning traces),
+    not on C0's WikiText-2 windows; the WikiText-2 choice is reported next to it. GPTQ refits use C0's calibration data.
+17. **Round 4, GPTQ refit.** Only down_proj of the changed layer is refitted, on the calibration stream of the C0 run
+    (earlier layers and the first three groups of that layer at their C0 weights). In the W4A4 columns mask 0 is the
+    repeated fit, so that all eight masks went through the same procedure; in the bundles a layer that keeps C0's mask
+    keeps C0's matrix.
+18. **Round 4, random family.** Haar matrices instead of the pipeline's Hadamard rotation, which does not exist for
+    width 8960. The rotation set is replaced from outside the pipeline (`scripts/r4_rotations.py`); the pipeline's
+    fold, control, GPTQ and runtime code is unchanged. R4-only variants were added to the all-site ones.
+19. **Round 4, bins.** Bin membership is taken from the BF16 pass stored with the C0 run of this round; on another GPU
+    model the BF16 pass puts 2,077 of 345,238 positions (0.6%) on the other side of the 0.5726 threshold.
+20. **Round 4, held-out positions of the local replay** are the positions of the KL pass (the BF16 trace tokens of
+    each sequence); the calibration sets use every position.
 

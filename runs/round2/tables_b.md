@@ -18,4 +18,5 @@
 | B1 attention only (scores x rho_attn) |  | **15.3** | 84 / 100 | 1.00 | 1.17 | 79 | 2,304 | 6% |
 | B2 normalization only (RMSNorm output x rho) |  | **13.1** | 83 / 100 | 0.80 | 0.95 | 80 | 1,926 | 5% |
 | B3 output only (temperature 0.6 x tau) | temperature 0.6075 | **14.4** | 82 / 100 | 1.00 | 1.03 | 80 | 2,298 | 2% |
+| B4 noise only (orthogonal, measured variance) |  | **60.7** | 3 / 100 | 2.76 | 4.88 | 3 | 32,768 | 58% |
 
