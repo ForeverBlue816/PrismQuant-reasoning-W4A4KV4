@@ -330,11 +330,6 @@ TASKS["rq-r4pair"] = {"done": "runs/round4/tf_same_gpu/DONE", "time": "1:00:00",
                       "cmd": "scripts/r4_pair.py --out runs/round4/tf_same_gpu"}
 TASKS["rq-verify-m3c0"] = {"done": "runs/phase1/verify/m3_prismquant_c0.json", "needs": [M3_C0], "time": "1:30:00",
                            "gpus": ["pro6000"], "cmd": "scripts/pq_verify.py --model m3 --tag c0 --out runs/phase1/verify/m3_prismquant_c0.json"}
-# The same checks on the M1 and M2 checkpoints (reference points for the M3 perplexities), when capacity allows.
-for _model in ("m1", "m2"):
-    TASKS[f"rq-verify-{_model}c0"] = {
-        "done": f"runs/phase1/verify/{_model}_prismquant_c0.json", "time": "1:00:00", "late": True,
-        "cmd": f"scripts/pq_verify.py --model {_model} --tag c0 --out runs/phase1/verify/{_model}_prismquant_c0.json"}
 # B4 with the noise of symmetric activations: 81 of the last 86 rows were still generating after 15,000 steps at
 # 0.25 s per step, so a 1.5 h job never finishes its batch. One long job on the queue that is not preempted.
 RUNS["r2b-sym-b4"].update({"time": "4:00:00", "qos": [ROSE, KILLABLE]})
@@ -410,6 +405,28 @@ def last_state(name: str) -> str:
     return rows[-1][1]
 
 
+def failure_note(name: str) -> str:
+    """What is known about the last job of this name: state, elapsed time, peak host memory (sacct), the stage and
+    memory its own resource log reached, and the end of its output. Written into the hold file, so a failed
+    configuration is looked at once and not submitted again unchanged."""
+    rows = [line.split("|") for line in sh("sacct", "-n", "-P", "--name", name, "-S", "now-7days",
+                                           "-o", "JobID,State,Elapsed,MaxRSS,ReqMem").splitlines() if line.strip()]
+    if not rows:
+        return ""
+    job = [row for row in rows if "." not in row[0]][-1][0]
+    lines = [f"job {row[0]}: state {row[1]}, elapsed {row[2]}, peak host memory (MaxRSS) {row[3] or 'n/a'}, requested {row[4] or 'n/a'}"
+             for row in rows if row[0].split(".")[0] == job]
+    spec = TASKS.get(name, {})
+    resource = (EXP / spec["done"]).with_suffix(".resources.json") if spec.get("done") else None
+    if resource is not None and resource.exists():
+        lines.append("resource log: " + " ".join(resource.read_text().split()))
+    output = EXP / "logs" / f"{name}-{job}.out"
+    if output.exists():
+        tail = [line[-300:] for line in output.read_text(errors="replace").replace("\r", "\n").splitlines() if line.strip()][-6:]
+        lines += ["end of the job output:"] + ["  " + line for line in tail]
+    return "\n".join(lines) + "\n"
+
+
 def may_submit(name: str) -> bool:
     """Not while a hold file exists, not after a hard failure, not past the submission cap."""
     hold = EXP / "logs" / f"HOLD_{name}"
@@ -421,7 +438,8 @@ def may_submit(name: str) -> bool:
     elif last_state(name) in ("FAILED", "OUT_OF_MEMORY", "NODE_FAIL"):
         reason = f"last job ended {last_state(name)}"
     if reason:
-        hold.write_text(f"{time.strftime('%FT%TZ', time.gmtime())} {reason}; to let the driver submit again, write the failed job's id to logs/CLEARED_<name> and delete this file\n")
+        hold.write_text(f"{time.strftime('%FT%TZ', time.gmtime())} {reason}; to let the driver submit again, write the failed job's id to logs/CLEARED_<name> and delete this file\n"
+                        + failure_note(name))
         log(f"{name}: {reason}; on hold (logs/HOLD_{name})")
         return False
     return True

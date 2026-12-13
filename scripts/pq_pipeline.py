@@ -261,6 +261,52 @@ def share_factors(model: str, tag: str, source_tag: str) -> dict:
     return {"factors_from": source_tag, "activations": str(link.resolve()), "token_caches": copied}
 
 
+class ResourceLog:
+    """Stage and memory of a job, rewritten every 20 s to <path>: if the job is killed (host out-of-memory leaves no
+    Python traceback), the file names the stage it was in and the peak host and GPU memory up to then."""
+
+    def __init__(self, path: Path):
+        import threading
+        self.path, self.stage_name, self.stages, self.clock = Path(path), "start", [], time.time()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.stop = threading.Event()
+        self.thread = threading.Thread(target=self._loop, daemon=True)
+        self.thread.start()
+
+    @staticmethod
+    def host_gib() -> dict:
+        fields = dict(line.split(":", 1) for line in open("/proc/self/status") if line.startswith(("VmRSS", "VmHWM")))
+        return {"rss": int(fields["VmRSS"].split()[0]) / 2 ** 20, "peak_rss": int(fields["VmHWM"].split()[0]) / 2 ** 20}
+
+    def snapshot(self, state: str = "running") -> dict:
+        gpu = ({"allocated_peak": torch.cuda.max_memory_allocated() / 2 ** 30, "reserved_peak": torch.cuda.max_memory_reserved() / 2 ** 30}
+               if torch.cuda.is_available() and torch.cuda.is_initialized() else None)
+        return {"state": state, "stage": self.stage_name, "stages_entered": self.stages, "seconds": time.time() - self.clock,
+                "host_memory_gib": self.host_gib(), "gpu_memory_gib": gpu, "slurm_job_id": os.environ.get("SLURM_JOB_ID"),
+                "written": time.strftime("%F %T")}
+
+    def write(self, state: str = "running", **extra) -> dict:
+        record = {**self.snapshot(state), **extra}
+        scratch = self.path.with_suffix(".tmp")
+        scratch.write_text(json.dumps(record, indent=1))
+        scratch.replace(self.path)
+        return record
+
+    def _loop(self) -> None:
+        while not self.stop.wait(20):
+            self.write()
+
+    def stage(self, name: str) -> None:
+        self.stage_name = name
+        self.stages.append({"stage": name, "at_seconds": time.time() - self.clock, **self.host_gib()})
+        self.write()
+        print(f"[stage] {name}", flush=True)
+
+    def close(self, state: str, **extra) -> dict:
+        self.stop.set()
+        return self.write(state, **extra)
+
+
 def keep_model_on_gpu(record: dict) -> None:
     """The GPTQ stage moves the whole model to the CPU and one layer at a time back to the GPU. A float32 7B model
     (30 GB) does not fit in the host memory of a one-GPU job here, so the moves to the CPU are switched off: every
@@ -280,6 +326,15 @@ def keep_model_on_gpu(record: dict) -> None:
 
 def quantize(cli) -> None:
     clock = time.time()
+    resources = ResourceLog(Path(cli.record).with_suffix(".resources.json"))
+    try:
+        _quantize(cli, clock, resources)
+    except BaseException as error:      # the stage and the memory at the failure stay on disk
+        resources.close("failed", error=repr(error)[:2000])
+        raise
+
+
+def _quantize(cli, clock: float, resources: ResourceLog) -> None:
     rotation = cli.rotation
     rotation_set = json.loads(cli.rotation_set) if cli.rotation_set else None
     shared = None
@@ -320,13 +375,16 @@ def quantize(cli) -> None:
     record["research_commit"] = e19.git_commit()
 
     if rotation_set is None:     # a control on the rotation reuses the linked factors: nothing is calibrated again
+        resources.stage("rotation calibration")
         e22.calibrate_command(namespace(e22, key, workdir, [*calib, "calibrate"]))
     # The control evaluates on WikiText-2 test windows; it keeps the default 2048 length.
+    resources.stage("rotation-only control")
     e22.control_command(namespace(e22, key, workdir, ["control", "--rotations", rotation]))
     control = json.loads((workdir / "results" / key / "e22_control.json").read_text())
     record["rotation_only_control"] = [row for row in control["rows"] if row["rotation"] == rotation]
     if cli.keep_model_on_gpu:
         keep_model_on_gpu(record)
+    resources.stage("GPTQ")
     e22.gptq_command(namespace(e22, key, workdir, [*calib, "gptq", "--rotation", rotation]))
     if weighting is not None:
         record["token_weighting"]["weighted_statistics_calls"] = weighting["calls"]
@@ -338,6 +396,7 @@ def quantize(cli) -> None:
     record["peak_gpu_memory_gib"] = {"allocated": torch.cuda.max_memory_allocated() / 2 ** 30,
                                      "reserved": torch.cuda.max_memory_reserved() / 2 ** 30}
     record["gpu"] = torch.cuda.get_device_name(0)
+    record["resources"] = resources.close("finished")
     out = Path(cli.record)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(record, indent=2, default=str))

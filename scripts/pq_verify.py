@@ -2,7 +2,8 @@
 """Checks on a finished PrismQuant checkpoint before it is used for generation (Phase 1, M3).
 
 1. Reload: every layer file is present with the pipeline's schema, and every stored weight lies on its 4-bit grid
-   (at most 16 distinct values in each group of 128 input columns of each output row).
+   (at most 16 distinct values in each group of 128 input columns of each output row). Every logit of the reloaded
+   model on the perplexity windows is finite, also on the incremental (cached) path the generation uses.
 2. Quantization configuration: what the harness installs at run time (GPTQ protocol, activation and KV quantizers,
    ranks, effective bits, number of hooks).
 3. Rotation-only equivalence: the pipeline's control from the quantization record and the fold audit of the checkpoint.
@@ -23,6 +24,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pq_pipeline as pq  # noqa: E402
+import r2_measure as rm  # noqa: E402
 import rq_common as rq  # noqa: E402
 
 GROUP, LEVELS = 128, 16
@@ -65,7 +67,40 @@ def release() -> None:
     torch.cuda.empty_cache()
 
 
-@torch.inference_mode()
+class FiniteLogits:
+    """Forward hook on the output head: counts values that are not finite, keeps the largest magnitude."""
+
+    def __init__(self, head: torch.nn.Module):
+        self.values, self.nonfinite, self.largest = 0, 0, 0.0
+        self.handle = head.register_forward_hook(self)
+
+    def __call__(self, module, inputs, output):
+        finite = torch.isfinite(output)
+        self.values += output.numel()
+        self.nonfinite += int((~finite).sum())
+        if finite.any():
+            self.largest = max(self.largest, float(output[finite].abs().max()))
+
+    def result(self) -> dict:
+        self.handle.remove()
+        return {"logit_values_checked": self.values, "nonfinite_logit_values": self.nonfinite,
+                "max_abs_logit": self.largest, "passed": self.nonfinite == 0}
+
+
+def cached_path(net, window: torch.Tensor, chunk: int = 512) -> dict:
+    """One perplexity window through the incremental path (KV cache, 512-token chunks) that generation and teacher
+    forcing use: finite logits and the NLL of the window."""
+    step, total, count, nonfinite = rm.Stepper(net), 0.0, 0, 0
+    for start in range(0, window.shape[0], chunk):
+        piece = window[start:start + chunk].unsqueeze(0)
+        logits = net.lm_head(step(piece, start)).float()
+        nonfinite += int((~torch.isfinite(logits)).sum())
+        targets = window[start + 1:start + 1 + logits.shape[0]].to(logits.device)
+        total += float(torch.nn.functional.cross_entropy(logits[:targets.shape[0]], targets, reduction="sum"))
+        count += targets.shape[0]
+    return {"tokens_scored": count, "nonfinite_logit_values": nonfinite, "nll": total / count, "chunk": chunk}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", required=True, choices=list(pq.KEYS))
@@ -74,6 +109,18 @@ def main() -> None:
     parser.add_argument("--grid-only", action="store_true", help="only the 4-bit grid check of the layer files")
     cli = parser.parse_args()
     exp_root = Path(__file__).resolve().parent.parent
+    if cli.grid_only:
+        return run(cli, exp_root, None)
+    resources = pq.ResourceLog((exp_root / cli.out).with_suffix(".resources.json"))
+    try:
+        run(cli, exp_root, resources)
+    except BaseException as error:      # the stage and the memory at the failure stay on disk; no result file is written
+        resources.close("failed", error=repr(error)[:2000])
+        raise
+
+
+@torch.inference_mode()
+def run(cli, exp_root: Path, resources) -> None:
     clock = time.time()
     from nar import e14_w4a4kv4 as e14
     from nar import e19_qwen3_e2e as e19
@@ -85,6 +132,8 @@ def main() -> None:
     root = e14.checkpoint_dir(e22.artifact_root(), key, rotation, args.seed, e22.PROTOCOL)
     done = json.loads((root / "DONE.json").read_text())
     device = "cuda" if torch.cuda.is_available() else "cpu"
+    if resources:
+        resources.stage("layer files and 4-bit grid")
     out = {"command": " ".join(sys.argv), "model": cli.model, "model_id": model_id, "tag": cli.tag,
            "checkpoint": str(root.relative_to(pq.RQ_ROOT)), "started": time.strftime("%F %T"),
            "reload": grid_check(root, e19.EXPECTED["num_hidden_layers"], device)}
@@ -104,6 +153,7 @@ def main() -> None:
     # 4. perplexity: the pipeline's own evaluation, one row at a time (each writes its JSON and frees the model)
     ppl = {}
     for name, pipeline_row in (("fp32", "bf16"), ("w4_only", "w_only_" + rotation), ("w4a4kv4_pipeline", row)):
+        resources.stage(f"perplexity, pipeline evaluation: {name}")
         e22.evaluate_command(pq.namespace(e22, key, workdir, ["evaluate", "--row", pipeline_row, "--benchmark", "wikitext"]))
         result = json.loads((e22.result_dir(key) / f"{e22.PREFIX}_{pipeline_row}_wikitext.json").read_text())
         ppl[name] = result["ppl"]
@@ -115,11 +165,17 @@ def main() -> None:
         release()
 
     # 1 and 2. the harness loader used by the generation runs: second reload, its configuration, the same windows
+    resources.stage("harness reload")
     net, hooks, info = pq.load_runtime(cli.model, cli.tag)
     out["harness_configuration"] = {**info, "hooks_installed": len(hooks.handles), "hooks_class": type(hooks).__name__,
                                     "weight_dtype": str(next(net.parameters()).dtype)}
     tokens = e19.eval_tokens(workdir, args.seq_len)
+    resources.stage("perplexity and finite logits, harness reload")
+    finite = FiniteLogits(net.lm_head)
     ppl["w4a4kv4_harness_reload"], rows = e19.evaluate_ppl_fp32(net, tokens, f"{key} harness reload")
+    out["finite_logits"] = {"full_sequence_windows": finite.result()}
+    resources.stage("incremental path, first window")
+    out["finite_logits"]["incremental_path_first_window"] = {**cached_path(net, tokens[0]), "full_sequence_nll": rows[0]["nll"]}
     ppl["reload_abs_difference"] = abs(ppl["w4a4kv4_harness_reload"] - ppl["w4a4kv4_pipeline"])
     out["perplexity"] = {**ppl, "windows": len(rows), "sequence_length": args.seq_len,
                          "dataset": "WikiText-2 raw test, first 146 windows at context 2048", "nll_dtype": "float32"}
@@ -127,6 +183,7 @@ def main() -> None:
     out["seconds"] = time.time() - clock
     out["peak_gpu_memory_gib"] = {"allocated": torch.cuda.max_memory_allocated() / 2 ** 30,
                                   "reserved": torch.cuda.max_memory_reserved() / 2 ** 30}
+    out["resources"] = resources.close("finished")
     out.update(rq.environment_record())
     target = exp_root / cli.out
     target.parent.mkdir(parents=True, exist_ok=True)

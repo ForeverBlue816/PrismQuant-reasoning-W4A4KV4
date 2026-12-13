@@ -2,8 +2,12 @@
 """Generalization phase 1: tables from the graded traces (existing traces are reused; nothing is generated here).
 
 Per model, benchmark and question set, for every method whose run is complete on that set:
-  summary   accuracy, mean and median generated tokens, share at the generation limit, share without a final answer,
-            paired counts against BF16 and FlatQuant
+  summary   completed and correct questions, questions only one side of a pair gets right, total generated tokens
+            per correct question, tokens spent on questions that end wrong, mean / median / p90 length, share at the
+            generation limit, share without a final answer
+  bootstrap paired by question index (20,000 resamples of the questions, numpy default_rng(20261213), conditional on
+            the one decoding per question): differences in final accuracy, in accuracy within each budget, and in
+            tokens per correct question
   budgets   correct completions within each token budget (a question counts if its trace is correct and has at most
             B generated tokens), the accuracy that gives, and its difference from BF16 at the same budget
   long      number of generations longer than 8192, 12288 and 16384 tokens with how many of them end correct, and
@@ -21,9 +25,12 @@ import statistics
 import time
 from pathlib import Path
 
+import numpy as np
+
 EXP = Path(__file__).resolve().parents[2]
 BUDGETS = [2048, 4096, 8192, 12288, 16384, 24576, 32768]
 LONG = [8192, 12288, 16384]
+RESAMPLES, BOOT_SEED = 20000, 20261213
 MODELS = {"m1": "DeepSeek-R1-Distill-Qwen-1.5B", "m3": "DeepSeek-R1-Distill-Qwen-7B", "m2": "Qwen3-4B-Thinking-2507"}
 METHODS = {"bf16": "BF16", "prismquant_c0": "PrismQuant C0", "flatquant": "FlatQuant"}
 M2_FIRST, M2_REST = "runs/e1/m2_{m}", "runs/phase1/m2_{m}_math500_rest"
@@ -70,6 +77,9 @@ def stats(rows: dict[int, dict], ids: list[int]) -> dict:
     count, total = len(values), sum(tokens)
     return {"n": count, "correct": sum(good), "accuracy": 100 * sum(good) / count,
             "mean_tokens": statistics.mean(tokens), "median_tokens": statistics.median(tokens), "total_tokens": total,
+            "p90_tokens": float(np.percentile(tokens, 90)),
+            "tokens_per_correct": total / sum(good) if sum(good) else None,
+            "failed_tokens": sum(t for g, t in zip(good, tokens) if not g),
             "at_limit": sum(bool(row["hit_max_new_tokens"]) for row in values),
             "no_answer": sum(row["pred"] is None for row in values),
             "within": {b: sum(g and t <= b for g, t in zip(good, tokens)) for b in BUDGETS},
@@ -83,15 +93,41 @@ def paired(a: dict[int, dict], b: dict[int, dict], ids: list[int]) -> dict:
             "only_other": sum(y and not x for x, y in zip(ca, cb)), "neither": sum(not x and not y for x, y in zip(ca, cb))}
 
 
+def bootstrap(a: dict[int, dict], b: dict[int, dict], ids: list[int]) -> dict:
+    """a minus b on the same question indices: point value and 95% interval of the differences in final accuracy and
+    in accuracy within each budget (points), and of the relative difference in tokens per correct question (%)."""
+    rng = np.random.default_rng(BOOT_SEED)
+    draw = rng.integers(0, len(ids), size=(RESAMPLES, len(ids)))
+    good = {key: np.array([bool(rows[i]["correct"]) for i in ids]) for key, rows in (("a", a), ("b", b))}
+    tokens = {key: np.array([rows[i]["n_tokens"] for i in ids], dtype=np.int64) for key, rows in (("a", a), ("b", b))}
+    out = {}
+
+    def entry(point: float, samples: np.ndarray) -> dict:
+        low, high = np.nanpercentile(samples, [2.5, 97.5])
+        return {"value": float(point), "low": float(low), "high": float(high)}
+    for name, budget in [("final", None)] + [(str(b), b) for b in BUDGETS]:
+        hit = {key: good[key] & (tokens[key] <= budget) if budget else good[key] for key in good}
+        diff = hit["a"].astype(np.int8) - hit["b"].astype(np.int8)
+        out[name] = entry(100 * diff.mean(), 100 * diff[draw].mean(1))
+    if good["a"].sum() and good["b"].sum():
+        with np.errstate(divide="ignore", invalid="ignore"):
+            cost = {key: tokens[key][draw].sum(1) / good[key][draw].sum(1) for key in good}
+            samples = 100 * (cost["a"] / cost["b"] - 1)
+        samples[~np.isfinite(samples)] = np.nan
+        point = 100 * ((tokens["a"].sum() / good["a"].sum()) / (tokens["b"].sum() / good["b"].sum()) - 1)
+        out["tokens_per_correct"] = {**entry(point, samples), "resamples_without_a_correct_question": int(np.isnan(samples).sum())}
+    return out
+
+
 def tables(title: str, runs: dict[str, dict[int, dict]], ids: list[int], progress: dict[str, str]) -> tuple[list[str], dict]:
     """The three tables of one question set. runs: method -> graded rows (complete on ids)."""
     s = {method: stats(rows, ids) for method, rows in runs.items()}
-    lines = [f"### {title}", "", "| method | questions | correct | accuracy | mean tokens | median tokens | at the limit | "
-             "no final answer | vs BF16: both / only this / only BF16 / neither | vs FlatQuant: both / only this / only FlatQuant / neither |",
-             "|---|---|---|---|---|---|---|---|---|---|"]
+    lines = [f"### {title}", "", "| method | completed | correct | accuracy | only this / only BF16 correct | only this / only FlatQuant correct | "
+             "tokens per correct | tokens on questions that end wrong (share) | mean tokens | median | p90 | at the limit | no final answer |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for method, label in METHODS.items():
         if method not in runs:
-            lines.append(f"| {label} | {progress[method]} | | | | | | | | |")
+            lines.append(f"| {label} | {progress[method]} | | | | | | | | | | | |")
             continue
         r, cells = s[method], []
         for other in ("bf16", "flatquant"):
@@ -100,10 +136,13 @@ def tables(title: str, runs: dict[str, dict[int, dict]], ids: list[int], progres
                 continue
             c = paired(runs[method], runs[other], ids)
             r[f"vs_{other}"] = c
-            cells.append(f"{c['both']} / {c['only_this']} / {c['only_other']} / {c['neither']}")
-        lines.append(f"| {label} | {r['n']} | {r['correct']} | **{r['accuracy']:.1f}** | {r['mean_tokens']:,.0f} | {r['median_tokens']:,.0f} | "
-                     f"{r['at_limit']} ({100 * r['at_limit'] / r['n']:.1f}%) | {r['no_answer']} ({100 * r['no_answer'] / r['n']:.1f}%) | "
-                     + " | ".join(cells) + " |")
+            r[f"bootstrap_vs_{other}"] = bootstrap(runs[method], runs[other], ids)
+            cells.append(f"{c['only_this']} / {c['only_other']}")
+        per_correct = f"{r['tokens_per_correct']:,.0f}" if r["tokens_per_correct"] else "-"
+        lines.append(f"| {label} | {r['n']} | {r['correct']} | **{r['accuracy']:.1f}** | " + " | ".join(cells) + f" | {per_correct} | "
+                     f"{r['failed_tokens']:,} ({100 * r['failed_tokens'] / r['total_tokens']:.1f}%) | {r['mean_tokens']:,.0f} | "
+                     f"{r['median_tokens']:,.0f} | {r['p90_tokens']:,.0f} | {r['at_limit']} ({100 * r['at_limit'] / r['n']:.1f}%) | "
+                     f"{r['no_answer']} ({100 * r['no_answer'] / r['n']:.1f}%) |")
     lines += ["", "Correct completions within each token budget: count (accuracy; difference from BF16 in points).", "",
               "| method | " + " | ".join(f"{b:,}" for b in BUDGETS) + " |", "|---|" + "---|" * len(BUDGETS)]
     for method, label in METHODS.items():
@@ -129,6 +168,17 @@ def tables(title: str, runs: dict[str, dict[int, dict]], ids: list[int], progres
         lines.append(f"| {label} | " + " | ".join(f"{r['long'][b]['n']} ({r['long'][b]['correct']} correct)" for b in LONG) + " | "
                      + " | ".join(f"{r['beyond'][b]:,} ({100 * r['beyond'][b] / r['total_tokens']:.1f}%)" for b in LONG)
                      + f" | {r['total_tokens']:,} |")
+    pairs = [(m, o) for m, o in (("prismquant_c0", "bf16"), ("flatquant", "bf16"), ("prismquant_c0", "flatquant")) if m in runs and o in runs]
+    if pairs:
+        cell = lambda e, unit="": f"{e['value']:+.1f}{unit} [{e['low']:+.1f}, {e['high']:+.1f}]"  # noqa: E731
+        lines += ["", f"Paired bootstrap over the same {len(ids)} question indices: difference and 95% interval "
+                  "(accuracy in points, tokens per correct in %).", "",
+                  "| quantity | " + " | ".join(f"{METHODS[m]} - {METHODS[o]}" for m, o in pairs) + " |", "|---|" + "---|" * len(pairs)]
+        boots = [s[m][f"bootstrap_vs_{o}"] for m, o in pairs]
+        lines.append("| final accuracy | " + " | ".join(cell(b["final"]) for b in boots) + " |")
+        for budget in BUDGETS[:-1]:
+            lines.append(f"| correct within {budget:,} | " + " | ".join(cell(b[str(budget)]) for b in boots) + " |")
+        lines.append("| tokens per correct question | " + " | ".join(cell(b["tokens_per_correct"], "%") if "tokens_per_correct" in b else "-" for b in boots) + " |")
     lines.append("")
     return lines, s
 
