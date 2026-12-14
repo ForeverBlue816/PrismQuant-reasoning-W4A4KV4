@@ -1,0 +1,20 @@
+{
+  "run": "m2_bf16_math500_rest",
+  "n": 300,
+  "expected": 300,
+  "complete": true,
+  "correct": 288,
+  "accuracy": 96.0,
+  "mean_tokens": 6649.3,
+  "median_tokens": 5247.0,
+  "pct_hit_max_new_tokens": 0.67,
+  "pct_no_boxed_answer": 0.67,
+  "total_generated_tokens": 1994780,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20
+  },
+  "seed": 0
+}

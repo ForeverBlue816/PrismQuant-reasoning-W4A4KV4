@@ -13,3 +13,4 @@ runs/round4/tf/**/*.npz
 runs/round4/g2/replay/
 runs/round4/g2/*.pt
 logs/download_m3.log
+runs/round4/tf_same_gpu/**/*.npz

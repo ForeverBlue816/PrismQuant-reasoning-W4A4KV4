@@ -1,0 +1,43 @@
+{
+  "command": "scripts/gen_eval.py --backend bf16 --model m3 --data data/aime120.jsonl --out runs/aime/m3_bf16 --max-new-tokens 32768 --shard 1/2 --batch-size 16",
+  "args": {
+    "backend": "bf16",
+    "model": "m3",
+    "out": "runs/aime/m3_bf16",
+    "seed": 0,
+    "batch_size": 16,
+    "max_new_tokens": 32768,
+    "shard": "1/2",
+    "limit": null,
+    "data": "data/aime120.jsonl",
+    "checkpoint": null,
+    "quant_config": "w4a4kv4",
+    "fq_variant": null,
+    "bf16_attention": null,
+    "intervention": null,
+    "subset_file": null,
+    "all_problems": false,
+    "swap": null,
+    "swap_threshold": null
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "backend_info": {
+    "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+    "model_path": "/projects/nar/nar-validation/cache/huggingface/models--deepseek-ai--DeepSeek-R1-Distill-Qwen-7B/snapshots/916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+    "attention": "default"
+  },
+  "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
+  "n_items": 60,
+  "started": "2026-12-13 13:17:38",
+  "python": "3.11.16",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.16.0.dev0",
+  "slurm_job_id": "1786089",
+  "gpu": "NVIDIA RTX A6000",
+  "harness_commit": "9aa0d78b6a148b525e9999bf684d63408a0dfb9f",
+  "finished": "2026-12-13 16:14:36"
+}

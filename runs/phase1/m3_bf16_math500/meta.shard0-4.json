@@ -1,0 +1,43 @@
+{
+  "command": "scripts/gen_eval.py --backend bf16 --model m3 --out runs/phase1/m3_bf16_math500 --max-new-tokens 32768 --shard 0/4 --batch-size 24",
+  "args": {
+    "backend": "bf16",
+    "model": "m3",
+    "out": "runs/phase1/m3_bf16_math500",
+    "seed": 0,
+    "batch_size": 24,
+    "max_new_tokens": 32768,
+    "shard": "0/4",
+    "limit": null,
+    "data": "math500",
+    "checkpoint": null,
+    "quant_config": "w4a4kv4",
+    "fq_variant": null,
+    "bf16_attention": null,
+    "intervention": null,
+    "subset_file": null,
+    "all_problems": false,
+    "swap": null,
+    "swap_threshold": null
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "backend_info": {
+    "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+    "model_path": "/projects/nar/nar-validation/cache/huggingface/models--deepseek-ai--DeepSeek-R1-Distill-Qwen-7B/snapshots/916b56a44061fd5cd7d6a8fb632557ed4f724f60",
+    "attention": "default"
+  },
+  "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
+  "n_items": 125,
+  "started": "2026-12-13 19:44:35",
+  "python": "3.11.16",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.16.0.dev0",
+  "slurm_job_id": "1787063",
+  "gpu": "NVIDIA RTX 6000 Ada Generation",
+  "harness_commit": "9aa0d78b6a148b525e9999bf684d63408a0dfb9f",
+  "finished": "2026-12-13 20:13:29"
+}

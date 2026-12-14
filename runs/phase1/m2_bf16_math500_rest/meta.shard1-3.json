@@ -1,0 +1,43 @@
+{
+  "command": "scripts/gen_eval.py --backend bf16 --model m2 --all-problems --subset-file configs/m2_rest_300.json --out runs/phase1/m2_bf16_math500_rest --max-new-tokens 32768 --shard 1/3 --batch-size 100",
+  "args": {
+    "backend": "bf16",
+    "model": "m2",
+    "out": "runs/phase1/m2_bf16_math500_rest",
+    "seed": 0,
+    "batch_size": 100,
+    "max_new_tokens": 32768,
+    "shard": "1/3",
+    "limit": null,
+    "data": "math500",
+    "checkpoint": null,
+    "quant_config": "w4a4kv4",
+    "fq_variant": null,
+    "bf16_attention": null,
+    "intervention": null,
+    "subset_file": "configs/m2_rest_300.json",
+    "all_problems": true,
+    "swap": null,
+    "swap_threshold": null
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20
+  },
+  "backend_info": {
+    "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+    "model_path": "/projects/nar/nar-validation/cache/huggingface/models--Qwen--Qwen3-4B-Thinking-2507/snapshots/768f209d9ea81521153ed38c47d515654e938aea",
+    "attention": "default"
+  },
+  "prompt_suffix": "Please reason step by step, and put your final answer within \\boxed{}.",
+  "n_items": 100,
+  "started": "2026-12-12 16:28:23",
+  "python": "3.11.16",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.16.0.dev0",
+  "slurm_job_id": "1784127",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "harness_commit": "85822902fb5b80248b152324e1651e618822a98c",
+  "finished": "2026-12-12 18:15:50"
+}

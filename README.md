@@ -6,6 +6,10 @@ as additional runs.
 
 **Results, tables and the list of deviations: [results.md](results.md).**
 
+Later rounds: [results_round2.md](results_round2.md) (rounds 2 to 4: the collapse horizon, decision-weighted
+calibration, rotation controls) and [results_phase1.md](results_phase1.md) (Phase 1, in progress: a 7B model and all
+of MATH-500 for M2, BF16 against PrismQuant C0).
+
 Models: `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B` and `Qwen/Qwen3-4B-Thinking-2507`.
 
 | Path | Content |
