@@ -335,6 +335,9 @@ RUNS["p1m2c0"].update({"time": "6:00:00", "qos": [ROSE, KILLABLE]})
 RUNS["p1m2aimebf"].update({"time": "4:00:00", "qos": [ROSE, KILLABLE]})
 RUNS["p1m2aimec0"].update({"time": "8:00:00", "qos": [ROSE, KILLABLE]})
 RUNS["p1m3aimec0"].update({"time": "6:00:00", "qos": [ROSE, KILLABLE]})
+# 2026-12-14: the float32 M2 model with its KV cache holds one row at the token limit in 48 GB (a job on such a card
+# ends up generating one row at a time and sends the others back to the queue) and four in 96 GB.
+RUNS["p1m2aimec0"]["gpus"] = ["pro6000"]
 # Round 4 follow-up, when capacity allows: C0 and all-site Haar teacher forcing in one job (same GPU, same settings).
 TASKS["rq-r4pair"] = {"done": "runs/round4/tf_same_gpu/DONE", "time": "1:00:00", "late": True,
                       "cmd": "scripts/r4_pair.py --out runs/round4/tf_same_gpu"}

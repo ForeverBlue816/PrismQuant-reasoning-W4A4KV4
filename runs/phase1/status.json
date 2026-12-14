@@ -95,9 +95,9 @@
    "method": "prismquant_c0",
    "directory": "runs/aime/m3_prismquant_c0",
    "expected": 120,
-   "completed": 108,
-   "graded": false,
-   "correct": null,
+   "completed": 120,
+   "graded": true,
+   "correct": 51,
    "job_ids": [
     "1786586",
     "1786675",
@@ -105,11 +105,9 @@
     "1786807",
     "1787649"
    ],
-   "completed_jobs": 3,
-   "live": [
-    "1787649 (pending)"
-   ],
-   "gpu_hours": 5.329166666666667
+   "completed_jobs": 4,
+   "live": [],
+   "gpu_hours": 6.249722222222222
   },
   {
    "model": "m3",
@@ -153,9 +151,9 @@
    "method": "prismquant_c0",
    "directory": "runs/phase1/m2_prismquant_c0_math500_rest",
    "expected": 300,
-   "completed": 288,
-   "graded": false,
-   "correct": null,
+   "completed": 300,
+   "graded": true,
+   "correct": 283,
    "job_ids": [
     "1784255",
     "1784544",
@@ -191,11 +189,9 @@
     "1787631",
     "1787648"
    ],
-   "completed_jobs": 5,
-   "live": [
-    "1787648 (pending)"
-   ],
-   "gpu_hours": 22.46472222222222
+   "completed_jobs": 6,
+   "live": [],
+   "gpu_hours": 26.66861111111111
   },
   {
    "model": "m2",
@@ -315,7 +311,7 @@
    "method": "bf16",
    "directory": "runs/aime/m2_bf16",
    "expected": 120,
-   "completed": 56,
+   "completed": 62,
    "graded": false,
    "correct": null,
    "job_ids": [
@@ -331,14 +327,15 @@
     "1787572",
     "1787573",
     "1787650",
-    "1787651"
+    "1787651",
+    "1788378"
    ],
    "completed_jobs": 0,
    "live": [
-    "1787650 (running)",
-    "1787651 (pending)"
+    "1787651 (running)",
+    "1788378 (pending)"
    ],
-   "gpu_hours": 11.63861111111111
+   "gpu_hours": 14.625833333333333
   },
   {
    "model": "m2",
@@ -347,7 +344,7 @@
    "method": "prismquant_c0",
    "directory": "runs/aime/m2_prismquant_c0",
    "expected": 120,
-   "completed": 14,
+   "completed": 22,
    "graded": false,
    "correct": null,
    "job_ids": [
@@ -356,16 +353,30 @@
     "1787653",
     "1787654",
     "1787808",
-    "1787975"
+    "1787975",
+    "1788162",
+    "1788212",
+    "1788213",
+    "1788475",
+    "1788476",
+    "1788710",
+    "1788711",
+    "1788712",
+    "1788836",
+    "1788837",
+    "1788838",
+    "1788912",
+    "1789111",
+    "1789112"
    ],
    "completed_jobs": 0,
    "live": [
-    "1787652 (running)",
-    "1787653 (pending)",
-    "1787654 (pending)",
-    "1787975 (pending)"
+    "1788836 (pending)",
+    "1788912 (running)",
+    "1789111 (pending)",
+    "1789112 (pending)"
    ],
-   "gpu_hours": 8.660555555555556
+   "gpu_hours": 17.20638888888889
   },
   {
    "model": "m2",

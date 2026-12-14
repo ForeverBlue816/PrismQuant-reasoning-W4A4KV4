@@ -49,7 +49,7 @@ Generated tokens, PrismQuant C0 - BF16, mean paired difference per question with
 | method | completed | correct | accuracy | only this / only BF16 correct | only this / only FlatQuant correct | tokens per correct | tokens on questions that end wrong (share) | mean tokens | median | p90 | at the limit | no final answer |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | BF16 | 120 | 55 | **45.8** | - | - | 30,419 | 1,284,374 (76.8%) | 13,942 | 10,738 | 29,017 | 8 (6.7%) | 8 (6.7%) |
-| PrismQuant C0 | not complete: 108 of 120 traces | | | | | | | | | | | |
+| PrismQuant C0 | 120 | 51 | **42.5** | 11 / 15 | - | 32,359 | 1,268,564 (76.9%) | 13,753 | 11,662 | 27,668 | 3 (2.5%) | 3 (2.5%) |
 | FlatQuant | not run | | | | | | | | | | | |
 
 Correct completions within each token budget: count (accuracy; difference from BF16 in points).
@@ -57,19 +57,45 @@ Correct completions within each token budget: count (accuracy; difference from B
 | method | 2,048 | 4,096 | 8,192 | 12,288 | 16,384 | 24,576 | 32,768 |
 |---|---|---|---|---|---|---|---|
 | BF16 | 1 (0.8) | 14 (11.7) | 36 (30.0) | 48 (40.0) | 54 (45.0) | 55 (45.8) | 55 (45.8) |
+| PrismQuant C0 | 1 (0.8; +0.0) | 11 (9.2; -2.5) | 33 (27.5; -2.5) | 44 (36.7; -3.3) | 49 (40.8; -4.2) | 51 (42.5; -3.3) | 51 (42.5; -3.3) |
 
 Long generations: number (of which correct in the end), and generated tokens beyond each length (share of all generated tokens).
 
 | method | longer than 8,192 | longer than 12,288 | longer than 16,384 | tokens beyond 8,192 | tokens beyond 12,288 | tokens beyond 16,384 | all tokens |
 |---|---|---|---|---|---|---|---|
 | BF16 | 75 (19 correct) | 58 (7 correct) | 42 (1 correct) | 837,704 (50.1%) | 574,604 (34.3%) | 379,375 (22.7%) | 1,673,046 |
+| PrismQuant C0 | 80 (18 correct) | 58 (7 correct) | 42 (2 correct) | 784,756 (47.6%) | 512,488 (31.1%) | 304,895 (18.5%) | 1,650,320 |
+
+Paired bootstrap over the same 120 question indices: difference and 95% interval (accuracy in points, tokens per correct in %).
+
+| quantity | PrismQuant C0 - BF16 |
+|---|---|
+| final accuracy | -3.3 [-11.7, +5.0] |
+| correct within 2,048 | +0.0 [+0.0, +0.0] |
+| correct within 4,096 | -2.5 [-7.5, +2.5] |
+| correct within 8,192 | -2.5 [-8.3, +2.5] |
+| correct within 12,288 | -3.3 [-10.8, +4.2] |
+| correct within 16,384 | -4.2 [-12.5, +4.2] |
+| correct within 24,576 | -3.3 [-11.7, +5.0] |
+| tokens per correct question | +6.4% [-16.7, +36.7] |
+
+Generated tokens, PrismQuant C0 - BF16, mean paired difference per question with 95% interval: all 120 questions -189 [-1,557, +1,187] (sum -22,726); the 40 questions both answer correctly +472 [-366, +1,236]. Split at each budget B into min(L, B) and max(L - B, 0); the two conditional subsets are descriptive.
+
+| B | all questions: up to B | all questions: beyond B | longer than B: PrismQuant C0 / BF16 / both | both longer than B: beyond B | both correct: up to B | both correct: beyond B |
+|---|---|---|---|---|---|---|
+| 2,048 | +4 [+0, +12] | -193 [-1,561, +1,183] | 119 / 119 / 119 | -195 [-1,588, +1,181] | +12 [+0, +36] | +460 [-374, +1,225] |
+| 4,096 | +36 [+1, +75] | -225 [-1,590, +1,153] | 109 / 105 / 102 | -332 [-1,956, +1,294] | +96 [-5, +204] | +376 [-444, +1,115] |
+| 8,192 | +252 [+68, +442] | -441 [-1,766, +893] | 80 / 75 / 69 | -1,382 [-3,352, +593] | +478 [+28, +925] | -6 [-507, +489] |
+| 12,288 | +328 [-95, +756] | -518 [-1,642, +594] | 58 / 58 / 43 | -2,169 [-3,841, -537] | +460 [-233, +1,089] | +11 [-205, +231] |
+| 16,384 | +431 [-266, +1,125] | -621 [-1,508, +256] | 42 / 42 / 30 | -2,167 [-4,154, -187] | +516 [-313, +1,270] | -44 [-133, +0] |
+| 24,576 | +104 [-1,021, +1,241] | -294 [-714, +114] | 16 / 23 / 8 | -798 [-3,462, +1,972] | +472 [-366, +1,236] | +0 [+0, +0] |
 
 ### Qwen3-4B-Thinking-2507, MATH-500, additional 300
 
 | method | completed | correct | accuracy | only this / only BF16 correct | only this / only FlatQuant correct | tokens per correct | tokens on questions that end wrong (share) | mean tokens | median | p90 | at the limit | no final answer |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | BF16 | 300 | 288 | **96.0** | - | - | 6,926 | 146,212 (7.3%) | 6,649 | 5,247 | 14,961 | 2 (0.7%) | 2 (0.7%) |
-| PrismQuant C0 | not complete: 288 of 300 traces | | | | | | | | | | | |
+| PrismQuant C0 | 300 | 283 | **94.3** | 0 / 5 | - | 7,055 | 246,818 (12.4%) | 6,655 | 4,656 | 16,101 | 2 (0.7%) | 2 (0.7%) |
 | FlatQuant | not complete: 132 of 300 traces | | | | | | | | | | | |
 
 Correct completions within each token budget: count (accuracy; difference from BF16 in points).
@@ -77,12 +103,38 @@ Correct completions within each token budget: count (accuracy; difference from B
 | method | 2,048 | 4,096 | 8,192 | 12,288 | 16,384 | 24,576 | 32,768 |
 |---|---|---|---|---|---|---|---|
 | BF16 | 84 (28.0) | 123 (41.0) | 202 (67.3) | 246 (82.0) | 267 (89.0) | 286 (95.3) | 288 (96.0) |
+| PrismQuant C0 | 89 (29.7; +1.7) | 138 (46.0; +5.0) | 201 (67.0; -0.3) | 238 (79.3; -2.7) | 263 (87.7; -1.3) | 283 (94.3; -1.0) | 283 (94.3; -1.7) |
 
 Long generations: number (of which correct in the end), and generated tokens beyond each length (share of all generated tokens).
 
 | method | longer than 8,192 | longer than 12,288 | longer than 16,384 | tokens beyond 8,192 | tokens beyond 12,288 | tokens beyond 16,384 | all tokens |
 |---|---|---|---|---|---|---|---|
 | BF16 | 93 (86 correct) | 47 (42 correct) | 24 (21 correct) | 516,685 (25.9%) | 246,604 (12.4%) | 113,823 (5.7%) | 1,994,780 |
+| PrismQuant C0 | 93 (82 correct) | 53 (45 correct) | 27 (20 correct) | 572,931 (28.7%) | 274,898 (13.8%) | 108,706 (5.4%) | 1,996,507 |
+
+Paired bootstrap over the same 300 question indices: difference and 95% interval (accuracy in points, tokens per correct in %).
+
+| quantity | PrismQuant C0 - BF16 |
+|---|---|
+| final accuracy | -1.7 [-3.3, -0.3] |
+| correct within 2,048 | +1.7 [-1.7, +5.0] |
+| correct within 4,096 | +5.0 [+1.0, +9.3] |
+| correct within 8,192 | -0.3 [-4.0, +3.3] |
+| correct within 12,288 | -2.7 [-5.7, +0.3] |
+| correct within 16,384 | -1.3 [-3.7, +1.0] |
+| correct within 24,576 | -1.0 [-2.7, +0.7] |
+| tokens per correct question | +1.9% [-3.0, +7.2] |
+
+Generated tokens, PrismQuant C0 - BF16, mean paired difference per question with 95% interval: all 300 questions +6 [-286, +306] (sum +1,727); the 283 questions both answer correctly -80 [-362, +208]. Split at each budget B into min(L, B) and max(L - B, 0); the two conditional subsets are descriptive.
+
+| B | all questions: up to B | all questions: beyond B | longer than B: PrismQuant C0 / BF16 / both | both longer than B: beyond B | both correct: up to B | both correct: beyond B |
+|---|---|---|---|---|---|---|
+| 2,048 | +7 [-14, +29] | -1 [-289, +295] | 207 / 213 / 196 | +78 [-358, +515] | +4 [-18, +27] | -84 [-365, +203] |
+| 4,096 | -78 [-153, -3] | +84 [-185, +361] | 157 / 174 / 144 | +423 [-94, +958] | -77 [-156, +1] | -3 [-265, +264] |
+| 8,192 | -182 [-352, -15] | +187 [-35, +419] | 93 / 93 / 77 | +694 [-72, +1,475] | -171 [-350, +8] | +91 [-117, +297] |
+| 12,288 | -89 [-295, +114] | +94 [-90, +290] | 53 / 47 / 40 | +104 [-1,138, +1,419] | -87 [-303, +131] | +7 [-159, +167] |
+| 16,384 | +23 [-215, +261] | -17 [-164, +142] | 27 / 24 / 19 | -657 [-2,659, +1,631] | +33 [-214, +286] | -113 [-234, -13] |
+| 24,576 | -6 [-279, +276] | +11 [-34, +77] | 4 / 4 / 2 | -240 [-481, +0] | -63 [-340, +222] | -17 [-43, +0] |
 
 ### Qwen3-4B-Thinking-2507, MATH-500, original 200
 
@@ -159,7 +211,7 @@ Generated tokens, PrismQuant C0 - FlatQuant, mean paired difference per question
 | method | completed | correct | accuracy | only this / only BF16 correct | only this / only FlatQuant correct | tokens per correct | tokens on questions that end wrong (share) | mean tokens | median | p90 | at the limit | no final answer |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | BF16 | 500 | 478 | **95.6** | - | - | 6,730 | 307,717 (9.6%) | 6,434 | 4,728 | 14,064 | 3 (0.6%) | 3 (0.6%) |
-| PrismQuant C0 | not complete: 488 of 500 traces | | | | | | | | | | | |
+| PrismQuant C0 | 500 | 470 | **94.0** | 1 / 9 | - | 7,065 | 511,953 (15.4%) | 6,641 | 4,086 | 16,130 | 6 (1.2%) | 6 (1.2%) |
 | FlatQuant | not complete: 332 of 500 traces | | | | | | | | | | | |
 
 Correct completions within each token budget: count (accuracy; difference from BF16 in points).
@@ -167,19 +219,45 @@ Correct completions within each token budget: count (accuracy; difference from B
 | method | 2,048 | 4,096 | 8,192 | 12,288 | 16,384 | 24,576 | 32,768 |
 |---|---|---|---|---|---|---|---|
 | BF16 | 146 (29.2) | 230 (46.0) | 344 (68.8) | 416 (83.2) | 448 (89.6) | 473 (94.6) | 478 (95.6) |
+| PrismQuant C0 | 150 (30.0; +0.8) | 245 (49.0; +3.0) | 342 (68.4; -0.4) | 401 (80.2; -3.0) | 438 (87.6; -2.0) | 469 (93.8; -0.8) | 470 (94.0; -1.6) |
 
 Long generations: number (of which correct in the end), and generated tokens beyond each length (share of all generated tokens).
 
 | method | longer than 8,192 | longer than 12,288 | longer than 16,384 | tokens beyond 8,192 | tokens beyond 12,288 | tokens beyond 16,384 | all tokens |
 |---|---|---|---|---|---|---|---|
 | BF16 | 149 (134 correct) | 72 (62 correct) | 37 (30 correct) | 841,838 (26.2%) | 410,940 (12.8%) | 204,034 (6.3%) | 3,217,170 |
+| PrismQuant C0 | 148 (128 correct) | 86 (69 correct) | 46 (32 correct) | 1,010,524 (30.4%) | 534,411 (16.1%) | 258,400 (7.8%) | 3,320,455 |
+
+Paired bootstrap over the same 500 question indices: difference and 95% interval (accuracy in points, tokens per correct in %).
+
+| quantity | PrismQuant C0 - BF16 |
+|---|---|
+| final accuracy | -1.6 [-3.0, -0.4] |
+| correct within 2,048 | +0.8 [-2.0, +3.6] |
+| correct within 4,096 | +3.0 [+0.0, +6.2] |
+| correct within 8,192 | -0.4 [-3.2, +2.4] |
+| correct within 12,288 | -3.0 [-5.4, -0.6] |
+| correct within 16,384 | -2.0 [-4.0, +0.0] |
+| correct within 24,576 | -0.8 [-2.2, +0.6] |
+| tokens per correct question | +5.0% [+0.6, +9.7] |
+
+Generated tokens, PrismQuant C0 - BF16, mean paired difference per question with 95% interval: all 500 questions +207 [-47, +464] (sum +103,285); the 469 questions both answer correctly +69 [-173, +312]. Split at each budget B into min(L, B) and max(L - B, 0); the two conditional subsets are descriptive.
+
+| B | all questions: up to B | all questions: beyond B | longer than B: PrismQuant C0 / BF16 / both | both longer than B: beyond B | both correct: up to B | both correct: beyond B |
+|---|---|---|---|---|---|---|
+| 2,048 | +6 [-12, +23] | +201 [-50, +457] | 346 / 351 / 323 | +350 [-25, +745] | +4 [-15, +23] | +65 [-175, +305] |
+| 4,096 | -46 [-104, +11] | +253 [+15, +493] | 250 / 266 / 225 | +756 [+261, +1,264] | -50 [-110, +10] | +119 [-107, +345] |
+| 8,192 | -131 [-255, -6] | +337 [+132, +551] | 148 / 149 / 122 | +1,261 [+544, +2,013] | -130 [-262, +0] | +199 [+12, +388] |
+| 12,288 | -40 [-197, +118] | +247 [+69, +432] | 86 / 72 / 62 | +1,154 [-113, +2,455] | -43 [-209, +121] | +112 [-38, +265] |
+| 16,384 | +98 [-92, +286] | +109 [-33, +257] | 46 / 37 / 28 | +106 [-1,738, +1,994] | +97 [-101, +294] | -28 [-139, +78] |
+| 24,576 | +169 [-69, +410] | +37 [-10, +95] | 11 / 10 / 6 | +1,992 [+356, +3,891] | +87 [-149, +326] | -18 [-40, -1] |
 
 ### Qwen3-4B-Thinking-2507, AIME-120, all 120
 
 | method | status |
 |---|---|
-| BF16 | not complete: 53 of 120 traces |
-| PrismQuant C0 | not complete: 2 of 120 traces |
+| BF16 | not complete: 62 of 120 traces |
+| PrismQuant C0 | not complete: 22 of 120 traces |
 | FlatQuant | not run |
 
 ### DeepSeek-R1-Distill-Qwen-1.5B, MATH-500, all 500
@@ -322,13 +400,13 @@ Generated tokens, PrismQuant C0 - FlatQuant, mean paired difference per question
 | 16,384 | -3,386 [-4,250, -2,519] | -6,085 [-7,544, -4,594] | 49 / 110 / 46 | -2,812 [-5,085, -475] | +2,241 [+836, +3,081] | +0 [+0, +0] |
 | 24,576 | -7,363 [-8,780, -5,917] | -2,108 [-2,952, -1,267] | 24 / 66 / 16 | +1,174 [-610, +2,998] | +2,241 [+836, +3,081] | +0 [+0, +0] |
 
-### Cross-model, MATH-500, the same 200 question ids: BF16, PrismQuant C0
+### Cross-model, MATH-500, the same 500 question ids: BF16, PrismQuant C0
 
 | model | BF16: correct (accuracy) | PrismQuant C0: correct (accuracy) | PrismQuant C0 - BF16 (points) | BF16: mean tokens | PrismQuant C0: mean tokens | PrismQuant C0 within 8,192: correct; difference from BF16 (points) |
 |---|---|---|---|---|---|---|
-| DeepSeek-R1-Distill-Qwen-1.5B | 171 (85.5) | 162 (81.0) | -4.5 | 4,406 | 4,778 | 158; -3.5 |
-| DeepSeek-R1-Distill-Qwen-7B | 180 (90.0) | 184 (92.0) | +2.0 | 3,858 | 3,843 | 171; +0.5 |
-| Qwen3-4B-Thinking-2507 | 190 (95.0) | 187 (93.5) | -1.5 | 6,112 | 6,620 | 141; -0.5 |
+| DeepSeek-R1-Distill-Qwen-1.5B | 432 (86.4) | 409 (81.8) | -4.6 | 4,551 | 4,817 | 394; -2.6 |
+| DeepSeek-R1-Distill-Qwen-7B | 461 (92.2) | 458 (91.6) | -0.6 | 3,747 | 3,919 | 429; -1.6 |
+| Qwen3-4B-Thinking-2507 | 478 (95.6) | 470 (94.0) | -1.6 | 6,434 | 6,641 | 342; -0.4 |
 
 ### Cross-model, MATH-500, the same 200 question ids: BF16, PrismQuant C0, FlatQuant
 
@@ -336,6 +414,13 @@ Generated tokens, PrismQuant C0 - FlatQuant, mean paired difference per question
 |---|---|---|---|---|---|---|---|---|---|---|
 | DeepSeek-R1-Distill-Qwen-1.5B | 171 (85.5) | 162 (81.0) | 123 (61.5) | -4.5 | -24.0 | 4,406 | 4,778 | 10,011 | 158; -3.5 | 122; -21.5 |
 | Qwen3-4B-Thinking-2507 | 190 (95.0) | 187 (93.5) | 184 (92.0) | -1.5 | -3.0 | 6,112 | 6,620 | 7,478 | 141; -0.5 | 125; -8.5 |
+
+### Cross-model, AIME-120, the same 120 question ids: BF16, PrismQuant C0
+
+| model | BF16: correct (accuracy) | PrismQuant C0: correct (accuracy) | PrismQuant C0 - BF16 (points) | BF16: mean tokens | PrismQuant C0: mean tokens | PrismQuant C0 within 8,192: correct; difference from BF16 (points) |
+|---|---|---|---|---|---|---|
+| DeepSeek-R1-Distill-Qwen-1.5B | 32 (26.7) | 21 (17.5) | -9.2 | 15,374 | 15,931 | 17; -3.3 |
+| DeepSeek-R1-Distill-Qwen-7B | 55 (45.8) | 51 (42.5) | -3.3 | 13,942 | 13,753 | 33; -2.5 |
 
 ### Calibration time and peak GPU memory
 
