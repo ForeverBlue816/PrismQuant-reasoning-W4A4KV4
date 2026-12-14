@@ -25,11 +25,13 @@ from __future__ import annotations
 import torch
 
 
-def build(e14, base, kind: str = "kivi"):
+def build(e14, base, kind: str = "kivi", hooks_base=None):
+    """hooks_base: the reference hooks class to extend (default e14.RuntimeHooks). scripts/pq_vround.py passes its
+    V-rounding reference class and overrides _value_qdq; nothing changes for the default."""
     chunk = e14.KV_RESIDUAL_LENGTH
     assert e14.K_TOKEN_GROUP == chunk, "chunk-aligned key groups are what makes a finished chunk final"
 
-    class IncrementalKV(e14.RuntimeHooks):
+    class IncrementalKV(hooks_base or e14.RuntimeHooks):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, **kwargs)
             self.side: dict[int, dict] = {}
@@ -76,6 +78,10 @@ def build(e14, base, kind: str = "kivi"):
         def _per_token(self, tensor):
             return base.dynamic_asym_int4(tensor, self.rotations.head_dim)[0]
 
+        def _value_qdq(self, module, tensor):
+            """Quantizer of the values (per token and head). A subclass may replace the rounding of V only."""
+            return self._per_token(tensor)
+
         def attention(self, module, query, key, value, attention_mask, **kwargs):
             if attention_mask is not None and attention_mask.dtype == torch.bool:
                 attention_mask = torch.zeros(attention_mask.shape, dtype=query.dtype, device=query.device
@@ -111,7 +117,7 @@ def build(e14, base, kind: str = "kivi"):
                 state["kq"] = torch.cat([state["kq"], fresh.to(key.dtype)], dim=-2)
             done = state["vq"].shape[-2]
             if done < value_target:
-                fresh = self._per_token(value[..., done:value_target, :])
+                fresh = self._value_qdq(module, value[..., done:value_target, :])
                 state["vq"] = torch.cat([state["vq"], fresh.to(value.dtype)], dim=-2)
 
             # [batch, kv_heads, groups, head_dim]: head h = kv_head * groups + g, as repeat_kv orders them
@@ -129,7 +135,7 @@ def build(e14, base, kind: str = "kivi"):
             output = torch.matmul(weights[..., :value_target], state["vq"])
             if value_target < value_bound:
                 output = output + torch.matmul(weights[..., value_target:value_bound],
-                                               self._per_token(value[..., value_target:value_bound, :]))
+                                               self._value_qdq(module, value[..., value_target:value_bound, :]))
             if value_bound < length:
                 output = output + torch.matmul(weights[..., value_bound:], value[..., value_bound:, :])
             return output.reshape(batch, 1, kv_heads * groups, head_dim), None

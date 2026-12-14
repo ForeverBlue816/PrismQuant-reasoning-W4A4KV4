@@ -340,6 +340,16 @@ TASKS["rq-r4pair"] = {"done": "runs/round4/tf_same_gpu/DONE", "time": "1:00:00",
                       "cmd": "scripts/r4_pair.py --out runs/round4/tf_same_gpu"}
 TASKS["rq-verify-m3c0"] = {"done": "runs/phase1/verify/m3_prismquant_c0.json", "needs": [M3_C0], "time": "1:30:00",
                            "gpus": ["pro6000"], "cmd": "scripts/pq_verify.py --model m3 --tag c0 --out runs/phase1/verify/m3_prismquant_c0.json"}
+# V rounding (lattice rounding of the V cache, task of 2026-12-14). Until Phase 1 is delivered these jobs are "late"
+# (submitted after every Phase 1 run, one at a time) and stay on the preemptible queue, so they never hold a slot of
+# the queue the long Phase 1 rows run on.
+VR_GPUS = ["a6000", "6000ada", "l40", "a40", "pro6000"]
+VR = {"late": True, "gpus": VR_GPUS, "qos": [KILLABLE]}
+TASKS["rq-vr-test"] = {**VR, "done": "runs/v_rounding/tests/runtime.json", "time": "1:00:00",
+                       "cmd": "scripts/test_vround_runtime.py --out runs/v_rounding/tests/runtime.json"}
+TASKS["rq-vr-fasttest"] = {**VR, "done": "runs/v_rounding/tests/fast_runtime_default.json", "time": "1:00:00",
+                           "cmd": "scripts/test_fast_runtime.py --traces runs/e1/m1_bf16/traces.shard0-2.jsonl "
+                                  "--out runs/v_rounding/tests/fast_runtime_default.json"}
 # B4 with the noise of symmetric activations: 81 of the last 86 rows were still generating after 15,000 steps at
 # 0.25 s per step, so a 1.5 h job never finishes its batch. One long job on the queue that is not preempted.
 RUNS["r2b-sym-b4"].update({"time": "4:00:00", "qos": [ROSE, KILLABLE]})

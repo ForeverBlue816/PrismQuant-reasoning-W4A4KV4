@@ -315,7 +315,7 @@
    "method": "bf16",
    "directory": "runs/aime/m2_bf16",
    "expected": 120,
-   "completed": 53,
+   "completed": 56,
    "graded": false,
    "correct": null,
    "job_ids": [
@@ -338,7 +338,7 @@
     "1787650 (running)",
     "1787651 (pending)"
    ],
-   "gpu_hours": 9.261666666666667
+   "gpu_hours": 11.63861111111111
   },
   {
    "model": "m2",
@@ -347,23 +347,25 @@
    "method": "prismquant_c0",
    "directory": "runs/aime/m2_prismquant_c0",
    "expected": 120,
-   "completed": 2,
+   "completed": 14,
    "graded": false,
    "correct": null,
    "job_ids": [
     "1787328",
     "1787652",
     "1787653",
-    "1787654"
+    "1787654",
+    "1787808",
+    "1787975"
    ],
    "completed_jobs": 0,
    "live": [
-    "1787328 (pending)",
     "1787652 (running)",
-    "1787653 (running)",
-    "1787654 (pending)"
+    "1787653 (pending)",
+    "1787654 (pending)",
+    "1787975 (pending)"
    ],
-   "gpu_hours": 1.9561111111111111
+   "gpu_hours": 8.660555555555556
   },
   {
    "model": "m2",

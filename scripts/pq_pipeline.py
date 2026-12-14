@@ -58,7 +58,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 KEYS = {"m1": "r1_distill_qwen_1.5b", "m2": "qwen3_4b_thinking_2507", "m3": "r1_distill_qwen_7b"}
 ROTATION = "nar_kmax"
 ROWS = {"nar_kmax": "nar_kmax_asym_g128", "hadamard": "hadamard_asym_g128"}
-RUNTIME_CONFIGS = ("w4a4kv4", "w4a4kv16", "w4a16kv4", "w4a4kv4_acttoken", "w4a4kv4_kvtoken")
+RUNTIME_CONFIGS = ("w4a4kv4", "w4a4kv16", "w4a16kv4", "w4a4kv4_acttoken", "w4a4kv4_kvtoken",
+                   # V-only rounding variants (scripts/pq_vround.py): everything else as in w4a4kv4
+                   "w4a4kv4_vnearest", "w4a4kv4_vjoint", "w4a4kv4_vsign", "w4a4kv4_vsign1", "w4a4kv4_vsign2")
 
 
 def variant_of(workdir: Path) -> dict:
@@ -451,7 +453,14 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
     quantize_kv = quant_config != "w4a4kv16"
     kv_kind = "token" if quant_config == "w4a4kv4_kvtoken" else "kivi"
     reference_runtime = os.environ.get("RQ_FAST_RUNTIME") != "1"   # incremental runtime is opt-in
-    if reference_runtime:      # the pipeline's own hooks: every step quantizes the whole KV cache again
+    v_rounding = None
+    if quant_config.startswith("w4a4kv4_v"):      # V-only rounding: the same quantizers, another choice of the V codes
+        import pq_vround
+        v_mode, v_seed = pq_vround.CONFIGS[quant_config]
+        hooks_class = pq_vround.build(e14, base, v_mode, v_seed, incremental=not reference_runtime)
+        v_rounding = {"mode": v_mode, "sign_seed": v_seed, "scope": "values outside the 32-token full-precision window",
+                      "group": "one token and KV head (head_dim values)"}
+    elif reference_runtime:      # the pipeline's own hooks: every step quantizes the whole KV cache again
         hooks_class = per_token_kv_hooks(e14, base) if kv_kind == "token" else e14.RuntimeHooks
     else:                      # same quantizers, quantized prefix kept between steps (pq_fast_runtime.py)
         import pq_fast_runtime
@@ -470,7 +479,7 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
             "kv_quantizer": ("per-token asymmetric INT4, no window" if quant_config == "w4a4kv4_kvtoken"
                              else "KIVI-style INT4, 32-token window" if quantize_kv else None),
             "kv_runtime": "reference" if reference_runtime else "incremental",
-            "quant_config": quant_config, "compute_dtype": "float32", "research_commit": e19.git_commit(),
+            "quant_config": quant_config, "v_rounding": v_rounding, "compute_dtype": "float32", "research_commit": e19.git_commit(),
             "rotation_set": variant.get("rotation_set"),
             "round_trip_max_relative_error": max(e["round_trip_relative_error"] for e in trip),
             "ranks": rotations.ranks(), "gptq": done["gptq"],

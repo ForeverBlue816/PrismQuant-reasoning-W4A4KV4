@@ -1,0 +1,34 @@
+{
+ "codes_vs_numpy_reference": {
+  "groups_compared": 4540,
+  "passed": true
+ },
+ "nearest_vs_pipeline_quantizer": {
+  "groups_compared": 892,
+  "bitwise_identical": true
+ },
+ "invariants": {
+  "joint": {
+   "sum": 0.5,
+   "mean_units": 0.00390625,
+   "mean_real_over_bound": 20.8000057220459
+  },
+  "signed": {
+   "sum": 0.5
+  },
+  "bound_in_units": 0.00390625,
+  "codes_changed_share_joint": 0.020025769454123113,
+  "passed": true,
+  "mean_real_over_bound_by_input": {
+   "N(0,1)": 0.9991736114025116,
+   "N(0,1) x 1e-3": 0.9979633092880249,
+   "N(7,50)": 0.9904812574386597,
+   "3 + N(0,1) x 1e-6": 20.8000057220459,
+   "bf16-representable N(0,1)": 0.9970594644546509
+  },
+  "note": "mean_real_over_bound: |mean(x_hat) - mean(clipped x)| / (s / 2g) with the float32 dequantization included; the excess over 1 is float32 rounding of q s + z, large only where the step is near the float32 spacing of the offset"
+ },
+ "slices": {
+  "passed": true
+ }
+}
