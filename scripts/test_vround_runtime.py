@@ -268,8 +268,11 @@ def main():
                                "results": results, "seconds": time.time() - started, **rq.environment_record()},
                               indent=1, default=str))
     print("PASSED" if passed else "FAILED", flush=True)
+    marker = out.with_suffix(".PASSED")
     if not passed:
+        marker.unlink(missing_ok=True)
         raise SystemExit(1)
+    marker.write_text(time.strftime("%F %T") + "\n")
 
 
 if __name__ == "__main__":

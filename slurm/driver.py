@@ -350,6 +350,19 @@ TASKS["rq-vr-test"] = {**VR, "done": "runs/v_rounding/tests/runtime.json", "time
 TASKS["rq-vr-fasttest"] = {**VR, "done": "runs/v_rounding/tests/fast_runtime_default.json", "time": "1:00:00",
                            "cmd": "scripts/test_fast_runtime.py --traces runs/e1/m1_bf16/traces.shard0-2.jsonl "
                                   "--out runs/v_rounding/tests/fast_runtime_default.json"}
+# Fixed-prefix experiments (configs/v_rounding/freeze.json). Development sequences first; the held-out diagnostic set
+# and the answer set wait for configs/v_rounding/dev_checked, written by hand after the development output was read.
+VR_TESTED, VR_DEV = "runs/v_rounding/tests/runtime.PASSED", "configs/v_rounding/dev_checked"
+TASKS["rq-vr-local-dev"] = {**VR, "done": "runs/v_rounding/local/development/DONE", "needs": [VR_TESTED], "time": "1:00:00",
+                            "cmd": "scripts/vr_local.py --set development --out runs/v_rounding/local/development"}
+TASKS["rq-vr-tf-dev"] = {**VR, "done": "runs/v_rounding/tf/development/DONE", "needs": [VR_TESTED], "time": "1:00:00",
+                         "cmd": "scripts/vr_tf.py --set development --out runs/v_rounding/tf"}
+TASKS["rq-vr-local-held"] = {**VR, "done": "runs/v_rounding/local/heldout/DONE", "needs": [VR_DEV], "time": "2:00:00",
+                             "cmd": "scripts/vr_local.py --set heldout --out runs/v_rounding/local/heldout"}
+TASKS["rq-vr-tf-held"] = {**VR, "done": "runs/v_rounding/tf/heldout/DONE", "needs": [VR_DEV], "time": "1:30:00",
+                          "cmd": "scripts/vr_tf.py --set heldout --out runs/v_rounding/tf"}
+TASKS["rq-vr-tf-answer"] = {**VR, "done": "runs/v_rounding/tf/answer_set/DONE", "needs": [VR_DEV], "time": "1:00:00",
+                            "cmd": "scripts/vr_tf.py --set answer_set --out runs/v_rounding/tf"}
 # B4 with the noise of symmetric activations: 81 of the last 86 rows were still generating after 15,000 steps at
 # 0.25 s per step, so a 1.5 h job never finishes its batch. One long job on the queue that is not preempted.
 RUNS["r2b-sym-b4"].update({"time": "4:00:00", "qos": [ROSE, KILLABLE]})
