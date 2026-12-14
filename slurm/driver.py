@@ -328,6 +328,13 @@ for _key in [key for key in TASKS if key.startswith("rq-calcost-fq") or key.star
 P1_ORDER = ["p1m3bf", "p1m3aimebf", "p1m2c0", "p1m3c0", "p1m3aimec0", "p1m2aimebf", "p1m2aimec0", "p1m2bf"]
 RUNS = {**{key: RUNS[key] for key in P1_ORDER}, **{key: run for key, run in RUNS.items() if key not in P1_ORDER}}
 M2_SLOTS = 4
+# 2026-12-14: the last M2 rows are the long ones. A row that runs to 32,768 tokens does not finish inside the 2 h limit
+# (two jobs ended TIMEOUT with nothing written), and the preemptible queue stopped them 26 times. Longer limits, and
+# the queue that is not preempted first. Rows already written are kept; only missing questions are generated.
+RUNS["p1m2c0"].update({"time": "6:00:00", "qos": [ROSE, KILLABLE]})
+RUNS["p1m2aimebf"].update({"time": "4:00:00", "qos": [ROSE, KILLABLE]})
+RUNS["p1m2aimec0"].update({"time": "8:00:00", "qos": [ROSE, KILLABLE]})
+RUNS["p1m3aimec0"].update({"time": "6:00:00", "qos": [ROSE, KILLABLE]})
 # Round 4 follow-up, when capacity allows: C0 and all-site Haar teacher forcing in one job (same GPU, same settings).
 TASKS["rq-r4pair"] = {"done": "runs/round4/tf_same_gpu/DONE", "time": "1:00:00", "late": True,
                       "cmd": "scripts/r4_pair.py --out runs/round4/tf_same_gpu"}
@@ -573,7 +580,7 @@ def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete:
                 continue
             for shard in missing:
                 name = f"rq-{key}-{shard}of{shards}"
-                if key.startswith("p1m2") and not all(complete[k] for k in complete if k.startswith("p1m3")) \
+                if key.startswith("p1m2") and m3_waiting(jobs) \
                         and sum(job["name"].startswith("rq-p1m2") for job in jobs) >= M2_SLOTS and name not in names:
                     break
                 if low and sum(any(job["name"].startswith(f"rq-{other}-") for other, spec in RUNS.items() if spec.get("low"))
@@ -592,6 +599,19 @@ def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete:
             log(f"{key}: all {len(indices)} traces present, grading")
             log(sh(GRADER_PYTHON, "scripts/finalize_run.py", run["dir"], "--expected", str(len(indices))).strip()[-400:])
     return all_done
+
+
+def m3_waiting(jobs: list[dict]) -> bool:
+    """An M3 run still has a shard with missing questions and no job in the queue: M2 keeps to its M2_SLOTS."""
+    names = {job["name"] for job in jobs}
+    for key, run in RUNS.items():
+        if not key.startswith("p1m3"):
+            continue
+        indices, done = indices_of(run), done_indices(run["dir"])
+        if any(f"rq-{key}-{shard}of{run['shards']}" not in names
+               for shard in {position % run["shards"] for position, idx in enumerate(indices) if idx not in done}):
+            return True
+    return False
 
 
 def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete: dict[str, bool], late: bool = False) -> bool:
