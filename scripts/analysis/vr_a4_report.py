@@ -180,6 +180,35 @@ def main() -> None:
             ["largest outside weight", "share of groups", "A linear", "A F/L", "A D/L", "B linear", "B F/L", "B D/L", "C linear", "C F/L", "C D/L",
              "B/A after A4", "A: groups with zero error after A4", "B: same", "share of the head-level B - A excess"], rows))
 
+        # 7b. the difference from nearest rounding, before and after A4
+        if f"B_gap_linear" in data[prompts[0]]:
+            rows = []
+            for other in ("B", "C"):
+                excess_raw = total(f"{other}_dynamic") - total("A_dynamic")
+                gl, gf, gd, gc = (total(f"{other}_gap_{k}") for k in ("linear", "fixed", "dynamic", "cross"))
+                assert abs(gd + gc - excess_raw) <= 1e-6 * total("A_dynamic")
+                rows.append([other, gl, gf, gd, gf / gl, gd / gl, gc, excess_raw, gd / total("A_dynamic"), gc / total("A_dynamic"),
+                             float(np.concatenate([data[p][f"{other}_head_gap_unchanged_by_a4"] for p in prompts]).mean())])
+            res["gap"] = {row[0]: row[1:] for row in rows}
+            text.append("### The difference from nearest rounding, before and after A4\n\n"
+                        "gap = x_j - x_A (the codes that the variant changes, weighted by attention). Projected squared error of the gap before A4, "
+                        "after the fixed grid and after the real A4; j's real-A4 SSE minus A's = gap after A4 + cross term with A's error after A4.\n\n" + table(
+                ["variant", "gap, linear", "gap, fixed grid", "gap, real A4", "fixed / linear", "real A4 / linear", "cross term with A", "j - A (raw)",
+                 "gap after A4 / A real-A4 SSE", "cross / A real-A4 SSE", "share of query x head groups whose gap passes A4 unchanged"], rows))
+            rows = []
+            for low, high in zip(PEAK[:-1], PEAK[1:]):
+                pick = (peak >= low) & (peak < high)
+                row = [f"[{low:g}, {min(high, 1):g})"]
+                for other in ("B", "C"):
+                    gl, gd, gc = (cat(f"{other}_head_gap_{k}")[pick].sum() for k in ("linear", "dynamic", "cross"))
+                    row += [gl, gd / max(gl, 1e-300), gc / max(gl, 1e-300), float(cat(f"{other}_head_gap_unchanged_by_a4")[pick].mean()) if pick.any() else float("nan")]
+                row.append(cat("B_head_gap_linear")[pick].sum() / max(cat("C_head_gap_linear")[pick].sum(), 1e-300))
+                rows.append(row)
+            res["gap_by_peakedness"] = {row[0]: row[1:] for row in rows}
+            text.append("By the largest outside-window attention weight, per head before o_proj:\n\n" + table(
+                ["largest outside weight", "B gap linear", "B gap after A4 / linear", "B cross / linear", "B groups unchanged by A4",
+                 "C gap linear", "C gap after A4 / linear", "C cross / linear", "C groups unchanged by A4", "B gap / C gap (linear)"], rows))
+
         # 8. mean (per head) and the rest, each projected alone
         rows = []
         for name in "ABC":

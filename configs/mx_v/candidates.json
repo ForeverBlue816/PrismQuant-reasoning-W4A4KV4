@@ -1,0 +1,2744 @@
+{
+ "written": "2026-12-18 03:38:04",
+ "command": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/exp/scripts/mx_sets.py --finalize --out configs/mx_v/sets.json --samples runs/mx_v/layer9/wrong_samples.json",
+ "template": "\n\n**Final Answer**\n\\boxed{",
+ "rule": "first earlier prediction that math_equal finds not equivalent to the answer and that has its format class; otherwise BF16 short samples with seeds 901, 902 (scripts/mx_wrong.py); otherwise none",
+ "sets": {
+  "calibration": {
+   "questions": [
+    {
+     "pool_idx": 1,
+     "unique_id": "train/geometry/640",
+     "conforming": true,
+     "correct": "\\frac{148}{283}",
+     "wrong": "\\frac{1}{2}",
+     "wrong_source": "runs/e3/m1_c2_traces_from_c1",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "samples": []
+    },
+    {
+     "pool_idx": 6,
+     "unique_id": "train/counting_and_probability/377",
+     "conforming": true,
+     "correct": "348",
+     "wrong": "14",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "14",
+       "stripped": "14",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "12",
+       "stripped": "12",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 10,
+     "unique_id": "train/prealgebra/871",
+     "conforming": true,
+     "correct": "5",
+     "wrong": "6",
+     "wrong_source": "runs/round2/pool/m1_bf16_long",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": []
+    },
+    {
+     "pool_idx": 17,
+     "unique_id": "train/precalculus/685",
+     "conforming": true,
+     "correct": "100",
+     "wrong": "99",
+     "wrong_source": "bf16_short_sample_seed902",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "100",
+       "stripped": "100",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "99",
+       "stripped": "99",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 27,
+     "unique_id": "train/counting_and_probability/308",
+     "conforming": true,
+     "correct": "2,880",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "4! \\times 5!",
+       "stripped": "4!\\times5!",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "4! \\times 5!",
+       "stripped": "4!\\times5!",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 32,
+     "unique_id": "train/number_theory/250",
+     "conforming": true,
+     "correct": "2",
+     "wrong": "3",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 33,
+     "unique_id": "train/precalculus/636",
+     "conforming": true,
+     "correct": "9-4\\sqrt{5}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "2",
+       "stripped": "2",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 37,
+     "unique_id": "train/prealgebra/429",
+     "conforming": true,
+     "correct": "9",
+     "wrong": "6",
+     "wrong_source": "runs/round2/pool/m1_bf16_long",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": []
+    },
+    {
+     "pool_idx": 43,
+     "unique_id": "train/intermediate_algebra/482",
+     "conforming": true,
+     "correct": "80",
+     "wrong": "10",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "10",
+       "stripped": "10",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "10",
+       "stripped": "10",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 47,
+     "unique_id": "train/intermediate_algebra/171",
+     "conforming": true,
+     "correct": "17",
+     "wrong": "1202",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "1202",
+       "stripped": "1202",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "2402",
+       "stripped": "2402",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 50,
+     "unique_id": "train/number_theory/566",
+     "conforming": true,
+     "correct": "184",
+     "wrong": "381",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "381",
+       "stripped": "381",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "381",
+       "stripped": "381",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 55,
+     "unique_id": "train/intermediate_algebra/241",
+     "conforming": true,
+     "correct": "\\frac{5}{16}",
+     "wrong": "\\frac{5}{4}",
+     "wrong_source": "runs/round2/pool/m1_bf16_long",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "samples": []
+    },
+    {
+     "pool_idx": 68,
+     "unique_id": "train/precalculus/3",
+     "conforming": true,
+     "correct": "\\begin{pmatrix}\\frac{3}{5}&\\frac{1}{5}\\\\\\frac{3}{5}&\\frac{1}{5}\\end{pmatrix}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": " \\begin{pmatrix} \\dfrac{3}{5} & \\dfrac{3}{5} \\\\",
+       "stripped": "",
+       "closed": false,
+       "equivalent": false,
+       "format": null,
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": " \\begin{pmatrix} \\dfrac{3}{5} & \\dfrac{3}{5} \\\\",
+       "stripped": "",
+       "closed": false,
+       "equivalent": false,
+       "format": null,
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 71,
+     "unique_id": "train/number_theory/442",
+     "conforming": true,
+     "correct": "98,634",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "96438",
+       "stripped": "96438",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "96438",
+       "stripped": "96438",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 74,
+     "unique_id": "train/intermediate_algebra/658",
+     "conforming": true,
+     "correct": "4",
+     "wrong": "5",
+     "wrong_source": "bf16_short_sample_seed902",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "4",
+       "stripped": "4",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "5",
+       "stripped": "5",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 80,
+     "unique_id": "train/geometry/149",
+     "conforming": true,
+     "correct": "32-8\\pi",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "32 - 8\\pi",
+       "stripped": "32-8\\pi",
+       "closed": true,
+       "equivalent": true,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "32 - 8\\pi",
+       "stripped": "32-8\\pi",
+       "closed": true,
+       "equivalent": true,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 96,
+     "unique_id": "train/precalculus/414",
+     "conforming": true,
+     "correct": "(-\\frac{5}{3},\\frac{16}{3},\\frac{25}{3})",
+     "wrong": "(-1,3,8)",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "(-1, 3, 8)",
+       "stripped": "(-1,3,8)",
+       "closed": true,
+       "equivalent": false,
+       "format": "tuple_or_interval",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "(-1, 4, 8)",
+       "stripped": "(-1,4,8)",
+       "closed": true,
+       "equivalent": false,
+       "format": "tuple_or_interval",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 100,
+     "unique_id": "train/counting_and_probability/725",
+     "conforming": true,
+     "correct": "20",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "20",
+       "stripped": "20",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "20",
+       "stripped": "20",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 102,
+     "unique_id": "train/counting_and_probability/640",
+     "conforming": true,
+     "correct": "36",
+     "wrong": "88",
+     "wrong_source": "bf16_short_sample_seed902",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "?",
+       "stripped": "?",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "88",
+       "stripped": "88",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 111,
+     "unique_id": "train/intermediate_algebra/1097",
+     "conforming": true,
+     "correct": "\\frac{4\\sqrt{14}}{3}",
+     "wrong": "\\frac{8\\sqrt{5}}{3}",
+     "wrong_source": "runs/round2/pool/m1_bf16_long",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "samples": []
+    },
+    {
+     "pool_idx": 114,
+     "unique_id": "train/intermediate_algebra/260",
+     "conforming": true,
+     "correct": "86",
+     "wrong": "54",
+     "wrong_source": "runs/e3/m1_pool_bf16",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": []
+    },
+    {
+     "pool_idx": 130,
+     "unique_id": "train/counting_and_probability/386",
+     "conforming": true,
+     "correct": "392",
+     "wrong": "154",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "154",
+       "stripped": "154",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "262",
+       "stripped": "262",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 131,
+     "unique_id": "train/intermediate_algebra/518",
+     "conforming": true,
+     "correct": "542",
+     "wrong": "482",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "482",
+       "stripped": "482",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "540",
+       "stripped": "540",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 144,
+     "unique_id": "train/precalculus/40",
+     "conforming": true,
+     "correct": "3\\pi",
+     "wrong": "4\\pi",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "4\\pi",
+       "stripped": "4\\pi",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "4\\pi",
+       "stripped": "4\\pi",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 150,
+     "unique_id": "train/intermediate_algebra/912",
+     "conforming": true,
+     "correct": "810",
+     "wrong": "870",
+     "wrong_source": "runs/round2/pool/m1_bf16_long",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": []
+    },
+    {
+     "pool_idx": 154,
+     "unique_id": "train/counting_and_probability/185",
+     "conforming": true,
+     "correct": "194",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "194",
+       "stripped": "194",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "194",
+       "stripped": "194",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 158,
+     "unique_id": "train/prealgebra/17",
+     "conforming": true,
+     "correct": "72",
+     "wrong": "20",
+     "wrong_source": "runs/e3/m1_c2_traces_from_c1",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": []
+    },
+    {
+     "pool_idx": 159,
+     "unique_id": "train/number_theory/151",
+     "conforming": true,
+     "correct": "42",
+     "wrong": "67",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "67",
+       "stripped": "67",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "67",
+       "stripped": "67",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 162,
+     "unique_id": "train/number_theory/68",
+     "conforming": true,
+     "correct": "0",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "0",
+       "stripped": "0",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "0",
+       "stripped": "0",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 167,
+     "unique_id": "train/number_theory/572",
+     "conforming": true,
+     "correct": "156",
+     "wrong": "500",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "500",
+       "stripped": "500",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "625",
+       "stripped": "625",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 174,
+     "unique_id": "train/intermediate_algebra/599",
+     "conforming": true,
+     "correct": "1210",
+     "wrong": "11",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "11",
+       "stripped": "11",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "11",
+       "stripped": "11",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 186,
+     "unique_id": "train/counting_and_probability/62",
+     "conforming": true,
+     "correct": "520",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "520",
+       "stripped": "520",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "520",
+       "stripped": "520",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    }
+   ],
+   "conforming": 32,
+   "paired": 23,
+   "paired_from_earlier_runs": 8,
+   "paired_from_bf16_samples": 15,
+   "answer_in_prefix": 7
+  },
+  "test": {
+   "questions": [
+    {
+     "pool_idx": 119,
+     "unique_id": "train/geometry/82",
+     "conforming": true,
+     "correct": "2\\pi-4",
+     "wrong": "8\\pi-4\\sqrt{2}",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "8\\pi - 4\\sqrt{2}",
+       "stripped": "8\\pi-4\\sqrt{2}",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "8\\pi - 8",
+       "stripped": "8\\pi-8",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 120,
+     "unique_id": "train/number_theory/35",
+     "conforming": true,
+     "correct": "4:51:06",
+     "wrong": "16:51:06",
+     "wrong_source": "runs/round2/pool/m2_bf16",
+     "format": "expression",
+     "correct_answer_in_prefix": true,
+     "samples": []
+    },
+    {
+     "pool_idx": 121,
+     "unique_id": "train/counting_and_probability/239",
+     "conforming": true,
+     "correct": "\\frac{3}{4}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "0.75",
+       "stripped": "0.75",
+       "closed": true,
+       "equivalent": true,
+       "format": "decimal",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "B",
+       "stripped": "B",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 122,
+     "unique_id": "train/counting_and_probability/634",
+     "conforming": true,
+     "correct": "6.4",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "decimal",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "6.4",
+       "stripped": "6.4",
+       "closed": true,
+       "equivalent": true,
+       "format": "decimal",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "6.4",
+       "stripped": "6.4",
+       "closed": true,
+       "equivalent": true,
+       "format": "decimal",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 123,
+     "unique_id": "train/algebra/1506",
+     "conforming": true,
+     "correct": "\\frac{\\sqrt{3}}{12}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "expression",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": " \\dfrac{\\sqrt{3}}{12} ",
+       "stripped": "\\frac{\\sqrt{3}}{12}",
+       "closed": true,
+       "equivalent": true,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": " \\dfrac{\\sqrt{3}}{12} ",
+       "stripped": "\\frac{\\sqrt{3}}{12}",
+       "closed": true,
+       "equivalent": true,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 124,
+     "unique_id": "train/algebra/1551",
+     "conforming": true,
+     "correct": "41",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "41",
+       "stripped": "41",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "41",
+       "stripped": "41",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 125,
+     "unique_id": "train/prealgebra/1180",
+     "conforming": true,
+     "correct": "\\frac{1}{56}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "fraction",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "C",
+       "stripped": "C",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "B",
+       "stripped": "B",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 126,
+     "unique_id": "train/algebra/1529",
+     "conforming": true,
+     "correct": "3",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 127,
+     "unique_id": "train/algebra/270",
+     "conforming": true,
+     "correct": "6",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "6",
+       "stripped": "6",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "6",
+       "stripped": "6",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 128,
+     "unique_id": "train/number_theory/339",
+     "conforming": true,
+     "correct": "2",
+     "wrong": "10",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "10",
+       "stripped": "10",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "10",
+       "stripped": "10",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 129,
+     "unique_id": "train/number_theory/699",
+     "conforming": true,
+     "correct": "7",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "7",
+       "stripped": "7",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "7",
+       "stripped": "7",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 133,
+     "unique_id": "train/algebra/735",
+     "conforming": true,
+     "correct": "3",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 134,
+     "unique_id": "train/prealgebra/11",
+     "conforming": true,
+     "correct": "\\frac{1}{2}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "B",
+       "stripped": "B",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "A",
+       "stripped": "A",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 135,
+     "unique_id": "train/prealgebra/657",
+     "conforming": true,
+     "correct": "57",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "57",
+       "stripped": "57",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "57",
+       "stripped": "57",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 136,
+     "unique_id": "train/algebra/1066",
+     "conforming": true,
+     "correct": "\\frac{7}{2}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "7",
+       "stripped": "7",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "7",
+       "stripped": "7",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 137,
+     "unique_id": "train/precalculus/428",
+     "conforming": true,
+     "correct": "\\begin{pmatrix}16&-4\\\\37&-13\\end{pmatrix}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "expression",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": " \\begin{pmatrix} 16 & -4 \\\\ 37 & -13 \\end{pm",
+       "stripped": "",
+       "closed": false,
+       "equivalent": false,
+       "format": null,
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": " \\begin{pmatrix} 16 & -4 \\\\ 37 & -13 \\end{pm",
+       "stripped": "",
+       "closed": false,
+       "equivalent": false,
+       "format": null,
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 138,
+     "unique_id": "train/algebra/1225",
+     "conforming": true,
+     "correct": "\\frac{7}{4}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "C",
+       "stripped": "C",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "7/4",
+       "stripped": "\\frac{7}{4}",
+       "closed": true,
+       "equivalent": true,
+       "format": "fraction",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 139,
+     "unique_id": "train/algebra/316",
+     "conforming": true,
+     "correct": "6",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "6",
+       "stripped": "6",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "6",
+       "stripped": "6",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 141,
+     "unique_id": "train/algebra/657",
+     "conforming": true,
+     "correct": "2484",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "2484",
+       "stripped": "2484",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "2484",
+       "stripped": "2484",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 142,
+     "unique_id": "train/precalculus/603",
+     "conforming": true,
+     "correct": "-\\frac{8\\sqrt{5}}{81}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": " -\\dfrac{8\\sqrt{5}}{81} ",
+       "stripped": "-\\frac{8\\sqrt{5}}{81}",
+       "closed": true,
+       "equivalent": true,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": " -\\dfrac{8\\sqrt{5}}{81} ",
+       "stripped": "-\\frac{8\\sqrt{5}}{81}",
+       "closed": true,
+       "equivalent": true,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 143,
+     "unique_id": "train/prealgebra/179",
+     "conforming": true,
+     "correct": "4\\sqrt{3}",
+     "wrong": "19\\sqrt{2}",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "19\\sqrt{2}",
+       "stripped": "19\\sqrt{2}",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "19\\sqrt{2}",
+       "stripped": "19\\sqrt{2}",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 145,
+     "unique_id": "train/intermediate_algebra/1043",
+     "conforming": true,
+     "correct": "0",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": " -1 - i + 1 + (-i) ",
+       "stripped": "-1-i+1+(-i)",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "0",
+       "stripped": "0",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 146,
+     "unique_id": "train/prealgebra/50",
+     "conforming": true,
+     "correct": "127",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "127",
+       "stripped": "127",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "127",
+       "stripped": "127",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 147,
+     "unique_id": "train/geometry/690",
+     "conforming": true,
+     "correct": "6",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "6",
+       "stripped": "6",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "6",
+       "stripped": "6",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 148,
+     "unique_id": "train/precalculus/109",
+     "conforming": true,
+     "correct": "2-\\frac{\\pi}{2}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "2 - \\frac{\\pi}{2}",
+       "stripped": "2-\\frac{\\pi}{2}",
+       "closed": true,
+       "equivalent": true,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "2 - \\dfrac{\\pi}{2}",
+       "stripped": "2-\\frac{\\pi}{2}",
+       "closed": true,
+       "equivalent": true,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 149,
+     "unique_id": "train/prealgebra/228",
+     "conforming": true,
+     "correct": "\\frac{3}{4}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "C",
+       "stripped": "C",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "B",
+       "stripped": "B",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 151,
+     "unique_id": "train/counting_and_probability/513",
+     "conforming": true,
+     "correct": "3000",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "3000",
+       "stripped": "3000",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "3000",
+       "stripped": "3000",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 152,
+     "unique_id": "train/intermediate_algebra/889",
+     "conforming": true,
+     "correct": "\\frac{9}{10}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "B",
+       "stripped": "B",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "B",
+       "stripped": "B",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 153,
+     "unique_id": "train/prealgebra/1099",
+     "conforming": true,
+     "correct": "3",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 156,
+     "unique_id": "train/counting_and_probability/18",
+     "conforming": true,
+     "correct": "35",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "35",
+       "stripped": "35",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "35",
+       "stripped": "35",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 161,
+     "unique_id": "train/intermediate_algebra/50",
+     "conforming": true,
+     "correct": "5",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "5",
+       "stripped": "5",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "5",
+       "stripped": "5",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 163,
+     "unique_id": "train/counting_and_probability/510",
+     "conforming": true,
+     "correct": "220",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "220",
+       "stripped": "220",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "220",
+       "stripped": "220",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    }
+   ],
+   "conforming": 32,
+   "paired": 4,
+   "paired_from_earlier_runs": 1,
+   "paired_from_bf16_samples": 3,
+   "answer_in_prefix": 21
+  },
+  "continuation": {
+   "questions": [
+    {
+     "pool_idx": 164,
+     "unique_id": "train/intermediate_algebra/306",
+     "conforming": true,
+     "correct": "3-i,-2+i",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "1 + 2i",
+       "stripped": "1+2i",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "2 + 3i",
+       "stripped": "2+3i",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 165,
+     "unique_id": "train/intermediate_algebra/650",
+     "conforming": true,
+     "correct": "-1",
+     "wrong": "2",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "2",
+       "stripped": "2",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 166,
+     "unique_id": "train/number_theory/728",
+     "conforming": true,
+     "correct": "132",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "132",
+       "stripped": "132",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "132",
+       "stripped": "132",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 168,
+     "unique_id": "train/prealgebra/187",
+     "conforming": true,
+     "correct": "80",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "80",
+       "stripped": "80",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "80",
+       "stripped": "80",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 169,
+     "unique_id": "train/prealgebra/949",
+     "conforming": true,
+     "correct": "70",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "70",
+       "stripped": "70",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "70",
+       "stripped": "70",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 170,
+     "unique_id": "train/geometry/412",
+     "conforming": true,
+     "correct": "18",
+     "wrong": "6",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "6",
+       "stripped": "6",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "6",
+       "stripped": "6",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 171,
+     "unique_id": "train/algebra/674",
+     "conforming": true,
+     "correct": "81",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "81",
+       "stripped": "81",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "81",
+       "stripped": "81",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 173,
+     "unique_id": "train/algebra/944",
+     "conforming": true,
+     "correct": "1.05",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "decimal",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "1.05",
+       "stripped": "1.05",
+       "closed": true,
+       "equivalent": true,
+       "format": "decimal",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "1.05",
+       "stripped": "1.05",
+       "closed": true,
+       "equivalent": true,
+       "format": "decimal",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 175,
+     "unique_id": "train/number_theory/129",
+     "conforming": true,
+     "correct": "3",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "King",
+       "stripped": "King",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "King",
+       "stripped": "King",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 176,
+     "unique_id": "train/number_theory/482",
+     "conforming": true,
+     "correct": "123",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "123",
+       "stripped": "123",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "123",
+       "stripped": "123",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 177,
+     "unique_id": "train/geometry/231",
+     "conforming": true,
+     "correct": "(0,6)",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "B",
+       "stripped": "B",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "C",
+       "stripped": "C",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 178,
+     "unique_id": "train/precalculus/168",
+     "conforming": true,
+     "correct": "75",
+     "wrong": "30",
+     "wrong_source": "bf16_short_sample_seed902",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "15^\\circ, 45^\\circ, 120^\\circ",
+       "stripped": "15,45,120",
+       "closed": true,
+       "equivalent": false,
+       "format": "tuple_or_interval",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "30^\\circ",
+       "stripped": "30",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 179,
+     "unique_id": "train/algebra/1559",
+     "conforming": true,
+     "correct": "3",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 180,
+     "unique_id": "train/counting_and_probability/246",
+     "conforming": true,
+     "correct": "21",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "21",
+       "stripped": "21",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "21",
+       "stripped": "21",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 182,
+     "unique_id": "train/prealgebra/443",
+     "conforming": true,
+     "correct": "2",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "2",
+       "stripped": "2",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "2",
+       "stripped": "2",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 183,
+     "unique_id": "train/counting_and_probability/476",
+     "conforming": true,
+     "correct": "3.5",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "decimal",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "3.5",
+       "stripped": "3.5",
+       "closed": true,
+       "equivalent": true,
+       "format": "decimal",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "3.5",
+       "stripped": "3.5",
+       "closed": true,
+       "equivalent": true,
+       "format": "decimal",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 184,
+     "unique_id": "train/algebra/959",
+     "conforming": true,
+     "correct": "2",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "2",
+       "stripped": "2",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "2",
+       "stripped": "2",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 185,
+     "unique_id": "train/prealgebra/229",
+     "conforming": true,
+     "correct": "20",
+     "wrong": "16",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "16",
+       "stripped": "16",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "16",
+       "stripped": "16",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 188,
+     "unique_id": "train/prealgebra/960",
+     "conforming": true,
+     "correct": "27",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "27",
+       "stripped": "27",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "D",
+       "stripped": "D",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 192,
+     "unique_id": "train/prealgebra/1134",
+     "conforming": true,
+     "correct": "91",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "91",
+       "stripped": "91",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "91",
+       "stripped": "91",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 193,
+     "unique_id": "train/algebra/509",
+     "conforming": true,
+     "correct": "\\frac{7}{3}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "5",
+       "stripped": "5",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "5",
+       "stripped": "5",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 194,
+     "unique_id": "train/prealgebra/866",
+     "conforming": true,
+     "correct": "40",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "40",
+       "stripped": "40",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "40",
+       "stripped": "40",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 197,
+     "unique_id": "train/prealgebra/166",
+     "conforming": true,
+     "correct": "\\frac{1}{2}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "fraction",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "D",
+       "stripped": "D",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "C",
+       "stripped": "C",
+       "closed": true,
+       "equivalent": false,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 198,
+     "unique_id": "train/counting_and_probability/48",
+     "conforming": true,
+     "correct": "\\frac{63}{400}",
+     "wrong": "\\frac{63}{128}",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": " \\dfrac{63}{128} ",
+       "stripped": "\\frac{63}{128}",
+       "closed": true,
+       "equivalent": false,
+       "format": "fraction",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": " \\dfrac{63}{128} ",
+       "stripped": "\\frac{63}{128}",
+       "closed": true,
+       "equivalent": false,
+       "format": "fraction",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 199,
+     "unique_id": "train/algebra/370",
+     "conforming": true,
+     "correct": "3",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "3",
+       "stripped": "3",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 200,
+     "unique_id": "train/prealgebra/1144",
+     "conforming": true,
+     "correct": "150",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "150",
+       "stripped": "150",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "150",
+       "stripped": "150",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 201,
+     "unique_id": "train/number_theory/21",
+     "conforming": true,
+     "correct": "5",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "5",
+       "stripped": "5",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "5",
+       "stripped": "5",
+       "closed": true,
+       "equivalent": true,
+       "format": "integer",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 202,
+     "unique_id": "train/number_theory/515",
+     "conforming": true,
+     "correct": "180",
+     "wrong": "109",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "109",
+       "stripped": "109",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "117",
+       "stripped": "117",
+       "closed": true,
+       "equivalent": false,
+       "format": "integer",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 203,
+     "unique_id": "train/precalculus/700",
+     "conforming": true,
+     "correct": "\\begin{pmatrix}7\\\\-13\\end{pmatrix}",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "expression",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": " \\begin{pmatrix} 7 \\\\ -13 \\end{pmatrix} ",
+       "stripped": "\\begin{pmatrix}7\\\\-13\\end{pmatrix}",
+       "closed": true,
+       "equivalent": true,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": " \\begin{pmatrix} 7 \\\\ -13 \\end{pmatrix} ",
+       "stripped": "\\begin{pmatrix}7\\\\-13\\end{pmatrix}",
+       "closed": true,
+       "equivalent": true,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 204,
+     "unique_id": "train/intermediate_algebra/991",
+     "conforming": true,
+     "correct": "(-\\infty,-1]\\cup[1,\\infty)",
+     "wrong": "[-\\frac{5}{3},\\frac{5}{3}]",
+     "wrong_source": "bf16_short_sample_seed901",
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": false,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "[-\\frac{5}{3}, \\frac{5}{3}]",
+       "stripped": "[-\\frac{5}{3},\\frac{5}{3}]",
+       "closed": true,
+       "equivalent": false,
+       "format": "tuple_or_interval",
+       "accepted": true
+      },
+      {
+       "seed": 902,
+       "raw": "[-\\frac{5}{3}, \\frac{5}{3}]",
+       "stripped": "[-\\frac{5}{3},\\frac{5}{3}]",
+       "closed": true,
+       "equivalent": false,
+       "format": "tuple_or_interval",
+       "accepted": true
+      }
+     ]
+    },
+    {
+     "pool_idx": 205,
+     "unique_id": "train/number_theory/252",
+     "conforming": true,
+     "correct": "Sunday",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "expression",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "Sunday",
+       "stripped": "Sunday",
+       "closed": true,
+       "equivalent": true,
+       "format": "expression",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "Sunday",
+       "stripped": "Sunday",
+       "closed": true,
+       "equivalent": true,
+       "format": "expression",
+       "accepted": false
+      }
+     ]
+    },
+    {
+     "pool_idx": 206,
+     "unique_id": "train/prealgebra/26",
+     "conforming": true,
+     "correct": "A,B,C,D",
+     "wrong": null,
+     "wrong_source": null,
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": true,
+     "samples": [
+      {
+       "seed": 901,
+       "raw": "A,B,C,D",
+       "stripped": "A,B,C,D",
+       "closed": true,
+       "equivalent": true,
+       "format": "tuple_or_interval",
+       "accepted": false
+      },
+      {
+       "seed": 902,
+       "raw": "A,B,C,D",
+       "stripped": "A,B,C,D",
+       "closed": true,
+       "equivalent": true,
+       "format": "tuple_or_interval",
+       "accepted": false
+      }
+     ]
+    }
+   ],
+   "conforming": 32,
+   "paired": 7,
+   "paired_from_earlier_runs": 0,
+   "paired_from_bf16_samples": 7,
+   "answer_in_prefix": 25
+  }
+ }
+}

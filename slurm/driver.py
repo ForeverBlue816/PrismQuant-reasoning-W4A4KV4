@@ -704,10 +704,8 @@ def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete
         task = {**TASK_DEFAULTS, **spec}
         if bool(task.get("late")) != late:      # "late" tasks are submitted after the runs, into whatever is left
             continue
-        if late:      # late jobs fill what the runs leave of the two slots that run at once, one at least
-            waiting = sum(bool(TASKS.get(job["name"], {}).get("late")) for job in jobs)
-            runs = sum(job["name"].startswith("rq-") for job in jobs) - waiting
-            if waiting >= max(1, ROSE_RUNNING - runs):
+        if late:      # at most two late jobs in the queue: with a run holding one of the two slots, the second one waits its turn
+            if sum(bool(TASKS.get(job["name"], {}).get("late")) for job in jobs) >= ROSE_RUNNING:
                 continue
         if (EXP / task["done"]).exists():
             continue

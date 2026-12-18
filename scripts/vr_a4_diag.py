@@ -17,6 +17,8 @@ scripts/a4_split.py (supplied, unchanged) gives the additive split per query; ke
   *_dc, *_ac                the pre-projection error split into its per-head mean and the rest, each projected alone
   direct                    D recomputed from the runtime's own attention output (quantized V plus the correction of
                             the recent window, the model's function called in each mode) instead of star + delta
+  gap_*                     for B and C: the difference from nearest rounding (delta_j - delta_A, and the same after the
+                            fixed grid and after the real A4), its projected squared error, and the cross term with A
   counts                    codes that cross on the fixed grid, elements outside it, heads whose offset / scale /
                             arg-min / arg-max channel changes, heads with no error left after A4
 and per query and head (before o_proj, so heads add): squared error at the three stages, the largest attention
@@ -50,6 +52,7 @@ class Diag:
         self.layers, self.start, self.base, self.vr = set(layers), measure_start, base, vr
         self.rows: dict[int, dict[str, list]] = {layer: {} for layer in layers}
         self.pending: dict[int, torch.Tensor] = {}
+        self.tokens: dict[int, dict] = {}
         self.checks = {layer: {"o_proj_inputs_compared": 0, "o_proj_input_elements_differing": 0, "o_proj_calls": 0,
                                "dynamic_replica_mismatches": 0, "max_abs_direct_minus_star_plus_delta": 0.0,
                                "max_abs_runtime_star_minus_star": 0.0} for layer in layers}
@@ -108,6 +111,15 @@ class Diag:
         self.add(layer, "star_runtime_codes_differing", (star_runtime_a4 != star_a4).sum(1))
         self.add(layer, "head_top1_outside", (w * outside).amax(-1).T.float())   # [Tm, heads]
         self.add(layer, "head_mass_outside", (w * outside).sum(-1).T.float())
+        self.add(layer, "head_top1_source", (w * outside).argmax(-1).T.int())                 # position of that source
+        # per source token (whole context of this call; the last call of a sequence covers every token): codes that
+        # each variant changes against nearest, and the INT4 scale of the token's group
+        detail, _ = vr_local.Sink.errors(self, layer, value, detail=True)
+        self.tokens[layer] = {"scale": detail["A"][1]["scale"][0, :, :, 0, 0].float().cpu().numpy()}
+        for name in ("B", "C", "C1", "C2"):
+            info = detail[name][1]
+            self.tokens[layer][f"flips_{name}"] = (info["codes"] != info["nearest"]).sum(-1)[0, :, :, 0].int().cpu().numpy()
+        del detail
         star_min, star_max = per_head(star).argmin(-1), per_head(star).argmax(-1)
         errors, _ = vr_local.Sink.errors(self, layer, value)
         for name, _, _ in VARIANTS:
@@ -149,6 +161,21 @@ class Diag:
             direct_a4 = dyn(direct)
             self.add(layer, f"{name}_direct", sse(direct_a4 - star_runtime_a4))
             self.add(layer, f"{name}_direct_codes_differing", (direct_a4 != dynamic).sum(1))
+            # what separates the variant from nearest rounding, before and after A4: if nearest rounding of V passes
+            # through A4 unchanged in effect, the error left after A4 is the difference of the codes from nearest
+            if name == "A":
+                nearest = {"delta": delta, "fixed": fixed, "dynamic": dynamic}
+            else:
+                gap = {key: value - nearest[key] for key, value in (("delta", delta), ("fixed", fixed), ("dynamic", dynamic))}
+                base_error = nearest["dynamic"] - star_a4
+                self.add(layer, f"{name}_gap_linear", sse(gap["delta"]))
+                self.add(layer, f"{name}_gap_fixed", sse(gap["fixed"]))
+                self.add(layer, f"{name}_gap_dynamic", sse(gap["dynamic"]))
+                self.add(layer, f"{name}_gap_cross", 2 * ((base_error @ weight.T).double() * (gap["dynamic"] @ weight.T).double()).sum(1))
+                self.add(layer, f"{name}_head_gap_linear", per_head(gap["delta"]).double().square().sum(-1).float())
+                self.add(layer, f"{name}_head_gap_dynamic", per_head(gap["dynamic"]).double().square().sum(-1).float())
+                self.add(layer, f"{name}_head_gap_cross", (2 * per_head(base_error).double() * per_head(gap["dynamic"]).double()).sum(-1).float())
+                self.add(layer, f"{name}_head_gap_unchanged_by_a4", ((gap["dynamic"] - gap["delta"]).abs() <= 1e-6 * star.abs().amax()).view(-1, heads, group).all(-1))
 
     def flips(self, layer, kv_heads, group, device):                              # used by vr_local.Sink.errors
         return vr_local.Sink.flips(self, layer, kv_heads, group, device)
@@ -231,6 +258,7 @@ def main() -> None:
         for layer in sorted(targets):
             arrays = {key: np.concatenate(parts) for key, parts in sink.rows[layer].items()}
             np.savez_compressed(out / f"{row['id']}_L{layer}.npz", **arrays)
+            np.savez_compressed(out / f"{row['id']}_L{layer}_tokens.npz", ids=np.asarray(ids), **sink.tokens[layer])
             ratio = {name: arrays[f"{name}_dynamic"].sum() / arrays["A_dynamic"].sum() for name in ("B", "C")}
             linear = {name: arrays[f"{name}_linear"].sum() / arrays["A_linear"].sum() for name in ("B", "C")}
             print(f"[a4] {count + 1} {row['id']} layer {layer}: linear B/A {linear['B']:.4f} C/A {linear['C']:.4f}; "

@@ -1,0 +1,177 @@
+{
+ "command": "scripts/vr_a4_diag.py --out runs/v_rounding/a4_diag",
+ "args": {
+  "layers": [
+   0,
+   9
+  ],
+  "rows": null,
+  "limit": null,
+  "out": "runs/v_rounding/a4_diag"
+ },
+ "checkpoint": {
+  "model_key": "r1_distill_qwen_1.5b",
+  "tag": "c0",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_c0",
+  "rotation": "nar_kmax",
+  "weights": "gptq",
+  "gptq_protocol": "g128_asym",
+  "activation_kind": "asymmetric_g128",
+  "quantize_kv": true,
+  "kv_quantizer": "KIVI-style INT4, 32-token window",
+  "kv_runtime": "reference",
+  "quant_config": "w4a4kv4_vnearest",
+  "v_rounding": {
+   "mode": "nearest",
+   "sign_seed": null,
+   "scope": "values outside the 32-token full-precision window",
+   "group": "one token and KV head (head_dim values)"
+  },
+  "compute_dtype": "float32",
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_set": null,
+  "round_trip_max_relative_error": 2.986195966059313e-07,
+  "ranks": {
+   "r1_rank": 12,
+   "r1_slots": 12,
+   "r4_rank": 70,
+   "r4_slots": 70,
+   "r2_rank": 1
+  },
+  "gptq": {
+   "act_order": false,
+   "bits": 4,
+   "blocksize": 128,
+   "calibration_dataset": "WikiText-2 train",
+   "calibration_seed": 0,
+   "calibration_sequences": 128,
+   "excluded": [
+    "embed_tokens",
+    "lm_head"
+   ],
+   "grid": 100,
+   "groupsize": 128,
+   "hessian_dtype": "torch.float32",
+   "hessian_product_dtype": "torch.float32",
+   "maxshrink": 0.8,
+   "mse_clipping": true,
+   "norm": 2.4,
+   "percdamp": 0.01,
+   "perchannel": true,
+   "protocol": "g128_asym",
+   "sequence_length": 2048,
+   "static_groups": false,
+   "symmetric": false
+  },
+  "calibration_override": null
+ },
+ "layers": [
+  0,
+  9
+ ],
+ "window": 32,
+ "chunk": 512,
+ "variants": [
+  "A",
+  "B",
+  "C"
+ ],
+ "started": "2026-12-18 03:19:33",
+ "split": "scripts/a4_split.py (supplied 2026-12-18, unchanged)",
+ "prompts": {
+  "dev1": {
+   "tokens": 8192,
+   "measure_start": 283,
+   "checks": {
+    "0": {
+     "o_proj_inputs_compared": 12582912,
+     "o_proj_input_elements_differing": 0,
+     "o_proj_calls": 16,
+     "dynamic_replica_mismatches": 0,
+     "max_abs_direct_minus_star_plus_delta": 1.341104507446289e-06,
+     "max_abs_runtime_star_minus_star": 0.0
+    },
+    "9": {
+     "o_proj_inputs_compared": 12582912,
+     "o_proj_input_elements_differing": 0,
+     "o_proj_calls": 16,
+     "dynamic_replica_mismatches": 0,
+     "max_abs_direct_minus_star_plus_delta": 4.172325134277344e-06,
+     "max_abs_runtime_star_minus_star": 0.0
+    }
+   }
+  },
+  "dev6": {
+   "tokens": 8192,
+   "measure_start": 84,
+   "checks": {
+    "0": {
+     "o_proj_inputs_compared": 12582912,
+     "o_proj_input_elements_differing": 0,
+     "o_proj_calls": 16,
+     "dynamic_replica_mismatches": 0,
+     "max_abs_direct_minus_star_plus_delta": 1.0207295417785645e-06,
+     "max_abs_runtime_star_minus_star": 0.0
+    },
+    "9": {
+     "o_proj_inputs_compared": 12582912,
+     "o_proj_input_elements_differing": 0,
+     "o_proj_calls": 16,
+     "dynamic_replica_mismatches": 0,
+     "max_abs_direct_minus_star_plus_delta": 5.21540641784668e-06,
+     "max_abs_runtime_star_minus_star": 0.0
+    }
+   }
+  },
+  "dev10": {
+   "tokens": 8192,
+   "measure_start": 182,
+   "checks": {
+    "0": {
+     "o_proj_inputs_compared": 12582912,
+     "o_proj_input_elements_differing": 0,
+     "o_proj_calls": 16,
+     "dynamic_replica_mismatches": 0,
+     "max_abs_direct_minus_star_plus_delta": 8.195638656616211e-07,
+     "max_abs_runtime_star_minus_star": 0.0
+    },
+    "9": {
+     "o_proj_inputs_compared": 12582912,
+     "o_proj_input_elements_differing": 0,
+     "o_proj_calls": 16,
+     "dynamic_replica_mismatches": 0,
+     "max_abs_direct_minus_star_plus_delta": 5.0067901611328125e-06,
+     "max_abs_runtime_star_minus_star": 0.0
+    }
+   }
+  },
+  "dev17": {
+   "tokens": 8192,
+   "measure_start": 61,
+   "checks": {
+    "0": {
+     "o_proj_inputs_compared": 12582912,
+     "o_proj_input_elements_differing": 0,
+     "o_proj_calls": 16,
+     "dynamic_replica_mismatches": 0,
+     "max_abs_direct_minus_star_plus_delta": 1.1026859283447266e-06,
+     "max_abs_runtime_star_minus_star": 0.0
+    },
+    "9": {
+     "o_proj_inputs_compared": 12582912,
+     "o_proj_input_elements_differing": 0,
+     "o_proj_calls": 16,
+     "dynamic_replica_mismatches": 0,
+     "max_abs_direct_minus_star_plus_delta": 5.185604095458984e-06,
+     "max_abs_runtime_star_minus_star": 0.0
+    }
+   }
+  }
+ },
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1797230",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "0ceeda836325a5e584ad5fed609ebc46ca95772b"
+}

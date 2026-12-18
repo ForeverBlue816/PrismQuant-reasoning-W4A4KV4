@@ -76,7 +76,10 @@ def finalize(exp_root: Path, cli) -> None:
             gold, wrong, tried = question["correct_stripped"], question["wrong"], []
             if wrong is None:
                 for sample in samples.get(str(question["pool_idx"]), []):
-                    text = grade.strip_string(sample["text"]) if sample["closed"] else ""
+                    try:
+                        text = grade.strip_string(sample["text"]) if sample["closed"] else ""
+                    except Exception:  # noqa: BLE001 - a sample the normalizer cannot read is not a candidate
+                        text = ""
                     try:
                         same = bool(text) and bool(grade.math_equal(text, gold, timeout=True))
                     except Exception:  # noqa: BLE001
@@ -98,16 +101,36 @@ def finalize(exp_root: Path, cli) -> None:
     (exp_root / cli.candidates).write_text(json.dumps(out, indent=1))
 
 
+def grade_continuation(path: Path) -> None:
+    """Grade the rows of scripts/mx_continue.py with the benchmark grader: <path stem>_graded.json."""
+    import grade
+    data = json.loads(path.read_text())
+    out = []
+    for row in data["rows"]:
+        if row.get("boxed_from_text"):
+            pred, correct = grade.grade_one(row["text"], row["gold"])
+        elif row["answer"] is None:
+            pred, correct = None, False
+        else:
+            pred, correct = grade.grade_one("\\boxed{" + row["answer"] + "}", row["gold"])
+        out.append({key: row[key] for key in ("pool_idx", "method", "labels", "seed", "branch", "generated_tokens")} | {"pred": pred, "correct": bool(correct)})
+    path.with_name(path.stem + "_graded.json").write_text(json.dumps(out, indent=1))
+    print("graded", len(out), "rows; correct", sum(row["correct"] for row in out))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", default="configs/mx_v/sets.json")
     parser.add_argument("--finalize", action="store_true")
+    parser.add_argument("--grade", help="continuation.json of scripts/mx_continue.py: grade every row")
     parser.add_argument("--samples", default="runs/mx_v/layer9/wrong_samples.json")
     parser.add_argument("--candidates", default="configs/mx_v/candidates.json")
     cli = parser.parse_args()
     exp_root = HERE.parent
     if cli.finalize:
         return finalize(exp_root, cli)
+    if cli.grade:
+        return grade_continuation(Path(cli.grade))
     import grade
     import rq_common as rq
     from transformers import AutoTokenizer

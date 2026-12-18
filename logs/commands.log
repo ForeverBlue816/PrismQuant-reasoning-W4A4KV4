@@ -483,3 +483,8 @@
 2026-12-18T03:10:02Z job=1797199 name=rq-vr-tf-answer gpu=a6000 qos=rose commit=2ce2ad2 cmd: pq scripts/vr_tf.py --set answer_set --out runs/v_rounding/tf
 2026-12-18T03:16:10Z scripts/analysis/vr_report.py heldout --tf-sets heldout answer_set (commit 2ce2ad2)
 2026-12-18T03:18:03Z job=1797230 name=rq-vr-a4diag gpu=a6000 qos=rose commit=2ce2ad2 cmd: pq scripts/vr_a4_diag.py --out runs/v_rounding/a4_diag
+2026-12-18T03:19:05Z job=1797233 name=rq-mx-test gpu=pro6000 qos=rose commit=0ceeda8 cmd: pq scripts/test_mxv.py --out runs/mx_v/tests/mx.json
+2026-12-18T03:20:28Z job=1797234 name=rq-mx-wrong gpu=a6000 qos=rose commit=0ceeda8 cmd: pq scripts/mx_wrong.py
+2026-12-18T03:24:01Z job=1797287 name=rq-vr-a4diag gpu=a6000 qos=rose commit=0ceeda8 cmd: pq scripts/vr_a4_diag.py --out runs/v_rounding/a4_diag
+2026-12-18T03:38:37Z job=1797315 name=rq-mx-test gpu=a6000 qos=rose commit=0ceeda8 cmd: pq scripts/test_mxv.py --out runs/mx_v/tests/mx.json
+2026-12-18T03:40:48Z scripts/analysis/vr_a4_report.py; scripts/analysis/vr_a4_tokens.py (a4_diag jobs 1797230 run 1, 1797287 run 2 with gap and token columns)

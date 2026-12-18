@@ -95,6 +95,7 @@ def main() -> None:
         raise SystemExit("the test set is scored with frozen tables only")
     from fit_replay import catalog
     import pq_vround
+    import pq_pipeline  # noqa: F401  (puts the research code on the import path)
     from nar import experiment as base
     from transformers import AutoTokenizer
     tables = catalog().tolist()

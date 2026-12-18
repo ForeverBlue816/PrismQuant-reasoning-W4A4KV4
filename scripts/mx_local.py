@@ -157,6 +157,7 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
     from fit_replay import catalog
     import pq_vround
+    import pq_pipeline  # noqa: F401  (puts the research code on the import path)
     from nar import experiment as base
     tables = catalog().tolist()
     model, hooks, info = pq_mxv.load_runtime()

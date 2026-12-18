@@ -215,12 +215,12 @@ def layer9() -> None:
                 a4 = float(sum(q["layer9"]["out"][p]["a4"] for q in questions) / sum(q["layer9"]["reference"]["linear"] for q in questions))
             row = [p + (" (" + ", ".join(labels[p]) + ")" if p in labels else ""), float(((m - ref) ** 2).mean()), float(np.abs(m - ref).mean()), float(m.mean()),
                    float((m < 0).mean()), int(((ref > 0) & (m <= 0)).sum()), int(((ref <= 0) & (m > 0)).sum()), float(nll(p).mean()),
-                   ci(mean_ci(nll(p) - nll("Vstar"), index_all)), float(((lm(p) - lm("Vstar")) ** 2).mean()), a4]
+                   ci(mean_ci(nll(p) - nll("Vstar"), index_all)), float(((nll(p) - nll("Vstar")) ** 2).mean()), float(((lm(p) - lm("Vstar")) ** 2).mean()), a4]
             body.append(row)
             res["policies"][p] = row[1:]
         text.append(table(["policy", "margin distortion (m - m_ref)^2", "mean |m - m_ref|", "mean margin m", "share ranking the wrong answer first",
                            "flips right -> wrong vs V*", "flips wrong -> right vs V*", "correct-answer NLL (all questions)", "NLL - V* [95%]",
-                           "next-token distortion (lm - lm_ref)^2", "layer-9 real-A4 error / V* output energy"], body))
+                           "correct-answer distortion (NLL - NLL_ref)^2, all questions", "next-token distortion (lm - lm_ref)^2", "layer-9 real-A4 error / V* output energy"], body))
         text.append(f"\nV* ranks the wrong answer first on {int((ref <= 0).sum())} of {len(paired)} paired questions; BF16 on {int((margin('BF16') <= 0).sum())}.\n")
         if f"T{idx['task']}" in available:
             task = f"T{idx['task']}"
@@ -229,15 +229,18 @@ def layer9() -> None:
             for label in ("RNE", "random", "LM", "DC"):
                 other = f"T{idx[label]}"
                 if other == task:
-                    body.append([f"task - {label}", "same table", "", ""])
+                    body.append([f"task - {label}", "same table", "", "", ""])
                     continue
                 body.append([f"task - {label}", ci(mean_ci(d_task - (margin(other) - ref) ** 2, index)), ci(mean_ci(nll(task) - nll(other), index_all)),
-                             ci(mean_ci(np.abs(margin(task) - ref) - np.abs(margin(other) - ref), index))])
+                             ci(mean_ci(np.abs(margin(task) - ref) - np.abs(margin(other) - ref), index)),
+                             ci(mean_ci((nll(task) - nll("Vstar")) ** 2 - (nll(other) - nll("Vstar")) ** 2, index_all), 5)])
             body.append(["task - INT4", ci(mean_ci(d_task - (margin("INT4") - ref) ** 2, index)), ci(mean_ci(nll(task) - nll("INT4"), index_all)),
-                         ci(mean_ci(np.abs(margin(task) - ref) - np.abs(margin("INT4") - ref), index))])
+                         ci(mean_ci(np.abs(margin(task) - ref) - np.abs(margin("INT4") - ref), index)),
+                         ci(mean_ci((nll(task) - nll("Vstar")) ** 2 - (nll("INT4") - nll("Vstar")) ** 2, index_all), 5)])
             res["task_minus"] = body
             text.append("\n### Task table against the controls (paired by question)\n\n" + table(
-                ["difference", "margin distortion [95%]", "correct-answer NLL [95%]", "|m - m_ref| [95%]"], body))
+                ["difference", "margin distortion [95%], paired questions", "correct-answer NLL [95%], all questions", "|m - m_ref| [95%]",
+                 "correct-answer distortion [95%], all questions (not the selection objective)"], body))
             for stratum, flag in (("answer string already in the prefix", True), ("not yet in the prefix", False)):
                 rows = [q for q in paired if q["correct_answer_in_prefix"] == flag]
                 if not rows:

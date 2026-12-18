@@ -50,6 +50,7 @@ def main() -> None:
     from fit_direction import encode as ref_encode, mx as ref
     from fit_replay import catalog
     import pq_vround
+    import pq_pipeline  # noqa: F401  (puts the research code on the import path)
     from nar import experiment as base
     from transformers.models.llama.modeling_llama import repeat_kv
     tables = catalog()
@@ -239,6 +240,23 @@ def main() -> None:
                         "logical_payload": pq_mxv.payload_bytes(group)}
     if got.shape != value.shape or report["shapes"]["bytes_per_head_measured"] != 68:
         failures.append("shapes")
+    # timing of the simulation on this GPU (not a statement about hardware decoding): quantize-dequantize of the same V
+    def clock(function, repeats: int = 5) -> float:
+        torch.cuda.synchronize()
+        begin = time.time()
+        for _ in range(repeats):
+            function()
+        torch.cuda.synchronize()
+        return (time.time() - begin) / repeats
+    table = torch.tensor(tables[1]).view(1, 2, 1, 4)
+    report["timing_seconds_per_call"] = {
+        "tokens": int(value.shape[2]), "blocks": int(value.numel() // pq_mxv.N),
+        "int4_nearest": clock(lambda: pq_vround.v_qdq(base, value, group, "nearest")),
+        "int4_joint": clock(lambda: pq_vround.v_qdq(base, value, group, "joint")),
+        "mx_rne": clock(lambda: pq_mxv.encode(value, torch.zeros_like(table), None)),
+        "mx_joint_dp": clock(lambda: pq_mxv.encode(value, table, 0.01)),
+        "dp_temporary_bytes_per_block": "32 x (increments + 1 <= 129) booleans + two float64 rows of that width (about 6 kB)",
+        "note": "torch float64 simulation of the encoder; no statement about decode speed or memory of a hardware MX path"}
     report["failures"] = failures
     report["passed"] = not failures
     report["finished"] = time.strftime("%F %T")
