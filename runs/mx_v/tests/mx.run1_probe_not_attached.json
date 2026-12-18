@@ -1,0 +1,1424 @@
+{
+ "command": "scripts/test_mxv.py --out runs/mx_v/tests/mx.json",
+ "tokens": 2048,
+ "sequence": "development row 0",
+ "started": "2026-12-18 04:09:40",
+ "checkpoint": {
+  "model_key": "r1_distill_qwen_1.5b",
+  "tag": "c0",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_c0",
+  "rotation": "nar_kmax",
+  "weights": "gptq",
+  "gptq_protocol": "g128_asym",
+  "activation_kind": "asymmetric_g128",
+  "quantize_kv": true,
+  "kv_quantizer": "KIVI-style INT4, 32-token window",
+  "kv_runtime": "reference",
+  "quant_config": "w4a4kv4_vnearest",
+  "v_rounding": {
+   "mode": "nearest",
+   "sign_seed": null,
+   "scope": "values outside the 32-token full-precision window",
+   "group": "one token and KV head (head_dim values)"
+  },
+  "compute_dtype": "float32",
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_set": null,
+  "round_trip_max_relative_error": 3.1517572551820194e-07,
+  "ranks": {
+   "r1_rank": 12,
+   "r1_slots": 12,
+   "r4_rank": 70,
+   "r4_slots": 70,
+   "r2_rank": 1
+  },
+  "gptq": {
+   "act_order": false,
+   "bits": 4,
+   "blocksize": 128,
+   "calibration_dataset": "WikiText-2 train",
+   "calibration_seed": 0,
+   "calibration_sequences": 128,
+   "excluded": [
+    "embed_tokens",
+    "lm_head"
+   ],
+   "grid": 100,
+   "groupsize": 128,
+   "hessian_dtype": "torch.float32",
+   "hessian_product_dtype": "torch.float32",
+   "maxshrink": 0.8,
+   "mse_clipping": true,
+   "norm": 2.4,
+   "percdamp": 0.01,
+   "perchannel": true,
+   "protocol": "g128_asym",
+   "sequence_length": 2048,
+   "static_groups": false,
+   "symmetric": false
+  },
+  "calibration_override": null,
+  "v_runtime": "scripts/pq_mxv.py: INT4 nearest unless set_policy() names a layer",
+  "incremental": false
+ },
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1797315",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "d921e8dce9d66e18d476621e72856c9ef3798c2b",
+ "int4_kinds": [
+  "int4"
+ ],
+ "encoder": {
+  "0": {
+   "blocks": 16384,
+   "policies": [
+    {
+     "policy": 0,
+     "table": [
+      [
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0,
+     "codes_changed_share": 0.0,
+     "error_along_sign_vector_over_rne": 1.0,
+     "head_mean_error_over_rne": 1.0,
+     "relative_sse": 0.012479147695878887
+    },
+    {
+     "policy": 1,
+     "table": [
+      [
+       1,
+       1,
+       1,
+       1
+      ],
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099768228107964,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.002271206545748,
+     "codes_changed_share": 0.017009735107421875,
+     "error_along_sign_vector_over_rne": 0.6501388747946701,
+     "head_mean_error_over_rne": 0.7102643027132683,
+     "relative_sse": 0.01250749041781112
+    },
+    {
+     "policy": 2,
+     "table": [
+      [
+       21,
+       24,
+       19,
+       31
+      ],
+      [
+       5,
+       12,
+       13,
+       28
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009995553291006,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0026113154667955,
+     "codes_changed_share": 0.018293380737304688,
+     "error_along_sign_vector_over_rne": 0.6057550166564628,
+     "head_mean_error_over_rne": 1.3868145861346182,
+     "relative_sse": 0.012511734687269559
+    },
+    {
+     "policy": 3,
+     "table": [
+      [
+       32,
+       20,
+       19,
+       7
+      ],
+      [
+       29,
+       26,
+       29,
+       3
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099986611768723,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0027058737789474,
+     "codes_changed_share": 0.017911911010742188,
+     "error_along_sign_vector_over_rne": 0.6235276399202336,
+     "head_mean_error_over_rne": 1.3678347809008264,
+     "relative_sse": 0.012512914694412777
+    },
+    {
+     "policy": 4,
+     "table": [
+      [
+       6,
+       11,
+       16,
+       5
+      ],
+      [
+       4,
+       25,
+       18,
+       26
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099992286124948,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.002830434793655,
+     "codes_changed_share": 0.018274307250976562,
+     "error_along_sign_vector_over_rne": 0.5729679367140895,
+     "head_mean_error_over_rne": 1.1963480404281013,
+     "relative_sse": 0.012514469109712458
+    },
+    {
+     "policy": 5,
+     "table": [
+      [
+       12,
+       6,
+       6,
+       16
+      ],
+      [
+       32,
+       5,
+       7,
+       32
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009995553291006,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0030352266140516,
+     "codes_changed_share": 0.0198822021484375,
+     "error_along_sign_vector_over_rne": 0.6092435015957944,
+     "head_mean_error_over_rne": 1.4523224340662455,
+     "relative_sse": 0.012517024737086095
+    },
+    {
+     "policy": 6,
+     "table": [
+      [
+       24,
+       19,
+       9,
+       14
+      ],
+      [
+       18,
+       16,
+       27,
+       32
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009995553291006,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.002718800204776,
+     "codes_changed_share": 0.017503738403320312,
+     "error_along_sign_vector_over_rne": 0.6277990120612829,
+     "head_mean_error_over_rne": 1.3181798057119194,
+     "relative_sse": 0.012513076005189873
+    },
+    {
+     "policy": 7,
+     "table": [
+      [
+       16,
+       4,
+       32,
+       20
+      ],
+      [
+       13,
+       22,
+       15,
+       23
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009995553291006,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.003044213834482,
+     "codes_changed_share": 0.019014358520507812,
+     "error_along_sign_vector_over_rne": 0.5696151685793756,
+     "head_mean_error_over_rne": 1.2032023575101396,
+     "relative_sse": 0.012517136889937223
+    },
+    {
+     "policy": 8,
+     "table": [
+      [
+       13,
+       17,
+       4,
+       9
+      ],
+      [
+       9,
+       12,
+       4,
+       14
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099878357924807,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.002824301817255,
+     "codes_changed_share": 0.017986297607421875,
+     "error_along_sign_vector_over_rne": 0.6054963100481592,
+     "head_mean_error_over_rne": 1.350449231587844,
+     "relative_sse": 0.012514392575394148
+    },
+    {
+     "policy": 9,
+     "table": [
+      [
+       29,
+       9,
+       10,
+       18
+      ],
+      [
+       14,
+       17,
+       29,
+       27
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099986611768723,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.002634581252887,
+     "codes_changed_share": 0.017732620239257812,
+     "error_along_sign_vector_over_rne": 0.5686394134012567,
+     "head_mean_error_over_rne": 1.256507448726788,
+     "relative_sse": 0.012512025024450455
+    }
+   ],
+   "int4_relative_sse": 0.005541451904607896,
+   "int4_scale_is_fp16": true,
+   "int4_offset_is_fp16": true,
+   "int4_codes_integer_0_15": true
+  },
+  "9": {
+   "blocks": 16384,
+   "policies": [
+    {
+     "policy": 0,
+     "table": [
+      [
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0,
+     "codes_changed_share": 0.0,
+     "error_along_sign_vector_over_rne": 1.0,
+     "head_mean_error_over_rne": 1.0,
+     "relative_sse": 0.013676769515523515
+    },
+    {
+     "policy": 1,
+     "table": [
+      [
+       1,
+       1,
+       1,
+       1
+      ],
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099999528924801,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025624674271403,
+     "codes_changed_share": 0.017938613891601562,
+     "error_along_sign_vector_over_rne": 0.6047510800455723,
+     "head_mean_error_over_rne": 0.6096119939568245,
+     "relative_sse": 0.013711815791915547
+    },
+    {
+     "policy": 2,
+     "table": [
+      [
+       21,
+       24,
+       19,
+       31
+      ],
+      [
+       5,
+       12,
+       13,
+       28
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009997391585853,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.002571398887049,
+     "codes_changed_share": 0.01796722412109375,
+     "error_along_sign_vector_over_rne": 0.6088948690725404,
+     "head_mean_error_over_rne": 1.0197941867368212,
+     "relative_sse": 0.013711937945434158
+    },
+    {
+     "policy": 3,
+     "table": [
+      [
+       32,
+       20,
+       19,
+       7
+      ],
+      [
+       29,
+       26,
+       29,
+       3
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099974968316312,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025029797672822,
+     "codes_changed_share": 0.017612457275390625,
+     "error_along_sign_vector_over_rne": 0.6140328160533924,
+     "head_mean_error_over_rne": 1.0217976516989393,
+     "relative_sse": 0.013711002192902649
+    },
+    {
+     "policy": 4,
+     "table": [
+      [
+       6,
+       11,
+       16,
+       5
+      ],
+      [
+       4,
+       25,
+       18,
+       26
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099971071102698,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.002546803162636,
+     "codes_changed_share": 0.017786026000976562,
+     "error_along_sign_vector_over_rne": 0.6195340564456672,
+     "head_mean_error_over_rne": 0.9949447249893529,
+     "relative_sse": 0.013711601555380289
+    },
+    {
+     "policy": 5,
+     "table": [
+      [
+       12,
+       6,
+       6,
+       16
+      ],
+      [
+       32,
+       5,
+       7,
+       32
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009997519814046,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025478167536492,
+     "codes_changed_share": 0.017850875854492188,
+     "error_along_sign_vector_over_rne": 0.6143763287745881,
+     "head_mean_error_over_rne": 1.0069606562419433,
+     "relative_sse": 0.013711615418030962
+    },
+    {
+     "policy": 6,
+     "table": [
+      [
+       24,
+       19,
+       9,
+       14
+      ],
+      [
+       18,
+       16,
+       27,
+       32
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009997391585853,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025723914200595,
+     "codes_changed_share": 0.018014907836914062,
+     "error_along_sign_vector_over_rne": 0.6115455216302661,
+     "head_mean_error_over_rne": 1.014023434021166,
+     "relative_sse": 0.013711951520079377
+    },
+    {
+     "policy": 7,
+     "table": [
+      [
+       16,
+       4,
+       32,
+       20
+      ],
+      [
+       13,
+       22,
+       15,
+       23
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099999528924801,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025476039600965,
+     "codes_changed_share": 0.017858505249023438,
+     "error_along_sign_vector_over_rne": 0.6091603798059194,
+     "head_mean_error_over_rne": 0.9978093709598249,
+     "relative_sse": 0.013711612507702586
+    },
+    {
+     "policy": 8,
+     "table": [
+      [
+       13,
+       17,
+       4,
+       9
+      ],
+      [
+       9,
+       12,
+       4,
+       14
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099992867704948,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025726895335962,
+     "codes_changed_share": 0.018102645874023438,
+     "error_along_sign_vector_over_rne": 0.609966083659174,
+     "head_mean_error_over_rne": 1.0154802741497164,
+     "relative_sse": 0.013711955597309507
+    },
+    {
+     "policy": 9,
+     "table": [
+      [
+       29,
+       9,
+       10,
+       18
+      ],
+      [
+       14,
+       17,
+       29,
+       27
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099999528924801,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025429930663117,
+     "codes_changed_share": 0.017974853515625,
+     "error_along_sign_vector_over_rne": 0.6168810469774584,
+     "head_mean_error_over_rne": 1.0117871171220827,
+     "relative_sse": 0.013711549445571031
+    }
+   ],
+   "int4_relative_sse": 0.00970994516363504,
+   "int4_scale_is_fp16": true,
+   "int4_offset_is_fp16": true,
+   "int4_codes_integer_0_15": true
+  },
+  "18": {
+   "blocks": 16384,
+   "policies": [
+    {
+     "policy": 0,
+     "table": [
+      [
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0,
+     "codes_changed_share": 0.0,
+     "error_along_sign_vector_over_rne": 1.0,
+     "head_mean_error_over_rne": 1.0,
+     "relative_sse": 0.01344516044544495
+    },
+    {
+     "policy": 1,
+     "table": [
+      [
+       1,
+       1,
+       1,
+       1
+      ],
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099985821058397,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.002598875597026,
+     "codes_changed_share": 0.017620086669921875,
+     "error_along_sign_vector_over_rne": 0.6063380504558284,
+     "head_mean_error_over_rne": 0.6129225999465527,
+     "relative_sse": 0.013480102744824718
+    },
+    {
+     "policy": 2,
+     "table": [
+      [
+       21,
+       24,
+       19,
+       31
+      ],
+      [
+       5,
+       12,
+       13,
+       28
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099999906330885,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.002552307656955,
+     "codes_changed_share": 0.01737213134765625,
+     "error_along_sign_vector_over_rne": 0.605064849287329,
+     "head_mean_error_over_rne": 1.0082294045245122,
+     "relative_sse": 0.013479476631398847
+    },
+    {
+     "policy": 3,
+     "table": [
+      [
+       32,
+       20,
+       19,
+       7
+      ],
+      [
+       29,
+       26,
+       29,
+       3
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099991378890711,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025480286928714,
+     "codes_changed_share": 0.017467498779296875,
+     "error_along_sign_vector_over_rne": 0.6108472445537946,
+     "head_mean_error_over_rne": 1.0140464717094453,
+     "relative_sse": 0.013479419100040201
+    },
+    {
+     "policy": 4,
+     "table": [
+      [
+       6,
+       11,
+       16,
+       5
+      ],
+      [
+       4,
+       25,
+       18,
+       26
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009998769743601,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025896954870677,
+     "codes_changed_share": 0.017547607421875,
+     "error_along_sign_vector_over_rne": 0.6058146284618059,
+     "head_mean_error_over_rne": 1.0058048259456307,
+     "relative_sse": 0.01347997931677342
+    },
+    {
+     "policy": 5,
+     "table": [
+      [
+       12,
+       6,
+       6,
+       16
+      ],
+      [
+       32,
+       5,
+       7,
+       32
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009998998399563,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.00258058599213,
+     "codes_changed_share": 0.017633438110351562,
+     "error_along_sign_vector_over_rne": 0.6044609716866997,
+     "head_mean_error_over_rne": 1.0001036950956392,
+     "relative_sse": 0.013479856838152405
+    },
+    {
+     "policy": 6,
+     "table": [
+      [
+       24,
+       19,
+       9,
+       14
+      ],
+      [
+       18,
+       16,
+       27,
+       32
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099987580739866,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025752273597777,
+     "codes_changed_share": 0.017581939697265625,
+     "error_along_sign_vector_over_rne": 0.6075866465631049,
+     "head_mean_error_over_rne": 0.9909809219923558,
+     "relative_sse": 0.013479784790480662
+    },
+    {
+     "policy": 7,
+     "table": [
+      [
+       16,
+       4,
+       32,
+       20
+      ],
+      [
+       13,
+       22,
+       15,
+       23
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009998769743601,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025666295326907,
+     "codes_changed_share": 0.017427444458007812,
+     "error_along_sign_vector_over_rne": 0.6068453324172093,
+     "head_mean_error_over_rne": 1.0099750442433961,
+     "relative_sse": 0.013479669191315992
+    },
+    {
+     "policy": 8,
+     "table": [
+      [
+       13,
+       17,
+       4,
+       9
+      ],
+      [
+       9,
+       12,
+       4,
+       14
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099987580739866,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025854268080368,
+     "codes_changed_share": 0.017557144165039062,
+     "error_along_sign_vector_over_rne": 0.6107191590007829,
+     "head_mean_error_over_rne": 1.0187691597010593,
+     "relative_sse": 0.013479921923698958
+    },
+    {
+     "policy": 9,
+     "table": [
+      [
+       29,
+       9,
+       10,
+       18
+      ],
+      [
+       14,
+       17,
+       29,
+       27
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099991378890711,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025601350720899,
+     "codes_changed_share": 0.017482757568359375,
+     "error_along_sign_vector_over_rne": 0.6106409314067637,
+     "head_mean_error_over_rne": 1.0088871211607913,
+     "relative_sse": 0.01347958187225121
+    }
+   ],
+   "int4_relative_sse": 0.009718256439180277,
+   "int4_scale_is_fp16": true,
+   "int4_offset_is_fp16": true,
+   "int4_codes_integer_0_15": true
+  },
+  "27": {
+   "blocks": 16384,
+   "policies": [
+    {
+     "policy": 0,
+     "table": [
+      [
+       0,
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0,
+       0
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0,
+     "codes_changed_share": 0.0,
+     "error_along_sign_vector_over_rne": 1.0,
+     "head_mean_error_over_rne": 1.0,
+     "relative_sse": 0.013725770006369879
+    },
+    {
+     "policy": 1,
+     "table": [
+      [
+       1,
+       1,
+       1,
+       1
+      ],
+      [
+       1,
+       1,
+       1,
+       1
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009997199014851,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0024980464063602,
+     "codes_changed_share": 0.017528533935546875,
+     "error_along_sign_vector_over_rne": 0.6198900474720648,
+     "head_mean_error_over_rne": 0.6284574427417637,
+     "relative_sse": 0.013760057616808818
+    },
+    {
+     "policy": 2,
+     "table": [
+      [
+       21,
+       24,
+       19,
+       31
+      ],
+      [
+       5,
+       12,
+       13,
+       28
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009999528928482,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025004637841546,
+     "codes_changed_share": 0.017648696899414062,
+     "error_along_sign_vector_over_rne": 0.6167896916848484,
+     "head_mean_error_over_rne": 1.0327345786203543,
+     "relative_sse": 0.01376009079718044
+    },
+    {
+     "policy": 3,
+     "table": [
+      [
+       32,
+       20,
+       19,
+       7
+      ],
+      [
+       29,
+       26,
+       29,
+       3
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009999528928482,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025339037845673,
+     "codes_changed_share": 0.017602920532226562,
+     "error_along_sign_vector_over_rne": 0.6180816650394565,
+     "head_mean_error_over_rne": 1.0407554906616765,
+     "relative_sse": 0.013760549786935118
+    },
+    {
+     "policy": 4,
+     "table": [
+      [
+       6,
+       11,
+       16,
+       5
+      ],
+      [
+       4,
+       25,
+       18,
+       26
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009999509023052,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025356251203992,
+     "codes_changed_share": 0.017669677734375,
+     "error_along_sign_vector_over_rne": 0.6086227405978577,
+     "head_mean_error_over_rne": 1.0674318028432217,
+     "relative_sse": 0.013760573413594853
+    },
+    {
+     "policy": 5,
+     "table": [
+      [
+       12,
+       6,
+       6,
+       16
+      ],
+      [
+       32,
+       5,
+       7,
+       32
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009999528928482,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025133939426136,
+     "codes_changed_share": 0.0177764892578125,
+     "error_along_sign_vector_over_rne": 0.6121153663309297,
+     "head_mean_error_over_rne": 1.0552758860964777,
+     "relative_sse": 0.013760268273561596
+    },
+    {
+     "policy": 6,
+     "table": [
+      [
+       24,
+       19,
+       9,
+       14
+      ],
+      [
+       18,
+       16,
+       27,
+       32
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009999509023052,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.002502589407632,
+     "codes_changed_share": 0.017522811889648438,
+     "error_along_sign_vector_over_rne": 0.6133737114066297,
+     "head_mean_error_over_rne": 1.0437246693500082,
+     "relative_sse": 0.013760119972999415
+    },
+    {
+     "policy": 7,
+     "table": [
+      [
+       16,
+       4,
+       32,
+       20
+      ],
+      [
+       13,
+       22,
+       15,
+       23
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009999528928482,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0025140747816519,
+     "codes_changed_share": 0.017724990844726562,
+     "error_along_sign_vector_over_rne": 0.6106019210893359,
+     "head_mean_error_over_rne": 1.0496874353363956,
+     "relative_sse": 0.013760277618601647
+    },
+    {
+     "policy": 8,
+     "table": [
+      [
+       13,
+       17,
+       4,
+       9
+      ],
+      [
+       9,
+       12,
+       4,
+       14
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.009999528928482,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0024806391086845,
+     "codes_changed_share": 0.017602920532226562,
+     "error_along_sign_vector_over_rne": 0.6132073971594854,
+     "head_mean_error_over_rne": 1.0400745933632245,
+     "relative_sse": 0.01375981868824449
+    },
+    {
+     "policy": 9,
+     "table": [
+      [
+       29,
+       9,
+       10,
+       18
+      ],
+      [
+       14,
+       17,
+       29,
+       27
+      ]
+     ],
+     "mismatch_against_reference": {
+      "codes": 0,
+      "scales": 0,
+      "values": 0
+     },
+     "scale_bytes_equal_to_rne": true,
+     "largest_block_sse_over_rne": 1.0099983048654835,
+     "blocks_over_cap": 0,
+     "sse_over_rne": 1.0024955027735076,
+     "codes_changed_share": 0.01750946044921875,
+     "error_along_sign_vector_over_rne": 0.6126150129601108,
+     "head_mean_error_over_rne": 1.025895342492078,
+     "relative_sse": 0.013760022703489305
+    }
+   ],
+   "int4_relative_sse": 0.009336585048072707,
+   "int4_scale_is_fp16": true,
+   "int4_offset_is_fp16": true,
+   "int4_codes_integer_0_15": true
+  }
+ },
+ "window_boundary": {
+  "largest_abs_difference_if_quantized_from_age": {
+   "31": 0.0,
+   "32": 0.0,
+   "33": 0.0
+  },
+  "largest_abs_output": 0.0,
+  "rule": "sources of age >= 32 are read from the MX cache, ages 0..31 at full precision"
+ },
+ "untouched": {
+  "layers_before_9_bitwise": true,
+  "layer_9_input_bitwise": true,
+  "layer_9_attention_weights_bitwise": true,
+  "later_layers_int4_quantizer_bitwise": true,
+  "layer_10_input_differs": true,
+  "only_layer_9_is_mx": true,
+  "hidden_state_change_against_int4": {
+   "largest_relative_difference": 0.5608615875244141,
+   "mean_relative_difference": 0.19094175100326538,
+   "bitwise_equal": false
+  }
+ },
+ "float_layer": {
+  "quantizer_returns_input": true,
+  "largest_abs_output_minus_weights_times_v": 0.0
+ },
+ "one_call_against_chunks": {
+  "int4_yardstick": {
+   "largest_relative_difference": 0.6560381054878235,
+   "mean_relative_difference": 0.20455020666122437,
+   "bitwise_equal": false
+  },
+  "mx_layer_9_table_3": {
+   "largest_relative_difference": 0.6756821274757385,
+   "mean_relative_difference": 0.2057245969772339,
+   "bitwise_equal": false
+  },
+  "mx_cache_on_against_off": {
+   "largest_relative_difference": 0.0,
+   "mean_relative_difference": 0.0,
+   "bitwise_equal": true
+  },
+  "encoder_counters": {
+   "blocks_encoded": 32768,
+   "tokens_from_cache": 6144
+  }
+ },
+ "shapes": {
+  "value": [
+   1,
+   2,
+   2048,
+   128
+  ],
+  "decoded": [
+   1,
+   2,
+   2048,
+   128
+  ],
+  "decoded_dtype": "torch.float32",
+  "codes": [
+   1,
+   2,
+   2048,
+   128
+  ],
+  "packed": [
+   1,
+   2,
+   2048,
+   64
+  ],
+  "packed_dtype": "torch.uint8",
+  "scale": [
+   1,
+   2,
+   2048,
+   4
+  ],
+  "scale_dtype": "torch.uint8",
+  "bytes_per_head_measured": 68,
+  "logical_payload": {
+   "mxfp4": {
+    "element_bytes": 64,
+    "scale_bytes": 4,
+    "bytes_per_head": 68,
+    "bits_per_value": 4.25
+   },
+   "int4_g128": {
+    "code_bytes": 64,
+    "scale_bytes_fp16": 2,
+    "offset_bytes_fp16": 2,
+    "bytes_per_head": 68,
+    "bits_per_value": 4.25
+   }
+  }
+ },
+ "timing_seconds_per_call": {
+  "tokens": 2048,
+  "blocks": 16384,
+  "int4_nearest": 0.00026183128356933595,
+  "int4_joint": 0.004942131042480469,
+  "mx_rne": 0.0008687973022460938,
+  "mx_joint_dp": 0.013185977935791016,
+  "dp_temporary_bytes_per_block": "32 x (increments + 1 <= 129) booleans + two float64 rows of that width (about 6 kB)",
+  "note": "torch float64 simulation of the encoder; no statement about decode speed or memory of a hardware MX path"
+ },
+ "failures": [
+  "window boundary"
+ ],
+ "passed": false,
+ "finished": "2026-12-18 04:10:05"
+}

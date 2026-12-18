@@ -58,20 +58,21 @@ def main() -> None:
     ids = torch.load(exp_root / freeze["sets"]["development"]["tokens"], map_location="cpu", weights_only=True)[0][:cli.tokens]
     model, hooks, info = pq_mxv.load_runtime()
     group = hooks.rotations.head_dim
-    cls = type(hooks)
-    probe = {"layer": None, "seen": []}
-    original_attention = cls.attention
 
-    def attention(self, module, query, key, value, attention_mask, **kwargs):
-        layer = self.layer_of[id(module)]
-        if probe["layer"] != layer:
-            return original_attention(self, module, query, key, value, attention_mask, **kwargs)
-        self.v_keep_weights = True
-        result = original_attention(self, module, query, key, value, attention_mask, **kwargs)
-        probe["seen"].append((self.last_weights, value, result[0], key.shape[-2] - query.shape[-2]))
-        self.v_keep_weights, self.last_weights = False, None
-        return result
-    cls.attention = attention
+    class Probe:
+        """Keeps (attention weights, V, output, first query position) of every attention call of its layers."""
+        def __init__(self):
+            self.layers, self.seen = set(), []
+
+        def __call__(self, layer, module, first_query, weights, value, output):
+            self.seen.append((weights, value, output, first_query))
+
+        def update(self, layer, seen):
+            self.layers, self.seen = (set() if layer is None else {layer}), seen
+
+        def __getitem__(self, key):
+            return self.seen
+    probe = hooks.mx_observer = Probe()
 
     def run(chunk: int | None = 512):
         stepper, hidden = rm.Stepper(model), []
@@ -150,6 +151,8 @@ def main() -> None:
     probe.update(layer=9, seen=[])
     hidden_mx = run()
     calls_mx, seen_mx = hooks.mx_calls, probe["seen"]
+    if not seen_mx or not seen_int4:
+        failures.append("the probe saw no attention call")
     boundary = {str(age): 0.0 for age in (31, 32, 33)}
     scale_out = 0.0
     for weights, value, output, first in seen_mx:
@@ -209,8 +212,33 @@ def main() -> None:
     probe.update(layer=None, seen=[])
 
     # --- 3. one call against chunks; cache on and off ---------------------------------------------------------------
-    hooks.set_policy()
-    yardstick = compare(run(None), hidden_int4)
+    # Compared where the inputs are the same: the attention output of layer 0 (its V depends on the tokens only). The
+    # final hidden states are given for information: later A4 rounding amplifies differences of floating-point order,
+    # for the INT4 runtime as well, so they do not measure the MX path.
+    def layer0(policy: dict, chunk):
+        hooks.set_policy(**policy)
+        hooks.mx_calls = {}
+        probe.update(layer=0, seen=[])
+        hidden = run(chunk)
+        outputs = torch.cat([seen[2][0] for seen in probe["seen"]])           # [T, heads, g]
+        quantized = hooks.mx_calls[0][-1][2]
+        v_in = hooks.mx_calls[0][-1][1]
+        hooks.mx_calls = None
+        probe.update(layer=None, seen=[])
+        return hidden, outputs, v_in, quantized
+
+    def pair(policy: dict) -> dict:
+        h_chunks, o_chunks, v_chunks, q_chunks = layer0(policy, 512)
+        h_single, o_single, v_single, q_single = layer0(policy, None)
+        scale = float(o_single.abs().max())
+        return {"layer0_v_input_bitwise": bool(torch.equal(v_chunks, v_single)),
+                "layer0_v_input_largest_abs_difference": float((v_chunks - v_single).abs().max()),
+                "layer0_quantized_v_elements_differing": int((q_chunks != q_single).sum()),
+                "layer0_quantized_v_differing_where_input_equal": int(((q_chunks != q_single) & (v_chunks == v_single)).sum()),
+                "layer0_attention_output_largest_abs_difference_over_largest_abs": float((o_chunks - o_single).abs().max()) / scale,
+                "final_hidden_states": compare(h_single, h_chunks)}
+    yardstick = pair({})
+    mx_pair = pair({"tables": {0: tables[3].tolist()}})
     hooks.set_policy({9: tables[3].tolist()})
     chunked = run()
     stats = dict(hooks.mx_stats)
@@ -218,15 +246,16 @@ def main() -> None:
     hooks.mx_use_cache = False
     uncached = run()
     hooks.mx_use_cache = True
-    hooks.set_policy({9: tables[3].tolist()})
-    single = run(None)
-    report["one_call_against_chunks"] = {"int4_yardstick": yardstick, "mx_layer_9_table_3": compare(single, chunked),
-                                         "mx_cache_on_against_off": compare(chunked, uncached), "encoder_counters": stats}
-    mx_pair = report["one_call_against_chunks"]["mx_layer_9_table_3"]
-    if not report["one_call_against_chunks"]["mx_cache_on_against_off"]["bitwise_equal"]:
-        failures.append("cache of encoded values")
-    if mx_pair["largest_relative_difference"] > 3 * max(yardstick["largest_relative_difference"], 1e-6) or \
-            mx_pair["mean_relative_difference"] > 3 * max(yardstick["mean_relative_difference"], 1e-8):
+    hooks.set_policy()
+    repeat = compare(run(), hidden_int4)
+    report["one_call_against_chunks"] = {"int4_yardstick": yardstick, "mx_layer_0_table_3": mx_pair,
+                                         "mx_layer_9_cache_on_against_off": compare(chunked, uncached), "encoder_counters": stats,
+                                         "int4_same_chunks_again": repeat}
+    if not report["one_call_against_chunks"]["mx_layer_9_cache_on_against_off"]["bitwise_equal"] or not repeat["bitwise_equal"]:
+        failures.append("cache of encoded values or repeatability")
+    if mx_pair["layer0_quantized_v_differing_where_input_equal"] or \
+            mx_pair["layer0_attention_output_largest_abs_difference_over_largest_abs"] > max(
+                3 * yardstick["layer0_attention_output_largest_abs_difference_over_largest_abs"], 1e-5):
         failures.append("one call against chunks")
 
     # --- 5. shapes and payload -----------------------------------------------------------------------------------

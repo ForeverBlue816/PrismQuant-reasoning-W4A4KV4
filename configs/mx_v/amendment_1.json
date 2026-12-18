@@ -1,0 +1,8 @@
+{
+ "written": "2026-12-18T04:12:06Z",
+ "before": "any scoring of calibration or test questions (no run of scripts/mx_score.py exists yet)",
+ "why": "runs/mx_v/tests/mx.run1_probe_not_attached.json: feeding the same sequence to the unchanged C0 runtime in one call instead of 512-token chunks changes the final hidden states by 0.20 mean relative difference (largest 0.66), the size of the change caused by replacing the layer-9 V quantizer (0.19). Only the order of floating-point sums differs between the two; later A4 rounding amplifies it.",
+ "added_control": "scripts/mx_score.py repeats the policies Vstar, T0 (RNE) and INT4 with the prefix fed in 256-token chunks instead of 512 (names *_chunk256). Same tokens, same tables, same answer tails. (m - m_ref)^2 and (lm - lm_ref)^2 of Vstar_chunk256 against Vstar is the distortion that the runtime produces with no change of V at all.",
+ "no_change_to": ["the 10 tables", "the selection rule (fit_replay.py --fit on T0..T9)", "the question sets and candidates", "the gate"],
+ "reading": "a table whose distortion is not below that of the null control is not distinguishable from no change of V by this readout"
+}

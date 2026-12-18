@@ -161,19 +161,14 @@ def main() -> None:
     from nar import experiment as base
     tables = catalog().tolist()
     model, hooks, info = pq_mxv.load_runtime()
-    cls = type(hooks)
-    original, target = cls.attention, {"sink": None}
 
-    def attention(self, module, query, key, value, attention_mask, **kwargs):
-        layer = self.layer_of[id(module)]
-        if target["sink"] is None or layer not in target["sink"].layers:
-            return original(self, module, query, key, value, attention_mask, **kwargs)
-        self.v_keep_weights = True
-        result = original(self, module, query, key, value, attention_mask, **kwargs)
-        target["sink"].chunk(layer, module, key.shape[-2] - query.shape[-2], self.last_weights, value)
-        self.v_keep_weights, self.last_weights = False, None
-        return result
-    cls.attention = attention
+    class Observer:
+        layers, sink = set(LAYERS), None
+
+        def __call__(self, layer, module, first_query, weights, value, output):
+            if self.sink is not None:
+                self.sink.chunk(layer, module, first_query, weights, value)
+    target = hooks.mx_observer = Observer()
     rows = cli.rows if cli.rows is not None else list(range(len(freeze["sets"]["development"]["pool_idx"])))
     meta = {"command": " ".join(sys.argv), "args": vars(cli), "checkpoint": info, "layers": LAYERS, "window": WINDOW, "chunk": CHUNK,
             "eps": EPS, "variants": VARIANTS, "policies": {name: tables[index] for name, index in POLICIES.items()},
@@ -187,13 +182,13 @@ def main() -> None:
         if path.exists():
             continue
         ids = row["ids"][:cli.limit] if cli.limit else row["ids"]
-        sink = target["sink"] = Sink(row["measure_start"], base, pq_vround,
+        sink = target.sink = Sink(row["measure_start"], base, pq_vround,
                                      {"INT4": None, **{name: tables[index] for name, index in POLICIES.items()}}, tables[2])
         stepper = rm.Stepper(model)
         tensor = torch.tensor(ids, dtype=torch.long)
         for start in range(0, len(ids), CHUNK):
             stepper(tensor[start:start + CHUNK].unsqueeze(0), start)
-        target["sink"] = None
+        target.sink = None
         summary = sink.finalize()
         path.write_text(json.dumps({"id": row["id"], "tokens": len(ids), "measure_start": row["measure_start"], "layers": summary}))
         line = []

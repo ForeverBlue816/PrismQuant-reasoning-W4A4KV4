@@ -171,6 +171,20 @@ def build(e14, base, incremental: bool = False):
             self.mx_use_cache = True                         # tests: False encodes the whole context at every call
             self.mx_calls: dict | None = None                # tests: per layer the kind of every call, input and output
             self.mx_stats = {"blocks_encoded": 0, "tokens_from_cache": 0}
+            self.mx_observer = None                          # replays: called after the attention of the layers it names
+
+        def attention(self, module, query, key, value, attention_mask, **kwargs):
+            """The parent's attention; an observer with .layers gets (layer, module, first query position, attention
+            weights, V of the whole context before quantization, output) of multi-token (reference path) calls."""
+            observer = self.mx_observer
+            layer = self.layer_of[id(module)]
+            if observer is None or layer not in observer.layers:
+                return super().attention(module, query, key, value, attention_mask, **kwargs)
+            self.v_keep_weights = True
+            result = super().attention(module, query, key, value, attention_mask, **kwargs)
+            weights, self.last_weights, self.v_keep_weights = self.last_weights, None, False
+            observer(layer, module, key.shape[-2] - query.shape[-2], weights, value, result[0])
+            return result
 
         def set_policy(self, tables: dict | None = None, float_layers=(), eps: float = 0.01) -> None:
             """tables: {layer: [[4 ids] per KV head]}; float_layers: V kept in floating point there; else INT4."""

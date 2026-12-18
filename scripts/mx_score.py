@@ -43,6 +43,7 @@ import r2_measure as rm  # noqa: E402
 import rq_common as rq  # noqa: E402
 
 LAYER, CHUNK = 9, 512
+NULL_OF = ("Vstar", "T0", "INT4")      # policies repeated with another chunking of the prefix (added control, amendment 1)
 
 
 def tail_scores(model, hidden_last: torch.Tensor, hidden_tail: torch.Tensor, tail: list[int], begin: int, end: int) -> list[float]:
@@ -53,11 +54,11 @@ def tail_scores(model, hidden_last: torch.Tensor, hidden_tail: torch.Tensor, tai
 
 
 @torch.inference_mode()
-def score(model, prefix: list[int], next_token: int, tails: dict, straight: bool = False) -> dict:
+def score(model, prefix: list[int], next_token: int, tails: dict, straight: bool = False, chunk: int = CHUNK) -> dict:
     """tails: name -> (token ids, begin, end of the answer content). Returns lm and the per-token log p of each answer."""
     stepper = rm.Stepper(model)
-    for start in range(0, len(prefix), CHUNK):
-        hidden = stepper(torch.tensor(prefix[start:start + CHUNK]).unsqueeze(0), start)
+    for start in range(0, len(prefix), chunk):
+        hidden = stepper(torch.tensor(prefix[start:start + chunk]).unsqueeze(0), start)
     last = hidden[-1]
     out = {"lm": float(torch.log_softmax(model.lm_head(last.unsqueeze(0)).float(), dim=-1)[0, next_token])}
     names = list(tails)
@@ -121,19 +122,14 @@ def main() -> None:
     policies = {"Vstar": {"float_layers": [LAYER]}, **{f"T{k}": {"tables": {LAYER: tables[k]}} for k in table_ids},
                 "INT4": {}, "Vfloat_all": {"float_layers": list(range(layers_total))},
                 "MX_RNE_all": {"tables": {layer: tables[0] for layer in range(layers_total)}}}
-    cls = type(hooks)
-    original, target = cls.attention, {"sink": None}
 
-    def attention(self, module, query, key, value, attention_mask, **kwargs):
-        layer = self.layer_of[id(module)]
-        if target["sink"] is None or layer != LAYER:
-            return original(self, module, query, key, value, attention_mask, **kwargs)
-        self.v_keep_weights = True
-        result = original(self, module, query, key, value, attention_mask, **kwargs)
-        target["sink"].chunk(layer, module, key.shape[-2] - query.shape[-2], self.last_weights, value)
-        self.v_keep_weights, self.last_weights = False, None
-        return result
-    cls.attention = attention
+    class Observer:
+        layers, sink = {LAYER}, None
+
+        def __call__(self, layer, module, first_query, weights, value, output):
+            if self.sink is not None:
+                self.sink.chunk(layer, module, first_query, weights, value)
+    target = hooks.mx_observer = Observer()
 
     name = cli.set if not cli.selfcheck else f"check{cli.selfcheck}"
     meta = {"command": " ".join(sys.argv), "args": vars(cli), "checkpoint": info, "layer": LAYER, "chunk": CHUNK, "eps": 0.01,
@@ -158,17 +154,22 @@ def main() -> None:
         for policy, spec in policies.items():
             hooks.set_policy(**spec)
             row["policies"][policy] = score(model, prefix, next_token, tails)
+        # null controls: the same policy, the prefix fed in 256-token chunks. Nothing is changed but the order of the
+        # floating-point sums; what comes out differently is the part of any difference that later A4 rounding makes by itself
+        for policy in NULL_OF:
+            hooks.set_policy(**policies[policy])
+            row["policies"][f"{policy}_chunk256"] = score(model, prefix, next_token, tails, chunk=256)
         hooks.set_policy()
         row["policies"]["BF16"] = score(reference, prefix, next_token, tails)
         # layer-9 projected error through the real A4, every table against V* (one INT4 pass over prefix + correct tail)
-        sink = target["sink"] = mx_local.Sink(trace["n_prompt_tokens"], base, pq_vround,
+        sink = target.sink = mx_local.Sink(trace["n_prompt_tokens"], base, pq_vround,
                                               {"INT4": None, **{f"T{k}": tables[k] for k in table_ids}}, tables[2], layers=(LAYER,))
         stepper = rm.Stepper(model)
         sequence = prefix + tails["correct"][0]
         for start in range(0, len(prefix), CHUNK):
             stepper(torch.tensor(sequence[start:min(start + CHUNK, len(prefix))]).unsqueeze(0), start)
         stepper(torch.tensor(sequence[len(prefix):]).unsqueeze(0), len(prefix))
-        target["sink"] = None
+        target.sink = None
         local = sink.finalize()[str(LAYER)]
         row["layer9"] = {"reference": local["reference"], "out": local["out"],
                          "v": {key: {"sse": sum(value["sse_by_kv_head"]), **{k: v for k, v in value.items() if not k.endswith("by_kv_head")}}
