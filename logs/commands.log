@@ -494,3 +494,4 @@
 2026-12-18T04:20:00Z job=1797350 name=rq-mx-tf gpu=a6000 qos=rose commit=e946c62 cmd: pq scripts/mx_tf.py --out runs/mx_v/tf/development
 2026-12-18T04:20:08Z job=1797351 name=rq-mx-l9-check gpu=a6000 qos=rose commit=e946c62 cmd: pq scripts/mx_score.py --set calibration --selfcheck 4
 2026-12-18T04:36:14Z scripts/analysis/mx_report.py local
+2026-12-18T05:29:56Z 8a5f30d /projects/nar/nar-validation/venv/bin/python scripts/analysis/mx_report.py tf

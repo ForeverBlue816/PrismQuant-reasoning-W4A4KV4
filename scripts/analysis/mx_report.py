@@ -222,6 +222,20 @@ def layer9() -> None:
                            "flips right -> wrong vs V*", "flips wrong -> right vs V*", "correct-answer NLL (all questions)", "NLL - V* [95%]",
                            "correct-answer distortion (NLL - NLL_ref)^2, all questions", "next-token distortion (lm - lm_ref)^2", "layer-9 real-A4 error / V* output energy"], body))
         text.append(f"\nV* ranks the wrong answer first on {int((ref <= 0).sum())} of {len(paired)} paired questions; BF16 on {int((margin('BF16') <= 0).sum())}.\n")
+        nulls = [p for p in ("Vstar", "T0", "INT4") if f"{p}_chunk256" in available]
+        if nulls:
+            # amendment 1: same policy, same tokens, prefix fed in 256-token chunks instead of 512
+            body = []
+            for p in nulls:
+                q = f"{p}_chunk256"
+                body.append([f"{q} vs {p}", float(((margin(q) - margin(p)) ** 2).mean()), float(np.abs(margin(q) - margin(p)).mean()),
+                             float(((nll(q) - nll(p)) ** 2).mean()), float(((lm(q) - lm(p)) ** 2).mean()),
+                             float(((margin(q) - margin("Vstar_chunk256")) ** 2).mean()) if "Vstar_chunk256" in available else None])
+            res["null_control"] = body
+            text.append("\n### Null control (amendment 1): the same policy with the prefix fed in 256-token chunks\n\n" + table(
+                ["pair", "margin distortion (m - m')^2", "mean |m - m'|", "correct-answer distortion, all questions", "next-token distortion",
+                 "margin distortion vs V* within the 256-token chunking"], body)
+                + "\nThe first row is the distortion with no change of V at all; a table whose distortion against V* is not below it cannot be told from no change by this readout.\n")
         if f"T{idx['task']}" in available:
             task = f"T{idx['task']}"
             d_task = (margin(task) - ref) ** 2
