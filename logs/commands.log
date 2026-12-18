@@ -495,3 +495,6 @@
 2026-12-18T04:20:08Z job=1797351 name=rq-mx-l9-check gpu=a6000 qos=rose commit=e946c62 cmd: pq scripts/mx_score.py --set calibration --selfcheck 4
 2026-12-18T04:36:14Z scripts/analysis/mx_report.py local
 2026-12-18T05:29:56Z 8a5f30d /projects/nar/nar-validation/venv/bin/python scripts/analysis/mx_report.py tf
+2026-12-18T05:31:41Z job=1797473 name=rq-mx-l9-cal gpu=a40 qos=rose commit=e0f201a cmd: pq scripts/mx_score.py --set calibration --fit
+2026-12-18T05:42:32Z job=1797493 name=rq-mx-l9-test gpu=pro6000 qos=rose commit=e0f201a cmd: pq scripts/mx_score.py --set test --frozen runs/mx_v/layer9/policy.json
+2026-12-18T05:49:39Z e0f201a /projects/nar/nar-validation/venv/bin/python scripts/analysis/mx_report.py layer9

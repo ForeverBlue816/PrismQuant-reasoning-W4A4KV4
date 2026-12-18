@@ -203,7 +203,7 @@ def layer9() -> None:
         labels = {f"T{v}": [] for v in idx.values()}
         for label, value in idx.items():
             labels[f"T{value}"].append(label)
-        shown = [p for p in available if p.startswith("T") and (name == "calibration" or p in labels)] + [p for p in ("INT4", "Vfloat_all", "MX_RNE_all", "BF16") if p in available]
+        shown = [p for p in available if p.startswith("T") and "_" not in p and (name == "calibration" or p in labels)] + [p for p in ("INT4", "Vfloat_all", "MX_RNE_all", "BF16") if p in available]
         ref = margin("Vstar")
         res = result[name] = {"questions": len(questions), "paired": len(paired), "policies": {}}
         text.append(f"\n## {name.capitalize()} set: {len(questions)} questions, {len(paired)} paired\n")
@@ -236,6 +236,16 @@ def layer9() -> None:
                 ["pair", "margin distortion (m - m')^2", "mean |m - m'|", "correct-answer distortion, all questions", "next-token distortion",
                  "margin distortion vs V* within the 256-token chunking"], body)
                 + "\nThe first row is the distortion with no change of V at all; a table whose distortion against V* is not below it cannot be told from no change by this readout.\n")
+        if "Vfloat_all" in available:
+            # same prefix, V of every layer in floating point: how much the answer readout depends on V at all
+            body = []
+            for a, b in (("Vfloat_all", "INT4"), ("MX_RNE_all", "INT4"), ("MX_RNE_all", "Vfloat_all"), ("INT4", "BF16"), ("Vfloat_all", "BF16")):
+                if a in available and b in available:
+                    body.append([f"{a} - {b}", ci(mean_ci(nll(a) - nll(b), index_all)), ci(mean_ci(margin(a) - margin(b), index)) if len(paired) else "n/a",
+                                 ci(mean_ci(-(lm(a) - lm(b)), index_all))])
+            res["all_layer_v"] = body
+            text.append("\n### V of every layer in floating point or in MXFP4, same prefix\n\n" + table(
+                ["difference", "correct-answer NLL [95%], all questions", "margin [95%], paired questions", "NLL of the next token of the prefix [95%], all questions"], body))
         if f"T{idx['task']}" in available:
             task = f"T{idx['task']}"
             d_task = (margin(task) - ref) ** 2
