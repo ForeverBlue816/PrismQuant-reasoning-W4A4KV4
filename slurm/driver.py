@@ -368,6 +368,28 @@ TASKS["rq-vr-tf-held"] = {**VR, "done": "runs/v_rounding/tf/heldout/DONE", "need
                           "cmd": "scripts/vr_tf.py --set heldout --out runs/v_rounding/tf"}
 TASKS["rq-vr-tf-answer"] = {**VR, "done": "runs/v_rounding/tf/answer_set/DONE", "needs": [VR_DEV], "time": "1:00:00",
                             "cmd": "scripts/vr_tf.py --set answer_set --out runs/v_rounding/tf"}
+# 2026-12-18: why joint rounding loses through the real A4 at layer 0 (development sequences, layer 9 as control)
+TASKS["rq-vr-a4diag"] = {**VR, "done": "runs/v_rounding/a4_diag/DONE", "needs": [VR_TESTED], "time": "1:00:00",
+                         "cmd": "scripts/vr_a4_diag.py --out runs/v_rounding/a4_diag"}
+# 2026-12-18: V-only MXFP4 (configs/mx_v, runs/mx_v). Runtime test first; the replays wait for its PASSED file.
+MX_TESTED = "runs/mx_v/tests/mx.PASSED"
+TASKS["rq-mx-test"] = {**VR, "done": "runs/mx_v/tests/mx.json", "needs": [VR_TESTED], "time": "1:00:00",
+                       "cmd": "scripts/test_mxv.py --out runs/mx_v/tests/mx.json"}
+TASKS["rq-mx-local"] = {**VR, "done": "runs/mx_v/local/development/DONE", "needs": [MX_TESTED], "time": "2:00:00",
+                        "cmd": "scripts/mx_local.py --out runs/mx_v/local/development"}
+# Layer-9 direction experiment (configs/mx_v/freeze.json): wrong-answer candidates (BF16 only), a 4-question check of
+# the scoring, the calibration questions with the table fit, then the new questions with the frozen tables.
+MX_L9 = "runs/mx_v/layer9"
+TASKS["rq-mx-wrong"] = {**VR, "done": f"{MX_L9}/wrong.DONE", "needs": ["configs/mx_v/sets.json"], "time": "1:00:00",
+                        "cmd": "scripts/mx_wrong.py"}
+TASKS["rq-mx-l9-check"] = {**VR, "done": f"{MX_L9}/check4.json", "needs": [MX_TESTED, "configs/mx_v/candidates.json", "configs/mx_v/freeze.json"],
+                           "time": "1:00:00", "cmd": "scripts/mx_score.py --set calibration --selfcheck 4"}
+TASKS["rq-mx-l9-cal"] = {**VR, "done": f"{MX_L9}/calibration.DONE", "needs": [f"{MX_L9}/check4.PASSED"], "time": "2:00:00",
+                         "cmd": "scripts/mx_score.py --set calibration --fit"}
+TASKS["rq-mx-l9-test"] = {**VR, "done": f"{MX_L9}/test.DONE", "needs": [f"{MX_L9}/policy.json", f"{MX_L9}/calibration.DONE"], "time": "2:00:00",
+                          "cmd": f"scripts/mx_score.py --set test --frozen {MX_L9}/policy.json"}
+TASKS["rq-mx-tf"] = {**VR, "done": "runs/mx_v/tf/development/DONE", "needs": [MX_TESTED], "time": "4:00:00",
+                     "cmd": "scripts/mx_tf.py --out runs/mx_v/tf/development"}
 # B4 with the noise of symmetric activations: 81 of the last 86 rows were still generating after 15,000 steps at
 # 0.25 s per step, so a 1.5 h job never finishes its batch. One long job on the queue that is not preempted.
 RUNS["r2b-sym-b4"].update({"time": "4:00:00", "qos": [ROSE, KILLABLE]})
@@ -682,8 +704,11 @@ def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete
         task = {**TASK_DEFAULTS, **spec}
         if bool(task.get("late")) != late:      # "late" tasks are submitted after the runs, into whatever is left
             continue
-        if late and any(TASKS.get(job["name"], {}).get("late") for job in jobs):      # one late job in the queue at a time
-            continue
+        if late:      # late jobs fill what the runs leave of the two slots that run at once, one at least
+            waiting = sum(bool(TASKS.get(job["name"], {}).get("late")) for job in jobs)
+            runs = sum(job["name"].startswith("rq-") for job in jobs) - waiting
+            if waiting >= max(1, ROSE_RUNNING - runs):
+                continue
         if (EXP / task["done"]).exists():
             continue
         all_done = False

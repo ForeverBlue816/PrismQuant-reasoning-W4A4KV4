@@ -1,0 +1,32 @@
+{
+ "time": "2026-12-18 02:24:12",
+ "passed": true,
+ "prompts": [
+  "dev1",
+  "dev6",
+  "dev10",
+  "dev17"
+ ],
+ "checks": {
+  "local files": true,
+  "fixed-prefix files": true,
+  "local numbers finite": true,
+  "R2 maps its preimage of the constant vector to it": true,
+  "local counts positive": true,
+  "encoding: B lowers the error along u, C along c0, A changes no code": true,
+  "share of codes changed by B between 0.2% and 8%": true,
+  "L2 sums positive, one per measured query": true,
+  "local arrays finite, rho inside [0, 1]": true,
+  "fixed-prefix arrays finite, one value per measured position, KL not negative": true,
+  "the two nearest passes agree to 1e-3 at every position": true
+ },
+ "notes": {
+  "share of codes changed by B per layer": {
+   "0": 0.02054754518995098,
+   "9": 0.02025337967218137,
+   "18": 0.020094568589154413,
+   "27": 0.020056272020526962
+  },
+  "largest |KL(A) - KL(A again)| at one position": 0.0
+ }
+}

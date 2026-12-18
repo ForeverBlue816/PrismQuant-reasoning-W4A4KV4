@@ -477,3 +477,9 @@
 2026-12-18T02:08:29Z job=1797122 name=rq-p1m2aimec0-0of4 gpu=pro6000 qos=rose commit=69853db cmd: pq scripts/gen_eval.py --backend prismquant --model m2 --checkpoint c0 --quant-config w4a4kv4 --data data/aime120.jsonl --out runs/aime/m2_prismquant_c0 --max-new-tokens 32768 --shard 0/4 --batch-size 16
 2026-12-18T02:08:29Z job=1797123 name=rq-vr-test gpu=a6000 qos=rose commit=69853db cmd: pq scripts/test_vround_runtime.py --out runs/v_rounding/tests/runtime.json
 2026-12-18T02:19:16Z job=1797137 name=rq-vr-local-dev gpu=a6000 qos=rose commit=2ad9892 cmd: pq scripts/vr_local.py --set development --out runs/v_rounding/local/development
+2026-12-18T02:21:05Z job=1797141 name=rq-vr-tf-dev gpu=a6000 qos=rose commit=2ce2ad2 cmd: pq scripts/vr_tf.py --set development --out runs/v_rounding/tf
+2026-12-18T02:24:12Z job=1797144 name=rq-vr-local-held gpu=a6000 qos=rose commit=2ce2ad2 cmd: pq scripts/vr_local.py --set heldout --out runs/v_rounding/local/heldout
+2026-12-18T02:37:35Z job=1797168 name=rq-vr-tf-held gpu=a6000 qos=rose commit=2ce2ad2 cmd: pq scripts/vr_tf.py --set heldout --out runs/v_rounding/tf
+2026-12-18T03:10:02Z job=1797199 name=rq-vr-tf-answer gpu=a6000 qos=rose commit=2ce2ad2 cmd: pq scripts/vr_tf.py --set answer_set --out runs/v_rounding/tf
+2026-12-18T03:16:10Z scripts/analysis/vr_report.py heldout --tf-sets heldout answer_set (commit 2ce2ad2)
+2026-12-18T03:18:03Z job=1797230 name=rq-vr-a4diag gpu=a6000 qos=rose commit=2ce2ad2 cmd: pq scripts/vr_a4_diag.py --out runs/v_rounding/a4_diag

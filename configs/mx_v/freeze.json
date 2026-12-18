@@ -1,0 +1,342 @@
+{
+ "written": "2026-12-18 03:13:47",
+ "baseline_commit": "2ce2ad2",
+ "commit_when_written": "2ce2ad2",
+ "instructions": "docs/2026-12-18/START_HERE.md, docs/2026-12-18/README.md",
+ "model": "M1 (deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B), checkpoint C0 (pq_work/m1_c0), not refit",
+ "kept": "W4 GPTQ weights, A4 (dynamic asymmetric INT4, groups of 128), K4 (32-token chunks), R2, the 32 most recent tokens of V at full precision, float32 arithmetic; the original INT4 study (configs/v_rounding/freeze.json) is not changed",
+ "mx": {
+  "format": "MXFP4: 32-channel blocks along the channels of a KV head after R2; 32 E2M1 elements + one E8M0 scale per block; 4 blocks per 128-d head",
+  "scale": "2^ceil(log2(amax/6)), exponent clipped to [-127, 127]; zero blocks as in the reference; the same scale for every MX policy",
+  "joint_rounding": "adjacent representable values only; block SSE at most 1.01 x the SSE of RNE; RNE when nothing better is feasible",
+  "eps": 0.01,
+  "no_int4_rho_threshold": true,
+  "reference": "scripts/mx_ref/PrismQuant_MXFP4_V.py, fit_direction.encode (supplied, unchanged)",
+  "device_implementation": "scripts/pq_mxv.py, compared with the reference in scripts/test_mxv.py",
+  "payload_bytes_per_head": {
+   "mxfp4": 68,
+   "int4_g128_with_fp16_scale_and_offset": 68
+  }
+ },
+ "section3": {
+  "sequences": "the 32 development sequences (8,192 tokens each) of configs/v_rounding/freeze.json; the original held-out set and the 48 reserved prompts are not used for MX",
+  "layers": [
+   0,
+   9,
+   18,
+   27
+  ],
+  "local_replay": "scripts/mx_local.py: INT4, MX_RNE (table 0), MX_DC (table 1), MX_W (table 2) against V*, one layer at a time",
+  "teacher_forcing": "scripts/mx_tf.py: single-layer replacement at the four layers, and every layer: V in floating point / MX RNE / MX DC / MX W, against C0 with INT4 V",
+  "statistics": "per sequence sums first, then ratios; paired bootstrap over sequences, 20,000 resamples, numpy default_rng(20261218), 95% percentile interval"
+ },
+ "section4": {
+  "layer": 9,
+  "kv_heads": 2,
+  "blocks_per_head": 4,
+  "everything_else": "C0 as it is (INT4 V at the other layers)",
+  "catalog": [
+   [
+    [
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   [
+    [
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   [
+    [
+     21,
+     24,
+     19,
+     31
+    ],
+    [
+     5,
+     12,
+     13,
+     28
+    ]
+   ],
+   [
+    [
+     32,
+     20,
+     19,
+     7
+    ],
+    [
+     29,
+     26,
+     29,
+     3
+    ]
+   ],
+   [
+    [
+     6,
+     11,
+     16,
+     5
+    ],
+    [
+     4,
+     25,
+     18,
+     26
+    ]
+   ],
+   [
+    [
+     12,
+     6,
+     6,
+     16
+    ],
+    [
+     32,
+     5,
+     7,
+     32
+    ]
+   ],
+   [
+    [
+     24,
+     19,
+     9,
+     14
+    ],
+    [
+     18,
+     16,
+     27,
+     32
+    ]
+   ],
+   [
+    [
+     16,
+     4,
+     32,
+     20
+    ],
+    [
+     13,
+     22,
+     15,
+     23
+    ]
+   ],
+   [
+    [
+     13,
+     17,
+     4,
+     9
+    ],
+    [
+     9,
+     12,
+     4,
+     14
+    ]
+   ],
+   [
+    [
+     29,
+     9,
+     10,
+     18
+    ],
+    [
+     14,
+     17,
+     29,
+     27
+    ]
+   ]
+  ],
+  "catalog_rule": "fit_replay.catalog(): table 0 RNE, table 1 constant direction, tables 2..9 Walsh rows from numpy default_rng(901); table 2 is the fixed random control",
+  "sets_file": "configs/mx_v/sets.json",
+  "sets_sha256": "bac0d4b5e839b7e092043f0ffbbeff014695c391045d4845c7c14605160ea4fb",
+  "calibration_ids": [
+   1,
+   6,
+   10,
+   17,
+   27,
+   32,
+   33,
+   37,
+   43,
+   47,
+   50,
+   55,
+   68,
+   71,
+   74,
+   80,
+   96,
+   100,
+   102,
+   111,
+   114,
+   130,
+   131,
+   144,
+   150,
+   154,
+   158,
+   159,
+   162,
+   167,
+   174,
+   186
+  ],
+  "test_ids": [
+   119,
+   120,
+   121,
+   122,
+   123,
+   124,
+   125,
+   126,
+   127,
+   128,
+   129,
+   133,
+   134,
+   135,
+   136,
+   137,
+   138,
+   139,
+   141,
+   142,
+   143,
+   145,
+   146,
+   147,
+   148,
+   149,
+   151,
+   152,
+   153,
+   156,
+   161,
+   163
+  ],
+  "continuation_ids": [
+   164,
+   165,
+   166,
+   168,
+   169,
+   170,
+   171,
+   173,
+   175,
+   176,
+   177,
+   178,
+   179,
+   180,
+   182,
+   183,
+   184,
+   185,
+   188,
+   192,
+   193,
+   194,
+   197,
+   198,
+   199,
+   200,
+   201,
+   202,
+   203,
+   204,
+   205,
+   206
+  ],
+  "id_rule": "scripts/mx_sets.py: pool index order, exclusion by pool index and normalized question text, prefix rule; no run's correctness is consulted",
+  "prefix": "prompt tokens + first 1,024 output token ids of the BF16 trace (runs/e3/m1_pool_bf16, seed 0), ids as stored",
+  "template": "\n\n**Final Answer**\n\\boxed{",
+  "close": "}",
+  "scored_tokens": "the tokens of the answer string only (tokenized on its own, after the grader's strip_string, for the correct and the wrong answer alike)",
+  "wrong_answer": "first earlier prediction that math_equal finds not equivalent to the answer and that has its format class; otherwise BF16 short samples with seeds 901, 902 (scripts/mx_wrong.py); otherwise none",
+  "wrong_answer_sampler": "scripts/mx_wrong.py: BF16, temperature 0.6, top-p 0.95, at most 24 tokens, seeds 901 then 902",
+  "event": "one prefix per question (the 1,024-token prefix): one event per question, questions weigh equally",
+  "m": "mean log p(correct answer tokens) - mean log p(wrong answer tokens)",
+  "lm": "log p of token 1,025 of the BF16 trace after the prefix, no template",
+  "reference": "Vstar: layer 9 V not quantized, everything else the same",
+  "selection": {
+   "task": "table minimizing the mean over calibration questions of (m - m_ref)^2",
+   "lm": "table minimizing the mean of (lm - lm_ref)^2, same questions, same 10 tables",
+   "tool": "scripts/mx_ref/fit_replay.py --fit (supplied, unchanged)",
+   "same_table": "if task and LM choose the same table: reported as not distinguishable, no claim about a reasoning-specific signal"
+  },
+  "unpaired_questions": "no credible wrong answer: kept for the answer NLL (and for generation); pairing coverage reported; never re-selected by a tested policy",
+  "strata": "answer string already in the prefix text or not (string match, scripts/mx_sets.py occurs())",
+  "test": {
+   "policies": "task, RNE, fixed random (table 2), LM, constant direction (duplicates run once); also INT4 (C0), Vstar, V of every layer in floating point, MX RNE at every layer, BF16",
+   "main_metric": "margin distortion (m - m_ref)^2 per question",
+   "also": [
+    "answer NLL of the correct answer",
+    "rank flips in both directions against Vstar",
+    "share of questions where Vstar itself ranks the wrong answer first",
+    "layer-9 projected error through the real A4"
+   ],
+   "statistics": "paired bootstrap over questions, 20,000 resamples (fit_replay.score: numpy default_rng(20261218)); per-question data kept"
+  },
+  "gate_for_continuation": "task better than RNE and than the fixed random table on margin distortion with the 95% upper bound of both differences below zero, and the correct-answer NLL (point estimate) not worse than RNE",
+  "claim_over_lm": "only if task minus LM also has a 95% upper bound below zero; wide intervals are reported as insufficient evidence",
+  "continuation_if_gate_passed": {
+   "questions": "continuation_ids",
+   "seeds": [
+    0,
+    1
+   ],
+   "branches": [
+    "answer now: prefix + template",
+    "think on: at most 512 more tokens from the prefix, then the template unless the trace ended by itself"
+   ],
+   "report": [
+    "correct per method",
+    "wrong->right and right->wrong between the two branches per method",
+    "generated tokens per correct answer (undefined at zero correct)",
+    "accuracy difference with interval, seeds aggregated per question"
+   ]
+  },
+  "not_in_this_round": [
+   "7B",
+   "new rotation search",
+   "full benchmarks",
+   "STE or gradients",
+   "per-token side information at inference"
+  ]
+ }
+}

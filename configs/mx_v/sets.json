@@ -1,0 +1,3622 @@
+{
+ "written": "2026-12-18 03:11:34",
+ "command": "scripts/mx_sets.py",
+ "pool": "data/calib_pool_seed0_512.jsonl (512 MATH train problems, seed 0)",
+ "traces": "runs/e3/m1_pool_bf16 (M1 BF16, seed 0, output_ids as generated)",
+ "prefix_tokens": 1024,
+ "prefix_rule": "more than 1,024 output tokens; no </think> and no \\boxed in the first 1,024",
+ "wrong_answer_sources_in_order": [
+  "runs/round2/pool/m1_bf16_long",
+  "runs/e3/m1_c2_traces_from_c1",
+  "runs/round2/pool/m2_bf16",
+  "runs/e3/m1_pool_bf16"
+ ],
+ "wrong_answer_rule": "first earlier prediction that math_equal finds not equivalent to the answer and that has its format class; otherwise BF16 short samples with seeds 901, 902 (scripts/mx_wrong.py); otherwise none",
+ "excluded_groups": {
+  "v_rounding/development": [
+   1,
+   6,
+   10,
+   17,
+   27,
+   32,
+   33,
+   37,
+   43,
+   47,
+   50,
+   55,
+   68,
+   71,
+   74,
+   80,
+   96,
+   100,
+   102,
+   111,
+   114,
+   130,
+   131,
+   144,
+   150,
+   154,
+   158,
+   159,
+   162,
+   167,
+   174,
+   186
+  ],
+  "v_rounding/heldout_diagnostic": [
+   190,
+   218,
+   247,
+   255,
+   261,
+   275,
+   276,
+   285,
+   307,
+   316,
+   345,
+   347,
+   352,
+   358,
+   369,
+   374,
+   387,
+   409,
+   430,
+   433,
+   445,
+   447
+  ],
+  "v_rounding/answer_set": [
+   79,
+   81,
+   82,
+   83,
+   84,
+   85,
+   86,
+   87,
+   88,
+   90,
+   91,
+   93,
+   94,
+   95,
+   97,
+   98,
+   99,
+   101,
+   103,
+   104,
+   105,
+   106,
+   107,
+   108,
+   109,
+   110,
+   112,
+   113,
+   115,
+   116,
+   117,
+   118
+  ],
+  "v_rounding/reserved_confirmation": [
+   0,
+   8,
+   9,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   18,
+   20,
+   21,
+   28,
+   29,
+   30,
+   34,
+   35,
+   36,
+   38,
+   39,
+   42,
+   44,
+   45,
+   46,
+   48,
+   49,
+   51,
+   53,
+   54,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   69,
+   70,
+   72,
+   73,
+   75,
+   76,
+   77,
+   78
+  ],
+  "round2/m1_p1a": [
+   6,
+   43,
+   71,
+   80,
+   102,
+   130,
+   150,
+   167,
+   174,
+   186,
+   190,
+   218,
+   247,
+   255,
+   261,
+   275,
+   276,
+   285,
+   307,
+   316,
+   345,
+   347,
+   352,
+   358,
+   369,
+   374,
+   387,
+   409,
+   430,
+   433,
+   445,
+   447
+  ],
+  "round2/m1_p1b": [
+   2,
+   3,
+   4,
+   5,
+   7,
+   19,
+   22,
+   23,
+   24,
+   25,
+   26,
+   31,
+   40,
+   41,
+   52,
+   56
+  ],
+  "round2/m2_p1a": [
+   0,
+   6,
+   17,
+   33,
+   37,
+   43,
+   50,
+   55,
+   80,
+   91,
+   92,
+   97,
+   102,
+   130,
+   150,
+   155,
+   160,
+   167,
+   172,
+   174,
+   190,
+   216,
+   218,
+   235,
+   249,
+   250,
+   255,
+   256,
+   259,
+   261,
+   275,
+   276
+  ],
+  "round2/m2_p1b": [
+   2,
+   5,
+   23,
+   24,
+   25,
+   34,
+   45,
+   63,
+   66,
+   69,
+   74,
+   78,
+   81,
+   83,
+   86,
+   87
+  ],
+  "calibration/m1_c1_tokens_n32_l8192": [
+   1,
+   6,
+   10,
+   17,
+   27,
+   32,
+   33,
+   37,
+   43,
+   47,
+   50,
+   55,
+   68,
+   71,
+   74,
+   80,
+   96,
+   100,
+   102,
+   111,
+   114,
+   130,
+   131,
+   144,
+   150,
+   154,
+   158,
+   159,
+   162,
+   167,
+   174,
+   186
+  ],
+  "calibration/m1_c2_tokens_n32_l8192": [
+   1,
+   6,
+   10,
+   17,
+   27,
+   32,
+   33,
+   37,
+   43,
+   47,
+   50,
+   55,
+   68,
+   71,
+   74,
+   80,
+   96,
+   100,
+   102,
+   111,
+   114,
+   130,
+   131,
+   144,
+   150,
+   154,
+   158,
+   159,
+   162,
+   167,
+   174,
+   186
+  ],
+  "round2/capped_pool": [
+   1,
+   6,
+   10,
+   17,
+   27,
+   32,
+   33,
+   37,
+   43,
+   47,
+   50,
+   55,
+   68,
+   71,
+   74,
+   80,
+   96,
+   100,
+   102,
+   111,
+   130,
+   131,
+   144,
+   150,
+   154,
+   158,
+   159,
+   162,
+   167,
+   174,
+   186,
+   187,
+   190,
+   191,
+   196,
+   209,
+   217,
+   218,
+   222,
+   237,
+   238,
+   247,
+   250,
+   253,
+   255,
+   256,
+   258,
+   261,
+   275,
+   276,
+   283,
+   285,
+   290,
+   298,
+   303,
+   307,
+   316,
+   329,
+   345,
+   347,
+   352,
+   358,
+   369,
+   374,
+   384,
+   387,
+   391,
+   400,
+   401,
+   407,
+   409,
+   423,
+   425,
+   428,
+   430,
+   433,
+   445,
+   446,
+   447,
+   451,
+   456,
+   459,
+   460,
+   463,
+   468,
+   487,
+   498,
+   504,
+   511
+  ],
+  "round4/reserved": [
+   0,
+   8,
+   9,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   18,
+   20,
+   21,
+   28,
+   29,
+   30,
+   34,
+   35,
+   36,
+   38,
+   39,
+   42,
+   44,
+   45,
+   46,
+   48,
+   49,
+   51,
+   53,
+   54,
+   57,
+   58,
+   59,
+   60,
+   61,
+   62,
+   63,
+   64,
+   65,
+   66,
+   67,
+   69,
+   70,
+   72,
+   73,
+   75,
+   76,
+   77,
+   78
+  ],
+  "round4/selection": [
+   1,
+   6,
+   10,
+   17,
+   27,
+   32,
+   33,
+   37,
+   43,
+   47,
+   50,
+   55,
+   68,
+   71,
+   74,
+   80,
+   96,
+   100,
+   102,
+   111,
+   114,
+   130,
+   131,
+   144,
+   150,
+   154,
+   158,
+   159,
+   162,
+   167,
+   174,
+   186
+  ]
+ },
+ "excluded_pool_questions": 194,
+ "excluded_for_text": [],
+ "benchmark_texts": 620,
+ "available_after_exclusion": 318,
+ "eligible": 268,
+ "sets": {
+  "calibration": {
+   "ids": [
+    1,
+    6,
+    10,
+    17,
+    27,
+    32,
+    33,
+    37,
+    43,
+    47,
+    50,
+    55,
+    68,
+    71,
+    74,
+    80,
+    96,
+    100,
+    102,
+    111,
+    114,
+    130,
+    131,
+    144,
+    150,
+    154,
+    158,
+    159,
+    162,
+    167,
+    174,
+    186
+   ],
+   "questions": [
+    {
+     "pool_idx": 1,
+     "unique_id": "train/geometry/640",
+     "subject": "Geometry",
+     "level": "Level 4",
+     "n_prompt_tokens": 283,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac{148}{283}",
+     "correct_stripped": "\\frac{148}{283}",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "wrong": {
+      "text": "\\frac{1}{2}",
+      "source": "runs/e3/m1_c2_traces_from_c1"
+     },
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "\\frac{148}{283}",
+       "equivalent": true,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "\\frac{1}{2}",
+       "equivalent": false,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{148}{283}",
+       "equivalent": true,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 6,
+     "unique_id": "train/counting_and_probability/377",
+     "subject": "Counting & Probability",
+     "level": "Level 5",
+     "n_prompt_tokens": 84,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "348",
+     "correct_stripped": "348",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": []
+    },
+    {
+     "pool_idx": 10,
+     "unique_id": "train/prealgebra/871",
+     "subject": "Prealgebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 182,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "5",
+     "correct_stripped": "5",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": {
+      "text": "6",
+      "source": "runs/round2/pool/m1_bf16_long"
+     },
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "6",
+       "equivalent": false,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "5",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "5",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 17,
+     "unique_id": "train/precalculus/685",
+     "subject": "Precalculus",
+     "level": "Level 3",
+     "n_prompt_tokens": 61,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "100",
+     "correct_stripped": "100",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "100",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 27,
+     "unique_id": "train/counting_and_probability/308",
+     "subject": "Counting & Probability",
+     "level": "Level 5",
+     "n_prompt_tokens": 73,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "2,\\!880",
+     "correct_stripped": "2,880",
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "2880",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "2880",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 32,
+     "unique_id": "train/number_theory/250",
+     "subject": "Number Theory",
+     "level": "Level 2",
+     "n_prompt_tokens": 42,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "2",
+     "correct_stripped": "2",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "2",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "2",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "2",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 33,
+     "unique_id": "train/precalculus/636",
+     "subject": "Precalculus",
+     "level": "Level 5",
+     "n_prompt_tokens": 103,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "9 - 4 \\sqrt{5}",
+     "correct_stripped": "9-4\\sqrt{5}",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "1",
+       "equivalent": false,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 37,
+     "unique_id": "train/prealgebra/429",
+     "subject": "Prealgebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 50,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "9",
+     "correct_stripped": "9",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": {
+      "text": "6",
+      "source": "runs/round2/pool/m1_bf16_long"
+     },
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "6",
+       "equivalent": false,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "6",
+       "equivalent": false,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "9",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 43,
+     "unique_id": "train/intermediate_algebra/482",
+     "subject": "Intermediate Algebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 70,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "80",
+     "correct_stripped": "80",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "\\frac{256}{5}",
+       "equivalent": false,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "80",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 47,
+     "unique_id": "train/intermediate_algebra/171",
+     "subject": "Intermediate Algebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 58,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "17",
+     "correct_stripped": "17",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "17",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "17",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "17",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 50,
+     "unique_id": "train/number_theory/566",
+     "subject": "Number Theory",
+     "level": "Level 5",
+     "n_prompt_tokens": 101,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "184",
+     "correct_stripped": "184",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "184",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "184",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 55,
+     "unique_id": "train/intermediate_algebra/241",
+     "subject": "Intermediate Algebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 153,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac{5}{16}",
+     "correct_stripped": "\\frac{5}{16}",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "wrong": {
+      "text": "\\frac{5}{4}",
+      "source": "runs/round2/pool/m1_bf16_long"
+     },
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "\\frac{5}{4}",
+       "equivalent": false,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{5}{16}",
+       "equivalent": true,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 68,
+     "unique_id": "train/precalculus/3",
+     "subject": "Precalculus",
+     "level": "Level 5",
+     "n_prompt_tokens": 146,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\begin{pmatrix} \\frac{3}{5} & \\frac{1}{5} \\\\ \\frac{3}{5} & \\frac{1}{5} \\end{pmatrix}",
+     "correct_stripped": "\\begin{pmatrix}\\frac{3}{5}&\\frac{1}{5}\\\\\\frac{3}{5}&\\frac{1}{5}\\end{pmatrix}",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "\\begin{pmatrix}\\frac{3}{5}&\\frac{1}{5}\\\\\\frac{3}{5}&\\frac{1}{5}\\end{pmatrix}",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "\\begin{pmatrix}\\frac{3}{5}&\\frac{1}{5}\\\\\\frac{3}{5}&\\frac{1}{5}\\end{pmatrix}",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\begin{pmatrix}\\frac{3}{5}&\\frac{1}{5}\\\\\\frac{3}{5}&\\frac{1}{5}\\end{pmatrix}",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 71,
+     "unique_id": "train/number_theory/442",
+     "subject": "Number Theory",
+     "level": "Level 2",
+     "n_prompt_tokens": 61,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "98,634",
+     "correct_stripped": "98,634",
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "98634",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "98634",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 74,
+     "unique_id": "train/intermediate_algebra/658",
+     "subject": "Intermediate Algebra",
+     "level": "Level 4",
+     "n_prompt_tokens": 67,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "4",
+     "correct_stripped": "4",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "4",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "4",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "4",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 80,
+     "unique_id": "train/geometry/149",
+     "subject": "Geometry",
+     "level": "Level 3",
+     "n_prompt_tokens": 241,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "32 - 8\\pi",
+     "correct_stripped": "32-8\\pi",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "32-8\\pi",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "32-8\\pi",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "32-8\\pi",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 96,
+     "unique_id": "train/precalculus/414",
+     "subject": "Precalculus",
+     "level": "Level 5",
+     "n_prompt_tokens": 266,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\left( -\\frac{5}{3}, \\frac{16}{3}, \\frac{25}{3} \\right)",
+     "correct_stripped": "(-\\frac{5}{3},\\frac{16}{3},\\frac{25}{3})",
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "(-\\frac{5}{3},\\frac{16}{3},\\frac{25}{3})",
+       "equivalent": true,
+       "format": "tuple_or_interval"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "(-\\frac{5}{3},\\frac{16}{3},\\frac{25}{3})",
+       "equivalent": true,
+       "format": "tuple_or_interval"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "(-\\frac{5}{3},\\frac{16}{3},\\frac{25}{3})",
+       "equivalent": true,
+       "format": "tuple_or_interval"
+      }
+     ]
+    },
+    {
+     "pool_idx": 100,
+     "unique_id": "train/counting_and_probability/725",
+     "subject": "Counting & Probability",
+     "level": "Level 4",
+     "n_prompt_tokens": 108,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "20",
+     "correct_stripped": "20",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "20",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "20",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "20",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 102,
+     "unique_id": "train/counting_and_probability/640",
+     "subject": "Counting & Probability",
+     "level": "Level 4",
+     "n_prompt_tokens": 178,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "36",
+     "correct_stripped": "36",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": []
+    },
+    {
+     "pool_idx": 111,
+     "unique_id": "train/intermediate_algebra/1097",
+     "subject": "Intermediate Algebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 101,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\tfrac{4\\sqrt{14}}{3}",
+     "correct_stripped": "\\frac{4\\sqrt{14}}{3}",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "wrong": {
+      "text": "\\frac{8\\sqrt{5}}{3}",
+      "source": "runs/round2/pool/m1_bf16_long"
+     },
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "\\frac{8\\sqrt{5}}{3}",
+       "equivalent": false,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "\\frac{4\\sqrt{14}}{3}",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{4\\sqrt{14}}{3}",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{4\\sqrt{14}}{3}",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 114,
+     "unique_id": "train/intermediate_algebra/260",
+     "subject": "Intermediate Algebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 96,
+     "bf16_trace_tokens": 8104,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "86",
+     "correct_stripped": "86",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": {
+      "text": "54",
+      "source": "runs/e3/m1_pool_bf16"
+     },
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "86",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "54",
+       "equivalent": false,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 130,
+     "unique_id": "train/counting_and_probability/386",
+     "subject": "Counting & Probability",
+     "level": "Level 5",
+     "n_prompt_tokens": 226,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "392",
+     "correct_stripped": "392",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "392",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 131,
+     "unique_id": "train/intermediate_algebra/518",
+     "subject": "Intermediate Algebra",
+     "level": "Level 3",
+     "n_prompt_tokens": 71,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "542",
+     "correct_stripped": "542",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "542",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "542",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 144,
+     "unique_id": "train/precalculus/40",
+     "subject": "Precalculus",
+     "level": "Level 4",
+     "n_prompt_tokens": 60,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "3 \\pi",
+     "correct_stripped": "3\\pi",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "3\\pi",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "3\\pi",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "3\\pi",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 150,
+     "unique_id": "train/intermediate_algebra/912",
+     "subject": "Intermediate Algebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 137,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "810",
+     "correct_stripped": "810",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": {
+      "text": "870",
+      "source": "runs/round2/pool/m1_bf16_long"
+     },
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "870",
+       "equivalent": false,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 154,
+     "unique_id": "train/counting_and_probability/185",
+     "subject": "Counting & Probability",
+     "level": "Level 3",
+     "n_prompt_tokens": 35,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "194",
+     "correct_stripped": "194",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "194",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "194",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "194",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 158,
+     "unique_id": "train/prealgebra/17",
+     "subject": "Prealgebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 178,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "72",
+     "correct_stripped": "72",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": {
+      "text": "20",
+      "source": "runs/e3/m1_c2_traces_from_c1"
+     },
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "72",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "20",
+       "equivalent": false,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "72",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 159,
+     "unique_id": "train/number_theory/151",
+     "subject": "Number Theory",
+     "level": "Level 5",
+     "n_prompt_tokens": 45,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "42",
+     "correct_stripped": "42",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "42",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "42",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "42",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 162,
+     "unique_id": "train/number_theory/68",
+     "subject": "Number Theory",
+     "level": "Level 5",
+     "n_prompt_tokens": 70,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "0",
+     "correct_stripped": "0",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m1_bf16_long",
+       "pred": "0",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_c2_traces_from_c1",
+       "pred": "0",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "0",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "0",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 167,
+     "unique_id": "train/number_theory/572",
+     "subject": "Number Theory",
+     "level": "Level 5",
+     "n_prompt_tokens": 65,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "156",
+     "correct_stripped": "156",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": []
+    },
+    {
+     "pool_idx": 174,
+     "unique_id": "train/intermediate_algebra/599",
+     "subject": "Intermediate Algebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 113,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "1210",
+     "correct_stripped": "1210",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "1210",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 186,
+     "unique_id": "train/counting_and_probability/62",
+     "subject": "Counting & Probability",
+     "level": "Level 3",
+     "n_prompt_tokens": 93,
+     "bf16_trace_tokens": 8192,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "520",
+     "correct_stripped": "520",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "520",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    }
+   ],
+   "nonconforming": []
+  },
+  "test": {
+   "ids": [
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    133,
+    134,
+    135,
+    136,
+    137,
+    138,
+    139,
+    141,
+    142,
+    143,
+    145,
+    146,
+    147,
+    148,
+    149,
+    151,
+    152,
+    153,
+    156,
+    161,
+    163
+   ],
+   "questions": [
+    {
+     "pool_idx": 119,
+     "unique_id": "train/geometry/82",
+     "subject": "Geometry",
+     "level": "Level 5",
+     "n_prompt_tokens": 71,
+     "bf16_trace_tokens": 4190,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "2\\pi-4",
+     "correct_stripped": "2\\pi-4",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "2\\pi-4",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "2\\pi-4",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 120,
+     "unique_id": "train/number_theory/35",
+     "subject": "Number Theory",
+     "level": "Level 3",
+     "n_prompt_tokens": 83,
+     "bf16_trace_tokens": 3609,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "4\\!:\\!51\\!:\\!06 \\text{ p.m.}",
+     "correct_stripped": "4:51:06",
+     "format": "expression",
+     "correct_answer_in_prefix": true,
+     "wrong": {
+      "text": "16:51:06",
+      "source": "runs/round2/pool/m2_bf16"
+     },
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "16:51:06",
+       "equivalent": false,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "04:51:06",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 121,
+     "unique_id": "train/counting_and_probability/239",
+     "subject": "Counting & Probability",
+     "level": "Level 5",
+     "n_prompt_tokens": 65,
+     "bf16_trace_tokens": 3819,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac{3}{4}",
+     "correct_stripped": "\\frac{3}{4}",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{3}{4}",
+       "equivalent": true,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{3}{4}",
+       "equivalent": true,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 122,
+     "unique_id": "train/counting_and_probability/634",
+     "subject": "Counting & Probability",
+     "level": "Level 5",
+     "n_prompt_tokens": 74,
+     "bf16_trace_tokens": 4608,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "6.4",
+     "correct_stripped": "6.4",
+     "format": "decimal",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "6.4",
+       "equivalent": true,
+       "format": "decimal"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "6.4",
+       "equivalent": true,
+       "format": "decimal"
+      }
+     ]
+    },
+    {
+     "pool_idx": 123,
+     "unique_id": "train/algebra/1506",
+     "subject": "Algebra",
+     "level": "Level 4",
+     "n_prompt_tokens": 61,
+     "bf16_trace_tokens": 1586,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac{\\sqrt{3}}{12}",
+     "correct_stripped": "\\frac{\\sqrt{3}}{12}",
+     "format": "expression",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{\\sqrt{3}}{12}",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{\\sqrt{3}}{12}",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 124,
+     "unique_id": "train/algebra/1551",
+     "subject": "Algebra",
+     "level": "Level 3",
+     "n_prompt_tokens": 60,
+     "bf16_trace_tokens": 2795,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "41",
+     "correct_stripped": "41",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "41",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "41",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 125,
+     "unique_id": "train/prealgebra/1180",
+     "subject": "Prealgebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 52,
+     "bf16_trace_tokens": 2847,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac{1}{56}",
+     "correct_stripped": "\\frac{1}{56}",
+     "format": "fraction",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{1}{56}",
+       "equivalent": true,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{1}{56}",
+       "equivalent": true,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 126,
+     "unique_id": "train/algebra/1529",
+     "subject": "Algebra",
+     "level": "Level 4",
+     "n_prompt_tokens": 49,
+     "bf16_trace_tokens": 1576,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "3",
+     "correct_stripped": "3",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "3",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "3",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 127,
+     "unique_id": "train/algebra/270",
+     "subject": "Algebra",
+     "level": "Level 3",
+     "n_prompt_tokens": 40,
+     "bf16_trace_tokens": 1714,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "6",
+     "correct_stripped": "6",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "6",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "6",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 128,
+     "unique_id": "train/number_theory/339",
+     "subject": "Number Theory",
+     "level": "Level 5",
+     "n_prompt_tokens": 82,
+     "bf16_trace_tokens": 6726,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "2",
+     "correct_stripped": "2",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "2",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "2",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 129,
+     "unique_id": "train/number_theory/699",
+     "subject": "Number Theory",
+     "level": "Level 4",
+     "n_prompt_tokens": 56,
+     "bf16_trace_tokens": 3366,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "7",
+     "correct_stripped": "7",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "7",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "7",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 133,
+     "unique_id": "train/algebra/735",
+     "subject": "Algebra",
+     "level": "Level 4",
+     "n_prompt_tokens": 42,
+     "bf16_trace_tokens": 3175,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "3",
+     "correct_stripped": "3",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "3",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "3",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 134,
+     "unique_id": "train/prealgebra/11",
+     "subject": "Prealgebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 176,
+     "bf16_trace_tokens": 1298,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac{1}{2}",
+     "correct_stripped": "\\frac{1}{2}",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{1}{2}",
+       "equivalent": true,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{1}{2}",
+       "equivalent": true,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 135,
+     "unique_id": "train/prealgebra/657",
+     "subject": "Prealgebra",
+     "level": "Level 4",
+     "n_prompt_tokens": 41,
+     "bf16_trace_tokens": 1569,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "57",
+     "correct_stripped": "57",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "57",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "57",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 136,
+     "unique_id": "train/algebra/1066",
+     "subject": "Algebra",
+     "level": "Level 3",
+     "n_prompt_tokens": 50,
+     "bf16_trace_tokens": 2233,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac{7}{2}",
+     "correct_stripped": "\\frac{7}{2}",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{7}{2}",
+       "equivalent": true,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{7}{2}",
+       "equivalent": true,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 137,
+     "unique_id": "train/precalculus/428",
+     "subject": "Precalculus",
+     "level": "Level 2",
+     "n_prompt_tokens": 69,
+     "bf16_trace_tokens": 3424,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\begin{pmatrix} 16 & -4 \\\\ 37 & -13 \\end{pmatrix}",
+     "correct_stripped": "\\begin{pmatrix}16&-4\\\\37&-13\\end{pmatrix}",
+     "format": "expression",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\begin{pmatrix}16&-4\\\\37&-13\\end{pmatrix}",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\begin{pmatrix}16&-4\\\\37&-13\\end{pmatrix}",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 138,
+     "unique_id": "train/algebra/1225",
+     "subject": "Algebra",
+     "level": "Level 4",
+     "n_prompt_tokens": 60,
+     "bf16_trace_tokens": 3475,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac{7}{4}",
+     "correct_stripped": "\\frac{7}{4}",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{7}{4}",
+       "equivalent": true,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{7}{4}",
+       "equivalent": true,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 139,
+     "unique_id": "train/algebra/316",
+     "subject": "Algebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 56,
+     "bf16_trace_tokens": 1816,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "6",
+     "correct_stripped": "6",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "6",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "6",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 141,
+     "unique_id": "train/algebra/657",
+     "subject": "Algebra",
+     "level": "Level 1",
+     "n_prompt_tokens": 34,
+     "bf16_trace_tokens": 4988,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "2484",
+     "correct_stripped": "2484",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "2484",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "2484",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 142,
+     "unique_id": "train/precalculus/603",
+     "subject": "Precalculus",
+     "level": "Level 3",
+     "n_prompt_tokens": 54,
+     "bf16_trace_tokens": 3890,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "-\\frac{8 \\sqrt{5}}{81}",
+     "correct_stripped": "-\\frac{8\\sqrt{5}}{81}",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "-\\frac{8\\sqrt{5}}{81}",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "-\\frac{8\\sqrt{5}}{81}",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 143,
+     "unique_id": "train/prealgebra/179",
+     "subject": "Prealgebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 208,
+     "bf16_trace_tokens": 6080,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "4\\sqrt{3}",
+     "correct_stripped": "4\\sqrt{3}",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "4\\sqrt{3}",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "4\\sqrt{3}",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 145,
+     "unique_id": "train/intermediate_algebra/1043",
+     "subject": "Intermediate Algebra",
+     "level": "Level 1",
+     "n_prompt_tokens": 60,
+     "bf16_trace_tokens": 2340,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "0",
+     "correct_stripped": "0",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "0",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "0",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 146,
+     "unique_id": "train/prealgebra/50",
+     "subject": "Prealgebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 48,
+     "bf16_trace_tokens": 2235,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "127",
+     "correct_stripped": "127",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "127",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "127",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 147,
+     "unique_id": "train/geometry/690",
+     "subject": "Geometry",
+     "level": "Level 4",
+     "n_prompt_tokens": 38,
+     "bf16_trace_tokens": 4234,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "6",
+     "correct_stripped": "6",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "6",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "6",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 148,
+     "unique_id": "train/precalculus/109",
+     "subject": "Precalculus",
+     "level": "Level 3",
+     "n_prompt_tokens": 38,
+     "bf16_trace_tokens": 3369,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "2 - \\frac{\\pi}{2}",
+     "correct_stripped": "2-\\frac{\\pi}{2}",
+     "format": "expression",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "2-\\frac{\\pi}{2}",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "2-\\frac{\\pi}{2}",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 149,
+     "unique_id": "train/prealgebra/228",
+     "subject": "Prealgebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 91,
+     "bf16_trace_tokens": 1424,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac{3}{4}",
+     "correct_stripped": "\\frac{3}{4}",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{3}{4}",
+       "equivalent": true,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{3}{4}",
+       "equivalent": true,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 151,
+     "unique_id": "train/counting_and_probability/513",
+     "subject": "Counting & Probability",
+     "level": "Level 2",
+     "n_prompt_tokens": 32,
+     "bf16_trace_tokens": 2475,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "3000",
+     "correct_stripped": "3000",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "3000",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "3000",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 152,
+     "unique_id": "train/intermediate_algebra/889",
+     "subject": "Intermediate Algebra",
+     "level": "Level 1",
+     "n_prompt_tokens": 95,
+     "bf16_trace_tokens": 1707,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac{9}{10}",
+     "correct_stripped": "\\frac{9}{10}",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{9}{10}",
+       "equivalent": true,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{9}{10}",
+       "equivalent": true,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 153,
+     "unique_id": "train/prealgebra/1099",
+     "subject": "Prealgebra",
+     "level": "Level 1",
+     "n_prompt_tokens": 37,
+     "bf16_trace_tokens": 4504,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "3",
+     "correct_stripped": "3",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "3",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "3",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 156,
+     "unique_id": "train/counting_and_probability/18",
+     "subject": "Counting & Probability",
+     "level": "Level 3",
+     "n_prompt_tokens": 184,
+     "bf16_trace_tokens": 1446,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "35",
+     "correct_stripped": "35",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "35",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "35",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 161,
+     "unique_id": "train/intermediate_algebra/50",
+     "subject": "Intermediate Algebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 48,
+     "bf16_trace_tokens": 2226,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "5",
+     "correct_stripped": "5",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "5",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "5",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 163,
+     "unique_id": "train/counting_and_probability/510",
+     "subject": "Counting & Probability",
+     "level": "Level 3",
+     "n_prompt_tokens": 53,
+     "bf16_trace_tokens": 2213,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "220",
+     "correct_stripped": "220",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "220",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "220",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    }
+   ],
+   "skipped_for_prefix_rule": [
+    {
+     "pool_idx": 89,
+     "reasons": [
+      "thinking ends inside the prefix",
+      "a boxed answer inside the prefix"
+     ]
+    },
+    {
+     "pool_idx": 132,
+     "reasons": [
+      "thinking ends inside the prefix",
+      "a boxed answer inside the prefix"
+     ]
+    },
+    {
+     "pool_idx": 140,
+     "reasons": [
+      "thinking ends inside the prefix",
+      "a boxed answer inside the prefix"
+     ]
+    },
+    {
+     "pool_idx": 157,
+     "reasons": [
+      "trace has no more than 1,024 output tokens",
+      "thinking ends inside the prefix",
+      "a boxed answer inside the prefix"
+     ]
+    }
+   ]
+  },
+  "continuation": {
+   "ids": [
+    164,
+    165,
+    166,
+    168,
+    169,
+    170,
+    171,
+    173,
+    175,
+    176,
+    177,
+    178,
+    179,
+    180,
+    182,
+    183,
+    184,
+    185,
+    188,
+    192,
+    193,
+    194,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203,
+    204,
+    205,
+    206
+   ],
+   "questions": [
+    {
+     "pool_idx": 164,
+     "unique_id": "train/intermediate_algebra/306",
+     "subject": "Intermediate Algebra",
+     "level": "Level 4",
+     "n_prompt_tokens": 47,
+     "bf16_trace_tokens": 2411,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "3 - i, -2 + i",
+     "correct_stripped": "3-i,-2+i",
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "3-i,-2+i",
+       "equivalent": true,
+       "format": "tuple_or_interval"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "-2+i",
+       "equivalent": false,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 165,
+     "unique_id": "train/intermediate_algebra/650",
+     "subject": "Intermediate Algebra",
+     "level": "Level 3",
+     "n_prompt_tokens": 64,
+     "bf16_trace_tokens": 3035,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "-1",
+     "correct_stripped": "-1",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "-1",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "-1",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 166,
+     "unique_id": "train/number_theory/728",
+     "subject": "Number Theory",
+     "level": "Level 2",
+     "n_prompt_tokens": 138,
+     "bf16_trace_tokens": 1475,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\$132",
+     "correct_stripped": "132",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "132",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "132",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 168,
+     "unique_id": "train/prealgebra/187",
+     "subject": "Prealgebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 110,
+     "bf16_trace_tokens": 1480,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "80",
+     "correct_stripped": "80",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "80",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "80",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 169,
+     "unique_id": "train/prealgebra/949",
+     "subject": "Prealgebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 55,
+     "bf16_trace_tokens": 1457,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "70^\\circ",
+     "correct_stripped": "70",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "70",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "70",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 170,
+     "unique_id": "train/geometry/412",
+     "subject": "Geometry",
+     "level": "Level 3",
+     "n_prompt_tokens": 312,
+     "bf16_trace_tokens": 4014,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "18",
+     "correct_stripped": "18",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "18",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "18",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 171,
+     "unique_id": "train/algebra/674",
+     "subject": "Algebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 45,
+     "bf16_trace_tokens": 2342,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "81",
+     "correct_stripped": "81",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "81",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "81",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 173,
+     "unique_id": "train/algebra/944",
+     "subject": "Algebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 60,
+     "bf16_trace_tokens": 2437,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "1.05",
+     "correct_stripped": "1.05",
+     "format": "decimal",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "1.05",
+       "equivalent": true,
+       "format": "decimal"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "1.05",
+       "equivalent": true,
+       "format": "decimal"
+      }
+     ]
+    },
+    {
+     "pool_idx": 175,
+     "unique_id": "train/number_theory/129",
+     "subject": "Number Theory",
+     "level": "Level 2",
+     "n_prompt_tokens": 73,
+     "bf16_trace_tokens": 7654,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "3",
+     "correct_stripped": "3",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "3",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "3",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 176,
+     "unique_id": "train/number_theory/482",
+     "subject": "Number Theory",
+     "level": "Level 4",
+     "n_prompt_tokens": 84,
+     "bf16_trace_tokens": 2884,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "123",
+     "correct_stripped": "123",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "123",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "123",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 177,
+     "unique_id": "train/geometry/231",
+     "subject": "Geometry",
+     "level": "Level 2",
+     "n_prompt_tokens": 102,
+     "bf16_trace_tokens": 1476,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "(0,6)",
+     "correct_stripped": "(0,6)",
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "(0,6)",
+       "equivalent": true,
+       "format": "tuple_or_interval"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "(0,6)",
+       "equivalent": true,
+       "format": "tuple_or_interval"
+      }
+     ]
+    },
+    {
+     "pool_idx": 178,
+     "unique_id": "train/precalculus/168",
+     "subject": "Precalculus",
+     "level": "Level 2",
+     "n_prompt_tokens": 59,
+     "bf16_trace_tokens": 4393,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "75^\\circ",
+     "correct_stripped": "75",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "45,60,75",
+       "equivalent": false,
+       "format": "tuple_or_interval"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "75",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 179,
+     "unique_id": "train/algebra/1559",
+     "subject": "Algebra",
+     "level": "Level 1",
+     "n_prompt_tokens": 44,
+     "bf16_trace_tokens": 1972,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "3",
+     "correct_stripped": "3",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "3",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "3",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 180,
+     "unique_id": "train/counting_and_probability/246",
+     "subject": "Counting & Probability",
+     "level": "Level 4",
+     "n_prompt_tokens": 46,
+     "bf16_trace_tokens": 1831,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "21",
+     "correct_stripped": "21",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "21",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "21",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 182,
+     "unique_id": "train/prealgebra/443",
+     "subject": "Prealgebra",
+     "level": "Level 1",
+     "n_prompt_tokens": 32,
+     "bf16_trace_tokens": 4414,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "2",
+     "correct_stripped": "2",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "2",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "2",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 183,
+     "unique_id": "train/counting_and_probability/476",
+     "subject": "Counting & Probability",
+     "level": "Level 2",
+     "n_prompt_tokens": 36,
+     "bf16_trace_tokens": 1496,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "3.5",
+     "correct_stripped": "3.5",
+     "format": "decimal",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "3.5",
+       "equivalent": true,
+       "format": "decimal"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "3.5",
+       "equivalent": true,
+       "format": "decimal"
+      }
+     ]
+    },
+    {
+     "pool_idx": 184,
+     "unique_id": "train/algebra/959",
+     "subject": "Algebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 62,
+     "bf16_trace_tokens": 1509,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "2",
+     "correct_stripped": "2",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "2",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "2",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 185,
+     "unique_id": "train/prealgebra/229",
+     "subject": "Prealgebra",
+     "level": "Level 3",
+     "n_prompt_tokens": 117,
+     "bf16_trace_tokens": 3868,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "20",
+     "correct_stripped": "20",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "20",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "20",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 188,
+     "unique_id": "train/prealgebra/960",
+     "subject": "Prealgebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 149,
+     "bf16_trace_tokens": 4178,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "27",
+     "correct_stripped": "27",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "27",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{27}{2}",
+       "equivalent": false,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 192,
+     "unique_id": "train/prealgebra/1134",
+     "subject": "Prealgebra",
+     "level": "Level 1",
+     "n_prompt_tokens": 32,
+     "bf16_trace_tokens": 2331,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "91",
+     "correct_stripped": "91",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "91",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "91",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 193,
+     "unique_id": "train/algebra/509",
+     "subject": "Algebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 119,
+     "bf16_trace_tokens": 5386,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac{7}{3}",
+     "correct_stripped": "\\frac{7}{3}",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{7}{3}",
+       "equivalent": true,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{7}{3}",
+       "equivalent": true,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 194,
+     "unique_id": "train/prealgebra/866",
+     "subject": "Prealgebra",
+     "level": "Level 3",
+     "n_prompt_tokens": 56,
+     "bf16_trace_tokens": 2363,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "40",
+     "correct_stripped": "40",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "40",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "40",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 197,
+     "unique_id": "train/prealgebra/166",
+     "subject": "Prealgebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 39,
+     "bf16_trace_tokens": 1672,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac12",
+     "correct_stripped": "\\frac{1}{2}",
+     "format": "fraction",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{1}{2}",
+       "equivalent": true,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{1}{2}",
+       "equivalent": true,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 198,
+     "unique_id": "train/counting_and_probability/48",
+     "subject": "Counting & Probability",
+     "level": "Level 4",
+     "n_prompt_tokens": 68,
+     "bf16_trace_tokens": 2956,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\frac{63}{400}",
+     "correct_stripped": "\\frac{63}{400}",
+     "format": "fraction",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\frac{63}{400}",
+       "equivalent": true,
+       "format": "fraction"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\frac{63}{400}",
+       "equivalent": true,
+       "format": "fraction"
+      }
+     ]
+    },
+    {
+     "pool_idx": 199,
+     "unique_id": "train/algebra/370",
+     "subject": "Algebra",
+     "level": "Level 4",
+     "n_prompt_tokens": 60,
+     "bf16_trace_tokens": 1315,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "3",
+     "correct_stripped": "3",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "3",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "3",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 200,
+     "unique_id": "train/prealgebra/1144",
+     "subject": "Prealgebra",
+     "level": "Level 3",
+     "n_prompt_tokens": 59,
+     "bf16_trace_tokens": 2043,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "150^\\circ",
+     "correct_stripped": "150",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "150",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "150",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 201,
+     "unique_id": "train/number_theory/21",
+     "subject": "Number Theory",
+     "level": "Level 3",
+     "n_prompt_tokens": 78,
+     "bf16_trace_tokens": 2178,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "5",
+     "correct_stripped": "5",
+     "format": "integer",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "5",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "5",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 202,
+     "unique_id": "train/number_theory/515",
+     "subject": "Number Theory",
+     "level": "Level 5",
+     "n_prompt_tokens": 54,
+     "bf16_trace_tokens": 2319,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "180",
+     "correct_stripped": "180",
+     "format": "integer",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "180",
+       "equivalent": true,
+       "format": "integer"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "180",
+       "equivalent": true,
+       "format": "integer"
+      }
+     ]
+    },
+    {
+     "pool_idx": 203,
+     "unique_id": "train/precalculus/700",
+     "subject": "Precalculus",
+     "level": "Level 2",
+     "n_prompt_tokens": 66,
+     "bf16_trace_tokens": 1435,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\begin{pmatrix} 7 \\\\ -13 \\end{pmatrix}",
+     "correct_stripped": "\\begin{pmatrix}7\\\\-13\\end{pmatrix}",
+     "format": "expression",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "\\begin{pmatrix}7\\\\-13\\end{pmatrix}",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "\\begin{pmatrix}7\\\\-13\\end{pmatrix}",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 204,
+     "unique_id": "train/intermediate_algebra/991",
+     "subject": "Intermediate Algebra",
+     "level": "Level 5",
+     "n_prompt_tokens": 65,
+     "bf16_trace_tokens": 3540,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "(-\\infty,-1] \\cup [1,\\infty)",
+     "correct_stripped": "(-\\infty,-1]\\cup[1,\\infty)",
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": false,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "(-\\infty,-1]\\cup[1,\\infty)",
+       "equivalent": true,
+       "format": "tuple_or_interval"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "(-\\infty,-1]\\cup[1,\\infty)",
+       "equivalent": true,
+       "format": "tuple_or_interval"
+      }
+     ]
+    },
+    {
+     "pool_idx": 205,
+     "unique_id": "train/number_theory/252",
+     "subject": "Number Theory",
+     "level": "Level 2",
+     "n_prompt_tokens": 35,
+     "bf16_trace_tokens": 1494,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\text{Sunday}",
+     "correct_stripped": "Sunday",
+     "format": "expression",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "Sunday",
+       "equivalent": true,
+       "format": "expression"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "Sunday",
+       "equivalent": true,
+       "format": "expression"
+      }
+     ]
+    },
+    {
+     "pool_idx": 206,
+     "unique_id": "train/prealgebra/26",
+     "subject": "Prealgebra",
+     "level": "Level 2",
+     "n_prompt_tokens": 162,
+     "bf16_trace_tokens": 4990,
+     "prefix_tokens": 1024,
+     "conforming": true,
+     "nonconforming_reasons": [],
+     "correct": "\\text{A,B,C,D}",
+     "correct_stripped": "A,B,C,D",
+     "format": "tuple_or_interval",
+     "correct_answer_in_prefix": true,
+     "wrong": null,
+     "earlier_predictions": [
+      {
+       "source": "runs/round2/pool/m2_bf16",
+       "pred": "A,B,C,D",
+       "equivalent": true,
+       "format": "tuple_or_interval"
+      },
+      {
+       "source": "runs/e3/m1_pool_bf16",
+       "pred": "A,B,C,D",
+       "equivalent": true,
+       "format": "tuple_or_interval"
+      }
+     ]
+    }
+   ],
+   "skipped_for_prefix_rule": [
+    {
+     "pool_idx": 181,
+     "reasons": [
+      "thinking ends inside the prefix",
+      "a boxed answer inside the prefix"
+     ]
+    },
+    {
+     "pool_idx": 189,
+     "reasons": [
+      "thinking ends inside the prefix",
+      "a boxed answer inside the prefix"
+     ]
+    },
+    {
+     "pool_idx": 195,
+     "reasons": [
+      "thinking ends inside the prefix",
+      "a boxed answer inside the prefix"
+     ]
+    }
+   ]
+  }
+ }
+}

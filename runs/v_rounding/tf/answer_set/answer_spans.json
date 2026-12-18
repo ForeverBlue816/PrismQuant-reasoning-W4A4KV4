@@ -1,0 +1,306 @@
+{
+ "pool79": {
+  "positions": [
+   3962,
+   3963
+  ],
+  "text": "52",
+  "reference_answer": "52\\%"
+ },
+ "pool81": {
+  "positions": [
+   2020,
+   2021,
+   2022
+  ],
+  "text": "180",
+  "reference_answer": "180"
+ },
+ "pool82": {
+  "positions": [
+   2222,
+   2223,
+   2224,
+   2225,
+   2226,
+   2227,
+   2228,
+   2229,
+   2230,
+   2231,
+   2232,
+   2233,
+   2234,
+   2235,
+   2236,
+   2237,
+   2238,
+   2239
+  ],
+  "text": "\\begin{pmatrix} 6 \\\\ -33 \\end{pmatrix}",
+  "reference_answer": "\\begin{pmatrix} 6 \\\\ -33 \\end{pmatrix}"
+ },
+ "pool83": {
+  "positions": [
+   2420
+  ],
+  "text": "8",
+  "reference_answer": "8"
+ },
+ "pool84": {
+  "positions": [
+   1966,
+   1967
+  ],
+  "text": "20",
+  "reference_answer": "20"
+ },
+ "pool85": {
+  "positions": [
+   4011,
+   4012,
+   4013,
+   4014,
+   4015
+  ],
+  "text": "-7007",
+  "reference_answer": "-7007"
+ },
+ "pool86": {
+  "positions": [
+   2292,
+   2293,
+   2294,
+   2295,
+   2296
+  ],
+  "text": "33800",
+  "reference_answer": "33,\\!800"
+ },
+ "pool87": {
+  "positions": [
+   1363,
+   1364
+  ],
+  "text": "90",
+  "reference_answer": "90"
+ },
+ "pool88": {
+  "positions": [
+   2897,
+   2898,
+   2899,
+   2900
+  ],
+  "text": "0.16",
+  "reference_answer": "0.16"
+ },
+ "pool90": {
+  "positions": [
+   1306
+  ],
+  "text": "1",
+  "reference_answer": "1"
+ },
+ "pool91": {
+  "positions": [
+   4672,
+   4673
+  ],
+  "text": "11",
+  "reference_answer": "11"
+ },
+ "pool93": {
+  "positions": [
+   1421,
+   1422,
+   1423,
+   1424,
+   1425,
+   1426,
+   1427,
+   1428,
+   1429,
+   1430
+  ],
+  "text": "\\dfrac{4 - x}{5}",
+  "reference_answer": "\\frac{4-x}{5}"
+ },
+ "pool94": {
+  "positions": [
+   2162,
+   2163
+  ],
+  "text": "-4",
+  "reference_answer": "-4"
+ },
+ "pool95": {
+  "positions": [
+   3318
+  ],
+  "text": "3",
+  "reference_answer": "3"
+ },
+ "pool97": {
+  "positions": [
+   5420,
+   5421
+  ],
+  "text": "10",
+  "reference_answer": "10"
+ },
+ "pool98": {
+  "positions": [
+   2675,
+   2676,
+   2677
+  ],
+  "text": "250",
+  "reference_answer": "250"
+ },
+ "pool99": {
+  "positions": [
+   1307,
+   1308,
+   1309
+  ],
+  "text": "147",
+  "reference_answer": "147"
+ },
+ "pool101": {
+  "positions": [
+   4316
+  ],
+  "text": "8",
+  "reference_answer": "8"
+ },
+ "pool103": {
+  "positions": [
+   2243,
+   2244,
+   2245,
+   2246
+  ],
+  "text": "0.48",
+  "reference_answer": "0.48"
+ },
+ "pool104": {
+  "positions": [
+   1173
+  ],
+  "text": "6",
+  "reference_answer": "6"
+ },
+ "pool105": {
+  "positions": [
+   1183,
+   1184,
+   1185,
+   1186,
+   1187,
+   1188
+  ],
+  "text": "-4 - 2i",
+  "reference_answer": "-4 - 2i"
+ },
+ "pool106": {
+  "positions": [
+   1126,
+   1127,
+   1128,
+   1129,
+   1130,
+   1131,
+   1132,
+   1133
+  ],
+  "text": "\\dfrac{\\pi}{6}",
+  "reference_answer": "\\frac{\\pi}{6}"
+ },
+ "pool107": {
+  "positions": [
+   1620
+  ],
+  "text": "7",
+  "reference_answer": "7"
+ },
+ "pool108": {
+  "positions": [
+   4838,
+   4839,
+   4840
+  ],
+  "text": "729",
+  "reference_answer": "729"
+ },
+ "pool109": {
+  "positions": [
+   2707
+  ],
+  "text": "3",
+  "reference_answer": "3"
+ },
+ "pool110": {
+  "positions": [
+   1039,
+   1040
+  ],
+  "text": "81",
+  "reference_answer": "81"
+ },
+ "pool112": {
+  "positions": [
+   1490,
+   1491
+  ],
+  "text": "23",
+  "reference_answer": "23"
+ },
+ "pool113": {
+  "positions": [
+   1764,
+   1765
+  ],
+  "text": "10",
+  "reference_answer": "10"
+ },
+ "pool115": {
+  "positions": [
+   1773,
+   1774
+  ],
+  "text": "30",
+  "reference_answer": "30"
+ },
+ "pool116": {
+  "positions": [
+   1298
+  ],
+  "text": "7",
+  "reference_answer": "7"
+ },
+ "pool117": {
+  "positions": [
+   1331,
+   1332,
+   1333,
+   1334,
+   1335,
+   1336,
+   1337,
+   1338,
+   1339,
+   1340
+  ],
+  "text": "\\dfrac{17}{35}",
+  "reference_answer": "\\frac{17}{35}"
+ },
+ "pool118": {
+  "positions": [
+   4364,
+   4365
+  ],
+  "text": "40",
+  "reference_answer": "40"
+ }
+}

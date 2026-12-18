@@ -1,0 +1,129 @@
+{
+ "command": "scripts/vr_local.py --set development --out runs/v_rounding/local/development",
+ "args": {
+  "set": "development",
+  "rows": null,
+  "limit": null,
+  "out": "runs/v_rounding/local/development"
+ },
+ "checkpoint": {
+  "model_key": "r1_distill_qwen_1.5b",
+  "tag": "c0",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_c0",
+  "rotation": "nar_kmax",
+  "weights": "gptq",
+  "gptq_protocol": "g128_asym",
+  "activation_kind": "asymmetric_g128",
+  "quantize_kv": true,
+  "kv_quantizer": "KIVI-style INT4, 32-token window",
+  "kv_runtime": "reference",
+  "quant_config": "w4a4kv4_vnearest",
+  "v_rounding": {
+   "mode": "nearest",
+   "sign_seed": null,
+   "scope": "values outside the 32-token full-precision window",
+   "group": "one token and KV head (head_dim values)"
+  },
+  "compute_dtype": "float32",
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_set": null,
+  "round_trip_max_relative_error": 2.9188180405981257e-07,
+  "ranks": {
+   "r1_rank": 12,
+   "r1_slots": 12,
+   "r4_rank": 70,
+   "r4_slots": 70,
+   "r2_rank": 1
+  },
+  "gptq": {
+   "act_order": false,
+   "bits": 4,
+   "blocksize": 128,
+   "calibration_dataset": "WikiText-2 train",
+   "calibration_seed": 0,
+   "calibration_sequences": 128,
+   "excluded": [
+    "embed_tokens",
+    "lm_head"
+   ],
+   "grid": 100,
+   "groupsize": 128,
+   "hessian_dtype": "torch.float32",
+   "hessian_product_dtype": "torch.float32",
+   "maxshrink": 0.8,
+   "mse_clipping": true,
+   "norm": 2.4,
+   "percdamp": 0.01,
+   "perchannel": true,
+   "protocol": "g128_asym",
+   "sequence_length": 2048,
+   "static_groups": false,
+   "symmetric": false
+  },
+  "calibration_override": null
+ },
+ "layers": [
+  0,
+  9,
+  18,
+  27
+ ],
+ "window": 32,
+ "chunk": 512,
+ "pair_offsets": [
+  127,
+  383
+ ],
+ "variants": [
+  "A",
+  "B",
+  "C",
+  "C1",
+  "C2"
+ ],
+ "r2_alignment": {
+  "0": {
+   "r2_rank": 1,
+   "group": 128,
+   "block": 128,
+   "cos2_R2(R2^T u)_with_u": 1.0,
+   "after_reflectors_and_permutation_largest_squared_entry": 1.0,
+   "slot_of_that_entry": 0,
+   "note": "R2 = Hadamard(signs * permute(reflect(x))): the preimage of the constant vector is a single slot before the Hadamard step, the first slot of the block, which is where the protected direction is anchored"
+  },
+  "9": {
+   "r2_rank": 1,
+   "group": 128,
+   "block": 128,
+   "cos2_R2(R2^T u)_with_u": 0.9999998807907104,
+   "after_reflectors_and_permutation_largest_squared_entry": 1.0,
+   "slot_of_that_entry": 0,
+   "note": "R2 = Hadamard(signs * permute(reflect(x))): the preimage of the constant vector is a single slot before the Hadamard step, the first slot of the block, which is where the protected direction is anchored"
+  },
+  "18": {
+   "r2_rank": 1,
+   "group": 128,
+   "block": 128,
+   "cos2_R2(R2^T u)_with_u": 0.9999999403953552,
+   "after_reflectors_and_permutation_largest_squared_entry": 1.0,
+   "slot_of_that_entry": 0,
+   "note": "R2 = Hadamard(signs * permute(reflect(x))): the preimage of the constant vector is a single slot before the Hadamard step, the first slot of the block, which is where the protected direction is anchored"
+  },
+  "27": {
+   "r2_rank": 1,
+   "group": 128,
+   "block": 128,
+   "cos2_R2(R2^T u)_with_u": 1.0,
+   "after_reflectors_and_permutation_largest_squared_entry": 1.0,
+   "slot_of_that_entry": 0,
+   "note": "R2 = Hadamard(signs * permute(reflect(x))): the preimage of the constant vector is a single slot before the Hadamard step, the first slot of the block, which is where the protected direction is anchored"
+  }
+ },
+ "started": "2026-12-18 02:19:53",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1797137",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "2ce2ad22ecda3341c96c389ab3dd60a722bbb103"
+}

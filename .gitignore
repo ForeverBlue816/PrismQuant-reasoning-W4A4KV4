@@ -17,3 +17,5 @@ runs/round4/tf_same_gpu/**/*.npz
 runs/v_rounding/local/**/*.npz
 runs/v_rounding/local/**/*.npy
 runs/v_rounding/tf/**/*.npz
+runs/v_rounding/a4_diag/*.npz
+runs/mx_v/**/*.npz
