@@ -100,11 +100,11 @@ def main() -> None:
     from nar import experiment as base
     from transformers import AutoTokenizer
     tables = catalog().tolist()
-    assert tables == freeze["catalog"], "catalog differs from the frozen one"
+    assert tables == freeze["section4"]["catalog"], "catalog differs from the frozen one"
     tokenizer = AutoTokenizer.from_pretrained(rq.snapshot_path(rq.MODELS["m1"]["id"]))
     template = tokenizer(mx_wrong.TEMPLATE, add_special_tokens=False)["input_ids"]
     close = tokenizer(mx_wrong.CLOSE, add_special_tokens=False)["input_ids"]
-    assert mx_wrong.TEMPLATE == freeze["template"]
+    assert mx_wrong.TEMPLATE == freeze["section4"]["template"]
     candidates = json.loads((exp_root / cli.candidates).read_text())["sets"][cli.set]["questions"]
     questions = [row for row in candidates if row["conforming"]]
     if cli.selfcheck:

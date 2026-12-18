@@ -488,3 +488,9 @@
 2026-12-18T03:24:01Z job=1797287 name=rq-vr-a4diag gpu=a6000 qos=rose commit=0ceeda8 cmd: pq scripts/vr_a4_diag.py --out runs/v_rounding/a4_diag
 2026-12-18T03:38:37Z job=1797315 name=rq-mx-test gpu=a6000 qos=rose commit=0ceeda8 cmd: pq scripts/test_mxv.py --out runs/mx_v/tests/mx.json
 2026-12-18T03:40:48Z scripts/analysis/vr_a4_report.py; scripts/analysis/vr_a4_tokens.py (a4_diag jobs 1797230 run 1, 1797287 run 2 with gap and token columns)
+2026-12-18T04:12:36Z job=1797336 name=rq-mx-test gpu=a6000 qos=rose commit=d921e8d cmd: pq scripts/test_mxv.py --out runs/mx_v/tests/mx.json
+2026-12-18T04:14:43Z job=1797337 name=rq-mx-local gpu=a6000 qos=rose commit=e946c62 cmd: pq scripts/mx_local.py --out runs/mx_v/local/development
+2026-12-18T04:14:43Z job=1797338 name=rq-mx-l9-check gpu=a6000 qos=rose commit=e946c62 cmd: pq scripts/mx_score.py --set calibration --selfcheck 4
+2026-12-18T04:20:00Z job=1797350 name=rq-mx-tf gpu=a6000 qos=rose commit=e946c62 cmd: pq scripts/mx_tf.py --out runs/mx_v/tf/development
+2026-12-18T04:20:08Z job=1797351 name=rq-mx-l9-check gpu=a6000 qos=rose commit=e946c62 cmd: pq scripts/mx_score.py --set calibration --selfcheck 4
+2026-12-18T04:36:14Z scripts/analysis/mx_report.py local
