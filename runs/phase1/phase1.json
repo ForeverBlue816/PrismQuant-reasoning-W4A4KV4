@@ -2932,11 +2932,62 @@
   }
  },
  "m2/AIME-120/all 120": {
-  "complete": [],
+  "complete": [
+   "bf16"
+  ],
   "progress": {
-   "bf16": "not complete: 62 of 120 traces",
-   "prismquant_c0": "not complete: 22 of 120 traces",
+   "prismquant_c0": "not complete: 109 of 120 traces",
    "flatquant": "not run"
+  },
+  "bf16": {
+   "n": 120,
+   "correct": 84,
+   "accuracy": 70.0,
+   "mean_tokens": 20135.266666666666,
+   "median_tokens": 18070.5,
+   "total_tokens": 2416232,
+   "p90_tokens": 32768.0,
+   "tokens_per_correct": 28764.666666666668,
+   "failed_tokens": 1122624,
+   "at_limit": 28,
+   "no_answer": 28,
+   "within": {
+    "2048": 0,
+    "4096": 0,
+    "8192": 10,
+    "12288": 29,
+    "16384": 54,
+    "24576": 77,
+    "32768": 84
+   },
+   "long": {
+    "8192": {
+     "n": 110,
+     "correct": 74
+    },
+    "12288": {
+     "n": 91,
+     "correct": 55
+    },
+    "16384": {
+     "n": 65,
+     "correct": 30
+    }
+   },
+   "beyond": {
+    "8192": 1447509,
+    "12288": 1030436,
+    "16384": 702543
+   },
+   "accuracy_within": {
+    "2048": 0.0,
+    "4096": 0.0,
+    "8192": 8.333333333333334,
+    "12288": 24.166666666666668,
+    "16384": 45.0,
+    "24576": 64.16666666666667,
+    "32768": 70.0
+   }
   }
  },
  "m1/MATH-500/all 500": {

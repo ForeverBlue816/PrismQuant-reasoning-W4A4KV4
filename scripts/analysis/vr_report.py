@@ -59,6 +59,27 @@ def local(name: str, freeze: dict) -> tuple[list[str], dict]:
         a = meta["r2_alignment"][layer]
         lines.append(f"| {layer} | {a['r2_rank']} | {a['group']} | {a['cos2_R2(R2^T u)_with_u']:.6f} | "
                      f"{a['after_reflectors_and_permutation_largest_squared_entry']:.6f} | {a['slot_of_that_entry']} |")
+    # the calibration record of R2: one reflector sends the leading direction of the calibration V second moment to slot 0
+    # (nar.extended_experiment._householders_to_anchors: column i goes to coordinate i * b), and the Hadamard step sends
+    # slot 0 to the constant vector
+    factors = EXP.parent / "pq_work/m1_c0/activations/r1_distill_qwen_1.5b/e14_rotations"
+    if factors.exists():
+        import torch
+        lines += ["", "Calibration record of R2 (128 x 2,048 WikiText-2 tokens): the reflector maps the leading direction of the V second "
+                  "moment, pooled over the KV heads, to slot 0, which the Hadamard step maps to the constant vector.", "",
+                  "| layer | energy share of that direction at calibration | mapping error of the reflector | cos^2 of the preimage of slot 0 "
+                  "with R2^T u measured in the run |", "|---|---|---|---|"]
+        result["r2_calibration"] = {}
+        for layer in layers:
+            payload = torch.load(factors / f"r2_v_layer_{int(layer):02d}.pt", map_location="cpu", weights_only=True)
+            reflector = payload["reflectors"][0].double()
+            preimage = -2 * reflector[0] * reflector
+            preimage[0] += 1
+            measured = np.load(directory / f"r2_preimage_of_u_layer{layer}.npy").astype(np.float64)
+            cos2 = float((preimage.numpy() @ measured) ** 2 / (preimage.square().sum().item() * (measured @ measured)))
+            share = float(payload["top_eigenvalue"]) / float(payload["trace"])
+            result["r2_calibration"][layer] = {"share": share, "anchor_error": float(payload["anchor_error"]), "cos2_preimage": cos2}
+            lines.append(f"| {layer} | {100 * share:.2f}% | {float(payload['anchor_error']):.1e} | {cos2:.6f} |")
     # second moment of the rotated V: is u its leading direction?
     lines += ["", "**Is the protected direction the high-energy direction of the real V?** Uncentered second moment of the rotated V "
               "before quantization, summed over prompts and tokens, per layer and KV head.", "",

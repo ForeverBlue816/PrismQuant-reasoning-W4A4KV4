@@ -347,7 +347,9 @@ TASKS["rq-verify-m3c0"] = {"done": "runs/phase1/verify/m3_prismquant_c0.json", "
 # (submitted after every Phase 1 run, one at a time) and stay on the preemptible queue, so they never hold a slot of
 # the queue the long Phase 1 rows run on.
 VR_GPUS = ["a6000", "6000ada", "l40", "a40", "pro6000"]
-VR = {"late": True, "gpus": VR_GPUS, "qos": [KILLABLE]}
+# 2026-12-18: Phase 1 has one shard left and needs one of the two slots of the queue that is not preempted; the other
+# is idle. The preemptible queue gave these jobs two starts in four days. One late job at a time, so one slot at most.
+VR = {"late": True, "gpus": VR_GPUS, "qos": [ROSE, KILLABLE]}
 TASKS["rq-vr-test"] = {**VR, "done": "runs/v_rounding/tests/runtime.json", "time": "1:00:00",
                        "cmd": "scripts/test_vround_runtime.py --out runs/v_rounding/tests/runtime.json"}
 TASKS["rq-vr-fasttest"] = {**VR, "done": "runs/v_rounding/tests/fast_runtime_default.json", "time": "1:00:00",
@@ -507,6 +509,18 @@ def submit(name: str, gpus: list[str], qos_order: list[str], time_limit: str, en
     return False
 
 
+ROSE_RUNNING = 2      # jobs the queue that is not preempted runs at once for one user
+
+
+def qos_order(name: str) -> list[str]:
+    if name in TASKS:
+        return TASKS[name].get("qos", TASK_DEFAULTS.get("qos", []))
+    for key, run in RUNS.items():
+        if name.startswith(f"rq-{key}-"):
+            return run["qos"]
+    return []
+
+
 def candidates(name: str) -> list[str]:
     if name in TASKS:
         return TASKS[name].get("gpus", TASK_DEFAULTS["gpus"])
@@ -526,6 +540,15 @@ def retarget(jobs: list[dict], free: dict[str, int]) -> None:
         try:
             waited = now - time.mktime(time.strptime(job["submitted"], "%Y-%m-%dT%H:%M:%S"))
         except ValueError:
+            continue
+        # 2026-12-18: a shard waited three days on the preemptible queue while the other queue stood idle, because it
+        # had one GPU type to choose from and this function only changes the type. Move it when its run prefers the
+        # queue that is not preempted and that queue has a free running slot.
+        if (waited > RETARGET_AFTER and job["qos"] == KILLABLE and qos_order(job["name"])[:1] == [ROSE]
+                and sum(other["qos"] == ROSE for other in jobs) < ROSE_RUNNING):
+            sh("scancel", job["id"])
+            jobs.remove(job)
+            log(f"{job['name']} job {job['id']} waited {waited / 60:.0f} min on {KILLABLE}; cancelled to move to {ROSE}")
             continue
         others = [gpu for gpu in candidates(job["name"]) if gpu != job["gpu"] and free.get(gpu, 0) > 0]
         if waited > RETARGET_AFTER and free.get(job["gpu"], 0) <= 0 and others:

@@ -254,11 +254,23 @@ Generated tokens, PrismQuant C0 - BF16, mean paired difference per question with
 
 ### Qwen3-4B-Thinking-2507, AIME-120, all 120
 
-| method | status |
-|---|---|
-| BF16 | not complete: 62 of 120 traces |
-| PrismQuant C0 | not complete: 22 of 120 traces |
-| FlatQuant | not run |
+| method | completed | correct | accuracy | only this / only BF16 correct | only this / only FlatQuant correct | tokens per correct | tokens on questions that end wrong (share) | mean tokens | median | p90 | at the limit | no final answer |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BF16 | 120 | 84 | **70.0** | - | - | 28,765 | 1,122,624 (46.5%) | 20,135 | 18,070 | 32,768 | 28 (23.3%) | 28 (23.3%) |
+| PrismQuant C0 | not complete: 109 of 120 traces | | | | | | | | | | | |
+| FlatQuant | not run | | | | | | | | | | | |
+
+Correct completions within each token budget: count (accuracy; difference from BF16 in points).
+
+| method | 2,048 | 4,096 | 8,192 | 12,288 | 16,384 | 24,576 | 32,768 |
+|---|---|---|---|---|---|---|---|
+| BF16 | 0 (0.0) | 0 (0.0) | 10 (8.3) | 29 (24.2) | 54 (45.0) | 77 (64.2) | 84 (70.0) |
+
+Long generations: number (of which correct in the end), and generated tokens beyond each length (share of all generated tokens).
+
+| method | longer than 8,192 | longer than 12,288 | longer than 16,384 | tokens beyond 8,192 | tokens beyond 12,288 | tokens beyond 16,384 | all tokens |
+|---|---|---|---|---|---|---|---|
+| BF16 | 110 (74 correct) | 91 (55 correct) | 65 (30 correct) | 1,447,509 (59.9%) | 1,030,436 (42.6%) | 702,543 (29.1%) | 2,416,232 |
 
 ### DeepSeek-R1-Distill-Qwen-1.5B, MATH-500, all 500
 

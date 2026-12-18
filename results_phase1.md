@@ -1,10 +1,10 @@
 # Phase 1: PrismQuant C0 on a 7B model and on all of MATH-500 for M2 — progress
 
-Status (2026-12-14, 14:15 UTC): **in progress; two runs left.** Complete and graded: M3 BF16 and PrismQuant C0 on
-MATH-500 and on AIME-120, M2 BF16 and PrismQuant C0 on all of MATH-500 (the original 200 and the additional 300), and
-the M1 runs of the earlier rounds. Still generating: M2 BF16 on AIME-120 (62 of 120) and M2 PrismQuant C0 on AIME-120
-(22 of 120). A run appears in the result tables only when all of its questions are generated and graded; the status
-table gives the progress of the others. This file is rewritten as the final Phase 1 report when the last run is graded.
+Status (2026-12-18, 02:15 UTC): **in progress; one run left.** Complete and graded: every BF16 and PrismQuant C0 run
+on MATH-500 and AIME-120 for M1, M2 and M3 except M2 PrismQuant C0 on AIME-120, which has 109 of 120 questions (the
+last shard waited from 2026-12-14 to 2026-12-18 on the preemptible queue and is resubmitted on the other queue). A run
+appears in the result tables only when all of its questions are generated and graded; the status table gives the
+progress of the others. This file is rewritten as the final Phase 1 report when the last run is graded.
 
 - M1 = `deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B`, M2 = `Qwen/Qwen3-4B-Thinking-2507`,
   M3 = `deepseek-ai/DeepSeek-R1-Distill-Qwen-7B` (new in this phase)
@@ -24,7 +24,7 @@ table gives the progress of the others. This file is rewritten as the final Phas
 
 <!-- include: runs/phase1/status.md -->
 
-Status at 2026-12-14 14:12 UTC. GPU time is the elapsed time of all jobs of the run, one GPU per job, including jobs that were preempted or failed.
+Status at 2026-12-18 02:09 UTC. GPU time is the elapsed time of all jobs of the run, one GPU per job, including jobs that were preempted or failed.
 
 | model | benchmark | questions | method | completed (distinct questions) | graded | correct | jobs: finished / other | running or queued job ids | GPU-hours |
 |---|---|---|---|---|---|---|---|---|---|
@@ -40,8 +40,8 @@ Status at 2026-12-14 14:12 UTC. GPU time is the elapsed time of all jobs of the 
 | Qwen3-4B-Thinking-2507 | MATH-500 | original 200 | BF16 | 200 of 200 | yes | 190 | 2 / 18 | - | 19.3 |
 | Qwen3-4B-Thinking-2507 | MATH-500 | original 200 | PrismQuant C0 | 200 of 200 | yes | 187 | 4 / 8 | - | 12.8 |
 | Qwen3-4B-Thinking-2507 | MATH-500 | original 200 | FlatQuant | 200 of 200 | yes | 184 | 4 / 2 | - | 24.6 |
-| Qwen3-4B-Thinking-2507 | AIME-120 | all 120 | BF16 | 62 of 120 | no |  | 0 / 12 | 1787651 (running), 1788378 (pending) | 14.6 |
-| Qwen3-4B-Thinking-2507 | AIME-120 | all 120 | PrismQuant C0 | 22 of 120 | no |  | 0 / 16 | 1788836 (pending), 1788912 (running), 1789111 (pending), 1789112 (pending) | 17.2 |
+| Qwen3-4B-Thinking-2507 | AIME-120 | all 120 | BF16 | 120 of 120 | yes | 84 | 2 / 14 | - | 25.0 |
+| Qwen3-4B-Thinking-2507 | AIME-120 | all 120 | PrismQuant C0 | 109 of 120 | no |  | 3 / 21 | 1797122 (pending) | 54.3 |
 | Qwen3-4B-Thinking-2507 | AIME-120 | all 120 | FlatQuant | not run (FlatQuant is kept at its existing results) | | | | | |
 | DeepSeek-R1-Distill-Qwen-1.5B | MATH-500 | all 500 | BF16 | 500 of 500 | yes | 432 | 2 / 10 | - | 6.1 |
 | DeepSeek-R1-Distill-Qwen-1.5B | MATH-500 | all 500 | PrismQuant C0 | 500 of 500 | yes | 409 | 3 / 5 | - | 23.6 |
@@ -345,11 +345,23 @@ Generated tokens, PrismQuant C0 - BF16, mean paired difference per question with
 
 ### Qwen3-4B-Thinking-2507, AIME-120, all 120
 
-| method | status |
-|---|---|
-| BF16 | not complete: 62 of 120 traces |
-| PrismQuant C0 | not complete: 22 of 120 traces |
-| FlatQuant | not run |
+| method | completed | correct | accuracy | only this / only BF16 correct | only this / only FlatQuant correct | tokens per correct | tokens on questions that end wrong (share) | mean tokens | median | p90 | at the limit | no final answer |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BF16 | 120 | 84 | **70.0** | - | - | 28,765 | 1,122,624 (46.5%) | 20,135 | 18,070 | 32,768 | 28 (23.3%) | 28 (23.3%) |
+| PrismQuant C0 | not complete: 109 of 120 traces | | | | | | | | | | | |
+| FlatQuant | not run | | | | | | | | | | | |
+
+Correct completions within each token budget: count (accuracy; difference from BF16 in points).
+
+| method | 2,048 | 4,096 | 8,192 | 12,288 | 16,384 | 24,576 | 32,768 |
+|---|---|---|---|---|---|---|---|
+| BF16 | 0 (0.0) | 0 (0.0) | 10 (8.3) | 29 (24.2) | 54 (45.0) | 77 (64.2) | 84 (70.0) |
+
+Long generations: number (of which correct in the end), and generated tokens beyond each length (share of all generated tokens).
+
+| method | longer than 8,192 | longer than 12,288 | longer than 16,384 | tokens beyond 8,192 | tokens beyond 12,288 | tokens beyond 16,384 | all tokens |
+|---|---|---|---|---|---|---|---|
+| BF16 | 110 (74 correct) | 91 (55 correct) | 65 (30 correct) | 1,447,509 (59.9%) | 1,030,436 (42.6%) | 702,543 (29.1%) | 2,416,232 |
 
 ### DeepSeek-R1-Distill-Qwen-1.5B, MATH-500, all 500
 

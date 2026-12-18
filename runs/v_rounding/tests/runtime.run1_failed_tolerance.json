@@ -1,0 +1,436 @@
+{
+ "command": "scripts/test_vround_runtime.py --out runs/v_rounding/tests/runtime.json",
+ "passed": false,
+ "steps": 80,
+ "prefills": [
+  1,
+  31,
+  32,
+  33,
+  63,
+  64,
+  65
+ ],
+ "row_offsets": [
+  0,
+  3,
+  7
+ ],
+ "sequences": "rows 0-2 of data/m1_c1_tokens_n32_l8192.pt",
+ "checkpoint": {
+  "model_key": "r1_distill_qwen_1.5b",
+  "tag": "c0",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_c0",
+  "rotation": "nar_kmax",
+  "weights": "gptq",
+  "gptq_protocol": "g128_asym",
+  "activation_kind": "asymmetric_g128",
+  "quantize_kv": true,
+  "kv_quantizer": "KIVI-style INT4, 32-token window",
+  "kv_runtime": "reference",
+  "quant_config": "w4a4kv4",
+  "v_rounding": null,
+  "compute_dtype": "float32",
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_set": null,
+  "round_trip_max_relative_error": 3.0276734719336673e-07,
+  "ranks": {
+   "r1_rank": 12,
+   "r1_slots": 12,
+   "r4_rank": 70,
+   "r4_slots": 70,
+   "r2_rank": 1
+  },
+  "gptq": {
+   "act_order": false,
+   "bits": 4,
+   "blocksize": 128,
+   "calibration_dataset": "WikiText-2 train",
+   "calibration_seed": 0,
+   "calibration_sequences": 128,
+   "excluded": [
+    "embed_tokens",
+    "lm_head"
+   ],
+   "grid": 100,
+   "groupsize": 128,
+   "hessian_dtype": "torch.float32",
+   "hessian_product_dtype": "torch.float32",
+   "maxshrink": 0.8,
+   "mse_clipping": true,
+   "norm": 2.4,
+   "percdamp": 0.01,
+   "perchannel": true,
+   "protocol": "g128_asym",
+   "sequence_length": 2048,
+   "static_groups": false,
+   "symmetric": false
+  },
+  "calibration_override": null
+ },
+ "results": {
+  "nearest_vs_pipeline": {
+   "attention_calls": 2352,
+   "calls_not_bitwise_identical": 0,
+   "teacher_forcing_logits_bitwise_identical": true,
+   "passed": true
+  },
+  "two_paths": {
+   "w4a4kv4_vjoint": {
+    "prefill_lengths": {
+     "1": {
+      "row_prefills": [
+       1,
+       1,
+       1
+      ],
+      "single_token_attention_calls": 2268,
+      "max_relative_difference": 8.833211177261546e-05,
+      "mean_relative_difference": 9.183912606966145e-07
+     },
+     "31": {
+      "row_prefills": [
+       31,
+       28,
+       24
+      ],
+      "single_token_attention_calls": 2240,
+      "max_relative_difference": 0.00012699590297415853,
+      "mean_relative_difference": 9.363605023761577e-07
+     },
+     "32": {
+      "row_prefills": [
+       32,
+       29,
+       25
+      ],
+      "single_token_attention_calls": 2240,
+      "max_relative_difference": 0.00012699590297415853,
+      "mean_relative_difference": 9.363784369664785e-07
+     },
+     "33": {
+      "row_prefills": [
+       33,
+       30,
+       26
+      ],
+      "single_token_attention_calls": 2240,
+      "max_relative_difference": 0.00012699590297415853,
+      "mean_relative_difference": 9.228874583560349e-07
+     },
+     "63": {
+      "row_prefills": [
+       63,
+       60,
+       56
+      ],
+      "single_token_attention_calls": 2240,
+      "max_relative_difference": 0.0003957345033995807,
+      "mean_relative_difference": 1.1499801371701273e-06
+     },
+     "64": {
+      "row_prefills": [
+       64,
+       61,
+       57
+      ],
+      "single_token_attention_calls": 2240,
+      "max_relative_difference": 0.0003957345033995807,
+      "mean_relative_difference": 1.152650274335468e-06
+     },
+     "65": {
+      "row_prefills": [
+       65,
+       62,
+       58
+      ],
+      "single_token_attention_calls": 2240,
+      "max_relative_difference": 0.0003957345033995807,
+      "mean_relative_difference": 1.154261739978933e-06
+     }
+    },
+    "counters": {
+     "reference": {
+      "writes": 15876,
+      "groups": 6146952,
+      "degenerate_groups": 0,
+      "elements": 786809856,
+      "codes_changed": 15900824,
+      "groups_changed": 5394695,
+      "clipped_elements": 6163135,
+      "code_min": 0,
+      "code_max": 15,
+      "max_abs_protected_sum_error": 0.4999989650968928,
+      "max_abs_nearest_sum_error": 16.498814156861044,
+      "example": {
+       "group_index": [
+        0,
+        1,
+        0,
+        0
+       ],
+       "channels_changed_in_group": 1,
+       "first_changed_channels": [
+        123
+       ],
+       "y": [
+        9.491
+       ],
+       "nearest_codes": [
+        9
+       ],
+       "codes": [
+        10
+       ],
+       "sum_y": 811.4054553227907,
+       "sum_nearest": 810,
+       "sum_codes": 811,
+       "signed_sum_y": null
+      },
+      "codes_changed_share": 0.020209233372897657,
+      "groups_changed_share": 0.8776211364591752
+     },
+     "incremental": {
+      "writes": 14840,
+      "groups": 1085448,
+      "degenerate_groups": 0,
+      "elements": 138937344,
+      "codes_changed": 2814458,
+      "groups_changed": 953908,
+      "clipped_elements": 1091010,
+      "code_min": 0,
+      "code_max": 15,
+      "max_abs_protected_sum_error": 0.4999989650968928,
+      "max_abs_nearest_sum_error": 16.498814156861044,
+      "example": {
+       "group_index": [
+        0,
+        1,
+        0,
+        0
+       ],
+       "channels_changed_in_group": 1,
+       "first_changed_channels": [
+        123
+       ],
+       "y": [
+        9.491
+       ],
+       "nearest_codes": [
+        9
+       ],
+       "codes": [
+        10
+       ],
+       "sum_y": 811.4054553227907,
+       "sum_nearest": 810,
+       "sum_codes": 811,
+       "signed_sum_y": null
+      },
+      "codes_changed_share": 0.020257030392059314,
+      "groups_changed_share": 0.878815014629904
+     }
+    },
+    "incremental_groups_written_while_context_within_window": 0,
+    "passed": false
+   },
+   "w4a4kv4_vsign": {
+    "prefill_lengths": {
+     "1": {
+      "row_prefills": [
+       1,
+       1,
+       1
+      ],
+      "single_token_attention_calls": 2268,
+      "max_relative_difference": 8.833211177261546e-05,
+      "mean_relative_difference": 9.14249516795607e-07
+     },
+     "31": {
+      "row_prefills": [
+       31,
+       28,
+       24
+      ],
+      "single_token_attention_calls": 2240,
+      "max_relative_difference": 0.00012699590297415853,
+      "mean_relative_difference": 9.314578255275358e-07
+     },
+     "32": {
+      "row_prefills": [
+       32,
+       29,
+       25
+      ],
+      "single_token_attention_calls": 2240,
+      "max_relative_difference": 0.00012699590297415853,
+      "mean_relative_difference": 9.308894956903759e-07
+     },
+     "33": {
+      "row_prefills": [
+       33,
+       30,
+       26
+      ],
+      "single_token_attention_calls": 2240,
+      "max_relative_difference": 0.00012699590297415853,
+      "mean_relative_difference": 9.203444986529062e-07
+     },
+     "63": {
+      "row_prefills": [
+       63,
+       60,
+       56
+      ],
+      "single_token_attention_calls": 2240,
+      "max_relative_difference": 0.0004240248817950487,
+      "mean_relative_difference": 1.1596421707592087e-06
+     },
+     "64": {
+      "row_prefills": [
+       64,
+       61,
+       57
+      ],
+      "single_token_attention_calls": 2240,
+      "max_relative_difference": 0.0004240248817950487,
+      "mean_relative_difference": 1.1582322954157525e-06
+     },
+     "65": {
+      "row_prefills": [
+       65,
+       62,
+       58
+      ],
+      "single_token_attention_calls": 2240,
+      "max_relative_difference": 0.0004240248817950487,
+      "mean_relative_difference": 1.162857494518832e-06
+     }
+    },
+    "counters": {
+     "reference": {
+      "writes": 15876,
+      "groups": 6146952,
+      "degenerate_groups": 0,
+      "elements": 786809856,
+      "codes_changed": 15817530,
+      "groups_changed": 5396062,
+      "clipped_elements": 6150463,
+      "code_min": 0,
+      "code_max": 15,
+      "max_abs_protected_sum_error": 0.4999965773313306,
+      "max_abs_nearest_sum_error": 14.062125785367243,
+      "example": {
+       "group_index": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "channels_changed_in_group": 1,
+       "first_changed_channels": [
+        121
+       ],
+       "y": [
+        2.4926
+       ],
+       "nearest_codes": [
+        2
+       ],
+       "codes": [
+        3
+       ],
+       "sum_y": 1085.869138032198,
+       "sum_nearest": 1086,
+       "sum_codes": 1087,
+       "signed_sum_y": 22.88328382372856
+      },
+      "codes_changed_share": 0.020103370438714994,
+      "groups_changed_share": 0.8778435230989278
+     },
+     "incremental": {
+      "writes": 14840,
+      "groups": 1085448,
+      "degenerate_groups": 0,
+      "elements": 138937344,
+      "codes_changed": 2784239,
+      "groups_changed": 951450,
+      "clipped_elements": 1084841,
+      "code_min": 0,
+      "code_max": 15,
+      "max_abs_protected_sum_error": 0.4999965773313306,
+      "max_abs_nearest_sum_error": 14.062125785367243,
+      "example": {
+       "group_index": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "channels_changed_in_group": 1,
+       "first_changed_channels": [
+        121
+       ],
+       "y": [
+        2.4926
+       ],
+       "nearest_codes": [
+        2
+       ],
+       "codes": [
+        3
+       ],
+       "sum_y": 1085.869138032198,
+       "sum_nearest": 1086,
+       "sum_codes": 1087,
+       "signed_sum_y": 22.88328382372856
+      },
+      "codes_changed_share": 0.020039529473083923,
+      "groups_changed_share": 0.8765505118623831
+     }
+    },
+    "incremental_groups_written_while_context_within_window": 0,
+    "passed": false
+   }
+  },
+  "three_modes_same_inputs": {
+   "calls": 1204,
+   "weights_not_identical": 0,
+   "max_rel_window_output_difference": 2.4725875391595764e-07,
+   "max_rel_output_difference_outside_window": 0.13363341987133026,
+   "passed": true
+  },
+  "mode_switch": {
+   "nearest_after_switch_bitwise_identical_to_fresh": true,
+   "joint_differs_from_nearest": true,
+   "passed": true
+  },
+  "logits_for_information": [
+   {
+    "pair": "joint: reference vs the same reference run again",
+    "positions": 243,
+    "max_abs_logit_diff": 0.0,
+    "top1_agreement": 1.0
+   },
+   {
+    "pair": "joint: reference vs incremental",
+    "positions": 243,
+    "max_abs_logit_diff": 6.618297338485718,
+    "top1_agreement": 0.9465020576131687
+   },
+   {
+    "pair": "joint: reference batch 3 vs reference batch 1 (yardstick)",
+    "positions": 81,
+    "max_abs_logit_diff": 6.103130340576172,
+    "top1_agreement": 0.9135802469135802
+   }
+  ]
+ },
+ "seconds": 229.37399172782898,
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1790028",
+ "gpu": "NVIDIA RTX 6000 Ada Generation",
+ "harness_commit": "69853dbe18345f96f5bfc31e973c734b8d05abb8"
+}
