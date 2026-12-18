@@ -476,3 +476,4 @@
 2026-12-15T04:50:05Z job=1790658 name=rq-p1m2aimec0-3of4 gpu=pro6000 qos=rose commit=69853db cmd: pq scripts/gen_eval.py --backend prismquant --model m2 --checkpoint c0 --quant-config w4a4kv4 --data data/aime120.jsonl --out runs/aime/m2_prismquant_c0 --max-new-tokens 32768 --shard 3/4 --batch-size 16
 2026-12-18T02:08:29Z job=1797122 name=rq-p1m2aimec0-0of4 gpu=pro6000 qos=rose commit=69853db cmd: pq scripts/gen_eval.py --backend prismquant --model m2 --checkpoint c0 --quant-config w4a4kv4 --data data/aime120.jsonl --out runs/aime/m2_prismquant_c0 --max-new-tokens 32768 --shard 0/4 --batch-size 16
 2026-12-18T02:08:29Z job=1797123 name=rq-vr-test gpu=a6000 qos=rose commit=69853db cmd: pq scripts/test_vround_runtime.py --out runs/v_rounding/tests/runtime.json
+2026-12-18T02:19:16Z job=1797137 name=rq-vr-local-dev gpu=a6000 qos=rose commit=2ad9892 cmd: pq scripts/vr_local.py --set development --out runs/v_rounding/local/development

@@ -570,6 +570,7 @@ def cycle() -> bool:
     all_done = True
     build_inputs(complete)
     summarize_measurements()
+    vr_dev_gate()
     all_done &= tasks_pass(jobs, free, names, complete)     # measurements first: generation runs wait on them
     all_done &= runs_pass(jobs, free, names, complete, low=False)
     all_done &= runs_pass(jobs, free, names, complete, low=True)
@@ -590,6 +591,18 @@ def build_inputs(complete: dict[str, bool]) -> None:
         log(f"r2 inputs {model}: {(done.stdout + done.stderr).strip()[-300:]}")
         if done.returncode:
             hold.write_text(done.stderr[-2000:])
+
+
+def vr_dev_gate() -> None:
+    """V rounding: when both development jobs are done, the checks of scripts/analysis/vr_devcheck.py run once (CPU,
+    seconds). They write the release file of the held-out and answer-set jobs, or a failure record; a failure is
+    not retried."""
+    root = EXP / "runs/v_rounding"
+    if (EXP / VR_DEV).exists() or (root / "report/dev_check_failed.json").exists():
+        return
+    if (root / "local/development/DONE").exists() and (root / "tf/development/DONE").exists():
+        sh(PQ_PYTHON, "scripts/analysis/vr_devcheck.py")
+        log("V rounding development check: " + ("passed, held-out jobs released" if (EXP / VR_DEV).exists() else "FAILED, nothing released"))
 
 
 def summarize_measurements() -> None:
