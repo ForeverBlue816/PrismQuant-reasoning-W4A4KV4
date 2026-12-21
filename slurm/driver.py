@@ -408,6 +408,9 @@ TASKS["rq-dar-wak-test"] = {**DAR, "done": "runs/dar/wak/selftest/DONE", "time":
 TASKS["rq-dar-pert-test"] = {**DAR, "done": "runs/dar/perturb/selftest/DONE", "time": "1:00:00",
                              "cmd": "scripts/dar_perturb.py --rows 0 1 2 3 --layers 0 9 18 27 --candidates c0 haar --positions 4 "
                                     "--controls --replace-check 2 --out runs/dar/perturb/selftest"}
+TASKS["rq-dar-pert-test2"] = {**DAR, "done": "runs/dar/perturb/selftest2/DONE", "needs": ["configs/dar/amendment_1.json"], "time": "1:00:00",
+                              "cmd": "scripts/dar_perturb.py --rows 0 1 2 3 --layers 0 9 18 27 --candidates c0 haar --positions 4 "
+                                     "--controls --replace-check 2 --out runs/dar/perturb/selftest2"}
 TASKS["rq-dar-wak-m1"] = {**DAR, "done": "runs/dar/wak/m1_dev32/DONE", "needs": [DAR_WAK_OK, DAR_FREEZE], "time": "3:00:00",
                           "cmd": "scripts/dar_wak.py --plain --out runs/dar/wak/m1_dev32"}
 TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],

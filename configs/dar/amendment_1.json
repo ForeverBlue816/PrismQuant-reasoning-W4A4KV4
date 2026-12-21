@@ -1,0 +1,15 @@
+{
+ "written": "2026-12-21T10:55:23Z",
+ "after_seeing": "runs/dar/perturb/selftest (4 sequences x 4 positions x layers 0, 9, 18, 27; kept) and the first sequence of runs/dar/wak/selftest",
+ "what_failed": "freeze section5 selftest_pass.replacement required the rotated model's down_proj output difference to equal e within 1% relative L2. Measured: 3.4% to 7.5% (largest per layer). Blank, repeat, last-layer, scaling and the D+ agreement (0.96 to 1.06) passed; one last-layer point has a D0 ratio of 0.30.",
+ "why": "the comparison is between two separately computed float32 models (original basis against rotated basis). Their down_proj inputs differ by float rounding, and a dynamic INT4 quantizer maps a value near a level boundary to another level, which changes single elements of the error by a whole step.",
+ "change": "the replacement check is split. (a) Same path, the pass condition: with the rotated model's own rotated input, the quantizer output must be bitwise the runtime's, and W [R^T q - R^T x] must equal the rotated-back output difference within 1e-3 relative L2. (b) Two float models, reported only: relative difference of the rotated inputs, largest difference in quantization steps, share of values quantized to another level, and the D0 and D+ ratios as before.",
+ "rerun": "runs/dar/perturb/selftest2 with scripts/dar_perturb.py after this change; no other condition of the self-test changes",
+ "unchanged": [
+  "positions",
+  "candidates",
+  "strategies",
+  "gates",
+  "resolution rule (noise and the factor 10)"
+ ]
+}

@@ -285,17 +285,35 @@ def main() -> None:
                         grabbed = {}
                         handle = rt_model.model.layers[layer].mlp.down_proj.register_forward_hook(
                             lambda _m, _i, o: grabbed.setdefault("out", []).append(o[:, 0, :].detach().float().clone()))
+                        seen = []                      # registered last: sees the input after the rotation and the quantizer
+                        handle_in = rt_model.model.layers[layer].mlp.down_proj.register_forward_pre_hook(
+                            lambda _m, inputs: seen.append(inputs[0][:, 0, :].detach().float().clone()))
                         rt_hooks.a_single = None
                         lp_rt_clean = log_probs(rt_model, window(rt_model, rt_cache, tokens, t, 1)[0])
                         rt_hooks.a_single = (layer, t, t)
                         lp_rt = log_probs(rt_model, window(rt_model, rt_cache, tokens, t, 1)[0])
                         rt_hooks.a_single = None
                         handle.remove()
+                        handle_in.remove()
+                        forward_c0, inverse_c0 = rotations.pair("c0", layer)
+                        rotated_rt, quantized_rt = seen[0], seen[1]
+                        own_q, _, _, _ = base.dynamic_asym_int4(rotated_rt, e14.GROUP)
+                        e_path = ((inverse_c0(quantized_rt) - inverse_c0(rotated_rt)) @ weight.T)[0]
+                        rotated_plain = forward_c0(x.unsqueeze(0))
+                        plain_q, _, _, _ = base.dynamic_asym_int4(rotated_plain, e14.GROUP)
+                        groups = rotated_rt.reshape(-1, e14.GROUP)
+                        step = ((groups.amax(-1) - groups.amin(-1)) / 15).repeat_interleave(e14.GROUP).reshape(1, -1)
                         d_rt = divergence(lp_rt_clean, lp_rt)[0]
                         delta = rotations.transpose(rt_hooks.rotations, "r1", 0, grabbed["out"][1] - grabbed["out"][0])[0]
                         item["replace_check"] = {
                             "e_max_abs": float(errors[0].abs().max()), "e_difference_max_abs": float((delta - errors[0]).abs().max()),
                             "e_relative_l2": float((delta - errors[0]).norm() / errors[0].norm()),
+                            "same_path": {"quantizer_output_equal": bool(torch.equal(own_q.float(), quantized_rt)),
+                                          "e_from_runtime_input_relative_l2": float((delta - e_path).norm() / e_path.norm()),
+                                          "e_from_runtime_input_max_abs_difference": float((delta - e_path).abs().max())},
+                            "two_float_models": {"rotated_input_relative_l2": float((rotated_plain - rotated_rt).norm() / rotated_rt.norm()),
+                                                 "rotated_input_max_abs_difference_in_steps": float(((rotated_plain - rotated_rt).abs() / step).max()),
+                                                 "share_of_values_quantized_to_another_level": float((((plain_q.float() - quantized_rt).abs() / step) > 0.5).float().mean())},
                             "runtime_D0": float(d_rt[0]), "runtime_Dplus": float(d_rt[1:H_MAIN + 1].mean()),
                             "injected_D0": float(d_one[0]), "injected_Dplus": float(d_one[1:H_MAIN + 1].mean()),
                             "clean_KL_plain_vs_runtime_max": float(divergence(lp_single, lp_rt_clean)[0].max())}
