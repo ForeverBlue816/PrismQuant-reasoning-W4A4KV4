@@ -1,0 +1,19 @@
+{
+ "checked": "2026-12-21T11:03:13Z",
+ "site": "down",
+ "report": "runs/dar/report/perturb_selftest2.md",
+ "passed": {
+  "blank": true,
+  "last_layer": true,
+  "replacement_e_two_float_models_within_1pct (first rule, replaced by amendment 1)": false,
+  "replacement_same_path (amendment 1)": true,
+  "replacement_dplus": true,
+  "usable_layers": [
+   0,
+   9,
+   18
+  ]
+ },
+ "noise": 2.7250082556299597e-10,
+ "note": "first rule on e between two float models failed (3.8% to 7.1%); amendment 1's same-path rule passed (at most 4.1e-5). The difference between the two float models comes with no value moved to another level in the median case: the fp16 scale and offset of a group change by one unit."
+}

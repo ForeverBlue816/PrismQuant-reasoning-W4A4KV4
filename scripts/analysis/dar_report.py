@@ -68,11 +68,13 @@ def pert_selftest(directory: str = "runs/dar/perturb/selftest") -> None:
     text = [f"# Single-perturbation measurement: self-test ({len(files)} sequences, layers {layers})\n",
             f"Source: `{meta['command']}`. Rows of a batch: {', '.join(names)}.\n"]
     result = {"layers": {}, "sequences": list(data)}
-    last = len(layers) - 1
+    site = meta.get("site", "down")
+    last = len(layers) - 1 if site != "qkv" else -1          # q/k/v input: the last layer is not a control (amendment 2)
     blank_in_batch = max(float(np.abs(d["d_main"][:, :, col["blank"]]).max()) for d in data.values())
     blank_single = np.array([item["blank_single_vs_batch"] for item in controls])
     repeat = max(item["batch_repeat_max_abs_difference"] for item in controls)
-    last_rows = np.concatenate([dplus(d["d_main"][:, last, 2:2 + len(meta["args"]["candidates"])]).ravel() for d in data.values()])
+    last_rows = (np.concatenate([dplus(d["d_main"][:, last, 2:2 + len(meta["args"]["candidates"])]).ravel() for d in data.values()])
+                 if last >= 0 else np.zeros(1))
     noise = max(float(np.quantile(blank_single, 0.95)), float(np.quantile(last_rows, 0.95)))
     result.update(blank_in_batch_max=blank_in_batch, blank_single_vs_batch_p95=float(np.quantile(blank_single, 0.95)),
                   blank_single_vs_batch_max=float(blank_single.max()), batch_repeat_max_abs_logprob_difference=repeat,
@@ -114,14 +116,22 @@ def pert_selftest(directory: str = "runs/dar/perturb/selftest") -> None:
         row = [layer, len(items), float(np.median(single[:, 2] / single[:, 3])),
                float(np.median(single[:, 0] / single[:, 1])) if i != last else None, len(checks)]
         if checks:
-            rel = np.array([c["e_relative_l2"] for c in checks])
+            two = [c.get("two_float_models", {}) for c in checks]
+            rel = np.array([c["e_relative_l2"] if "e_relative_l2" in c else c["two_float_models"]["e_relative_l2"] for c in checks])
+            same = [c.get("same_path_e_relative_l2", c.get("same_path", {}).get("e_from_runtime_input_relative_l2")) for c in checks]
+            equal = [c.get("quantizer_output_equal", c.get("same_path", {}).get("quantizer_output_equal")) for c in checks]
             r0 = np.array([c["runtime_D0"] / c["injected_D0"] for c in checks])
             rp = np.array([c["runtime_Dplus"] / c["injected_Dplus"] for c in checks if c["injected_Dplus"] > 10 * noise]) if i != last else np.array([])
             row += [float(rel.max()), f"{fmt(float(r0.min()))} .. {fmt(float(r0.max()))}",
                     f"{fmt(float(rp.min()))} .. {fmt(float(rp.max()))} (n={len(rp)})" if len(rp) else "n/a",
                     float(max(c["clean_KL_plain_vs_runtime_max"] for c in checks))]
+            row += [str(all(equal)) if equal[0] is not None else "n/a", float(max(same)) if same[0] is not None else None,
+                    float(np.median([t["rotated_input_relative_l2"] for t in two])) if two[0] else None,
+                    float(np.median([t["share_of_values_quantized_to_another_level"] for t in two])) if two[0] else None]
             result["layers"][str(layer)]["replacement"] = {"e_relative_l2_max": float(rel.max()), "D0_ratio": [float(r0.min()), float(r0.max())],
-                                                          "Dplus_ratio": [float(rp.min()), float(rp.max())] if len(rp) else None}
+                                                          "Dplus_ratio": [float(rp.min()), float(rp.max())] if len(rp) else None,
+                                                          "quantizer_output_equal": all(equal) if equal[0] is not None else None,
+                                                          "same_path_e_relative_l2_max": float(max(same)) if same[0] is not None else None}
         replace.append(row)
     text.append("\n## C0 error, per layer\n\n" + table(
         ["layer", "median D0", "median D+", "median D+ / D0", "mean d, k 1-8", "k 9-32", "k 33-64", "median over questions of the question-level D+",
@@ -129,16 +139,20 @@ def pert_selftest(directory: str = "runs/dar/perturb/selftest") -> None:
     text.append("\n## Scaling of the C0 error (median ratio of D+ to D+ at the full error)\n\n" + table(["layer", "0.5 x", "+0.1 x", "-0.1 x", "-1 x"], scaling))
     text.append("\n## Batch against single replay, and the real A4 replacement in the rotated model\n\n" + table(
         ["layer", "points", "single / batch: D0", "single / batch: D+", "replacement points", "largest relative L2 difference of e", "runtime / injected D0: range",
-         "runtime / injected D+: range (points above 10 x noise)", "largest d_k between the two clean models"], replace))
+         "runtime / injected D+: range (points above 10 x noise)", "largest d_k between the two clean models", "quantizer output bitwise equal (same input)",
+         "same path: largest relative L2 difference of e", "two float models: median relative difference of the rotated input", "median share of values quantized to another level"], replace))
     passed = {"blank": blank_in_batch == 0 or blank_in_batch < 1e-12, "last_layer": result["last_layer_dplus_max"] <= max(10 * result["blank_single_vs_batch_max"], 1e-12),
-              "replacement_e": all(v.get("replacement", {"e_relative_l2_max": 0})["e_relative_l2_max"] <= 0.01 for v in result["layers"].values()),
+              "replacement_e_two_float_models_within_1pct (first rule, replaced by amendment 1)": all(v.get("replacement", {"e_relative_l2_max": 0})["e_relative_l2_max"] <= 0.01 for v in result["layers"].values()),
+              "replacement_same_path (amendment 1)": all((v["replacement"]["quantizer_output_equal"] is not False) and (v["replacement"]["same_path_e_relative_l2_max"] is None or v["replacement"]["same_path_e_relative_l2_max"] <= 1e-3)
+                                                         for v in result["layers"].values() if v.get("replacement")),
               "replacement_dplus": all(0.9 <= r <= 1.1 for v in result["layers"].values() if v.get("replacement") and v["replacement"]["Dplus_ratio"] for r in v["replacement"]["Dplus_ratio"]),
               "usable_layers": [int(k) for k, v in result["layers"].items() if v["usable"]]}
     result["passed"] = passed
     text.append("\n## Verdict\n\n```json\n" + json.dumps(passed, indent=1) + "\n```\n")
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "perturb_selftest.md").write_text("\n".join(text))
-    (OUT / "perturb_selftest.json").write_text(json.dumps(result, indent=1, default=float))
+    stem = "perturb_" + Path(directory).name
+    (OUT / f"{stem}.md").write_text("\n".join(text))
+    (OUT / f"{stem}.json").write_text(json.dumps(result, indent=1, default=float))
     print("\n".join(text))
 
 
