@@ -1,0 +1,40 @@
+{
+ "down": {
+  "0": {
+   "cells": 128,
+   "kept": 111,
+   "matched_pairs": 75,
+   "sequences_covered": 14,
+   "median_ratio_matched": 1.4990921812173033,
+   "p90_ratio_matched": 4.684796100879053,
+   "candidate_pairs_with_interval_excluding_zero": 0,
+   "candidate_pairs_tested": 0
+  },
+  "9": {
+   "cells": 128,
+   "kept": 117,
+   "matched_pairs": 88,
+   "sequences_covered": 16,
+   "median_ratio_matched": 1.731237217180444,
+   "p90_ratio_matched": 3.680791669243212,
+   "candidate_pairs_with_interval_excluding_zero": 0,
+   "candidate_pairs_tested": 1
+  },
+  "18": {
+   "cells": 128,
+   "kept": 117,
+   "matched_pairs": 103,
+   "sequences_covered": 15,
+   "median_ratio_matched": 1.6572333052296826,
+   "p90_ratio_matched": 3.138198139361513,
+   "candidate_pairs_with_interval_excluding_zero": 0,
+   "candidate_pairs_tested": 1
+  },
+  "predictors": {
+   "size and D0": 0.33543838592766506,
+   "size and D0 (residual sd of log D+)": 1.4707799115460003,
+   "size, D0 and candidate": 0.3329491477863288,
+   "size, D0 and candidate (residual sd of log D+)": 1.4735105326403746
+  }
+ }
+}

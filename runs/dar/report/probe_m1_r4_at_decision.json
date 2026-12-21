@@ -1,0 +1,102 @@
+{
+ "verdict": {
+  "r4": {
+   "median_within_cell_spearman_4_probes": 0.7380952380952381,
+   "at_least_0.5": true,
+   "held_out_Dplus_of_the_score_choice_over_C0": 0.908910248995314,
+   "held_out_Dplus_of_the_size_choice_over_C0": 1.1230662073337456,
+   "score_choice_not_worse": 1.0,
+   "qualifies": true
+  }
+ },
+ "detail": {
+  "r4": {
+   "cells": 345,
+   "median_spearman": {
+    "fut4": 0.7380952380952381,
+    "fut1": 0.4523809523809524,
+    "now4": 0.880952380952381
+   },
+   "share_of_cells_with_positive_correlation": 0.9739130434782609,
+   "choices_by_fold": [
+    [
+     "layer 0",
+     0,
+     "f:qb",
+     "f:all"
+    ],
+    [
+     "layer 0",
+     1,
+     "f:all",
+     "f:all"
+    ],
+    [
+     "layer 0",
+     2,
+     "f:all",
+     "f:all"
+    ],
+    [
+     "layer 0",
+     3,
+     "f:all",
+     "f:all"
+    ],
+    [
+     "layer 9",
+     0,
+     "f:all",
+     "f:all"
+    ],
+    [
+     "layer 9",
+     1,
+     "f:all",
+     "f:all"
+    ],
+    [
+     "layer 9",
+     2,
+     "f:all",
+     "f:all"
+    ],
+    [
+     "layer 9",
+     3,
+     "f:late",
+     "f:all"
+    ],
+    [
+     "layer 18",
+     0,
+     "f:late",
+     "f:all"
+    ],
+    [
+     "layer 18",
+     1,
+     "f:early",
+     "f:all"
+    ],
+    [
+     "layer 18",
+     2,
+     "f:early",
+     "f:all"
+    ],
+    [
+     "layer 18",
+     3,
+     "f:early",
+     "f:all"
+    ]
+   ],
+   "out_of_fold_r2_of_log_dplus": {
+    "size and D0": 0.35922839104321147,
+    "size, D0 and probe score": 0.8061458212096808,
+    "probe score alone": 0.7802880415348232
+   }
+  }
+ }
+}

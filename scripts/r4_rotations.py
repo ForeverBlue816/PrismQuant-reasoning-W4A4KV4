@@ -7,7 +7,8 @@ that name with a subclass whose behaviour is fixed by a specification stored in 
 
   {"r1": kind, "r2": kind, "r4": kind,             kind: "c0" (the calibrated factor, unchanged), "haar", "identity"
    "haar_seed": 0,
-   "r4_masks": {"file": <masks.pt>, "choice": {"<layer>": <mask index>}}}
+   "r4_masks": {"file": <masks.pt>, "choice": {"<layer>": <mask index>}},
+   "factors": {"r1": <factor.pt>, "r4": {"<layer>": <factor.pt>}}}
 
   "haar"      a dense orthogonal matrix drawn from the Haar measure (QR of a Gaussian matrix in float64, columns
               sign-fixed by the diagonal of R), one per site instance, under the method's sharing constraints:
@@ -15,6 +16,10 @@ that name with a subclass whose behaviour is fixed by a specification stored in 
   "identity"  no rotation at that site (RMSNorm fusion is untouched).
   "r4_masks"  G2: at the listed layers the +-1 sign vector applied before the block Hadamard is replaced by the
               chosen row of the mask file. Householder maps, permutation and group membership are the C0 factor's.
+
+  "factors"   task of 2026-12-21: at the listed sites the calibrated factor is replaced by a factor file of the same
+              structure (act.RotationFactor, written by scripts/dar_candidates.py; paths relative to the experiment
+              root). The site's kind stays "c0": signs, block Hadamard and run-time cost are unchanged.
 
 Everything downstream (weight fold, rotation-only control, GPTQ, runtime hooks) is the pipeline's own code and sees
 the replaced rotation through ``apply``.
@@ -81,6 +86,22 @@ def install(spec: dict[str, Any], e14, e19) -> type:
                 for layer in ([0] if label == "r1" else range(self.layers)):
                     seed_value = HAAR_OFFSET + e14._seed(int(spec.get("haar_seed", 0)), label, layer)
                     self.rq_dense[(label, layer)] = haar(n, seed_value, device)
+            if spec.get("factors"):
+                from pathlib import Path
+                from nar import activation_experiments as act
+                root = Path(__file__).resolve().parent.parent
+                files = spec["factors"]
+                if files.get("r1"):
+                    if spec.get("r1", "c0") != "c0":
+                        raise ValueError("a factor file needs kind c0 at that site")
+                    self.r1 = act.RotationFactor.load(root / files["r1"], device)
+                for layer, path in (files.get("r4") or {}).items():
+                    if spec.get("r4", "c0") != "c0":
+                        raise ValueError("a factor file needs kind c0 at that site")
+                    self.r4[int(layer)] = act.RotationFactor.load(root / path, device)
+                    if hasattr(self, "r4_wy"):      # the compact form the run-time hook uses
+                        w, y = e19.compact_wy(self.r4[int(layer)].reflectors, self.r4[int(layer)].active)
+                        self.r4_wy[int(layer)] = e19.WYFactor(self.r4[int(layer)], w, y)
             if mask_spec:
                 rows = torch.load(mask_spec["file"], map_location="cpu", weights_only=True)
                 for layer, index in mask_spec["choice"].items():

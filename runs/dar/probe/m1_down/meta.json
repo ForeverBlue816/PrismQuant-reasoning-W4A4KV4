@@ -1,0 +1,51 @@
+{
+ "command": "scripts/dar_probe.py --site down --sequences data/dar/m1_construction.jsonl --layers 0 9 18 --out runs/dar/probe/m1_down",
+ "args": {
+  "model": "m1",
+  "site": "down",
+  "sequences": "data/dar/m1_construction.jsonl",
+  "rows": null,
+  "layers": [
+   0,
+   9,
+   18
+  ],
+  "positions": 8,
+  "probes": 4,
+  "out": "runs/dar/probe/m1_down"
+ },
+ "layers": [
+  0,
+  9,
+  18
+ ],
+ "site": "down",
+ "H": 64,
+ "probes": 4,
+ "seed": 20261221,
+ "sequences": [
+  "dev1",
+  "dev6",
+  "dev10",
+  "dev17",
+  "dev114",
+  "dev33",
+  "dev37",
+  "dev154",
+  "dev47",
+  "dev80",
+  "dev158",
+  "dev111",
+  "dev102",
+  "dev96",
+  "dev43",
+  "dev130"
+ ],
+ "started": "2026-12-21 11:31:21",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1805778",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "harness_commit": "26700ab0fda610b8b4e01a8ff5f048e2b63f2682"
+}

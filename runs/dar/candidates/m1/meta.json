@@ -1,0 +1,327 @@
+{
+ "command": "scripts/dar_candidates.py --model m1 --sequences data/dar/m1_construction.jsonl --layers 0 9 18",
+ "model": "m1",
+ "layers": [
+  0,
+  9,
+  18
+ ],
+ "sequences": [
+  "dev1",
+  "dev6",
+  "dev10",
+  "dev17",
+  "dev114",
+  "dev33",
+  "dev37",
+  "dev154",
+  "dev47",
+  "dev80",
+  "dev158",
+  "dev111",
+  "dev102",
+  "dev96",
+  "dev43",
+  "dev130"
+ ],
+ "subset": {
+  "dev43": "A",
+  "dev37": "B",
+  "dev33": "A",
+  "dev111": "B",
+  "dev1": "A",
+  "dev102": "B",
+  "dev6": "A",
+  "dev114": "B",
+  "dev154": "A",
+  "dev17": "B",
+  "dev130": "A",
+  "dev10": "B",
+  "dev47": "A",
+  "dev80": "B",
+  "dev96": "A",
+  "dev158": "B"
+ },
+ "tokens": {
+  "eA": 32204,
+  "eB": 32223,
+  "lA": 32207,
+  "lB": 32226
+ },
+ "candidates": {
+  "all": {
+   "0": {
+    "rank": 70,
+    "anchor_error": 3.5762786865234375e-07,
+    "energy_in_top": 0.39823820469208343,
+    "trace": 71.55646433733656,
+    "tokens": 128860,
+    "sha256": "62fa0e7ade3839b480de62b9026dc624143f98f1331f65fa543a843f46d656b1",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.514990740110079e-07,
+    "norm_ratio": 1.0,
+    "subspace_overlap_with_all": 1.0
+   },
+   "9": {
+    "rank": 70,
+    "anchor_error": 2.384185791015625e-07,
+    "energy_in_top": 0.21963390657528162,
+    "trace": 210.87474201473213,
+    "tokens": 128860,
+    "sha256": "142b13ffe3499fc26678ec7a7aa52984edd64cb84ddb29acd1f4acfab6a3b209",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.4705863665985817e-07,
+    "norm_ratio": 0.9999999403953552,
+    "subspace_overlap_with_all": 1.0
+   },
+   "18": {
+    "rank": 70,
+    "anchor_error": 2.384185791015625e-07,
+    "energy_in_top": 0.2599847863236554,
+    "trace": 661.535415070997,
+    "tokens": 128860,
+    "sha256": "06895ecb2c64d6f1f31d3ba29e0d82f4dacdaa9aa0ac6b230c4a295c36d63245",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.52012569035287e-07,
+    "norm_ratio": 1.0,
+    "subspace_overlap_with_all": 1.0
+   }
+  },
+  "early": {
+   "0": {
+    "rank": 70,
+    "anchor_error": 3.5762786865234375e-07,
+    "energy_in_top": 0.38791431289521827,
+    "trace": 72.13198656519955,
+    "tokens": 64427,
+    "sha256": "886211af0711d2c4f8bf9ccc01615f6a3d6ab33c76df4ecb14159259d6a0eff1",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.4819598820613464e-07,
+    "norm_ratio": 1.0,
+    "subspace_overlap_with_all": 0.9313490986824036
+   },
+   "9": {
+    "rank": 70,
+    "anchor_error": 2.980232238769531e-07,
+    "energy_in_top": 0.2119510757987849,
+    "trace": 214.67384234852517,
+    "tokens": 64427,
+    "sha256": "52637dab4d70544c58299cf2f7b558923fcb2ed8db691368f05942558f1275eb",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.525887623505696e-07,
+    "norm_ratio": 1.0,
+    "subspace_overlap_with_all": 0.8453186750411987
+   },
+   "18": {
+    "rank": 70,
+    "anchor_error": 2.384185791015625e-07,
+    "energy_in_top": 0.24269533307992594,
+    "trace": 648.9890262366571,
+    "tokens": 64427,
+    "sha256": "2272e7e0651d6860d85219bc86d9f609d6949cc54d8174371813ba5f3974a14c",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.4983253865684674e-07,
+    "norm_ratio": 0.9999999403953552,
+    "subspace_overlap_with_all": 0.8077774047851562
+   }
+  },
+  "late": {
+   "0": {
+    "rank": 70,
+    "anchor_error": 7.748603820800781e-07,
+    "energy_in_top": 0.4192662108278792,
+    "trace": 70.98099570209484,
+    "tokens": 64433,
+    "sha256": "0c63eaa9f15120dcc3700912bfe437863e52067e8c2a7d0e430bdd271856705e",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.500192977095139e-07,
+    "norm_ratio": 1.0,
+    "subspace_overlap_with_all": 0.9355572462081909
+   },
+   "9": {
+    "rank": 70,
+    "anchor_error": 3.5762786865234375e-07,
+    "energy_in_top": 0.24876156512247477,
+    "trace": 207.07599545310552,
+    "tokens": 64433,
+    "sha256": "61a7e221d5e566552fcba93bd9e9470ddca9a92a399a4dd49947e18d70bbcecc",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.5034594841599755e-07,
+    "norm_ratio": 1.0,
+    "subspace_overlap_with_all": 0.8677589297294617
+   },
+   "18": {
+    "rank": 70,
+    "anchor_error": 2.980232238769531e-07,
+    "energy_in_top": 0.30358255915046006,
+    "trace": 674.0806355857953,
+    "tokens": 64433,
+    "sha256": "681b80544136a0f529cd9bb05776432ff665cbcf562a745b700d8f2c8ce205a9",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.4862450231921684e-07,
+    "norm_ratio": 1.0,
+    "subspace_overlap_with_all": 0.8788309693336487
+   }
+  },
+  "qa": {
+   "0": {
+    "rank": 70,
+    "anchor_error": 6.556510925292969e-07,
+    "energy_in_top": 0.4548191723585652,
+    "trace": 66.81360328796536,
+    "tokens": 64411,
+    "sha256": "e274707c1fc75d1b14f71fa4b36194bc8c90c96828ac6ad7ad6d0eaa684a74e2",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.5025263994393754e-07,
+    "norm_ratio": 1.0,
+    "subspace_overlap_with_all": 0.8191148638725281
+   },
+   "9": {
+    "rank": 70,
+    "anchor_error": 3.5762786865234375e-07,
+    "energy_in_top": 0.27017803605160495,
+    "trace": 206.6956464601118,
+    "tokens": 64411,
+    "sha256": "39e493eb92146df13ae450b543bb751627fa1531db62e62c6f976795613889ad",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.516553649911657e-07,
+    "norm_ratio": 1.0,
+    "subspace_overlap_with_all": 0.6937795281410217
+   },
+   "18": {
+    "rank": 70,
+    "anchor_error": 2.384185791015625e-07,
+    "energy_in_top": 0.30340946485630893,
+    "trace": 678.8165938627722,
+    "tokens": 64411,
+    "sha256": "af4fc36a67a5828df8eff0d21bd4535046a550df53d5f2f7e159b2b1073cdddc",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.4930599806793907e-07,
+    "norm_ratio": 0.9999999403953552,
+    "subspace_overlap_with_all": 0.7917203307151794
+   }
+  },
+  "qb": {
+   "0": {
+    "rank": 70,
+    "anchor_error": 7.152557373046875e-07,
+    "energy_in_top": 0.40046893703206254,
+    "trace": 76.2965289318384,
+    "tokens": 64449,
+    "sha256": "23b9e35c2dbf929c31bca88d5b852122c6f6a7dbf61c597579e639998f961cf9",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.499811273537489e-07,
+    "norm_ratio": 1.0,
+    "subspace_overlap_with_all": 0.7720986008644104
+   },
+   "9": {
+    "rank": 70,
+    "anchor_error": 2.980232238769531e-07,
+    "energy_in_top": 0.24169619480963156,
+    "trace": 215.0513735182256,
+    "tokens": 64449,
+    "sha256": "c61236625437ae2e22b74a7939f780490f8c2a55f9c5ec3561de451606997b14",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.5051795660147036e-07,
+    "norm_ratio": 1.0,
+    "subspace_overlap_with_all": 0.6599098443984985
+   },
+   "18": {
+    "rank": 70,
+    "anchor_error": 2.384185791015625e-07,
+    "energy_in_top": 0.25624401275291514,
+    "trace": 644.2644254954097,
+    "tokens": 64449,
+    "sha256": "8e508761c2d448015b735845d561c82060d2838ab7629c1e13305cf976dbf228",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.495983153494308e-07,
+    "norm_ratio": 1.0,
+    "subspace_overlap_with_all": 0.7437525987625122
+   }
+  }
+ },
+ "started": "2026-12-21 11:04:33",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1805703",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "50ad2df154554a421e7edf3ae09f6c23fa55d8b7",
+ "r1": {
+  "all": {
+   "rank": 12,
+   "anchor_error": 1.1920928955078125e-07,
+   "energy_in_top": 0.33040749484841714,
+   "trace": 421.56369454358,
+   "rows": 3608080,
+   "sha256": "175a5dfc23d7b2d6ef381b6d531bcb6983e014379a96f9599d7a74b3a1c33a94",
+   "c0_rank": 12,
+   "group": 128,
+   "round_trip": 1.5339618641974084e-07,
+   "subspace_overlap_with_all": 1.0
+  },
+  "early": {
+   "rank": 12,
+   "anchor_error": 2.384185791015625e-07,
+   "energy_in_top": 0.3126222347958875,
+   "trace": 404.30580860950306,
+   "rows": 1803956,
+   "sha256": "3d300b850a30571d9390626a2dff55f78c8a703cce38c2163dabb0726505c2fa",
+   "c0_rank": 12,
+   "group": 128,
+   "round_trip": 1.550014729900795e-07,
+   "subspace_overlap_with_all": 0.9218336939811707
+  },
+  "late": {
+   "rank": 12,
+   "anchor_error": 2.384185791015625e-07,
+   "energy_in_top": 0.3557479762465313,
+   "trace": 438.81997342357585,
+   "rows": 1804124,
+   "sha256": "0940da21cc7050cc3c3c465ff104470809923ff683228b1e4d0b4f8b7abf740f",
+   "c0_rank": 12,
+   "group": 128,
+   "round_trip": 1.6381255818487261e-07,
+   "subspace_overlap_with_all": 0.9236176013946533
+  },
+  "qa": {
+   "rank": 12,
+   "anchor_error": 2.384185791015625e-07,
+   "energy_in_top": 0.3419353605678527,
+   "trace": 426.2883027631386,
+   "rows": 1803508,
+   "sha256": "0c40233872ed7784e5343540c657246a6db7a302a32d1499d6cc43aabafb7705",
+   "c0_rank": 12,
+   "group": 128,
+   "round_trip": 1.5775142969687295e-07,
+   "subspace_overlap_with_all": 0.9493626952171326
+  },
+  "qb": {
+   "rank": 12,
+   "anchor_error": 2.384185791015625e-07,
+   "energy_in_top": 0.3309920705304932,
+   "trace": 416.84187201677605,
+   "rows": 1804572,
+   "sha256": "71e9b6f35ea77328cf9b5c761d5b474130e5499deeab305ed26dd443ac8eeccb",
+   "c0_rank": 12,
+   "group": 128,
+   "round_trip": 1.5821470356058853e-07,
+   "subspace_overlap_with_all": 0.8817936778068542
+  }
+ }
+}

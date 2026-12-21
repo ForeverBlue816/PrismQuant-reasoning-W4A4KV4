@@ -18,6 +18,10 @@ runs/dar/candidates/<model>/<name>/down_layer_XX.pt (act.RotationFactor.save).
 The same five sums are formed for R1, the global rotation of the residual stream: second moment of the outputs of
 input_layernorm pooled over all layers (the pipeline's definition), rank and block size of the C0 R1; <name>/r1.pt.
 
+--probe-root DIR --tracks r4 r1 (section 6.2, configs/dar/amendment_3.json): only the two probe candidates are built.
+S is accumulated again as above ('all'); T is the second moment of the stored probe gradients carried to the
+quantizer's space (R4: W^T g of DIR/<model>_down; R1: w * g of DIR/<model>_gateup and <model>_qkv, w the RMSNorm
+weight of the entry); the factor is built from 3 S / tr(S) + T / tr(T). gnow uses g_now, gfut uses g_fut.
 """
 from __future__ import annotations
 
@@ -55,6 +59,76 @@ def build_factor(act, second_moment: torch.Tensor, rank: int, b: int):
     return factor, top, info
 
 
+def probe_candidates(cli, exp_root, out, model, rotations, rows, parts, r1_parts, tokens, meta) -> None:
+    import numpy as np
+    act, n, hidden = rotations.act, rotations.n, rotations.set.hidden
+    root = exp_root / cli.probe_root
+    ids = [row["id"] for row in rows]
+
+    def gradients(site: str, key: str, layer: int) -> torch.Tensor:
+        info = json.loads((root / f"{cli.model}_{site}" / "meta.json").read_text())
+        if info["sequences"] != ids:
+            raise ValueError(f"{site}: the probe was not run on these sequences")
+        index = info["layers"].index(layer)
+        return torch.cat([torch.tensor(np.load(root / f"{cli.model}_{site}" / f"{i}.npz")[key][:, index]).reshape(-1, hidden) for i in ids]).double().cuda()
+
+    count_all = sum(tokens.values())
+    record = {"command": " ".join(sys.argv), "tracks": cli.tracks, "mix": "3 S / tr(S) + T / tr(T)", "candidates": {}, "r1": {}}
+    blocks = model.model.layers
+    for name, key in (("gnow", "g_now"), ("gfut", "g_fut")):
+        (out / name).mkdir(exist_ok=True)
+        if "r4" in cli.tracks:
+            for layer in cli.layers:
+                c0 = rotations.set.r4[layer]
+                rank, b = int(c0.active.sum()), int(c0.b)
+                S = sum(parts[(layer, part)] for part in SUMS["all"]) / count_all
+                v = gradients("down", key, layer) @ blocks[layer].mlp.down_proj.weight.double()          # rows: W^T g
+                T = v.T @ v / v.shape[0]
+                factor, top, info = build_factor(act, 3 * S / S.trace() + T / T.trace(), rank, b)
+                top_s = torch.linalg.eigh(S).eigenvectors[:, -rank:].float()
+                path = out / name / f"down_layer_{layer:02d}.pt"
+                factor.save(path, {"source": f"scripts/dar_candidates.py {name}", "layer": layer, "gradients": int(v.shape[0])})
+                x = torch.randn((4, n), device="cuda")
+                forward, inverse = rotations.pair(f"f:{name}", layer)
+                info.update(gradients=int(v.shape[0]), sha256=hashlib.sha256(path.read_bytes()).hexdigest(), c0_rank=rank, group=b,
+                            round_trip=float((inverse(forward(x)) - x).norm() / x.norm()),
+                            subspace_overlap_with_all=float((top.T @ top_s).square().sum() / rank),
+                            share_of_T_in_top=float((T @ top.double()).mul(top.double()).sum() / T.trace()),
+                            share_of_T_in_top_of_S=float((T @ top_s.double()).mul(top_s.double()).sum() / T.trace()))
+                record["candidates"].setdefault(name, {})[str(layer)] = info
+                del S, T, v
+        if "r1" in cli.tracks:
+            c0 = rotations.set.r1
+            rank, group = int(c0.active.sum()), int(c0.b)
+            S = sum(r1_parts[part] for part in SUMS["all"]) / (count_all * len(blocks))
+            T = torch.zeros_like(S)
+            total = 0
+            for site in ("gateup", "qkv"):
+                for layer in cli.layers:
+                    weight = dar_perturb.site_modules(blocks[layer], site)[3].double()
+                    v = gradients(site, key, layer) * weight
+                    T += v.T @ v
+                    total += v.shape[0]
+            T /= total
+            factor, top, info = build_factor(act, 3 * S / S.trace() + T / T.trace(), rank, group)
+            top_s = torch.linalg.eigh(S).eigenvectors[:, -rank:].float()
+            path = out / name / "r1.pt"
+            factor.save(path, {"source": f"scripts/dar_candidates.py {name}", "gradients": total})
+            x = torch.randn((4, hidden), device="cuda")
+            forward, inverse = rotations.pair(f"f:{name}", 0, "r1")
+            info.update(gradients=total, sha256=hashlib.sha256(path.read_bytes()).hexdigest(), c0_rank=rank, group=group,
+                        round_trip=float((inverse(forward(x)) - x).norm() / x.norm()),
+                        subspace_overlap_with_all=float((top.T @ top_s).square().sum() / rank),
+                        share_of_T_in_top=float((T @ top.double()).mul(top.double()).sum() / T.trace()),
+                        share_of_T_in_top_of_S=float((T @ top_s.double()).mul(top_s.double()).sum() / T.trace()))
+            record["r1"][name] = info
+    record.update({k: meta[k] for k in ("sequences", "tokens")}, **rq.environment_record())
+    suffix = "_".join(cli.tracks)
+    (out / f"meta_probe_{suffix}.json").write_text(json.dumps(record, indent=1, default=str))
+    print(json.dumps(record, indent=1, default=str))
+    (out / f"DONE_probe_{suffix}").write_text(time.strftime("%F %T"))
+
+
 @torch.inference_mode()
 def main() -> None:
     parser = argparse.ArgumentParser()
@@ -63,6 +137,8 @@ def main() -> None:
     parser.add_argument("--sequences", required=True)
     parser.add_argument("--rows", type=int, nargs="*")
     parser.add_argument("--layers", type=int, nargs="+", required=True)
+    parser.add_argument("--probe-root", help="directory with the outputs of scripts/dar_probe.py; builds gnow and gfut only")
+    parser.add_argument("--tracks", nargs="+", default=["r4", "r1"], choices=["r4", "r1"])
     cli = parser.parse_args()
     exp_root = HERE.parent
     out = exp_root / "runs/dar/candidates" / cli.model
@@ -124,6 +200,9 @@ def main() -> None:
         print(f"[dar_candidates] {row['id']} {(time.time() - started) / 60:.1f} min", flush=True)
     meta = {"command": " ".join(sys.argv), "model": cli.model, "layers": cli.layers, "sequences": [row["id"] for row in rows],
             "subset": subset, "tokens": tokens, "candidates": {}, "started": time.strftime("%F %T"), **rq.environment_record()}
+    if cli.probe_root:
+        probe_candidates(cli, exp_root, out, model, rotations, rows, parts, r1_parts, tokens, meta)
+        return
     tops = {}
     for layer in cli.layers:
         c0 = rotations.set.r4[layer]

@@ -1,0 +1,29 @@
+[
+ {
+  "id": "dev17",
+  "t": 888,
+  "layer": 0,
+  "predicted_change": 0.01,
+  "actual_change": 0.010011374913323934,
+  "gradient_norm": 0.010666506364941597,
+  "step_norm": 0.9375140892305419
+ },
+ {
+  "id": "dev17",
+  "t": 888,
+  "layer": 9,
+  "predicted_change": 0.01,
+  "actual_change": 0.01046775957230106,
+  "gradient_norm": 0.0147296953946352,
+  "step_norm": 0.6789006650906145
+ },
+ {
+  "id": "dev17",
+  "t": 888,
+  "layer": 18,
+  "predicted_change": 0.01,
+  "actual_change": 0.009262178705493618,
+  "gradient_norm": 0.006677775643765926,
+  "step_norm": 1.49750463829008
+ }
+]

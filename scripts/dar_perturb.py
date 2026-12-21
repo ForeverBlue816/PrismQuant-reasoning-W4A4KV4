@@ -194,6 +194,8 @@ def main() -> None:
         rt_model, rt_hooks, _rt_info = dar_runtime.load(cli.model, cli.tag)
         rt_hooks.set_policy(float_layers=list(range(len(rt_model.model.layers))))
         rt_hooks.set_switches(w=False, a=False, k=False)
+        rt_hooks.w_bank.clear()          # the float weights are in the model now and stay there; the two banks are not needed again
+        torch.cuda.empty_cache()
         runtime = (rt_model, rt_hooks)
     blocks = model.model.layers
     candidates = list(cli.candidates)

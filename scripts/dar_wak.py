@@ -41,6 +41,10 @@ def name_of(w: bool, a: bool, k: bool) -> str:
 def plan(kind: str) -> dict:
     """Ordered so that the weights are swapped once."""
     out = {}
+    if kind == "wa":        # rotation controls: the checkpoint as it is, and with the activation quantizers off (no float weights needed)
+        out["W4A4K4"] = dict(w=True, a=True, k=True)
+        out["W4AfK4"] = dict(w=True, a=False, k=True)
+        return out
     if kind == "core":
         out["W4A4K4"] = dict(w=True, a=True, k=True)
         out["C0_repeat"] = dict(w=True, a=True, k=True)
@@ -95,7 +99,7 @@ def main() -> None:
     parser.add_argument("--sequences", help="jsonl with id, ids, measure_start (default: the 32 M1 development sequences)")
     parser.add_argument("--rows", type=int, nargs="*")
     parser.add_argument("--limit", type=int, help="tokens per sequence (tests)")
-    parser.add_argument("--passes", default="full", choices=["full", "core"])
+    parser.add_argument("--passes", default="full", choices=["full", "core", "wa"])
     parser.add_argument("--plain", action="store_true", help="add the fp32_plain pass (one more model on the GPU)")
     parser.add_argument("--check", action="store_true", help="layer-0 V of the K4 and Kf passes of the first sequence must be equal")
     parser.add_argument("--chunk", type=int, default=512)
@@ -104,7 +108,7 @@ def main() -> None:
     exp_root = HERE.parent
     out = exp_root / cli.out
     out.mkdir(parents=True, exist_ok=True)
-    model, hooks, info = dar_runtime.load(cli.model, cli.tag)
+    model, hooks, info = dar_runtime.load(cli.model, cli.tag, float_weights=cli.passes != "wa")
     layers = len(model.model.layers)
     reference = rm.load_reference(argparse.Namespace(model=cli.model), "default")
     plain = None

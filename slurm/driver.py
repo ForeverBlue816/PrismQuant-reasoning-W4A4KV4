@@ -423,20 +423,62 @@ for _site in ("gateup", "qkv"):
         **DAR, "done": f"runs/dar/perturb/selftest_{_site}/DONE", "needs": [DAR_AM2, "runs/dar/perturb/selftest2/DONE"], "time": "1:00:00",
         "cmd": f"scripts/dar_perturb.py --site {_site} --rows 0 1 2 3 --layers 0 9 18 27 --candidates c0 haar --positions 4 "
                f"--controls --replace-check 2 --out runs/dar/perturb/selftest_{_site}"}
+# R4 candidates exist for the three target layers only, so the down_proj runs leave out layer 27 (its negative control is
+# in the self-tests); R1 is global, the two residual-stream sites keep layer 27.
 DAR_POOL = "c0 f:all f:early f:late f:qa f:qb haar identity"
-for _site, _extra, _ok in (("down", " mask1 mask2", DAR_PERT_OK), ("gateup", "", "runs/dar/perturb/selftest_gateup.PASSED"),
-                           ("qkv", "", "runs/dar/perturb/selftest_qkv.PASSED")):
+DAR_SITES = (("down", " mask1 mask2", DAR_PERT_OK, "0 9 18"), ("gateup", "", "runs/dar/perturb/selftest_gateup.PASSED", "0 9 18 27"),
+             ("qkv", "", "runs/dar/perturb/selftest_qkv.PASSED", "0 9 18 27"))
+for _site, _extra, _ok, _layers in DAR_SITES:
     for _set in ("construction", "selection"):
         TASKS[f"rq-dar-pert-m1-{_site}-{_set[:3]}"] = {
             **DAR, "done": f"runs/dar/perturb/m1_{_site}_{_set}/DONE", "needs": [_ok, DAR_CAND, DAR_FREEZE], "time": "2:00:00",
-            "cmd": f"scripts/dar_perturb.py --site {_site} --sequences data/dar/m1_{_set}.jsonl --layers 0 9 18 27 "
+            "cmd": f"scripts/dar_perturb.py --site {_site} --sequences data/dar/m1_{_set}.jsonl --layers {_layers} "
                    f"--candidates {DAR_POOL}{_extra} --out runs/dar/perturb/m1_{_site}_{_set}"}
+# section 6.1: the Shuffle control (errors of another selection sequence, three fixed shifts) once a site's selection
+# run is complete; the blind test of a site only after the choices are frozen (runs/dar/select/m1_policy.FROZEN is
+# written by hand after the policy file is committed).
+DAR_POLICY = "runs/dar/select/m1_policy.FROZEN"
+for _site, _extra, _ok, _layers in DAR_SITES:
+    for _shift in (1, 5, 11):
+        TASKS[f"rq-dar-shuf-m1-{_site}-{_shift}"] = {
+            **DAR, "done": f"runs/dar/perturb/m1_{_site}_selection_shuf{_shift}/DONE", "needs": [f"runs/dar/perturb/m1_{_site}_selection/DONE"],
+            "time": "1:30:00",
+            "cmd": f"scripts/dar_perturb.py --site {_site} --sequences data/dar/m1_selection.jsonl --layers {_layers} "
+                   f"--candidates {DAR_POOL}{_extra} --no-long --shuffle-from runs/dar/perturb/m1_{_site}_selection --shift {_shift} "
+                   f"--out runs/dar/perturb/m1_{_site}_selection_shuf{_shift}"}
+    TASKS[f"rq-dar-blind-m1-{_site}"] = {
+        **DAR, "done": f"runs/dar/perturb/m1_{_site}_blind_test/DONE", "needs": [DAR_POLICY], "time": "2:30:00",
+        "cmd": f"scripts/dar_perturb.py --site {_site} --sequences data/dar/m1_blind_test.jsonl --layers {_layers} "
+               f"--candidates {DAR_POOL}{_extra} --out runs/dar/perturb/m1_{_site}_blind_test"}
 # section 6.2 / amendment 3: gradient probe on the construction sequences, same sites, layers and positions.
 DAR_AM3 = "configs/dar/amendment_3.json"
 for _site, _ok in (("down", DAR_PERT_OK), ("gateup", "runs/dar/perturb/selftest_gateup.PASSED"), ("qkv", "runs/dar/perturb/selftest_qkv.PASSED")):
     TASKS[f"rq-dar-probe-m1-{_site}"] = {
         **DAR, "done": f"runs/dar/probe/m1_{_site}/DONE", "needs": [_ok, DAR_AM3], "time": "1:30:00",
         "cmd": f"scripts/dar_probe.py --site {_site} --sequences data/dar/m1_construction.jsonl --layers 0 9 18 --out runs/dar/probe/m1_{_site}"}
+# amendment 3: a track whose probe qualified (runs/dar/probe/m1_<track>.QUALIFIED, written by hand after
+# scripts/analysis/dar_select.py probe) gets the two probe candidates and their measurement next to the main runs.
+for _track, _sites in (("r4", [DAR_SITES[0]]), ("r1", list(DAR_SITES[1:]))):
+    _q, _cand = f"runs/dar/probe/m1_{_track}.QUALIFIED", f"runs/dar/candidates/m1/DONE_probe_{_track}"
+    TASKS[f"rq-dar-cand-m1-probe-{_track}"] = {
+        **DAR, "done": _cand, "needs": [_q], "time": "1:00:00",
+        "cmd": f"scripts/dar_candidates.py --model m1 --sequences data/dar/m1_construction.jsonl --layers 0 9 18 "
+               f"--probe-root runs/dar/probe --tracks {_track}"}
+    for _site, _extra, _ok, _layers in _sites:
+        _base = f"scripts/dar_perturb.py --site {_site} --layers {_layers} --candidates c0 f:gnow f:gfut"
+        for _set in ("construction", "selection"):
+            TASKS[f"rq-dar-ext-m1-{_site}-{_set[:3]}"] = {
+                **DAR, "done": f"runs/dar/perturb/m1_{_site}_{_set}_ext/DONE", "needs": [_cand], "time": "1:00:00",
+                "cmd": f"{_base} --sequences data/dar/m1_{_set}.jsonl --no-long --out runs/dar/perturb/m1_{_site}_{_set}_ext"}
+        for _shift in (1, 5, 11):
+            TASKS[f"rq-dar-extshuf-m1-{_site}-{_shift}"] = {
+                **DAR, "done": f"runs/dar/perturb/m1_{_site}_selection_shuf{_shift}_ext/DONE",
+                "needs": [f"runs/dar/perturb/m1_{_site}_selection_ext/DONE"], "time": "1:00:00",
+                "cmd": f"{_base} --sequences data/dar/m1_selection.jsonl --no-long --shuffle-from runs/dar/perturb/m1_{_site}_selection_ext "
+                       f"--shift {_shift} --out runs/dar/perturb/m1_{_site}_selection_shuf{_shift}_ext"}
+        TASKS[f"rq-dar-extblind-m1-{_site}"] = {
+            **DAR, "done": f"runs/dar/perturb/m1_{_site}_blind_test_ext/DONE", "needs": [DAR_POLICY, _cand], "time": "1:30:00",
+            "cmd": f"{_base} --sequences data/dar/m1_blind_test.jsonl --no-long --out runs/dar/perturb/m1_{_site}_blind_test_ext"}
 # section 4.2: rotation swap controls. R1 alone and R2 alone replaced by identity and by Haar (GPTQ redone in the new
 # basis, C0 recipe and C0 factors elsewhere), scored like the round-4 controls on the same 32 development sequences.
 DAR_SWAP = {"g1r1haar": '{"r1":"haar","r2":"c0","r4":"c0"}', "g1r1id": '{"r1":"identity","r2":"c0","r4":"c0"}',
@@ -446,10 +488,12 @@ for _tag, _spec in DAR_SWAP.items():
         **DAR, "done": f"runs/quantize/m1_prismquant_{_tag}.json", "needs": [DAR_FREEZE], "time": "1:30:00",
         "cmd": f"scripts/pq_pipeline.py --model m1 --tag {_tag} --rotation-set {_spec} --factors-from c0 "
                f"--record runs/quantize/m1_prismquant_{_tag}.json"}
-    TASKS[f"rq-r4t-{_tag}"] = {
-        **DAR, "done": f"runs/round4/tf/m1_{_tag}/DONE", "needs": [f"runs/quantize/m1_prismquant_{_tag}.json"], "time": "1:00:00",
-        "cmd": f"scripts/r3_top200.py --model m1 --checkpoint {_tag} --inputs data/round2/m1_p1a.jsonl "
-               f"--out runs/round4/tf/m1_{_tag}"}
+# all eight controls (the four new ones and the four of round 4) on the 32 development sequences of this round, with the
+# measurement of section 4: the checkpoint as it is and with its activation quantizers off.
+for _tag in (*DAR_SWAP, *G1):
+    TASKS[f"rq-dar-swap-{_tag}"] = {
+        **DAR, "done": f"runs/dar/wak/m1_swap_{_tag}/DONE", "needs": [f"runs/quantize/m1_prismquant_{_tag}.json", DAR_WAK_OK], "time": "1:30:00",
+        "cmd": f"scripts/dar_wak.py --tag {_tag} --passes wa --out runs/dar/wak/m1_swap_{_tag}"}
 # section 7.1, run whatever the selection gates say: fixed model from the question on the 32 free-generation development
 # questions of M1; BF16, C0 and the round-4 all-site Haar checkpoint, same sampler and seed 0, up to 32,768 tokens.
 DAR_FG = "data/dar/m1_free_generation_dev.jsonl"

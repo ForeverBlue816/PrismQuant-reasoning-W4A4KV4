@@ -29,8 +29,7 @@ SHIFTS = (1, 5, 11)
 TOL = np.log(1.1)
 
 
-def load(model: str, site: str, name: str):
-    root = RUNS / f"{model}_{site}_{name}"
+def load_one(root: Path):
     if not (root / "DONE").exists():
         return None
     meta = json.loads((root / "meta.json").read_text())
@@ -38,10 +37,33 @@ def load(model: str, site: str, name: str):
     ids = meta["sequences"]
     data = [np.load(root / f"{i}.npz") for i in ids]
     d = [x["d_main"] for x in data]                                   # [position, layer, row, k]
-    return {"rows": rows, "layers": layers, "ids": ids, "t": [x["t_main"] for x in data],
+    return {"rows": rows, "layers": layers, "ids": ids, "t": [x["t_main"] for x in data], "root": root,
             "d0": [x[..., 0] for x in d], "dp": [x[..., 1:65].mean(-1) for x in d], "e2": [x["e2_main"] for x in data],
             "seg": [np.stack([x[..., a:b + 1].mean(-1) for a, b in ((1, 8), (9, 32), (33, 64))], -1) for x in d],
             "long": [x["d_long"] for x in data if "d_long" in x.files]}
+
+
+def load(model: str, site: str, name: str):
+    """The main run of a (site, set), with the probe candidates of <run>_ext appended when that run exists
+    (amendment 3). The two parts must have the same sequences, positions and C0 rows."""
+    run = load_one(RUNS / f"{model}_{site}_{name}")
+    if run is None:
+        return None
+    ext = load_one(RUNS / f"{model}_{site}_{name}_ext")
+    if ext is None:
+        return run
+    if ext["ids"] != run["ids"] or ext["layers"] != run["layers"] or any((a != b).any() for a, b in zip(ext["t"], run["t"])):
+        raise ValueError(f"{name}: the extension run does not match the main run")
+    a, b = run["rows"].index("c0"), ext["rows"].index("c0")
+    worst = max(float(np.abs(np.log(x[:, :, a] / y[:, :, b])).max()) for x, y in zip(run["dp"], ext["dp"]))
+    if worst > 0.02 and not name.startswith("selection_shuf"):
+        raise ValueError(f"{name}: C0 D+ of the two parts differs by up to a factor {np.exp(worst):.3f}")
+    keep = [i for i, n in enumerate(ext["rows"]) if n not in ("clean", "blank", "c0")]
+    run["rows"] = run["rows"] + [ext["rows"][i] for i in keep]
+    for key in ("d0", "dp", "e2", "seg"):
+        run[key] = [np.concatenate([x, y[:, :, keep]], axis=2) for x, y in zip(run[key], ext[key])]
+    run["c0_agreement_of_the_two_parts"] = float(np.exp(worst))
+    return run
 
 
 def noise_of(model: str, site: str) -> dict:
@@ -307,5 +329,143 @@ def blind(model: str) -> None:
     print("\n".join(text))
 
 
+# --------------------------------------------------------------------------------------------------- probe -----
+def spearman(a: np.ndarray, b: np.ndarray) -> float:
+    ra, rb = np.argsort(np.argsort(a)).astype(float), np.argsort(np.argsort(b)).astype(float)
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def probe(model: str) -> None:
+    """Section 6.2 and amendment 3 on the construction sequences: does 0.5 mean (g^T e)^2 rank the candidates like the
+    measured D+, and would it choose at least as well as ||e||^2?"""
+    import torch
+    from safetensors import safe_open
+    sys.path.insert(0, str(EXP / "scripts"))
+    import rq_common as rq
+    snapshot = Path(rq.snapshot_path(rq.MODELS[model]["id"]))
+    weights = {}
+
+    def down_weight(layer: int) -> np.ndarray:
+        if layer not in weights:
+            for path in sorted(snapshot.glob("*.safetensors")):
+                with safe_open(str(path), "pt") as handle:
+                    key = f"model.layers.{layer}.mlp.down_proj.weight"
+                    if key in handle.keys():
+                        weights[layer] = handle.get_tensor(key).float().numpy()
+        return weights[layer]
+
+    text = [f"# Gradient probe against the measured future effect ({model}, construction sequences)\n",
+            "score = 0.5 x mean over probes of (g^T e)^2. Cell = (sequence, position, layer) above the resolution. Candidates compared inside a cell: the pool, haar and identity.\n"]
+    result, verdict = {}, {}
+    for track, sites in TRACKS.items():
+        cells_rho = {"fut4": [], "fut1": [], "now4": []}
+        fit = {"x": [], "score": [], "y": [], "group": [], "unit": []}
+        unit_arrays = {}
+        body = []
+        ok = True
+        for site in sites:
+            run = load_one(RUNS / f"{model}_{site}_construction")
+            root = EXP / "runs/dar/probe" / f"{model}_{site}"
+            if run is None or not (root / "DONE").exists():
+                ok = False
+                continue
+            info = noise_of(model, site)
+            cands = run["rows"][2:]
+            inside = [c for c, n in enumerate(cands) if not n.startswith("mask")]
+            pool = [c for c, n in enumerate(cands) if n in POOL]
+            probe_layers = json.loads((root / "meta.json").read_text())["layers"]
+            for li, layer in enumerate(run["layers"]):
+                if not info["usable"].get(layer) or layer not in probe_layers:
+                    continue
+                pi = probe_layers.index(layer)
+                ratio, rho_pos = [], []
+                per_seq = {"score": [], "e2": [], "dp": []}
+                for i, seq in enumerate(run["ids"]):
+                    delta = np.load(run["root"] / f"{seq}.npz")["delta_main"][:, li].astype(np.float64)        # [position, candidate, n]
+                    grads = np.load(root / f"{seq}.npz")
+                    scores = {}
+                    for key in ("g_fut", "g_now"):
+                        g = grads[key][:, pi].astype(np.float64)                                               # [position, probe, hidden]
+                        if site == "down":
+                            g = g @ down_weight(layer).astype(np.float64)                                      # W^T g, [position, probe, n]
+                        scores[key] = 0.5 * np.einsum("pqn,pcn->pcq", g, delta) ** 2   # [position, candidate, probe]
+                    fut4, fut1, now4 = scores["g_fut"].mean(-1), scores["g_fut"][..., 0], scores["g_now"].mean(-1)
+                    dp, d0, e2 = run["dp"][i][:, li, 2:], run["d0"][i][:, li, 2:], run["e2"][i][:, li, 2:]
+                    for p in range(dp.shape[0]):
+                        if dp[p, 0] < 10 * info["noise"]:
+                            continue
+                        cells_rho["fut4"].append(spearman(fut4[p, inside], dp[p, inside]))
+                        cells_rho["fut1"].append(spearman(fut1[p, inside], dp[p, inside]))
+                        cells_rho["now4"].append(spearman(now4[p, inside], d0[p, inside]))
+                        ratio.append(fut4[p, 0] / dp[p, 0])
+                        for c in inside:
+                            fit["x"].append([np.log(e2[p, c]), np.log(d0[p, c])])
+                            fit["score"].append(np.log(fut4[p, c]))
+                            fit["y"].append(np.log(dp[p, c]))
+                            fit["group"].append(i)
+                            fit["unit"].append(f"{site}@{layer}")
+                    rho_pos.append(spearman(fut4[:, 0], dp[:, 0]))
+                    per_seq["score"].append(fut4[:, pool].mean(0))
+                    per_seq["e2"].append(e2[:, pool].mean(0))
+                    per_seq["dp"].append(dp[:, pool].mean(0))
+                arrays = {k: np.stack(v) for k, v in per_seq.items()}
+                label = f"layer {layer}" if track == "r4" else "global R1"
+                if label in unit_arrays:
+                    for k in arrays:
+                        unit_arrays[label][k] = unit_arrays[label][k] + arrays[k]
+                else:
+                    unit_arrays[label] = {**arrays, "names": [cands[c] for c in pool]}
+                body.append([site, layer, len(ratio), float(np.median(ratio)), float(np.quantile(ratio, 0.1)), float(np.quantile(ratio, 0.9)),
+                             float(np.median(rho_pos)), float(arrays["score"].mean(0)[0] / arrays["dp"].mean(0)[0])])
+        if not ok or not unit_arrays:
+            continue
+        chosen = {"score": 0.0, "e2": 0.0, "c0": 0.0}
+        picks = []
+        for label, unit in unit_arrays.items():
+            n = unit["dp"].shape[0]
+            for fold in range(4):
+                test = np.arange(n) % 4 == fold
+                a, b = int(np.argmin(unit["score"][~test].mean(0))), int(np.argmin(unit["e2"][~test].mean(0)))
+                chosen["score"] += unit["dp"][test, a].sum()
+                chosen["e2"] += unit["dp"][test, b].sum()
+                chosen["c0"] += unit["dp"][test, 0].sum()
+                picks.append([label, fold, unit["names"][a], unit["names"][b]])
+        medians = {k: float(np.median(v)) for k, v in cells_rho.items()}
+        verdict[track] = {"median_within_cell_spearman_4_probes": medians["fut4"], "at_least_0.5": medians["fut4"] >= 0.5,
+                          "held_out_Dplus_of_the_score_choice_over_C0": chosen["score"] / chosen["c0"],
+                          "held_out_Dplus_of_the_size_choice_over_C0": chosen["e2"] / chosen["c0"],
+                          "score_choice_not_worse": chosen["score"] <= chosen["e2"]}
+        verdict[track]["qualifies"] = bool(verdict[track]["at_least_0.5"] and verdict[track]["score_choice_not_worse"])
+        result[track] = {"cells": len(cells_rho["fut4"]), "median_spearman": medians, "share_of_cells_with_positive_correlation": float(np.mean(np.array(cells_rho["fut4"]) > 0)),
+                         "choices_by_fold": picks}
+        text.append(f"\n## Track {track}\n\n" + table(
+            ["site", "layer", "cells", "C0: median score / D+", "10th percentile", "90th percentile", "C0: Spearman of score and D+ across the positions of a sequence (median)",
+             "C0: mean score / mean D+"], body))
+        text.append(f"\nWithin-cell Spearman across candidates, median over {len(cells_rho['fut4'])} cells: future score vs D+ {fmt(medians['fut4'])} (4 probes), {fmt(medians['fut1'])} (1 probe); "
+                    f"now score vs D0 {fmt(medians['now4'])}. Share of cells with a positive correlation: {fmt(result[track]['share_of_cells_with_positive_correlation'])}.\n")
+        # out-of-fold fit of log D+ over (cell, candidate): intercept per site and layer, log ||e||^2, log D0; then + log score
+        y, group = np.array(fit["y"]), np.array(fit["group"])
+        labels = sorted(set(fit["unit"]))
+        onehot = np.array([[float(u == l) for l in labels] for u in fit["unit"]])
+        base = np.hstack([onehot, np.array(fit["x"])])
+        r2 = {}
+        for name, features in (("size and D0", base), ("size, D0 and probe score", np.hstack([base, np.array(fit["score"])[:, None]])),
+                               ("probe score alone", np.hstack([onehot, np.array(fit["score"])[:, None]]))):
+            pred = np.zeros_like(y)
+            for fold in range(4):
+                test = group % 4 == fold
+                coef, *_ = np.linalg.lstsq(features[~test], y[~test], rcond=None)
+                pred[test] = features[test] @ coef
+            r2[name] = float(1 - ((y - pred) ** 2).sum() / ((y - y.mean()) ** 2).sum())
+        result[track]["out_of_fold_r2_of_log_dplus"] = r2
+        text.append("Out-of-fold R^2 of log D+ over (cell, candidate), 4 folds over sequences: " + "; ".join(f"{k}: {fmt(v)}" for k, v in r2.items()) + ".\n")
+        text.append("Choice per unit on three folds, measured D+ on the fourth: " + "; ".join(f"{p[0]} fold {p[1]}: score {p[2]}, size {p[3]}" for p in picks) + ".\n")
+        text.append(f"```json\n{json.dumps(verdict[track], indent=1, default=float)}\n```\n")
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / f"probe_{model}.md").write_text("\n".join(text))
+    (OUT / f"probe_{model}.json").write_text(json.dumps({"verdict": verdict, "detail": result}, indent=1, default=float))
+    print("\n".join(text))
+
+
 if __name__ == "__main__":
-    {"exist": exist, "select": select, "blind": blind}[sys.argv[1]](sys.argv[2] if len(sys.argv) > 2 else "m1")
+    {"exist": exist, "select": select, "blind": blind, "probe": probe}[sys.argv[1]](sys.argv[2] if len(sys.argv) > 2 else "m1")
