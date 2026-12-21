@@ -431,6 +431,41 @@ for _site, _extra, _ok in (("down", " mask1 mask2", DAR_PERT_OK), ("gateup", "",
             **DAR, "done": f"runs/dar/perturb/m1_{_site}_{_set}/DONE", "needs": [_ok, DAR_CAND, DAR_FREEZE], "time": "2:00:00",
             "cmd": f"scripts/dar_perturb.py --site {_site} --sequences data/dar/m1_{_set}.jsonl --layers 0 9 18 27 "
                    f"--candidates {DAR_POOL}{_extra} --out runs/dar/perturb/m1_{_site}_{_set}"}
+# section 6.2 / amendment 3: gradient probe on the construction sequences, same sites, layers and positions.
+DAR_AM3 = "configs/dar/amendment_3.json"
+for _site, _ok in (("down", DAR_PERT_OK), ("gateup", "runs/dar/perturb/selftest_gateup.PASSED"), ("qkv", "runs/dar/perturb/selftest_qkv.PASSED")):
+    TASKS[f"rq-dar-probe-m1-{_site}"] = {
+        **DAR, "done": f"runs/dar/probe/m1_{_site}/DONE", "needs": [_ok, DAR_AM3], "time": "1:30:00",
+        "cmd": f"scripts/dar_probe.py --site {_site} --sequences data/dar/m1_construction.jsonl --layers 0 9 18 --out runs/dar/probe/m1_{_site}"}
+# section 4.2: rotation swap controls. R1 alone and R2 alone replaced by identity and by Haar (GPTQ redone in the new
+# basis, C0 recipe and C0 factors elsewhere), scored like the round-4 controls on the same 32 development sequences.
+DAR_SWAP = {"g1r1haar": '{"r1":"haar","r2":"c0","r4":"c0"}', "g1r1id": '{"r1":"identity","r2":"c0","r4":"c0"}',
+            "g1r2haar": '{"r1":"c0","r2":"haar","r4":"c0"}', "g1r2id": '{"r1":"c0","r2":"identity","r4":"c0"}'}
+for _tag, _spec in DAR_SWAP.items():
+    TASKS[f"rq-quant-m1{_tag}"] = {
+        **DAR, "done": f"runs/quantize/m1_prismquant_{_tag}.json", "needs": [DAR_FREEZE], "time": "1:30:00",
+        "cmd": f"scripts/pq_pipeline.py --model m1 --tag {_tag} --rotation-set {_spec} --factors-from c0 "
+               f"--record runs/quantize/m1_prismquant_{_tag}.json"}
+    TASKS[f"rq-r4t-{_tag}"] = {
+        **DAR, "done": f"runs/round4/tf/m1_{_tag}/DONE", "needs": [f"runs/quantize/m1_prismquant_{_tag}.json"], "time": "1:00:00",
+        "cmd": f"scripts/r3_top200.py --model m1 --checkpoint {_tag} --inputs data/round2/m1_p1a.jsonl "
+               f"--out runs/round4/tf/m1_{_tag}"}
+# section 7.1, run whatever the selection gates say: fixed model from the question on the 32 free-generation development
+# questions of M1; BF16, C0 and the round-4 all-site Haar checkpoint, same sampler and seed 0, up to 32,768 tokens.
+DAR_FG = "data/dar/m1_free_generation_dev.jsonl"
+for _key, _cmd in (("bf16", "scripts/gen_eval.py --backend bf16 --model m1"), ("c0", pq("m1", "c0")), ("g1haar", pq("m1", "g1haar"))):
+    RUNS[f"darfg-m1{_key}"] = {"dir": f"runs/dar/freegen/m1_{_key}", "env": "pq", "shards": 1, "gpus": PQ_GPUS,
+                               "qos": [ROSE, KILLABLE], "time": "3:00:00", "batch": {None: 32}, "data": DAR_FG,
+                               "needs": DAR_FREEZE, "cmd": f"{_cmd} --data {DAR_FG}"}
+# section 4.1 on M2: C0 and the three single restorations on its 8 long development sequences; section 7.1: M2's own
+# single-perturbation self-test (relative depths 0, 12, 23 and the last layer 35). Float32 M2 with two weight sets: pro6000.
+TASKS["rq-dar-wak-m2"] = {**DAR, "gpus": ["pro6000"], "done": "runs/dar/wak/m2_attr8/DONE", "needs": [DAR_WAK_OK, DAR_FREEZE],
+                          "time": "4:00:00", "cmd": "scripts/dar_wak.py --model m2 --passes core --sequences data/dar/m2_attribution8.jsonl "
+                                                    "--out runs/dar/wak/m2_attr8"}
+TASKS["rq-dar-pert-test-m2"] = {
+    **DAR, "gpus": ["pro6000"], "done": "runs/dar/perturb/selftest_m2/DONE", "needs": [DAR_PERT_OK, DAR_FREEZE], "time": "2:00:00",
+    "cmd": "scripts/dar_perturb.py --model m2 --sequences data/dar/m2_construction.jsonl --rows 0 1 2 3 --layers 0 12 23 35 "
+           "--candidates c0 haar --positions 4 --controls --replace-check 2 --out runs/dar/perturb/selftest_m2"}
 TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],
                  "qos": [KILLABLE, ROSE], "after": [], "needs": []}
 

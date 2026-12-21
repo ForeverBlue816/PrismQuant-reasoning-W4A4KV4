@@ -1,0 +1,25 @@
+{
+ "written": "2026-12-21T11:10:11Z",
+ "after_seeing": "the self-tests at the down_proj input (runs/dar/perturb/selftest, selftest2), the W/A/K self-test on 4 sequences and the candidate statistics of runs/dar/candidates/m1/meta.json (ranks, round trips, subspace overlaps). No main single-perturbation result, no result at the gate/up or q/k/v input and no probe output has been read.",
+ "why": "section 6.2 of the freeze fixes the probe and its qualification rule for the R4 track only; the details below were open.",
+ "probe_details": {
+  "script": "scripts/dar_probe.py: gradient at the injection point on the clean prefix cache, window t .. t + 64, 4 probes per (sequence, position, layer), separate now (k = 0) and future (k = 1..64) gradients; y_k and signs from a generator seeded by (sequence, position, layer)",
+  "score": "0.5 x mean over probes of (g^T e)^2, e = the stored error at the injection point (down: W delta; gateup, qkv: the change of the RMSNorm output)",
+  "within_cell_correlation": "cell = (sequence, position, layer) above the resolution of the site; Spearman correlation across the measured candidates of the pool plus haar and identity (the sign-mask rows are left out) between the future score and the measured D+; the median over cells must be at least 0.5 (4 probes; 1 probe reported)",
+  "choice_check": "4 folds over the construction sequences (index modulo 4): per decision unit the pool candidate with the smallest mean score on the other folds, and the one with the smallest mean ||e||^2 on the other folds; their measured D+ on the held-out fold, summed over the folds; the score's choice must not have the larger D+",
+  "per_track": "the R4 track qualifies on the site down (units = usable layers); the R1 track on gateup + qkv summed (one unit). Each track is decided on its own"
+ },
+ "candidates_if_qualified": {
+  "r4": "per target layer, M = 3 S / tr(S) + T / tr(T), S = the second moment of the construction sequences (the 'all' sum of scripts/dar_candidates.py, accumulated again), T = second moment of W^T g over all construction positions and probes (g_now for gnow, g_fut for gfut); the pipeline's factor construction on M with C0's rank, block size and signs",
+  "r1": "M = 3 S / tr(S) + T / tr(T), S = the pooled input_layernorm second moment ('all'), T = sum over the two sites, the target layers and all construction positions and probes of (w * g)(w * g)^T, w the RMSNorm weight of that entry (the quantizer acts on the value before the weight), not normalised per site or layer; C0's rank, block size and signs",
+  "measurement": "runs/dar/perturb/<model>_<site>_<set>_ext with the candidates c0, f:gnow, f:gfut at the same sequences and positions; merged with the main run after checking that the C0 rows agree; the Shuffle control is run for both parts"
+ },
+ "if_not_qualified": "no gnow / gfut candidates for that track; section 6.1 goes on with the six measured candidates",
+ "unchanged": [
+  "sets",
+  "positions",
+  "strategies",
+  "thresholds",
+  "the one preset 3:1 ratio"
+ ]
+}
