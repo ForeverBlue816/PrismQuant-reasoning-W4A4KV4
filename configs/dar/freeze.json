@@ -1,0 +1,191 @@
+{
+ "written": "2026-12-21T10:52:33Z",
+ "instructions": "docs/2026-12-21/START_HERE.md",
+ "baseline_commit": "1288017",
+ "research_pipeline_commit": "57b509d",
+ "state_of_knowledge_when_written": "No DAR measurement has been read. Two self-test jobs (rq-dar-wak-test, rq-dar-pert-test; development rows 0-3, construction side) are queued. The Phase 1 traces were re-read for the budget curves (runs/dar/budget).",
+ "seeds": {
+  "experiment": 20261221,
+  "bootstrap": "20,000 paired resamples over questions or sequences, numpy.random.default_rng(20261221); several seeds are clustered by question",
+  "generation": "seed 0 as in Phase 1; seed 1 for the confirmation"
+ },
+ "models": {
+  "m1": {
+   "id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+   "layers": 28,
+   "target_layers": [
+    0,
+    9,
+    18
+   ],
+   "negative_control_layer": 27
+  },
+  "m2": {
+   "id": "Qwen/Qwen3-4B-Thinking-2507",
+   "layers": 36,
+   "target_layers": [
+    0,
+    12,
+    23
+   ],
+   "negative_control_layer": 35,
+   "rule": "round(relative depth of M1's 0, 9, 18 times 35) and the last layer"
+  }
+ },
+ "data": {
+  "sets_file": "configs/dar/sets.json",
+  "sets_sha256": "e47ba8417f2460cde4f9305bd43d8938fb6565e12814b5e91ccc0d098d6feb25",
+  "builder": "scripts/dar_sets.py",
+  "m1": {
+   "selftest": "development rows 0-3 (construction side)",
+   "construction": "16 development sequences",
+   "selection": "16 development sequences",
+   "attribution": "all 32 development sequences",
+   "blind_test": "24 never-used train-pool questions, BF16 trace of at least 2,048 output tokens",
+   "free_generation_dev": "32 never-used train-pool questions"
+  },
+  "m2": {
+   "construction": 16,
+   "selection": 16,
+   "blind_test": 24,
+   "free_generation_dev": 32,
+   "attribution8": "the 8 construction sequences that reach 8,192 tokens"
+  },
+  "exclusion": "by id and by normalized question text: every earlier calibration, selection, diagnostic, answer and reserved group, the mx_v sets, the P1(b) context questions, MATH-500 and AIME-120",
+  "shortfall": {
+   "m1": {},
+   "m2": {
+    "selection_longer_than_8192": {
+     "wanted": 8,
+     "filled": 6
+    },
+    "blind_test_longer_than_8192": {
+     "wanted": 12,
+     "filled": 0
+    }
+   }
+  },
+  "old_22_heldout": "history and reproduction only; not an independent confirmation of anything new",
+  "reserved_48": "sealed, not used in this round",
+  "no_selection_by": "correctness of any run, C0 failures, or differences between methods",
+  "blind_test_opening": "once per model, after every strategy has its rotation per layer; then all strategies are scored in one job"
+ },
+ "section4_attribution": {
+  "script": "scripts/dar_wak.py with scripts/dar_runtime.py",
+  "reference": "BF16, default attention",
+  "chunk": 512,
+  "metric": "KL(BF16 || pass), full vocabulary, T = 1, mean over measured positions of a sequence then over sequences; NLL of the observed token; top-1 disagreement; position buckets",
+  "passes": "8 combinations of W, A, K quantized or floating point with V INT4 as in C0; C0 repeat; C0 with 256-token chunks; one activation entry class restored at a time (qkv, o, gateup, down); all floating point with the rotations; plain float32 model",
+  "float_weights": "original weights after the pipeline's own norm fusion and rotations (e14._prepare_rotated_model)",
+  "decomposition": "total = KL(W4A4K4) - KL(WfAfKf). Single restorations, second-order interactions and the three-factor Shapley values are all computed from the same 8 cells; negative contributions are kept",
+  "m2": "C0 and the three single restorations on attribution8",
+  "rotation_swap_controls": "R1-only and R2-only replaced by identity and by Haar (four new checkpoints, GPTQ redone in their own basis with the C0 WikiText-2 recipe); R4-only, all-Haar and all-identity reuse the round-4 checkpoints g1r4haar, g1r4id, g1haar, g1id; all on the same 32 development sequences"
+ },
+ "section5_single_perturbation": {
+  "script": "scripts/dar_perturb.py",
+  "backbone": "original weights, float32, default attention, no quantizer",
+  "error": "e(t, R) = W [R^T Q_A4(R x_t) - x_t], Q_A4 = base.dynamic_asym_int4 in groups of 128, added once to the down_proj output of one layer at position t",
+  "d_k": "KL(p_clean || p_perturbed) of the logits at t + k, same forced tokens, separate caches from t on",
+  "D0": "d_0",
+  "Dplus": "mean(d_1 .. d_64), the primary quantity",
+  "segments": [
+   [
+    1,
+    8
+   ],
+   [
+    9,
+    32
+   ],
+   [
+    33,
+    64
+   ]
+  ],
+  "long_horizon": "three quartile points per sequence with 256 steps",
+  "positions": "8 per sequence, one per equal stratum of [first output token + 32, length - 258], seeded by the sequence id; the same positions for every layer and candidate; fixed before any candidate is run",
+  "selftest": "4 sequences x 4 positions x layers (three targets and the last), candidates c0 and haar, blank, repeat, +-0.1 and 0.5 times the C0 error, batch against single replay, real A4 replacement in the rotated model, one real K4 chunk",
+  "selftest_pass": {
+   "blank_and_repeat": "blank rows and the repeated batch give d = 0 up to floating point",
+   "last_layer": "D+ of the last layer's perturbation is at the level of the blank",
+   "replacement": "the rotated model's down_proj output difference equals e within 1% relative L2, and its D+ agrees with the injected one within 10% where D+ is above the resolution",
+   "resolution": "noise = the larger of the 95th percentiles of D+ of the blank (single against batch) and of the last layer; a target layer is usable if the median over questions of the C0 D+ exceeds 10 x noise; decided per layer",
+   "scaling": "D+ at 0.5 times the error within 0.25 x (1 +- 0.2) of D+ at the full error is reported as the range where the quadratic approximation holds; not a pass condition",
+   "if_no_layer_passes": "raise the precision of the same path (float64 log-softmax is already used), then report the real K4 chunk as the positive control"
+  },
+  "existence_analysis": {
+   "candidates": "the selection pool plus haar, identity, mask1, mask2 (sign masks only here, never in the selection pool)",
+   "matched_pairs": "within the same sequence, layer and position: pairs of candidates whose ||e||^2 and whose D0 both differ by at most 10%; positions with C0 D+ below 10 x noise are dropped",
+   "report": "questions covered, number of pairs, distribution of the D+ ratio within pairs, stability of the sign of the difference across positions of a question; never the most extreme pair",
+   "predictors": "fit on the construction sequences, cross-validated by sequence: log D+ from layer, relative position, log ||e||^2, log D0; then with the candidate identity added",
+   "equal_norm_swap": "auxiliary only"
+  }
+ },
+ "section6_selection": {
+  "candidate_pool_in_order": [
+   "c0",
+   "all",
+   "early",
+   "late",
+   "qa",
+   "qb",
+   "gnow",
+   "gfut"
+  ],
+  "candidates": "scripts/dar_candidates.py: the pipeline's factor construction on second moments of the construction sequences' reasoning tokens (all / early half / late half / question subset A / B); gnow and gfut only if the probe of section 6.2 qualifies",
+  "scale_references_outside_the_pool": [
+   "haar",
+   "identity"
+  ],
+  "one_rotation_per_layer": "static R4 per target layer; R1, R2 and every other layer as in C0",
+  "averaging": "mean over positions within a sequence, then equal weight over sequences",
+  "strategies": {
+   "C0": "the original rotation",
+   "Local": "smallest mean ||e||^2",
+   "Now": "smallest mean D0",
+   "Future": "smallest mean D+ subject to mean D0 <= 1.05 x C0's on the selection set (C0 always feasible)",
+   "Local_c, Now_c": "Local and Now under the same D0 constraint; the main comparison uses these",
+   "Shuffle": "Future's rule, but every candidate's error at (sequence i, layer, position rank j) is injected into sequence perm(i) at its position of the same rank j and the real D+ is measured there; 3 fixed permutations (cyclic shifts of the selection sequences in hash order by 1, 5, 11); distribution reported"
+  },
+  "ties": "C0 first, then the pool order",
+  "unresolved_layers": "a layer that failed the resolution rule keeps C0 under every strategy",
+  "strongest_immediate_control": "of Local_c and Now_c the one with the smaller measured D+ on the selection set",
+  "primary_metric": "sum over the three target layers of the mean D+ of the chosen candidate (single-layer injections), per sequence, then the ratio of the means over sequences against C0; D0 and ||e||^2 reported the same way",
+  "interaction_check": "all chosen layers replaced together at the same position (real A4 replacement of the down_proj input in flight)",
+  "extension": "if the three layers give a reliable signal the same rule is applied to the other non-final layers on the calibration sequences, frozen separately and tested on new questions",
+  "section_6_2": {
+   "probe": "g = gradient at the injection point of sum_k s_k log p_k(y_k) / sqrt(H), y_k sampled from the clean distribution without gradient, s_k random signs, H = 64; score = 0.5 mean_probes (g^T e)^2",
+   "qualifies_if": "on the construction sequences, cross-validated by sequence, with 4 probes: median within-cell Spearman correlation between score and measured D+ across candidates at least 0.5, and the candidate chosen per layer by the score has a measured D+ not above the one chosen by ||e||^2",
+   "candidate_rule": "S / tr(S) x 3 + T / tr(T) x 1, T = second moment of W^T g (now: k = 0 only; future: k = 1..64); top-m eigenvectors, m as in C0; one preset ratio",
+   "decided": "before the blind test is opened"
+  }
+ },
+ "section7_closed_loop": {
+  "budgets": [
+   2048,
+   4096,
+   8192,
+   12288,
+   16384,
+   24576,
+   32768
+  ],
+  "accuracy": "Acc(B) = mean[final answer graded correct and generated length <= B]; nothing truncated or forced",
+  "area": "trapezoid of Acc(B) in percent over log2(B), divided by 4; scripts/analysis/dar_budget.py, test scripts/test_dar_budget.py (M2 AIME-120: BF16 21.95, C0 18.24)",
+  "development_run": "BF16, C0, strongest immediate control, Future on free_generation_dev, seed 0, at most 32,768 new tokens; M1 also the existing all-Haar checkpoint (g1haar) against C0 regardless of the gates",
+  "single_perturbation_continuation": "one preset position per development question, one real C0 or Future error at t, then the same float model continues with paired random numbers for 512 steps or to EOS; first token divergence, repetition, completion",
+  "formal": "M2 AIME-120: BF16, C0, Future, strongest immediate control, seed 0; then seed 1 and M2 MATH-500 if the target is met; M3 only after both M2 data sets support it"
+ },
+ "section8_gates": {
+  "measurement": "blank, last-layer and replacement controls pass before any result is interpreted",
+  "selectability": "on the blind test, primary metric: Future at least 5% below C0 and at least 5% below the strongest immediate control, the paired 95% interval against the strongest immediate control excludes zero in favour of Future, and Future is below the median of the Shuffle permutations. Winning only against C0 = calibration or pool gain. All rules choosing the same rotations = no claim for the future score",
+  "closed_loop_development": "full quantized models: Future's budget area above C0's, at most 1 fewer final correct at 32K, and no higher share of unanswered or truncated outputs",
+  "formal": "M2 AIME-120 budget area at least 2 points above C0 and the 32K point estimate at most 2 points lower; then second seed and transfer. An interval that includes zero is reported as insufficient evidence; a 32K interval whose lower end is below -2 points is not called non-inferior",
+  "negative": "distinguish: no difference in the candidate space / the future score cannot choose / the choice does not transfer to W4A4 / fixed-prefix gain does not become closed-loop gain. At most one supplementary validation per model, reasons written first, on new data"
+ },
+ "section9_side_branches": {
+  "cross_group_residual_rotation": "stop if the A4-only projected SSE on the 16 selection sequences is not at least 10% below C0; no Givens search",
+  "external_baseline": "after the main-line self-tests and the attribution; does not take main-line quota"
+ },
+ "amendments": "later changes are added as configs/dar/amendment_<n>.json with the results that had been seen"
+}

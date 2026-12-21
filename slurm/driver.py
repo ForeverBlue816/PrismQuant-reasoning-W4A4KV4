@@ -397,6 +397,19 @@ TASKS["rq-r2swap-thr"] = {     # threshold on BF16's top probability: 15% of the
     "done": SWAP_THRESHOLD, "time": "0:30:00",
     "cmd": f"scripts/r2_swap.py threshold --model m1 --traces runs/e1/m1_bf16 --exclude {ABLATION_SUBSET} "
            f"--share 0.15 --out {SWAP_THRESHOLD}"}
+# Dynamics-aware rotation (task of 2026-12-21, docs/2026-12-21/START_HERE.md, configs/dar/freeze.json). Self-tests of
+# the two measurements first, side by side on the queue that is not preempted; everything after them waits for a
+# *.PASSED file written after the self-test output was read, and for the frozen design.
+DAR = {"gpus": VR_GPUS, "qos": [ROSE, KILLABLE]}
+DAR_FREEZE = "configs/dar/freeze.json"
+DAR_WAK_OK, DAR_PERT_OK = "runs/dar/wak/selftest.PASSED", "runs/dar/perturb/selftest.PASSED"
+TASKS["rq-dar-wak-test"] = {**DAR, "done": "runs/dar/wak/selftest/DONE", "time": "1:00:00",
+                            "cmd": "scripts/dar_wak.py --rows 0 1 2 3 --check --plain --out runs/dar/wak/selftest"}
+TASKS["rq-dar-pert-test"] = {**DAR, "done": "runs/dar/perturb/selftest/DONE", "time": "1:00:00",
+                             "cmd": "scripts/dar_perturb.py --rows 0 1 2 3 --layers 0 9 18 27 --candidates c0 haar --positions 4 "
+                                    "--controls --replace-check 2 --out runs/dar/perturb/selftest"}
+TASKS["rq-dar-wak-m1"] = {**DAR, "done": "runs/dar/wak/m1_dev32/DONE", "needs": [DAR_WAK_OK, DAR_FREEZE], "time": "3:00:00",
+                          "cmd": "scripts/dar_wak.py --plain --out runs/dar/wak/m1_dev32"}
 TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],
                  "qos": [KILLABLE, ROSE], "after": [], "needs": []}
 
