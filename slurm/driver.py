@@ -413,6 +413,24 @@ TASKS["rq-dar-pert-test2"] = {**DAR, "done": "runs/dar/perturb/selftest2/DONE", 
                                      "--controls --replace-check 2 --out runs/dar/perturb/selftest2"}
 TASKS["rq-dar-wak-m1"] = {**DAR, "done": "runs/dar/wak/m1_dev32/DONE", "needs": [DAR_WAK_OK, DAR_FREEZE], "time": "3:00:00",
                           "cmd": "scripts/dar_wak.py --plain --out runs/dar/wak/m1_dev32"}
+DAR_CAND = "runs/dar/candidates/m1/DONE"
+TASKS["rq-dar-cand-m1"] = {**DAR, "done": DAR_CAND, "needs": [DAR_FREEZE], "time": "1:00:00",
+                           "cmd": "scripts/dar_candidates.py --model m1 --sequences data/dar/m1_construction.jsonl --layers 0 9 18"}
+# amendment 2: the two residual-stream entries (R1). Self-tests, then every (site, set) of the main measurement.
+DAR_AM2 = "configs/dar/amendment_2.json"
+for _site in ("gateup", "qkv"):
+    TASKS[f"rq-dar-pert-test-{_site}"] = {
+        **DAR, "done": f"runs/dar/perturb/selftest_{_site}/DONE", "needs": [DAR_AM2, "runs/dar/perturb/selftest2/DONE"], "time": "1:00:00",
+        "cmd": f"scripts/dar_perturb.py --site {_site} --rows 0 1 2 3 --layers 0 9 18 27 --candidates c0 haar --positions 4 "
+               f"--controls --replace-check 2 --out runs/dar/perturb/selftest_{_site}"}
+DAR_POOL = "c0 f:all f:early f:late f:qa f:qb haar identity"
+for _site, _extra, _ok in (("down", " mask1 mask2", DAR_PERT_OK), ("gateup", "", "runs/dar/perturb/selftest_gateup.PASSED"),
+                           ("qkv", "", "runs/dar/perturb/selftest_qkv.PASSED")):
+    for _set in ("construction", "selection"):
+        TASKS[f"rq-dar-pert-m1-{_site}-{_set[:3]}"] = {
+            **DAR, "done": f"runs/dar/perturb/m1_{_site}_{_set}/DONE", "needs": [_ok, DAR_CAND, DAR_FREEZE], "time": "2:00:00",
+            "cmd": f"scripts/dar_perturb.py --site {_site} --sequences data/dar/m1_{_set}.jsonl --layers 0 9 18 27 "
+                   f"--candidates {DAR_POOL}{_extra} --out runs/dar/perturb/m1_{_site}_{_set}"}
 TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],
                  "qos": [KILLABLE, ROSE], "after": [], "needs": []}
 

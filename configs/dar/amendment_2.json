@@ -1,0 +1,30 @@
+{
+ "written": "2026-12-21T11:00:20Z",
+ "after_seeing": "runs/dar/wak/selftest (4 development sequences, construction side): KL of C0 0.0343 / 0.0513 / 0.0450 / 0.0444; restoring one activation entry removes, on these four, down_proj input 0.0005 to 0.0042, o_proj input 0.0012 to 0.0033, q/k/v input 0.0043 to 0.0069, gate/up input 0.0103 to 0.0172. No single-perturbation result of the two new sites has been read; runs/dar/perturb/selftest and selftest2 (down_proj input only) have.",
+ "why": "section 4 decides priorities: the entry R4 acts on (down_proj input) carries the smallest share of the activation loss on these sequences, the two entries in the residual stream (R1) the largest.",
+ "added": {
+  "sites": "the single-perturbation measurement is also run at the gate/up input and at the q/k/v input (scripts/dar_perturb.py --site gateup | qkv): the clean value u_t (RMSNorm output before its weight g) is replaced once by g * R1^T Q(R1 u_t)",
+  "selftest": "the same rules as for the down_proj input (4 sequences x 4 positions, layers 0, 9, 18, 27, c0 and haar, all controls, amendment 1's replacement check without the same-path error, which is defined for a linear entry only). Negative control: the last layer at the gate/up input. The last layer at the q/k/v input is not a control (its keys and values are read by later positions)",
+  "r1_candidates_in_order": [
+   "c0",
+   "all",
+   "early",
+   "late",
+   "qa",
+   "qb",
+   "gnow",
+   "gfut"
+  ],
+  "r1_candidate_rule": "scripts/dar_candidates.py: the pipeline's R1 construction (top directions of the input_layernorm outputs pooled over all layers, rank and block size of C0's R1) on the same five sums of the construction sequences; one global R1 per candidate",
+  "r1_selection": "one R1 for the whole model. Strategies, constraint, ties, averaging and the Shuffle control as in the freeze. Primary metric of the R1 track: sum over the target layers 0, 9, 18 and over the two sites of the mean D+ of the candidate, per sequence, ratio of the means against C0",
+  "gates": "section 8 unchanged and applied to each track (R4 per layer, R1 global) separately. A track that passes selectability gets its own full GPTQ checkpoint; if both pass, a third checkpoint with both"
+ },
+ "unchanged": [
+  "the R4 track as frozen",
+  "sets",
+  "positions",
+  "resolution rule",
+  "thresholds"
+ ],
+ "caveat_recorded_now": "restoring an entry to floating point is an upper bound on what any rotation of that entry can gain, not an estimate of it"
+}

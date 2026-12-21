@@ -15,6 +15,9 @@ the anchors (act.reflectors_from_vectors), balanced permutation from the coordin
 size and signs of C0. Same structure and the same run-time cost as the C0 factor. Files:
 runs/dar/candidates/<model>/<name>/down_layer_XX.pt (act.RotationFactor.save).
 
+The same five sums are formed for R1, the global rotation of the residual stream: second moment of the outputs of
+input_layernorm pooled over all layers (the pipeline's definition), rank and block size of the C0 R1; <name>/r1.pt.
+
 """
 from __future__ import annotations
 
@@ -86,6 +89,19 @@ def main() -> None:
 
     for layer in cli.layers:
         model.model.layers[layer].mlp.down_proj.register_forward_pre_hook(hook(layer))
+    # R1: the pipeline pools the outputs of input_layernorm of every layer, equally by token (e14.calibrate_rotations)
+    hidden = rotations.set.hidden
+    r1_parts = {key: torch.zeros((hidden, hidden), dtype=torch.float64, device="cuda") for key in SUMS["all"]}
+
+    def r1_hook(_module, _inputs, output):
+        if state:
+            x = output[0, state["low"]:state["high"]].double()
+            for half, piece in (("e", x[:state["split"]]), ("l", x[state["split"]:])):
+                if piece.shape[0]:
+                    r1_parts[half + state["subset"]].addmm_(piece.T, piece)
+
+    for block in model.model.layers:
+        block.input_layernorm.register_forward_hook(r1_hook)
     started = time.time()
     for row in rows:
         ids = torch.tensor(row["ids"], dtype=torch.long)
@@ -130,8 +146,26 @@ def main() -> None:
             meta["candidates"][name][str(layer)]["subspace_overlap_with_all"] = float(
                 (tops[(layer, name)].T @ tops[(layer, "all")]).square().sum() / rank)
         del sums
+    c0 = rotations.set.r1
+    rank, group, layers_total = int(c0.active.sum()), int(c0.b), len(model.model.layers)
+    meta["r1"] = {}
+    r1_tops = {}
+    for name, keys in SUMS.items():
+        count = sum(tokens[key] for key in keys) * layers_total
+        factor, top, info = build_factor(act, sum(r1_parts[key] for key in keys) / count, rank, group)
+        path = out / name / "r1.pt"
+        factor.save(path, {"source": f"scripts/dar_candidates.py {name}", "rows": count,
+                           "definition": "top directions of the input_layernorm outputs pooled equally by token across all layers"})
+        x = torch.randn((4, hidden), device="cuda")
+        forward, inverse = rotations.pair(f"f:{name}", 0, "r1")
+        info.update(rows=count, sha256=hashlib.sha256(path.read_bytes()).hexdigest(), c0_rank=rank, group=group,
+                    round_trip=float((inverse(forward(x)) - x).norm() / x.norm()))
+        r1_tops[name] = top
+        meta["r1"][name] = info
+    for name in SUMS:
+        meta["r1"][name]["subspace_overlap_with_all"] = float((r1_tops[name].T @ r1_tops["all"]).square().sum() / rank)
     (out / "meta.json").write_text(json.dumps(meta, indent=1, default=str))
-    print(json.dumps(meta["candidates"], indent=1))
+    print(json.dumps({"r4": meta["candidates"], "r1": meta["r1"]}, indent=1))
     (out / "DONE").write_text(time.strftime("%F %T"))
 
 

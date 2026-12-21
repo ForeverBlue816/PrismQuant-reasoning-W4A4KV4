@@ -1,0 +1,15 @@
+{
+ "checked": "2026-12-21T11:00:20Z",
+ "check": {
+  "calls_compared": 2,
+  "kinds": [
+   "int4",
+   "int4"
+  ],
+  "layer0_v_input_equal": true,
+  "layer0_v_quantized_equal": true,
+  "repeat_bitwise_equal": true,
+  "k_pass_differs_from_c0": true
+ },
+ "note": "C0 repeat bitwise equal; layer-0 V input and quantized V equal with and without the K quantizer; allfloat equals fp32_plain to 4 decimals on the 4 sequences (0.0007 / 0.0004 / 0.0003 / 0.0003)"
+}

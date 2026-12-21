@@ -1,0 +1,185 @@
+{
+ "command": "scripts/dar_wak.py --rows 0 1 2 3 --check --plain --out runs/dar/wak/selftest",
+ "args": {
+  "model": "m1",
+  "tag": "c0",
+  "sequences": null,
+  "rows": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "limit": null,
+  "passes": "full",
+  "plain": true,
+  "check": true,
+  "chunk": 512,
+  "out": "runs/dar/wak/selftest"
+ },
+ "quantized": {
+  "model_key": "r1_distill_qwen_1.5b",
+  "tag": "c0",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_c0",
+  "rotation": "nar_kmax",
+  "weights": "gptq",
+  "gptq_protocol": "g128_asym",
+  "activation_kind": "asymmetric_g128",
+  "quantize_kv": true,
+  "kv_quantizer": "KIVI-style INT4, 32-token window",
+  "kv_runtime": "reference",
+  "quant_config": "w4a4kv4_vnearest",
+  "v_rounding": {
+   "mode": "nearest",
+   "sign_seed": null,
+   "scope": "values outside the 32-token full-precision window",
+   "group": "one token and KV head (head_dim values)"
+  },
+  "compute_dtype": "float32",
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_set": null,
+  "round_trip_max_relative_error": 3.343108971876063e-07,
+  "ranks": {
+   "r1_rank": 12,
+   "r1_slots": 12,
+   "r4_rank": 70,
+   "r4_slots": 70,
+   "r2_rank": 1
+  },
+  "gptq": {
+   "act_order": false,
+   "bits": 4,
+   "blocksize": 128,
+   "calibration_dataset": "WikiText-2 train",
+   "calibration_seed": 0,
+   "calibration_sequences": 128,
+   "excluded": [
+    "embed_tokens",
+    "lm_head"
+   ],
+   "grid": 100,
+   "groupsize": 128,
+   "hessian_dtype": "torch.float32",
+   "hessian_product_dtype": "torch.float32",
+   "maxshrink": 0.8,
+   "mse_clipping": true,
+   "norm": 2.4,
+   "percdamp": 0.01,
+   "perchannel": true,
+   "protocol": "g128_asym",
+   "sequence_length": 2048,
+   "static_groups": false,
+   "symmetric": false
+  },
+  "calibration_override": null,
+  "runtime": "scripts/dar_runtime.py on scripts/pq_mxv.py (INT4 nearest V)",
+  "float_weights": {
+   "source": "e14._prepare_rotated_model: original weights, same norm fusion and rotations",
+   "embedding_equal": true,
+   "lm_head_equal": true,
+   "linear_weights_that_differ": 196,
+   "linear_weights": 196
+  }
+ },
+ "passes": {
+  "W4A4K4": {
+   "w": true,
+   "a": true,
+   "k": true
+  },
+  "W4A4Kf": {
+   "w": true,
+   "a": true,
+   "k": false
+  },
+  "W4AfK4": {
+   "w": true,
+   "a": false,
+   "k": true
+  },
+  "W4AfKf": {
+   "w": true,
+   "a": false,
+   "k": false
+  },
+  "C0_repeat": {
+   "w": true,
+   "a": true,
+   "k": true
+  },
+  "C0_chunk256": {
+   "w": true,
+   "a": true,
+   "k": true,
+   "chunk": 256
+  },
+  "A_qkv": {
+   "w": true,
+   "a": [
+    "qkv"
+   ],
+   "k": true
+  },
+  "A_o": {
+   "w": true,
+   "a": [
+    "o"
+   ],
+   "k": true
+  },
+  "A_gateup": {
+   "w": true,
+   "a": [
+    "gateup"
+   ],
+   "k": true
+  },
+  "A_down": {
+   "w": true,
+   "a": [
+    "down"
+   ],
+   "k": true
+  },
+  "WfA4K4": {
+   "w": false,
+   "a": true,
+   "k": true
+  },
+  "WfA4Kf": {
+   "w": false,
+   "a": true,
+   "k": false
+  },
+  "WfAfK4": {
+   "w": false,
+   "a": false,
+   "k": true
+  },
+  "WfAfKf": {
+   "w": false,
+   "a": false,
+   "k": false
+  },
+  "allfloat": {
+   "w": false,
+   "a": false,
+   "k": false,
+   "vfloat": true
+  }
+ },
+ "reference": "BF16, default attention",
+ "sequences": [
+  "dev1",
+  "dev6",
+  "dev10",
+  "dev17"
+ ],
+ "started": "2026-12-21 10:52:45",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1805671",
+ "gpu": "NVIDIA RTX 6000 Ada Generation",
+ "harness_commit": "12880173e164028d9cba59ad902ef95752597547"
+}

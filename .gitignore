@@ -19,3 +19,5 @@ runs/v_rounding/local/**/*.npy
 runs/v_rounding/tf/**/*.npz
 runs/v_rounding/a4_diag/*.npz
 runs/mx_v/**/*.npz
+runs/dar/**/*.npz
+runs/dar/candidates/**/*.pt

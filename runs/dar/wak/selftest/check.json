@@ -1,0 +1,11 @@
+{
+ "calls_compared": 2,
+ "kinds": [
+  "int4",
+  "int4"
+ ],
+ "layer0_v_input_equal": true,
+ "layer0_v_quantized_equal": true,
+ "repeat_bitwise_equal": true,
+ "k_pass_differs_from_c0": true
+}

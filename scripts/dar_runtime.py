@@ -47,7 +47,7 @@ def build(e14, base):
             super().__init__(*args, **kwargs)
             self.a_float: set[str] = set()
             self.kind_of: dict[int, tuple[int, str]] = {}
-            self.a_single = None        # (layer, first position of the call, position): A4 at down_proj there only
+            self.a_single = None        # (layer, entry class, first position of the call, position): A4 there only
             self.w_state = "w4"
             self.w_bank: dict[str, list] = {}
 
@@ -63,9 +63,9 @@ def build(e14, base):
         def quantize_input(self, module, inputs):
             layer, kind = self.kind_of[id(module)]
             if self.a_single is not None:
-                target_layer, start, position = self.a_single
+                target_layer, target_kind, start, position = self.a_single
                 value = inputs[0]
-                if kind != "down" or layer != target_layer or not start <= position < start + value.shape[-2]:
+                if kind != target_kind or layer != target_layer or not start <= position < start + value.shape[-2]:
                     return inputs
                 index = position - start
                 out = value.clone()
