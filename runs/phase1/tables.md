@@ -257,7 +257,7 @@ Generated tokens, PrismQuant C0 - BF16, mean paired difference per question with
 | method | completed | correct | accuracy | only this / only BF16 correct | only this / only FlatQuant correct | tokens per correct | tokens on questions that end wrong (share) | mean tokens | median | p90 | at the limit | no final answer |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | BF16 | 120 | 84 | **70.0** | - | - | 28,765 | 1,122,624 (46.5%) | 20,135 | 18,070 | 32,768 | 28 (23.3%) | 28 (23.3%) |
-| PrismQuant C0 | not complete: 109 of 120 traces | | | | | | | | | | | |
+| PrismQuant C0 | 120 | 81 | **67.5** | 6 / 9 | - | 31,043 | 1,131,169 (45.0%) | 20,954 | 20,246 | 32,768 | 17 (14.2%) | 17 (14.2%) |
 | FlatQuant | not run | | | | | | | | | | | |
 
 Correct completions within each token budget: count (accuracy; difference from BF16 in points).
@@ -265,12 +265,38 @@ Correct completions within each token budget: count (accuracy; difference from B
 | method | 2,048 | 4,096 | 8,192 | 12,288 | 16,384 | 24,576 | 32,768 |
 |---|---|---|---|---|---|---|---|
 | BF16 | 0 (0.0) | 0 (0.0) | 10 (8.3) | 29 (24.2) | 54 (45.0) | 77 (64.2) | 84 (70.0) |
+| PrismQuant C0 | 0 (0.0; +0.0) | 1 (0.8; +0.8) | 6 (5.0; -3.3) | 22 (18.3; -5.8) | 38 (31.7; -13.3) | 70 (58.3; -5.8) | 81 (67.5; -2.5) |
 
 Long generations: number (of which correct in the end), and generated tokens beyond each length (share of all generated tokens).
 
 | method | longer than 8,192 | longer than 12,288 | longer than 16,384 | tokens beyond 8,192 | tokens beyond 12,288 | tokens beyond 16,384 | all tokens |
 |---|---|---|---|---|---|---|---|
 | BF16 | 110 (74 correct) | 91 (55 correct) | 65 (30 correct) | 1,447,509 (59.9%) | 1,030,436 (42.6%) | 702,543 (29.1%) | 2,416,232 |
+| PrismQuant C0 | 114 (75 correct) | 98 (59 correct) | 82 (43 correct) | 1,544,178 (61.4%) | 1,113,562 (44.3%) | 741,070 (29.5%) | 2,514,508 |
+
+Paired bootstrap over the same 120 question indices: difference and 95% interval (accuracy in points, tokens per correct in %).
+
+| quantity | PrismQuant C0 - BF16 |
+|---|---|
+| final accuracy | -2.5 [-9.2, +3.3] |
+| correct within 2,048 | +0.0 [+0.0, +0.0] |
+| correct within 4,096 | +0.8 [+0.0, +2.5] |
+| correct within 8,192 | -3.3 [-8.3, +0.8] |
+| correct within 12,288 | -5.8 [-10.8, -1.7] |
+| correct within 16,384 | -13.3 [-20.8, -6.7] |
+| correct within 24,576 | -5.8 [-12.5, +0.8] |
+| tokens per correct question | +7.9% [-4.1, +21.6] |
+
+Generated tokens, PrismQuant C0 - BF16, mean paired difference per question with 95% interval: all 120 questions +819 [-109, +1,732] (sum +98,276); the 75 questions both answer correctly +1,826 [+1,051, +2,600]. Split at each budget B into min(L, B) and max(L - B, 0); the two conditional subsets are descriptive.
+
+| B | all questions: up to B | all questions: beyond B | longer than B: PrismQuant C0 / BF16 / both | both longer than B: beyond B | both correct: up to B | both correct: beyond B |
+|---|---|---|---|---|---|---|
+| 2,048 | +0 [+0, +0] | +819 [-109, +1,732] | 120 / 120 / 120 | +819 [-109, +1,732] | +0 [+0, +0] | +1,826 [+1,051, +2,600] |
+| 4,096 | -2 [-6, +0] | +821 [-107, +1,734] | 119 / 120 / 119 | +846 [-95, +1,770] | -3 [-10, +0] | +1,829 [+1,057, +2,604] |
+| 8,192 | +13 [-71, +96] | +806 [-114, +1,708] | 114 / 110 / 108 | +858 [-171, +1,860] | +21 [-117, +151] | +1,804 [+1,062, +2,562] |
+| 12,288 | +126 [-43, +293] | +693 [-216, +1,591] | 98 / 91 / 90 | +677 [-502, +1,852] | +202 [-69, +468] | +1,624 [+912, +2,354] |
+| 16,384 | +498 [+230, +772] | +321 [-532, +1,164] | 82 / 65 / 63 | -375 [-1,720, +1,025] | +782 [+373, +1,204] | +1,043 [+447, +1,672] |
+| 24,576 | +1,114 [+533, +1,701] | -295 [-804, +209] | 44 / 41 / 32 | -1,166 [-2,179, -143] | +1,588 [+910, +2,276] | +238 [-51, +569] |
 
 ### DeepSeek-R1-Distill-Qwen-1.5B, MATH-500, all 500
 
@@ -433,6 +459,7 @@ Generated tokens, PrismQuant C0 - FlatQuant, mean paired difference per question
 |---|---|---|---|---|---|---|
 | DeepSeek-R1-Distill-Qwen-1.5B | 32 (26.7) | 21 (17.5) | -9.2 | 15,374 | 15,931 | 17; -3.3 |
 | DeepSeek-R1-Distill-Qwen-7B | 55 (45.8) | 51 (42.5) | -3.3 | 13,942 | 13,753 | 33; -2.5 |
+| Qwen3-4B-Thinking-2507 | 84 (70.0) | 81 (67.5) | -2.5 | 20,135 | 20,954 | 6; -3.3 |
 
 ### Calibration time and peak GPU memory
 

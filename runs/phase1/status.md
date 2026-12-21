@@ -1,4 +1,4 @@
-Status at 2026-12-18 02:09 UTC. GPU time is the elapsed time of all jobs of the run, one GPU per job, including jobs that were preempted or failed.
+Status at 2026-12-21 10:14 UTC. GPU time is the elapsed time of all jobs of the run, one GPU per job, including jobs that were preempted or failed.
 
 | model | benchmark | questions | method | completed (distinct questions) | graded | correct | jobs: finished / other | running or queued job ids | GPU-hours |
 |---|---|---|---|---|---|---|---|---|---|
@@ -15,7 +15,7 @@ Status at 2026-12-18 02:09 UTC. GPU time is the elapsed time of all jobs of the 
 | Qwen3-4B-Thinking-2507 | MATH-500 | original 200 | PrismQuant C0 | 200 of 200 | yes | 187 | 4 / 8 | - | 12.8 |
 | Qwen3-4B-Thinking-2507 | MATH-500 | original 200 | FlatQuant | 200 of 200 | yes | 184 | 4 / 2 | - | 24.6 |
 | Qwen3-4B-Thinking-2507 | AIME-120 | all 120 | BF16 | 120 of 120 | yes | 84 | 2 / 14 | - | 25.0 |
-| Qwen3-4B-Thinking-2507 | AIME-120 | all 120 | PrismQuant C0 | 109 of 120 | no |  | 3 / 21 | 1797122 (pending) | 54.3 |
+| Qwen3-4B-Thinking-2507 | AIME-120 | all 120 | PrismQuant C0 | 120 of 120 | yes | 81 | 4 / 22 | - | 63.2 |
 | Qwen3-4B-Thinking-2507 | AIME-120 | all 120 | FlatQuant | not run (FlatQuant is kept at its existing results) | | | | | |
 | DeepSeek-R1-Distill-Qwen-1.5B | MATH-500 | all 500 | BF16 | 500 of 500 | yes | 432 | 2 / 10 | - | 6.1 |
 | DeepSeek-R1-Distill-Qwen-1.5B | MATH-500 | all 500 | PrismQuant C0 | 500 of 500 | yes | 409 | 3 / 5 | - | 23.6 |

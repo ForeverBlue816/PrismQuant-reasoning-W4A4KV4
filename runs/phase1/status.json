@@ -343,9 +343,9 @@
    "method": "prismquant_c0",
    "directory": "runs/aime/m2_prismquant_c0",
    "expected": 120,
-   "completed": 109,
-   "graded": false,
-   "correct": null,
+   "completed": 120,
+   "graded": true,
+   "correct": 81,
    "job_ids": [
     "1787328",
     "1787652",
@@ -371,13 +371,12 @@
     "1789916",
     "1790534",
     "1790658",
-    "1797122"
+    "1797122",
+    "1797980"
    ],
-   "completed_jobs": 3,
-   "live": [
-    "1797122 (pending)"
-   ],
-   "gpu_hours": 54.335
+   "completed_jobs": 4,
+   "live": [],
+   "gpu_hours": 63.18638888888889
   },
   {
    "model": "m2",

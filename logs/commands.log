@@ -498,3 +498,4 @@
 2026-12-18T05:31:41Z job=1797473 name=rq-mx-l9-cal gpu=a40 qos=rose commit=e0f201a cmd: pq scripts/mx_score.py --set calibration --fit
 2026-12-18T05:42:32Z job=1797493 name=rq-mx-l9-test gpu=pro6000 qos=rose commit=e0f201a cmd: pq scripts/mx_score.py --set test --frozen runs/mx_v/layer9/policy.json
 2026-12-18T05:49:39Z e0f201a /projects/nar/nar-validation/venv/bin/python scripts/analysis/mx_report.py layer9
+2026-12-18T10:10:03Z job=1797980 name=rq-p1m2aimec0-0of4 gpu=pro6000 qos=rose commit=d37df04 cmd: pq scripts/gen_eval.py --backend prismquant --model m2 --checkpoint c0 --quant-config w4a4kv4 --data data/aime120.jsonl --out runs/aime/m2_prismquant_c0 --max-new-tokens 32768 --shard 0/4 --batch-size 16
