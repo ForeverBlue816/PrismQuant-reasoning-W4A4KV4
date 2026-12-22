@@ -595,6 +595,9 @@ TASKS["rq-zero-m1"] = {"done": "runs/dar/zero/m1/DONE", "needs": [DAR4], "time":
 TASKS["rq-zero-m2"] = {"done": "runs/dar/zero/m2/DONE", "needs": ["runs/dar/zero/m1/DONE"], "time": "6:00:00",
                        "gpus": ["pro6000", "a6000", "6000ada", "l40"], "qos": [ROSE, KILLABLE],
                        "cmd": "scripts/dar_zero.py --model m2 --out runs/dar/zero/m2"}
+# Section 4 of the same task: DAR-Lite (8 shared angles after C0's R1, SPSA on the construction set, selection evaluation).
+TASKS["rq-lite-m1"] = {"done": "runs/dar/lite/m1/DONE", "needs": [DAR4], "time": "1:00:00", "gpus": ZERO_GPUS, "qos": [ROSE, KILLABLE],
+                       "cmd": "scripts/dar_lite.py --model m1 --out runs/dar/lite/m1"}
 # section 4.1 on M2: C0 and the three single restorations on its 8 long development sequences; section 7.1: M2's own
 # single-perturbation self-test (relative depths 0, 12, 23 and the last layer 35). Float32 M2 with two weight sets: pro6000.
 TASKS["rq-dar-wak-m2"] = {**DAR, "gpus": ["pro6000"], "done": "runs/dar/wak/m2_attr8/DONE", "needs": [DAR_WAK_OK, DAR_FREEZE],
