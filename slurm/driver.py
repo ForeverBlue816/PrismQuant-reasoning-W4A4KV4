@@ -587,6 +587,20 @@ RUNS["mx0-dev"] = {"dir": "runs/dar/mx/gen/m1_mx0_dev32", "env": "pq", "shards":
 RUNS["mx0-aime"] = {"dir": "runs/dar/mx/gen/m1_mx0_aime120", "env": "pq", "shards": 4, "gpus": ROT_GPUS, "qos": [KILLABLE, ROSE],
                     "time": "2:00:00", "batch": {None: 30}, "data": AIME, "needs": MX0, "group": ("mx0-aime", 2),
                     "cmd": f"{pq('m1', 'c0', 'mxwa_mx0')} --data {AIME}"}
+# Section 5.3-5.6 of the same task: the one RL line (MXFP4 weights and inputs, K/V and rotations as C0; low-rank
+# increments of gate_proj / up_proj only). One resumable job: self-test (refusals, float64 sampler against replay),
+# training on the 64-problem pool under the frozen caps, export of mx_export. Then the exported checkpoint on the 32
+# development questions and on AIME-120 with the Phase 1 decoding.
+MXE = "runs/quantize/m1_mxwa_mx_export.json"
+TASKS["rq-mxrl-m1"] = {"done": "runs/dar/mx/rl_m1/DONE", "needs": [MX0, "data/dar/rl_pool64.jsonl", "configs/dar/rl_pool.json"],
+                       "time": "4:00:00", "gpus": MX_GPUS, "qos": [ROSE, KILLABLE],
+                       "cmd": "scripts/dar_mx_rl.py --model m1 --hours 3.0 --out runs/dar/mx/rl_m1"}
+RUNS["mxe-dev"] = {"dir": "runs/dar/mx/gen/m1_mx_export_dev32", "env": "pq", "shards": 1, "gpus": ROT_GPUS, "qos": [ROSE, KILLABLE],
+                   "time": "3:00:00", "batch": {None: 32}, "data": DAR_FG, "needs": MXE,
+                   "cmd": f"{pq('m1', 'c0', 'mxwa_mx_export')} --data {DAR_FG}"}
+RUNS["mxe-aime"] = {"dir": "runs/dar/mx/gen/m1_mx_export_aime120", "env": "pq", "shards": 4, "gpus": ROT_GPUS, "qos": [KILLABLE, ROSE],
+                    "time": "2:00:00", "batch": {None: 30}, "data": AIME, "needs": MXE, "group": ("mxe-aime", 2),
+                    "cmd": f"{pq('m1', 'c0', 'mxwa_mx_export')} --data {AIME}"}
 # Section 3 of the same task: DAR-Zero. One resumable job per model: self-test, probes on the construction set, moments
 # and candidates, selection pass with the real-error test. M2 follows M1's job (independent repetition).
 ZERO_GPUS = ["a6000", "6000ada", "l40", "pro6000"]
