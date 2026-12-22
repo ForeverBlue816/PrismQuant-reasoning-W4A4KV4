@@ -498,7 +498,7 @@ for _site, _extra, _ok, _layers in M2_SITES:
     _run = f"scripts/dar_perturb.py --model m2 --site {_site} --layers {_layers} --candidates {DAR_POOL}{_extra}"
     if _site != "down":
         TASKS[f"rq-dar-pert-test-m2-{_site}"] = {
-            **DAR, "gpus": ["pro6000"], "done": f"runs/dar/perturb/selftest_m2_{_site}/DONE", "needs": ["runs/dar/perturb/selftest_m2.PASSED"],
+            **M2_DAR, "gpus": ["pro6000"], "done": f"runs/dar/perturb/selftest_m2_{_site}/DONE", "needs": ["runs/dar/perturb/selftest_m2.PASSED"],
             "time": "2:00:00",
             "cmd": f"scripts/dar_perturb.py --model m2 --site {_site} --sequences data/dar/m2_construction.jsonl --rows 0 1 2 3 "
                    f"--layers 0 12 23 35 --candidates c0 haar --positions 4 --controls --replace-check 2 --out runs/dar/perturb/selftest_m2_{_site}"}
@@ -587,6 +587,14 @@ RUNS["mx0-dev"] = {"dir": "runs/dar/mx/gen/m1_mx0_dev32", "env": "pq", "shards":
 RUNS["mx0-aime"] = {"dir": "runs/dar/mx/gen/m1_mx0_aime120", "env": "pq", "shards": 4, "gpus": ROT_GPUS, "qos": [KILLABLE, ROSE],
                     "time": "2:00:00", "batch": {None: 30}, "data": AIME, "needs": MX0, "group": ("mx0-aime", 2),
                     "cmd": f"{pq('m1', 'c0', 'mxwa_mx0')} --data {AIME}"}
+# Section 3 of the same task: DAR-Zero. One resumable job per model: self-test, probes on the construction set, moments
+# and candidates, selection pass with the real-error test. M2 follows M1's job (independent repetition).
+ZERO_GPUS = ["a6000", "6000ada", "l40", "pro6000"]
+TASKS["rq-zero-m1"] = {"done": "runs/dar/zero/m1/DONE", "needs": [DAR4], "time": "3:00:00", "gpus": ZERO_GPUS, "qos": [ROSE, KILLABLE],
+                       "cmd": "scripts/dar_zero.py --model m1 --out runs/dar/zero/m1"}
+TASKS["rq-zero-m2"] = {"done": "runs/dar/zero/m2/DONE", "needs": ["runs/dar/zero/m1/DONE"], "time": "6:00:00",
+                       "gpus": ["pro6000", "a6000", "6000ada", "l40"], "qos": [ROSE, KILLABLE],
+                       "cmd": "scripts/dar_zero.py --model m2 --out runs/dar/zero/m2"}
 # section 4.1 on M2: C0 and the three single restorations on its 8 long development sequences; section 7.1: M2's own
 # single-perturbation self-test (relative depths 0, 12, 23 and the last layer 35). Float32 M2 with two weight sets: pro6000.
 TASKS["rq-dar-wak-m2"] = {**DAR, "gpus": ["pro6000"], "done": "runs/dar/wak/m2_attr8/DONE", "needs": [DAR_WAK_OK, DAR_FREEZE],
@@ -905,6 +913,8 @@ def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete
     for name, spec in TASKS.items():
         task = {**TASK_DEFAULTS, **spec}
         if bool(task.get("late")) != late:      # "late" tasks are submitted after the runs, into whatever is left
+            continue
+        if late and (EXP / "slurm" / "HOLD_LATE").exists():      # the queue is needed for jobs that come first
             continue
         if late:      # at most two late jobs in the queue: with a run holding one of the two slots, the second one waits its turn
             if sum(bool(TASKS.get(job["name"], {}).get("late")) for job in jobs) >= ROSE_RUNNING:

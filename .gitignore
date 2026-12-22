@@ -21,3 +21,4 @@ runs/v_rounding/a4_diag/*.npz
 runs/mx_v/**/*.npz
 runs/dar/**/*.npz
 runs/dar/candidates/**/*.pt
+runs/dar/zero/**/*.pt
