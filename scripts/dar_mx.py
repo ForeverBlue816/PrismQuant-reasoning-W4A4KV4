@@ -154,7 +154,7 @@ def wrap_dar(parent):
         capture = None            # {(layer, kind): input} of the layers in capture_layers (first call each)
         capture_layers = ()
         int4_calls = 0            # calls that reached the INT4 A quantizer
-        mx_calls = None           # {module id: calls} with MXFP4
+        amx_calls = None           # {module id: calls} with MXFP4
 
         def quantize_input(self, module, inputs):
             layer, kind = self.kind_of[id(module)]
@@ -163,8 +163,8 @@ def wrap_dar(parent):
             if self.a_mx:
                 if kind in self.a_float:
                     return inputs
-                if self.mx_calls is not None:
-                    self.mx_calls[id(module)] = self.mx_calls.get(id(module), 0) + 1
+                if self.amx_calls is not None:
+                    self.amx_calls[id(module)] = self.amx_calls.get(id(module), 0) + 1
                 return (qdq(inputs[0]),) + tuple(inputs[1:])
             if kind not in self.a_float and self.a_single is None:
                 self.int4_calls += 1
@@ -327,11 +327,11 @@ def selftest(cli, net, hooks, out: Path) -> bool:
     row = rows_of(cli.model, 1)[0]
     tensor = torch.tensor(row["ids"][:1024], dtype=torch.long)
     set_pass(hooks, "wmx", "amx")
-    hooks.capture, hooks.capture_layers, hooks.mx_calls, hooks.int4_calls = {}, set(picked), {}, 0
+    hooks.capture, hooks.capture_layers, hooks.amx_calls, hooks.int4_calls = {}, set(picked), {}, 0
     for _low, _hidden in dar_wak.forward(net, tensor, 512, 1):
         pass
     captured, hooks.capture = hooks.capture, None
-    calls, hooks.mx_calls = hooks.mx_calls, None
+    calls, hooks.amx_calls = hooks.amx_calls, None
     modules = [module for layer in net.model.layers for module in (
         layer.self_attn.q_proj, layer.self_attn.k_proj, layer.self_attn.v_proj, layer.self_attn.o_proj,
         layer.mlp.gate_proj, layer.mlp.up_proj, layer.mlp.down_proj)]
