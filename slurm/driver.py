@@ -402,6 +402,7 @@ TASKS["rq-r2swap-thr"] = {     # threshold on BF16's top probability: 15% of the
 # *.PASSED file written after the self-test output was read, and for the frozen design.
 # M1 jobs stay off the pro6000 cards (their queue is the long one and only M2 needs them); M2 tasks name pro6000 themselves.
 # 2026-12-21: two jobs in a row found no CUDA device on an a40 node, so that type is left out as well.
+# (The a5000 cards are not open to the rose QoS.)
 DAR = {"gpus": [g for g in VR_GPUS if g not in ("pro6000", "a40")], "qos": [ROSE, KILLABLE]}
 DAR_FREEZE = "configs/dar/freeze.json"
 DAR_WAK_OK, DAR_PERT_OK = "runs/dar/wak/selftest.PASSED", "runs/dar/perturb/selftest.PASSED"
@@ -484,7 +485,7 @@ for _track, _sites in (("r4", [DAR_SITES[0]]), ("r1", list(DAR_SITES[1:]))):
             "cmd": f"{_base} --sequences data/dar/m1_blind_test.jsonl --no-long --out runs/dar/perturb/m1_{_site}_blind_test_ext"}
 # section 7.1: M2 on its own, whatever M1 shows. Same chain as M1 (candidates, sites, probe, Shuffle, blind test) with
 # M2's layers. One float32 model fits the 48 GB cards; the self-tests hold a second model and go to a pro6000.
-M2_DAR = {**DAR, "qos": [ROSE, KILLABLE]}
+M2_DAR = {**DAR, "gpus": [g for g in VR_GPUS if g != "a40"], "qos": [ROSE, KILLABLE]}
 M2_CAND, M2_POLICY = "runs/dar/candidates/m2/DONE", "runs/dar/select/m2_policy_{track}.FROZEN"
 TASKS["rq-dar-cand-m2"] = {**M2_DAR, "done": M2_CAND, "needs": ["runs/dar/perturb/selftest_m2.PASSED"], "time": "1:30:00",
                            "cmd": "scripts/dar_candidates.py --model m2 --sequences data/dar/m2_construction.jsonl --layers 0 12 23"}
@@ -514,7 +515,7 @@ for _site, _extra, _ok, _layers in M2_SITES:
         "cmd": f"{_run} --sequences data/dar/m2_blind_test.jsonl --out runs/dar/perturb/m2_{_site}_blind_test"}
     TASKS[f"rq-dar-probe-m2-{_site}"] = {
         **M2_DAR, "done": f"runs/dar/probe/m2_{_site}/DONE", "needs": [_ok, DAR_AM3], "time": "2:00:00",
-        "cmd": f"scripts/dar_probe.py --model m2 --site {_site} --sequences data/dar/m2_construction.jsonl --layers 0 12 23 --out runs/dar/probe/m2_{_site}"}
+        "cmd": f"scripts/dar_probe.py --model m2 --site {_site} --sequences data/dar/m2_construction.jsonl --layers 0 12 23 --probe-batch 1 --out runs/dar/probe/m2_{_site}"}
 for _track, _sites in (("r4", [M2_SITES[0]]), ("r1", list(M2_SITES[1:]))):
     _q, _cand = f"runs/dar/probe/m2_{_track}.QUALIFIED", f"runs/dar/candidates/m2/DONE_probe_{_track}"
     TASKS[f"rq-dar-cand-m2-probe-{_track}"] = {
@@ -557,6 +558,17 @@ for _key, _cmd in (("bf16", "scripts/gen_eval.py --backend bf16 --model m1"), ("
     RUNS[f"darfg-m1{_key}"] = {"dir": f"runs/dar/freegen/m1_{_key}", "env": "pq", "shards": 1, "gpus": PQ_GPUS,
                                "qos": [ROSE, KILLABLE], "time": "3:00:00", "batch": {None: 32}, "data": DAR_FG,
                                "needs": DAR_FREEZE, "cmd": f"{_cmd} --data {DAR_FG}"}
+# Task of 2026-12-22 (docs/2026-12-22/START_HERE.md, configs/dar/amendment_4.json), section 2: M1 on the full MATH-500 with
+# the Haar controls of each rotation site (checkpoints of round 4 and of section 4.2), Phase 1 decoding, seed 0; and C0
+# once more on the fixed 100-problem subset as a measure of run-to-run variation.
+DAR4 = "configs/dar/amendment_4.json"
+ROT_GPUS = ["a6000", "6000ada", "l40", "rtx5090", "pro6000"]
+for _tag in ("g1haar", "g1r1haar", "g1r2haar", "g1r4haar"):
+    RUNS[f"rot-{_tag}"] = {"dir": f"runs/dar/math500/m1_{_tag}", "env": "pq", "shards": 4, "gpus": ROT_GPUS, "qos": [ROSE, KILLABLE],
+                           "time": "2:00:00", "batch": {None: 125, "rtx5090": 64}, "needs": DAR4, "cmd": pq("m1", _tag)}
+RUNS["rot-c0rep"] = {"dir": "runs/dar/math500/m1_c0_repeat100", "env": "pq", "shards": 1, "gpus": ROT_GPUS, "qos": [ROSE, KILLABLE],
+                     "time": "2:00:00", "batch": {None: 100, "rtx5090": 64}, "subset": ABLATION_SUBSET, "needs": DAR4,
+                     "cmd": f"{pq('m1', 'c0')} --subset-file {ABLATION_SUBSET}"}
 # section 4.1 on M2: C0 and the three single restorations on its 8 long development sequences; section 7.1: M2's own
 # single-perturbation self-test (relative depths 0, 12, 23 and the last layer 35). Float32 M2 with two weight sets: pro6000.
 TASKS["rq-dar-wak-m2"] = {**DAR, "gpus": ["pro6000"], "done": "runs/dar/wak/m2_attr8/DONE", "needs": [DAR_WAK_OK, DAR_FREEZE],

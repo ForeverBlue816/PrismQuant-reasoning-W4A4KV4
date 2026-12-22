@@ -338,6 +338,81 @@
     }
    },
    "all_rules_choose_the_same": false
+  },
+  "r1": {
+   "sequences": [
+    "dev150",
+    "dev162",
+    "dev50",
+    "dev174",
+    "dev68",
+    "dev71",
+    "dev27",
+    "dev55",
+    "dev186",
+    "dev144",
+    "dev100",
+    "dev32",
+    "dev74",
+    "dev131",
+    "dev167",
+    "dev159"
+   ],
+   "units": {
+    "global R1 (gateup@0, gateup@9, gateup@18, qkv@0, qkv@9, qkv@18)": {
+     "C0": "c0",
+     "Local": "f:late",
+     "Now": "f:all",
+     "Local_c": "f:late",
+     "Now_c": "f:all",
+     "Future": "f:late",
+     "strongest_immediate": "Local_c",
+     "numbers": {
+      "mean_e2": [
+       71.99120673118159,
+       65.20833568414673,
+       64.88131507486105,
+       64.46508364006877,
+       66.17342817760073,
+       65.8323537579272
+      ],
+      "mean_d0": [
+       0.0003747367998678638,
+       0.00032810349346434263,
+       0.0003721917695376947,
+       0.00039099986356380315,
+       0.0004143110546147641,
+       0.0004022709594057478
+      ],
+      "mean_dp": [
+       9.317395981466058e-06,
+       8.6320622920157e-06,
+       9.58635808010461e-06,
+       7.88370236169359e-06,
+       1.0368177553978183e-05,
+       9.419994849349608e-06
+      ],
+      "feasible": [
+       true,
+       true,
+       true,
+       true,
+       false,
+       false
+      ]
+     },
+     "names": [
+      "c0",
+      "f:all",
+      "f:early",
+      "f:late",
+      "f:qa",
+      "f:qb"
+     ],
+     "Shuffle": []
+    }
+   },
+   "all_rules_choose_the_same": false
   }
  }
 }

@@ -1,0 +1,162 @@
+{
+ "written": "2026-12-22T10:29:29Z",
+ "instructions": "docs/2026-12-22/START_HERE.md (v2 of 2026-12-22) and its oracle docs/2026-12-22/dar_mx_checks.py; start d3b10f7",
+ "committed_before": "any result of the trials below is read. Old trials go on under freeze.json and amendments 1-3 and are not changed here.",
+ "seen_before_writing": [
+  "M1 W/A/K attribution on the 32 development sequences and the M2 attribution on 8 sequences (runs/dar/report/wak_m1, wak_m2)",
+  "rotation swap controls on the 32 development sequences (all-Haar +0.0102 KL, R1-Haar +0.0071, R2-Haar -0.0006, R4-Haar +0.0026)",
+  "self-tests of the three sites, R4 existence test, R4 probe verdict, R4 selection (frozen at d3b10f7), R1 selection preview without probe candidates and without the q/k/v Shuffle runs",
+  "M1 free-generation trial on the 32 development questions: BF16 29 correct / area 77.12, C0 26 / 70.87, all-Haar 24 / 50.81; both-correct 22 questions, 19 longer under all-Haar, geometric length ratio 1.64",
+  "Phase 1 results (results_phase1.md) incl. MATH-500 of M1 BF16, C0, C1 and AIME-120 of M1/M2/M3 for BF16, C0; MXFP4 V-only results (results_mx_v.md)",
+  "not seen: the M1 R4 blind test (run finished, unread), the q/k/v probe, every M2 single-perturbation result, anything of the trials below"
+ ],
+ "dependencies": {
+  "python": "3.11.16",
+  "torch": "2.11.0+cu128",
+  "transformers": "5.16.0.dev0",
+  "numpy": "2.4.6",
+  "research_code_commit": "57b509d",
+  "grader": "scripts/grade.py (last \\boxed answer, the project's equivalence check), grader environment as in Phase 1"
+ },
+ "sha256": {
+  "data/dar/m1_construction.jsonl": "90f981654f57a31a9fda52a4b05801184a52bf57fbc05a01d06c0c1804eadea8",
+  "data/dar/m1_selection.jsonl": "6faed8c466e3364ff27f1a763f3716b5066b1e01016e08bce29a3ba7d1b486e0",
+  "data/dar/m1_blind_test.jsonl": "28d444f3a8e762a50c8716af1ae882ebf29c8faf2848a88fa165919ea9163331",
+  "data/dar/m1_free_generation_dev.jsonl": "14669efe3032669559383bc82849dd6e1997d59e95b5a0440e1bb46ca47464ea",
+  "data/dar/m2_construction.jsonl": "ed53750e4eff213fbfae47a749fdb710a0f0c32fbe567892f9c778cf8337c9ad",
+  "data/dar/m2_selection.jsonl": "4a7e5c627a52080917dc2add1e8b9e18bd01b07d43fc0f757b88235564c9c819",
+  "data/dar/m2_blind_test.jsonl": "0ce971a019219ca524eb38e333b9ec6ae3f9b6ce4d2d3ef691ae035228e9dcae",
+  "data/dar/m2_free_generation_dev.jsonl": "8806fc5d726427147d71e3a4045aca11438cad6790eee793a7c37e54a1a4e721",
+  "data/aime120.jsonl": "bc20c8a227a949425984059485d795f1ac4dd65f6915fc498180c7d6e72c1b7f",
+  "data/calib_pool_seed0_512.jsonl": "d9cc8d15dd36bfda334efc95124485d5fe50cbbe982215292fe75590a673b8ef",
+  "configs/m1_ablation_subset_seed0_100.json": "f8d88d592cca3692635e8edb22fa497939735fb69a1d6b184cac901b7472dccc",
+  "docs/2026-12-22/START_HERE.md": "1cd6620b36c1fa70b9cd111d1154cc15a7b75f09de1e820debf976259c75ca93",
+  "docs/2026-12-22/dar_mx_checks.py": "7734d54f7f0dc0ec891d586e57420de06f3f89c4f0435d60f028806ff5b2f6b8"
+ },
+ "sets": {
+  "unchanged": "M1 and M2: 16 construction, 16 selection, 24 blind test, 32 free-generation development (configs/dar/sets.json). The old 22 held-out sequences only for reproduction; the 48 reserved questions stay sealed.",
+  "benchmarks": "MATH-500 and AIME-120 are never used for training, for a hyper-parameter or for the choice of a checkpoint.",
+  "seen_data": "the 32 development sequences (= construction + selection) have been seen in section 4 of the previous task; a result on the selection set is a selection result, not independent validation."
+ },
+ "decoding": "formal generation: Phase 1 sampling of the model (rq_common.MODELS[...]['sampling']), seed 0, 32,768 new tokens, the incremental runtime as in Phase 1; grading by scripts/grade.py",
+ "statistics": "paired bootstrap over questions (sequences), 20,000 resamples, seed 20261221, 95% percentile interval",
+ "budget_area": "budgets 2, 4, 8, 12, 16, 24, 32 Ki tokens; share of all questions finished within the budget and correct; trapezoid over log2 budget, normalised, x 100 (scripts/analysis/dar_budget.py; self-check M2 AIME-120 BF16 21.95, C0 18.24)",
+ "section_2_rotation_controls_on_math500": {
+  "runs": {
+   "g1haar": "runs/dar/math500/m1_g1haar",
+   "g1r1haar": "runs/dar/math500/m1_g1r1haar",
+   "g1r2haar": "runs/dar/math500/m1_g1r2haar",
+   "g1r4haar": "runs/dar/math500/m1_g1r4haar"
+  },
+  "checkpoints": "runs/quantize/m1_prismquant_<tag>.json (round 4 and section 4.2 of the previous task; rotation sets all-Haar, R1-Haar, R2-Haar, R4-Haar with C0's other factors, matched GPTQ); reused after the existence check of the record and of the work directory",
+  "protocol": "all 500 problems, 4 shards, batch 125 (64 on rtx5090), 32,768 new tokens, seed 0, quant config w4a4kv4: the protocol of runs/e3/m1_prismquant_c1",
+  "references": {
+   "bf16": "runs/e1/m1_bf16",
+   "c0": "runs/e1/m1_prismquant_c0 (1 shard, batch 8)",
+   "c1": "runs/e3/m1_prismquant_c1"
+  },
+  "run_to_run": "runs/dar/math500/m1_c0_repeat100: C0 again on the fixed 100-problem subset (configs/m1_ablation_subset_seed0_100.json) under the batch of the new runs; compared with the same 100 problems of runs/e1/m1_prismquant_c0 (problems with another output, differences of length and correctness)",
+  "primary": "budget area over all 500 problems, method - C0, paired interval",
+  "also": [
+   "correct within 16K and within 32K (counts)",
+   "mean generated tokens",
+   "repetition rate and at-limit rate (Phase 1 definitions)",
+   "questions correct under both, exp(mean log(L_method / L_ref)) on them with interval (selection bias: conditioned on both being correct)",
+   "hesitation words and P->H for traces shorter than 12K by the definitions of the earlier rounds (scripts/analysis), 'missing' if a definition is not in the repository"
+  ],
+  "claim_rule": "'on the M1 MATH-500 questions both answer correctly, C0 is shorter' only if the lower end of the interval of the all-Haar / C0 length ratio is above 1. No claim from the KL order to the reasoning length.",
+  "figure": "fixed-prefix KL (32 development sequences, runs/dar/wak/m1_swap_<tag> and wak_m1) against the budget area and against the paired length ratio; C1 marked. C1's calibration overlaps the development sequences, so C1's KL is taken on sequences that are not in its calibration set if such a measurement exists, else C1 goes to a separate table.",
+  "no_dose_claim": "R2-Haar changes the model and is the low-KL-difference control only; replacements at different entries are not a dose experiment"
+ },
+ "section_3_dar_zero": {
+  "order": "M1, then M2 independently (same script, same rules)",
+  "model": "the original floating-point model in float32; sequences = the BF16 forced trajectories of the construction / selection files (prompt + output, at most 8192 tokens)",
+  "sites": "two entries per layer: x = RMSNorm output before the weight (gamma) of input_layernorm (shared input of q/k/v) and of post_attention_layernorm (shared input of gate/up); an added zero tensor after the weight gives the gradient, converted to x by the chain rule (times gamma)",
+  "windows": "consecutive 4096-token windows of a sequence from token 0; earlier windows of the same sequence enter as a detached floating-point K/V prefix (no gradient into the prefix), never another question. Targets: positions of the window that predict a generated token (position >= measure_start - 1, next token inside the sequence). Sources: all positions of the window except its last 256. A window with fewer than 512 positions is listed separately (targets only if shorter than 257).",
+  "probe": "4 independent samples per window; y_u ~ the model's own distribution at every target, s = sum_u log p_u(y_u), g = ds/d(all site inputs) by one backward pass (per-layer checkpointing), the same y for all sites; w_i = mean_p ||g_pi||^2; generator seeded by (20261222, sequence index, window, p)",
+  "now": "the same s with K and V of every other position detached (the own position's K/V kept): for every source exactly d log p_u(y_u) / d x_u of its own target; checked against the per-target derivative of the full graph at 8 sparse positions per self-test window",
+  "report": [
+   "share of the weight in the top 1%, 5%, 15% of the sources",
+   "effective sample size (sum w)^2 / sum w^2",
+   "agreement of the two probe halves (correlation of log w, and of the moment matrices' top-r subspaces)"
+  ],
+  "moment": "M = mean over questions of (1/N) sum_i w_i x_i x_i^T, N = targets of the question; accumulated in float64",
+  "prediction": "J_iso(P) = (c/2) tr[(I - P) M]; c = 6.53e-6 (M1), 3.91e-6 (M2) as preset. The implementation's constant (E||e||^2 / E||(I-P)x||^2 / d for the pipeline's asymmetric INT4 over groups of 128 on Gaussian groups, Monte Carlo) is reported next to it; the preset is used unless they differ by more than 5%, in which case both predictions are reported. No fit to a measurement.",
+  "rank": "d / 128: 12 (M1), 20 (M2, checked against the model's width)",
+  "candidates": {
+   "R0": "C0's R1 (P = span of R1^T applied to the group-constant vectors)",
+   "R1haar": "the Haar R1 of the control g1r1haar (reference only)",
+   "R_all": "q/k/v entry only, w = 1 (pre-gamma x). R_all_orig: the same data in the original pipeline's convention (after gamma), reported as a check of the convention",
+   "R_joint": "both entries, w = 1",
+   "R_layer": "both entries, w = the mean w of the layer and entry",
+   "R_shuffle1..3": "w permuted across all construction source tokens of the same layer and entry (three fixed permutations, seeds 1, 2, 3), x kept",
+   "R_now": "both entries, w = the now-sensitivity",
+   "R_DAR": "both entries, per-position joint w",
+   "E_own": "one subspace per layer and entry from its own DAR moment (bound on what a shared R1 loses)"
+  },
+  "construction": "top-r eigenvectors of the candidate's M on the construction set; the R1 matrix by the pipeline's own factor construction with C0's rank, block size, completion, signs and random source (scripts/dar_candidates.py)",
+  "scoring": "selection set, the same full w (per-position joint) for every candidate: J_iso(P_c) per question = (c / 2N) sum_i w_i (||x_i||^2 - ||U_c^T x_i||^2); mean over the 16 questions; order = ascending J_iso. Fixed here; no candidate or threshold is changed after the selection pass.",
+  "future_pairing_rule": "claimed only if J_iso(R_DAR) <= 0.95 x J_iso(R_layer) and J_iso(R_DAR) < J_iso(R_now) and < each of the three R_shuffle; the interval of the relative difference to R_layer is reported, an interval that contains zero is marked 'to be confirmed'",
+  "real_error_test": {
+   "rotations": "R0, R1haar, R_all and the locked shared candidate",
+   "injection": "floating-point model, W, K, V and every other A in floating point; x -> R1^T Q(R1 x) with the pipeline's dynamic asymmetric INT4 over groups of 128 at the source positions of the window, at the q/k/v entry alone, the gate/up entry alone, and both; clean prefix; KL(float || injected) over the window's targets",
+   "prediction": "z_pi = g_pi^T e_i with e_i the error of the clean x (same zero point, clipping and coordinates as the injection); J_diag = mean_p sum_i z_pi^2 / (2N), J_joint = mean_p (sum_i z_pi)^2 / (2N), J_cross = J_joint - J_diag; sums and squares inside a window, windows of a question pooled by N; J_iso from the same w",
+   "report": "per question and with intervals: J_iso, J_diag, J_joint against the measured KL; ||e||^2 / ||(I-P)x||^2 against 0.0100 (sources with ||(I-P)x||^2 below 1e-6 of ||x||^2 listed separately); 25% relative deviation as the engineering criterion; the entry-off differences of the full C0 in a separate table (existing runs/dar/wak/m1)"
+  },
+  "gates": {
+   "lock": "the one of R_joint, R_layer, R_DAR with the smallest selection J_iso",
+   "gptq": "if its J_iso is at least 10% below R_all's and its measured A4-only KL (both entries) is below R_all's: matched GPTQ for it and for R_all (scripts/pq_pipeline.py --rotation-set, C0's R2 and R4)",
+   "free_generation": "if its full W4A4KV4 KL on the selection sequences is at least 10% below R_all's: the 32 development questions, 32,768 tokens",
+   "online": "if sum of E_own's J_iso is at least 20% below the best shared candidate: local measurement of a per-layer, per-entry online rotation and its latency",
+   "independence": "no gate of this section stops section 4 or 5"
+  }
+ },
+ "section_4_dar_lite": {
+  "rotation": "R' = U(theta) R1 with C0's R1; in every 128-wide group of the rotated coordinates, rows 1..8 and 9..16 of the order-128 Sylvester-Walsh matrix (row 0 = constant, skipped) form 8 planes; 8 angles shared by all groups and layers (lite() of the oracle)",
+  "tests": "theta = 0 is the identity; U(-theta) U(theta) = I; group means unchanged; the floating-point function unchanged when the error injection is off",
+  "objective": "KL(float || A4-only) with the INT4 error injected at both entries (x -> R'^T Q(R' x)), floating-point targets fixed",
+  "spsa": "16 steps, two-sided; step s uses construction sequence s (file order), its first window (4096 tokens, sources and targets as in section 3); Delta = Rademacher from a generator seeded by (20261222, s); theta +- 0.02 Delta; gradient estimate (L+ - L-) / 0.04 x Delta; Adam (0.9, 0.999, 1e-8), learning rate 0.01 rad; angles clipped to +-0.15; start at zero. No answer reward, no policy gradient, no LoRA.",
+  "evaluation": "the final step only, on the selection set (all windows): theta = 0 (C0), Lite, and three fixed random directions with the same norm as the final theta (Gaussian directions, seeds 1, 2, 3, normalised)",
+  "gates": "A4-only KL at least 5% below theta = 0 and below the median of the three random directions: GPTQ with R' (C0's other factors); full W4A4KV4 KL on the selection sequences below C0's: the 32 development questions. Numbers and direction reported in every case."
+ },
+ "section_5_mx_wa_rl": {
+  "format": "MXFP4: blocks of 32 along the reduction dimension K of the GEMM (the input dimension: every output row of a weight, every token of an input); 32 E2M1 elements (0, 0.5, 1, 1.5, 2, 3, 4, 6 with sign) + one E8M0 exponent, e = clip(ceil(log2(amax / 6)), -127, 127), -127 for an all-zero block, round to nearest even, saturation counted; 17 bytes a block; all quantized widths (1536, 8960; M2 2560, 9728) are multiples of 32, so no padding",
+  "mx_wa": "C0's rotations, norm fusion, K4 / V4 and the 32-token window unchanged. For q/k/v/o/gate/up/down of every layer: weight = QDQ_MX of the rotated, fused original floating-point weight (never of a dequantized GPTQ weight; biases, embedding, lm_head, norms as in C0), input = QDQ_MX of the input at the place of the INT4 A4 quantizer (INT4 W and A off); per-layer coverage list exported",
+  "self_tests": [
+   "oracle cases: zero block, signed zero, half grid, power boundaries; codes, exponents and decoded values equal to the oracle on real W and real A of every entry class",
+   "any batch size and split of a batch give the same codes",
+   "prefill against token-by-token decoding against the training replay; causal visibility at window lengths 31 / 32 / 33",
+   "B = 0 reproduces mx0 layer by layer"
+  ],
+  "kl_table": "the first 8 construction sequences (file order), KL(BF16 || .) at the measured positions as in scripts/dar_wak.py: C0, W only MX (A INT4), A only MX (W GPTQ INT4), W+A MX; and W+A MX with the R1 of g1r1haar against C0's R1 (no training). RL uses C0's R1 whatever this comparison shows.",
+  "mx0": "frozen before training (codes, exponents, sha256); M1 generation on the 32 development questions and the full AIME-120, 32,768 tokens, Phase 1 decoding. AIME-120 grades of mx0 and of the export are opened together after mx_export is fixed. The untrained baseline is completed whatever the KL table shows.",
+  "whitelist": "training and sampling start only with weight=MXFP4, activation=MXFP4, kv=C0, rotation=C0 (asserted on the modules); unit tests that BF16, C0, Lite, MX-W-only, MX-A-only are refused; no such training job is submitted",
+  "policy": "W_eff = W_rot_fp + (8/8) B A on gate_proj and up_proj of every layer, rank 8, A ~ N(0, 0.01^2), B = 0; W_q = QDQ_MX(W_eff); x_q = QDQ_MX(x); straight-through estimator, exponent without gradient; no low-rank term on the output of a quantized linear; everything else frozen",
+  "replay_check": "before every update: log-probabilities of the sampled tokens at the sampling temperature from the differentiable replay against those recorded while sampling; mean absolute difference <= 1e-3 and 99th percentile <= 1e-2 per token, else no update before the cause is found (an amendment if the back end's own round-trip noise is larger)",
+  "pool": "64 problems of the MATH train split (EleutherAI/hendrycks_math), ascending sha256 of 'dar-rl-20261222-{unique_id}', after removing by unique_id and by normalised text (lower case, letters and digits only) every question of data/calib_pool_seed0_512.jsonl (all 512: calibration, selection, blind, development, reserved), of MATH-500 and of AIME-120; written to data/dar/rl_pool64.jsonl with hashes before the first rollout. Never refilled from MATH-500 or AIME-120.",
+  "schedule": "update step s (0..15) uses pool questions 4s .. 4s+3; 4 independent rollouts per question from the current policy; at most 8192 new tokens; temperature 0.8, top_p 1, top_k 0, no dropout; random stream of a rollout = (0, pool question id, sample index, update step), the 16 streams of a step checked to be distinct. The 8-question smoke test is steps 0 and 1 and counts.",
+  "caps": {
+   "rollouts": 256,
+   "generated_tokens": 2097152,
+   "updates": 16,
+   "rule": "training ends at the first cap; no extension"
+  },
+  "reward": "0 unless the rollout ended naturally, has a valid final answer and the answer is verified correct by scripts/grade.py; then 0.8 + 0.2 x AUC(2K, 4K, 8K): 1.00 up to 2048 tokens, 0.95 up to 4096, 0.85 up to 8192 (rollout_reward of the oracle)",
+  "estimator": "RLOO: advantage = own reward - mean of the other three of the question (no gradient); loss = mean over the 16 rollouts of -(advantage x sum of log p of the generated tokens incl. the natural EOS); one AdamW step (lr 1e-4, weight decay 0, gradient-norm clip 1.0) after the whole batch is accumulated; trajectories never reused; a batch whose questions all have equal rewards is skipped and not counted as an effective update",
+  "log_per_step": [
+   "questions with reward differences",
+   "effective updates",
+   "gradient norm",
+   "increment norm",
+   "share of E2M1 codes and of E8M0 exponents that differ from mx0",
+   "share of decoded weights that differ",
+   "accuracy and reward components"
+  ],
+  "forbidden": "BF16 bypass, INT4 training, more steps",
+  "export": "mx_live = the training state at the last step; mx_export = the low-rank term merged once into the floating-point carrier, MXFP4 codes and exponents recomputed, low-rank modules deleted, reloaded through the runtime of mx0; compared per layer (codes, exponents), on fixed-prefix log-probabilities and on a short token-by-token replay; a mismatch is repaired before any evaluation",
+  "evaluation": "mx_export on the 32 development questions and on the full AIME-120 (as mx0); primary comparison mx_export - mx0: budget area, correct within 16K / 32K, paired intervals; also both-correct lengths, all-question tokens, at-limit rate. If no update was effective and the export equals mx0 code for code, the trajectories of mx0 are reused and 'policy unchanged' is reported.",
+  "m2_rule": "M2 repeats the same budget only if, on the M1 development questions, the export is valid, the area is higher, the 32K correct count is at most 1 lower and the at-limit count is not higher"
+ },
+ "old_protocol": "R4 and R1 single-perturbation tracks finish under freeze.json and amendments 1-3: a model's blind test is opened once, after all its old selections are frozen (M1: R4 frozen at d3b10f7, blind run finished and unread; R1 not yet frozen. M2: nothing frozen). Results are reported as they are; no R4 GPTQ. Paused: direction mixing matrices, MM, V recoding, FlatQuant reruns.",
+ "stop_rules": "a failing branch does not cancel another branch; a trial that cannot run without changing its method stops and is reported"
+}

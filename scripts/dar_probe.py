@@ -47,6 +47,7 @@ def main() -> None:
     parser.add_argument("--layers", type=int, nargs="+", required=True)
     parser.add_argument("--positions", type=int, default=8)
     parser.add_argument("--probes", type=int, default=4)
+    parser.add_argument("--probe-batch", type=int, help="probes per forward pass (default: all; 1 for M2 on a 48 GB card)")
     parser.add_argument("--out", required=True)
     cli = parser.parse_args()
     exp_root = HERE.parent
@@ -98,36 +99,41 @@ def main() -> None:
 
                 def losses(z):
                     state.update(layer=layer, z=z)
-                    hidden = dar_perturb.window(model, cache, tokens, t, cli.probes)
+                    hidden = dar_perturb.window(model, cache, tokens, t, z.shape[0])
                     state.update(layer=None, z=None)
                     return torch.log_softmax(model.lm_head(hidden).double(), dim=-1)          # [probe, H + 1, vocabulary]
 
-                z = torch.zeros((cli.probes, hidden_size), device="cuda", requires_grad=True)
-                with torch.enable_grad():
-                    lp = losses(z)
-                    with torch.no_grad():
-                        y = torch.multinomial(lp.detach().exp().reshape(-1, lp.shape[-1]).float(), 1, generator=generator).reshape(cli.probes, H + 1, 1)
-                        signs = (torch.randint(0, 2, (cli.probes, H + 1), device="cuda", generator=generator) * 2 - 1).double()
-                    picked = lp.gather(-1, y).squeeze(-1) * signs                              # [probe, H + 1]
-                    loss_now = picked[:, 0].sum()
-                    loss_fut = picked[:, 1:].sum() / (H ** 0.5)
-                    grad_now = torch.autograd.grad(loss_now, z, retain_graph=True)[0]
-                    grad_fut = torch.autograd.grad(loss_fut, z)[0]
+                parts_now, parts_fut = [], []
+                step_size = cli.probe_batch or cli.probes
+                for first in range(0, cli.probes, step_size):
+                    count_here = min(step_size, cli.probes - first)
+                    z = torch.zeros((count_here, hidden_size), device="cuda", requires_grad=True)
+                    with torch.enable_grad():
+                        lp = losses(z)
+                        with torch.no_grad():
+                            y = torch.multinomial(lp.detach().exp().reshape(-1, lp.shape[-1]).float(), 1, generator=generator).reshape(count_here, H + 1, 1)
+                            signs = (torch.randint(0, 2, (count_here, H + 1), device="cuda", generator=generator) * 2 - 1).double()
+                        picked = lp.gather(-1, y).squeeze(-1) * signs                              # [probe, H + 1]
+                        loss_now = picked[:, 0].sum()
+                        loss_fut = picked[:, 1:].sum() / (H ** 0.5)
+                        parts_now.append(torch.autograd.grad(loss_now, z, retain_graph=True)[0])
+                        parts_fut.append(torch.autograd.grad(loss_fut, z)[0])
+                    if rank == 0 and first == 0:
+                        with torch.no_grad():
+                            base_value = float(picked[0, 1:].sum() / (H ** 0.5))
+                            g = parts_fut[0][0]
+                            step = 0.01 / float(g.norm())
+                            shifted = torch.zeros_like(z)
+                            shifted[0] = g / g.norm() * step
+                            lp_shift = losses(shifted)
+                            value = float((lp_shift.gather(-1, y).squeeze(-1) * signs)[0, 1:].sum() / (H ** 0.5))
+                            checks.append({"id": row["id"], "t": t, "layer": layer, "predicted_change": 0.01, "actual_change": value - base_value,
+                                           "gradient_norm": float(g.norm()), "step_norm": step})
+                            del lp_shift
+                    del lp, picked
+                grad_now, grad_fut = torch.cat(parts_now), torch.cat(parts_fut)
                 now_layers.append(grad_now.float().cpu())
                 fut_layers.append(grad_fut.float().cpu())
-                if rank == 0:
-                    with torch.no_grad():
-                        base_value = float(picked[0, 1:].sum() / (H ** 0.5))
-                        g = grad_fut[0]
-                        step = 0.01 / float(g.norm())
-                        shifted = torch.zeros_like(z)
-                        shifted[0] = g / g.norm() * step
-                        lp_shift = losses(shifted)
-                        value = float((lp_shift.gather(-1, y).squeeze(-1) * signs)[0, 1:].sum() / (H ** 0.5))
-                        checks.append({"id": row["id"], "t": t, "layer": layer, "predicted_change": 0.01, "actual_change": value - base_value,
-                                       "gradient_norm": float(g.norm()), "step_norm": step})
-                        del lp_shift
-                del lp, picked
             g_now.append(torch.stack(now_layers))
             g_fut.append(torch.stack(fut_layers))
         np.savez_compressed(path, t_main=np.array(sorted(main_pos)), g_now=torch.stack(g_now).numpy(), g_fut=torch.stack(g_fut).numpy())   # [position, layer, probe, hidden]
