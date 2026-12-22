@@ -1,0 +1,82 @@
+{
+ "command": "scripts/dar_perturb.py --site qkv --rows 0 1 2 3 --layers 0 9 18 27 --candidates c0 haar --positions 4 --controls --replace-check 2 --out runs/dar/perturb/selftest_qkv",
+ "args": {
+  "model": "m1",
+  "tag": "c0",
+  "site": "qkv",
+  "sequences": null,
+  "rows": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "layers": [
+   0,
+   9,
+   18,
+   27
+  ],
+  "candidates": [
+   "c0",
+   "haar"
+  ],
+  "positions": 4,
+  "controls": true,
+  "replace_check": 2,
+  "no_long": false,
+  "shuffle_from": null,
+  "shift": 0,
+  "out": "runs/dar/perturb/selftest_qkv"
+ },
+ "rows": [
+  "clean",
+  "blank",
+  "c0",
+  "haar",
+  "c0x+0.5",
+  "c0x+0.1",
+  "c0x-0.1",
+  "c0x-1",
+  "haar@c0norm",
+  "K4chunk"
+ ],
+ "amplitudes": [
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  0.5,
+  0.1,
+  -0.1,
+  -1.0,
+  null,
+  0.0
+ ],
+ "layers": [
+  0,
+  9,
+  18,
+  27
+ ],
+ "site": "qkv",
+ "backbone": "original weights, float32, default attention",
+ "H": [
+  64,
+  256
+ ],
+ "seed": 20261221,
+ "sequences": [
+  "dev1",
+  "dev6",
+  "dev10",
+  "dev17"
+ ],
+ "started": "2026-12-21 13:32:52",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1806092",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "951f7c2483129716bf9a1553f09425f53f152340"
+}

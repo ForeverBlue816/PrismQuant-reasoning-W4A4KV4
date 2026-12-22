@@ -1,0 +1,102 @@
+{
+  "command": "scripts/pq_pipeline.py --model m1 --tag g1r1id --rotation-set {\"r1\":\"identity\",\"r2\":\"c0\",\"r4\":\"c0\"} --factors-from c0 --record runs/quantize/m1_prismquant_g1r1id.json",
+  "model": "m1",
+  "model_key": "r1_distill_qwen_1.5b",
+  "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+  "tag": "g1r1id",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_g1r1id",
+  "rotation": "nar_kmax",
+  "protocol": "g128_asym",
+  "weights": "gptq",
+  "activation_kind": "asymmetric_g128",
+  "started": "2026-12-21 12:37:06",
+  "rotation_set": {
+    "r1": "identity",
+    "r2": "c0",
+    "r4": "c0"
+  },
+  "shared_calibration": {
+    "factors_from": "c0",
+    "activations": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_c0/activations",
+    "token_caches": [
+      "r1_distill_qwen_1.5b-quarot-wikitext2-train-seed0-n128-l2048.pt",
+      "r1_distill_qwen_1.5b-test-o0-n146-l2048.pt",
+      "r1_distill_qwen_1.5b-train-o0-n128-l2048.pt"
+    ]
+  },
+  "calibration_override": null,
+  "calibration": {
+    "sequences": 128,
+    "sequence_length": 2048,
+    "tokens": 262144
+  },
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_only_control": [
+    {
+      "below_reference_share": "0.96875",
+      "chunks": "64",
+      "chunks_below_reference": "62",
+      "fold_dtype": "float32",
+      "max_abs_logit_difference": "0.00017714500427246094",
+      "max_abs_nll_delta": "3.337860107421875e-06",
+      "max_round_trip_relative_error": "2.6087329274560034e-07",
+      "mean_nll_delta": "-1.0766088962554932e-06",
+      "model": "r1_distill_qwen_1.5b",
+      "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+      "passed": "True",
+      "ppl_abs_difference": "4.119681433678579e-05",
+      "quantizer": "identity",
+      "r1_rank": "12",
+      "r1_slots": "12",
+      "r2_rank": "1",
+      "r4_rank": "70",
+      "r4_slots": "70",
+      "reference_ppl": "38.26536884505317",
+      "relative_l2_logit_difference": "5.4251454457698856e-06",
+      "required_max_abs_nll_delta": "0.001",
+      "required_ppl_abs_difference": "0.01",
+      "rotation": "nar_kmax",
+      "rotation_only_ppl": "38.26532764823883",
+      "round_trip_tolerance": "1e-06",
+      "seed": "0",
+      "sign_balanced": "False",
+      "sign_test_applicable": "False"
+    }
+  ],
+  "finished": "2026-12-21 12:52:15",
+  "seconds": 912.2623982429504,
+  "peak_gpu_memory_gib": {
+    "allocated": 9.230161666870117,
+    "reserved": 10.234375
+  },
+  "gpu": "NVIDIA RTX A6000",
+  "resources": {
+    "state": "finished",
+    "stage": "GPTQ",
+    "stages_entered": [
+      {
+        "stage": "rotation-only control",
+        "at_seconds": 2.680117130279541,
+        "rss": 0.5490341186523438,
+        "peak_rss": 0.5490341186523438
+      },
+      {
+        "stage": "GPTQ",
+        "at_seconds": 92.24975943565369,
+        "rss": 1.828582763671875,
+        "peak_rss": 11.104732513427734
+      }
+    ],
+    "seconds": 912.2630217075348,
+    "host_memory_gib": {
+      "rss": 3.0440216064453125,
+      "peak_rss": 12.247379302978516
+    },
+    "gpu_memory_gib": {
+      "allocated_peak": 9.230161666870117,
+      "reserved_peak": 10.234375
+    },
+    "slurm_job_id": "1806083",
+    "written": "2026-12-21 12:52:15"
+  }
+}

@@ -1,0 +1,128 @@
+{
+ "command": "scripts/dar_candidates.py --model m1 --sequences data/dar/m1_construction.jsonl --layers 0 9 18 --probe-root runs/dar/probe --tracks r4",
+ "tracks": [
+  "r4"
+ ],
+ "mix": "3 S / tr(S) + T / tr(T)",
+ "candidates": {
+  "gnow": {
+   "0": {
+    "rank": 70,
+    "anchor_error": 2.980232238769531e-07,
+    "energy_in_top": 0.4347119986151678,
+    "trace": 3.9999999999999996,
+    "gradients": 512,
+    "sha256": "459cd96235939c8993838cc3e5b3831d6203ffba9a73a3ebee4c906c00241285",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.521144324418856e-07,
+    "subspace_overlap_with_all": 0.6603936553001404,
+    "share_of_T_in_top": 0.7537052720814581,
+    "share_of_T_in_top_of_S": 0.04154315460589305
+   },
+   "9": {
+    "rank": 70,
+    "anchor_error": 2.384185791015625e-07,
+    "energy_in_top": 0.32500257379988173,
+    "trace": 4.0,
+    "gradients": 512,
+    "sha256": "26c1ef06880fc7358b684ad20db871408bc6a10e31a6a269579df010ecf16746",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.4836455736476637e-07,
+    "subspace_overlap_with_all": 0.5139070749282837,
+    "share_of_T_in_top": 0.8234869435731741,
+    "share_of_T_in_top_of_S": 0.012901965169323688
+   },
+   "18": {
+    "rank": 70,
+    "anchor_error": 3.5762786865234375e-07,
+    "energy_in_top": 0.3509498834141843,
+    "trace": 4.0,
+    "gradients": 512,
+    "sha256": "bb67db2650be6c6ae7673bb8ca4e5d5ccf7a029751d781d72ad4111a83e05dd1",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.473367715083441e-07,
+    "subspace_overlap_with_all": 0.4164656400680542,
+    "share_of_T_in_top": 0.8475369133850824,
+    "share_of_T_in_top_of_S": 0.010355182598303661
+   }
+  },
+  "gfut": {
+   "0": {
+    "rank": 70,
+    "anchor_error": 3.5762786865234375e-07,
+    "energy_in_top": 0.37577605741214987,
+    "trace": 4.0,
+    "gradients": 512,
+    "sha256": "786edb120499e3615600f6280444f89416f95375c54e36e32c741e26f4dc6aa4",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.528832112602686e-07,
+    "subspace_overlap_with_all": 0.6944615840911865,
+    "share_of_T_in_top": 0.49327101416206925,
+    "share_of_T_in_top_of_S": 0.043606118828988176
+   },
+   "9": {
+    "rank": 70,
+    "anchor_error": 2.384185791015625e-07,
+    "energy_in_top": 0.2732585001192024,
+    "trace": 4.0,
+    "gradients": 512,
+    "sha256": "5b68c23443fc6779427972547a6a38b49d8aaee6a16a93e017b3171cc183ea0d",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.4648224439260957e-07,
+    "subspace_overlap_with_all": 0.5007769465446472,
+    "share_of_T_in_top": 0.6212679954727299,
+    "share_of_T_in_top_of_S": 0.0145052134981508
+   },
+   "18": {
+    "rank": 70,
+    "anchor_error": 2.384185791015625e-07,
+    "energy_in_top": 0.3589606282249549,
+    "trace": 3.9999999999999996,
+    "gradients": 512,
+    "sha256": "47d44de6fb2825a5c52c99916aceebae049588804df71f1d2de4b18aac20e953",
+    "c0_rank": 70,
+    "group": 128,
+    "round_trip": 2.502663676295924e-07,
+    "subspace_overlap_with_all": 0.634166955947876,
+    "share_of_T_in_top": 0.7784847433661453,
+    "share_of_T_in_top_of_S": 0.010838362156313022
+   }
+  }
+ },
+ "r1": {},
+ "sequences": [
+  "dev1",
+  "dev6",
+  "dev10",
+  "dev17",
+  "dev114",
+  "dev33",
+  "dev37",
+  "dev154",
+  "dev47",
+  "dev80",
+  "dev158",
+  "dev111",
+  "dev102",
+  "dev96",
+  "dev43",
+  "dev130"
+ ],
+ "tokens": {
+  "eA": 32204,
+  "eB": 32223,
+  "lA": 32207,
+  "lB": 32226
+ },
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1805890",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "951f7c2483129716bf9a1553f09425f53f152340"
+}

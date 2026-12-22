@@ -1,0 +1,99 @@
+{
+ "command": "scripts/dar_perturb.py --site down --sequences data/dar/m1_selection.jsonl --layers 0 9 18 --candidates c0 f:all f:early f:late f:qa f:qb haar identity mask1 mask2 --out runs/dar/perturb/m1_down_selection",
+ "args": {
+  "model": "m1",
+  "tag": "c0",
+  "site": "down",
+  "sequences": "data/dar/m1_selection.jsonl",
+  "rows": null,
+  "layers": [
+   0,
+   9,
+   18
+  ],
+  "candidates": [
+   "c0",
+   "f:all",
+   "f:early",
+   "f:late",
+   "f:qa",
+   "f:qb",
+   "haar",
+   "identity",
+   "mask1",
+   "mask2"
+  ],
+  "positions": 8,
+  "controls": false,
+  "replace_check": 0,
+  "no_long": false,
+  "shuffle_from": null,
+  "shift": 0,
+  "out": "runs/dar/perturb/m1_down_selection"
+ },
+ "rows": [
+  "clean",
+  "blank",
+  "c0",
+  "f:all",
+  "f:early",
+  "f:late",
+  "f:qa",
+  "f:qb",
+  "haar",
+  "identity",
+  "mask1",
+  "mask2"
+ ],
+ "amplitudes": [
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "layers": [
+  0,
+  9,
+  18
+ ],
+ "site": "down",
+ "backbone": "original weights, float32, default attention",
+ "H": [
+  64,
+  256
+ ],
+ "seed": 20261221,
+ "sequences": [
+  "dev150",
+  "dev162",
+  "dev50",
+  "dev174",
+  "dev68",
+  "dev71",
+  "dev27",
+  "dev55",
+  "dev186",
+  "dev144",
+  "dev100",
+  "dev32",
+  "dev74",
+  "dev131",
+  "dev167",
+  "dev159"
+ ],
+ "started": "2026-12-21 11:55:00",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1805753",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "951f7c2483129716bf9a1553f09425f53f152340"
+}

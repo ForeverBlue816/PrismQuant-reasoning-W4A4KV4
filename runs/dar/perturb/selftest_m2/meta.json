@@ -1,0 +1,82 @@
+{
+ "command": "scripts/dar_perturb.py --model m2 --sequences data/dar/m2_construction.jsonl --rows 0 1 2 3 --layers 0 12 23 35 --candidates c0 haar --positions 4 --controls --replace-check 2 --out runs/dar/perturb/selftest_m2",
+ "args": {
+  "model": "m2",
+  "tag": "c0",
+  "site": "down",
+  "sequences": "data/dar/m2_construction.jsonl",
+  "rows": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "layers": [
+   0,
+   12,
+   23,
+   35
+  ],
+  "candidates": [
+   "c0",
+   "haar"
+  ],
+  "positions": 4,
+  "controls": true,
+  "replace_check": 2,
+  "no_long": false,
+  "shuffle_from": null,
+  "shift": 0,
+  "out": "runs/dar/perturb/selftest_m2"
+ },
+ "rows": [
+  "clean",
+  "blank",
+  "c0",
+  "haar",
+  "c0x+0.5",
+  "c0x+0.1",
+  "c0x-0.1",
+  "c0x-1",
+  "haar@c0norm",
+  "K4chunk"
+ ],
+ "amplitudes": [
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  0.5,
+  0.1,
+  -0.1,
+  -1.0,
+  null,
+  0.0
+ ],
+ "layers": [
+  0,
+  12,
+  23,
+  35
+ ],
+ "site": "down",
+ "backbone": "original weights, float32, default attention",
+ "H": [
+  64,
+  256
+ ],
+ "seed": 20261221,
+ "sequences": [
+  "m2_con301",
+  "m2_con435",
+  "m2_con392",
+  "m2_con240"
+ ],
+ "started": "2026-12-21 14:10:56",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1806079",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "harness_commit": "951f7c2483129716bf9a1553f09425f53f152340"
+}

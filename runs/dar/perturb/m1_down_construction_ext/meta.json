@@ -1,0 +1,78 @@
+{
+ "command": "scripts/dar_perturb.py --site down --layers 0 9 18 --candidates c0 f:gnow f:gfut --sequences data/dar/m1_construction.jsonl --no-long --out runs/dar/perturb/m1_down_construction_ext",
+ "args": {
+  "model": "m1",
+  "tag": "c0",
+  "site": "down",
+  "sequences": "data/dar/m1_construction.jsonl",
+  "rows": null,
+  "layers": [
+   0,
+   9,
+   18
+  ],
+  "candidates": [
+   "c0",
+   "f:gnow",
+   "f:gfut"
+  ],
+  "positions": 8,
+  "controls": false,
+  "replace_check": 0,
+  "no_long": true,
+  "shuffle_from": null,
+  "shift": 0,
+  "out": "runs/dar/perturb/m1_down_construction_ext"
+ },
+ "rows": [
+  "clean",
+  "blank",
+  "c0",
+  "f:gnow",
+  "f:gfut"
+ ],
+ "amplitudes": [
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "layers": [
+  0,
+  9,
+  18
+ ],
+ "site": "down",
+ "backbone": "original weights, float32, default attention",
+ "H": [
+  64,
+  256
+ ],
+ "seed": 20261221,
+ "sequences": [
+  "dev1",
+  "dev6",
+  "dev10",
+  "dev17",
+  "dev114",
+  "dev33",
+  "dev37",
+  "dev154",
+  "dev47",
+  "dev80",
+  "dev158",
+  "dev111",
+  "dev102",
+  "dev96",
+  "dev43",
+  "dev130"
+ ],
+ "started": "2026-12-21 12:32:02",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1806064",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "951f7c2483129716bf9a1553f09425f53f152340"
+}

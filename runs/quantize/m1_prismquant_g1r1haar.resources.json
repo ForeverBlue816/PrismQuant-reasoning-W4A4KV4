@@ -1,0 +1,29 @@
+{
+ "state": "finished",
+ "stage": "GPTQ",
+ "stages_entered": [
+  {
+   "stage": "rotation-only control",
+   "at_seconds": 2.564002752304077,
+   "rss": 0.5491409301757812,
+   "peak_rss": 0.5491409301757812
+  },
+  {
+   "stage": "GPTQ",
+   "at_seconds": 92.40655899047852,
+   "rss": 1.8776741027832031,
+   "peak_rss": 11.139801025390625
+  }
+ ],
+ "seconds": 894.9403502941132,
+ "host_memory_gib": {
+  "rss": 3.2812347412109375,
+  "peak_rss": 12.413475036621094
+ },
+ "gpu_memory_gib": {
+  "allocated_peak": 9.238950729370117,
+  "reserved_peak": 11.02734375
+ },
+ "slurm_job_id": "1806082",
+ "written": "2026-12-21 12:51:27"
+}

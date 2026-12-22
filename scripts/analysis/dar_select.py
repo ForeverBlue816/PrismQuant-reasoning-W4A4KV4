@@ -55,19 +55,25 @@ def load(model: str, site: str, name: str):
     if ext["ids"] != run["ids"] or ext["layers"] != run["layers"] or any((a != b).any() for a, b in zip(ext["t"], run["t"])):
         raise ValueError(f"{name}: the extension run does not match the main run")
     a, b = run["rows"].index("c0"), ext["rows"].index("c0")
-    worst = max(float(np.abs(np.log(x[:, :, a] / y[:, :, b])).max()) for x, y in zip(run["dp"], ext["dp"]))
-    if worst > 0.02 and not name.startswith("selection_shuf"):
-        raise ValueError(f"{name}: C0 D+ of the two parts differs by up to a factor {np.exp(worst):.3f}")
+    # The two parts are separate jobs: the clean prefix differs in the last float32 bits, and where that moves a group's
+    # fp16 scale by one unit the C0 error of a cell changes. Agreement is required of the layer means (the quantity the
+    # selection uses), within 2%; the cell-level spread is recorded.
+    cells = np.concatenate([np.abs(np.log(x[:, :, a] / y[:, :, b])).ravel() for x, y in zip(run["dp"], ext["dp"])])
+    means = np.abs(np.log(np.mean([x[:, :, a].mean(0) for x in run["dp"]], axis=0) / np.mean([y[:, :, b].mean(0) for y in ext["dp"]], axis=0)))
+    if means.max() > 0.02 and not name.startswith("selection_shuf"):
+        raise ValueError(f"{name}: the layer means of C0 D+ of the two parts differ by up to a factor {np.exp(means.max()):.3f}")
+    run["c0_agreement_of_the_two_parts"] = {"layer_means_largest_ratio": float(np.exp(means.max())), "cells_median_ratio": float(np.exp(np.median(cells))),
+                                            "cells_95th_percentile_ratio": float(np.exp(np.quantile(cells, 0.95))), "cells_largest_ratio": float(np.exp(cells.max()))}
     keep = [i for i, n in enumerate(ext["rows"]) if n not in ("clean", "blank", "c0")]
     run["rows"] = run["rows"] + [ext["rows"][i] for i in keep]
     for key in ("d0", "dp", "e2", "seg"):
         run[key] = [np.concatenate([x, y[:, :, keep]], axis=2) for x, y in zip(run[key], ext[key])]
-    run["c0_agreement_of_the_two_parts"] = float(np.exp(worst))
     return run
 
 
 def noise_of(model: str, site: str) -> dict:
-    name = {"down": "selftest2", "gateup": "selftest_gateup", "qkv": "selftest_qkv"}[site]
+    name = {"m1": {"down": "selftest2", "gateup": "selftest_gateup", "qkv": "selftest_qkv"},
+            "m2": {"down": "selftest_m2", "gateup": "selftest_m2_gateup", "qkv": "selftest_m2_qkv"}}[model][site]
     report = json.loads((OUT / f"perturb_{name}.json").read_text())
     return {"noise": report["noise"], "usable": {int(k): v["usable"] for k, v in report["layers"].items()}}
 
@@ -98,7 +104,8 @@ def units(model: str, track: str, name: str, pool_only: bool = True):
     first = runs[TRACKS[track][0]]
     names = [n for n in POOL if n in first["rows"]] if pool_only else first["rows"][2:]
     out = []
-    usable = {site: noise_of(model, site)["usable"] for site in TRACKS[track]}
+    target = set(json.loads((EXP / "configs/dar/freeze.json").read_text())["models"][model]["target_layers"])
+    usable = {site: {layer: ok for layer, ok in noise_of(model, site)["usable"].items() if layer in target} for site in TRACKS[track]}
     if track == "r4":
         for index, layer in enumerate(first["layers"]):
             if usable["down"].get(layer):
@@ -234,7 +241,12 @@ def select(model: str) -> None:
     text = [f"# Selection of static rotations on the selection set ({model})\n",
             "Mean over the positions of a sequence, then over sequences. Future: smallest D+ among the candidates whose mean D0 is at most 1.05 x C0's. Ties: C0, then the pool order.\n"]
     policy = {"model": model, "tracks": {}}
+    previous = json.loads((SEL / f"{model}_policy.json").read_text()) if (SEL / f"{model}_policy.json").exists() else {"tracks": {}}
     for track in TRACKS:
+        if (SEL / f"{model}_policy_{track}.FROZEN").exists():      # a frozen track is never chosen again
+            policy["tracks"][track] = previous["tracks"][track]
+            text.append(f"\n## Track {track}: frozen ({(SEL / f'{model}_policy_{track}.FROZEN').read_text().strip()}); see the report written at that time.\n")
+            continue
         got = units(model, track, "selection")
         if got is None:
             continue
@@ -333,6 +345,39 @@ def blind(model: str) -> None:
 def spearman(a: np.ndarray, b: np.ndarray) -> float:
     ra, rb = np.argsort(np.argsort(a)).astype(float), np.argsort(np.argsort(b)).astype(float)
     return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def probe_scores(model: str, site: str, name: str = "construction"):
+    """(run, {layer: [per sequence: future score [position, candidate]]}) with 4 probes, for the layers the probe has."""
+    from safetensors import safe_open
+    sys.path.insert(0, str(EXP / "scripts"))
+    import rq_common as rq
+    run = load_one(RUNS / f"{model}_{site}_{name}")
+    root = EXP / "runs/dar/probe" / f"{model}_{site}"
+    if run is None or not (root / "DONE").exists():
+        return None
+    snapshot = Path(rq.snapshot_path(rq.MODELS[model]["id"]))
+    probe_layers = json.loads((root / "meta.json").read_text())["layers"]
+    out = {}
+    for li, layer in enumerate(run["layers"]):
+        if layer not in probe_layers:
+            continue
+        weight = None
+        if site == "down":
+            for path in sorted(snapshot.glob("*.safetensors")):
+                with safe_open(str(path), "pt") as handle:
+                    key = f"model.layers.{layer}.mlp.down_proj.weight"
+                    if key in handle.keys():
+                        weight = handle.get_tensor(key).float().numpy().astype(np.float64)
+        rows = []
+        for seq in run["ids"]:
+            delta = np.load(run["root"] / f"{seq}.npz")["delta_main"][:, li].astype(np.float64)
+            g = np.load(root / f"{seq}.npz")["g_fut"][:, probe_layers.index(layer)].astype(np.float64)
+            if weight is not None:
+                g = g @ weight
+            rows.append((0.5 * np.einsum("pqn,pcn->pcq", g, delta) ** 2).mean(-1))
+        out[layer] = rows
+    return run, out
 
 
 def probe(model: str) -> None:

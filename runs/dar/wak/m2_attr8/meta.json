@@ -1,0 +1,124 @@
+{
+ "command": "scripts/dar_wak.py --model m2 --passes core --sequences data/dar/m2_attribution8.jsonl --out runs/dar/wak/m2_attr8",
+ "args": {
+  "model": "m2",
+  "tag": "c0",
+  "sequences": "data/dar/m2_attribution8.jsonl",
+  "rows": null,
+  "limit": null,
+  "passes": "core",
+  "plain": false,
+  "check": false,
+  "chunk": 512,
+  "out": "runs/dar/wak/m2_attr8"
+ },
+ "quantized": {
+  "model_key": "qwen3_4b_thinking_2507",
+  "tag": "c0",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m2_c0",
+  "rotation": "nar_kmax",
+  "weights": "gptq",
+  "gptq_protocol": "g128_asym",
+  "activation_kind": "asymmetric_g128",
+  "quantize_kv": true,
+  "kv_quantizer": "KIVI-style INT4, 32-token window",
+  "kv_runtime": "reference",
+  "quant_config": "w4a4kv4_vnearest",
+  "v_rounding": {
+   "mode": "nearest",
+   "sign_seed": null,
+   "scope": "values outside the 32-token full-precision window",
+   "group": "one token and KV head (head_dim values)"
+  },
+  "compute_dtype": "float32",
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_set": null,
+  "round_trip_max_relative_error": 7.192047632997856e-07,
+  "ranks": {
+   "r1_rank": 20,
+   "r1_slots": 20,
+   "r4_rank": 76,
+   "r4_slots": 76,
+   "r2_rank": 1
+  },
+  "gptq": {
+   "act_order": false,
+   "bits": 4,
+   "blocksize": 128,
+   "calibration_dataset": "WikiText-2 train",
+   "calibration_seed": 0,
+   "calibration_sequences": 128,
+   "excluded": [
+    "embed_tokens",
+    "lm_head"
+   ],
+   "grid": 100,
+   "groupsize": 128,
+   "hessian_dtype": "torch.float32",
+   "hessian_product_dtype": "torch.float32",
+   "maxshrink": 0.8,
+   "mse_clipping": true,
+   "norm": 2.4,
+   "percdamp": 0.01,
+   "perchannel": true,
+   "protocol": "g128_asym",
+   "sequence_length": 2048,
+   "static_groups": false,
+   "symmetric": false
+  },
+  "calibration_override": null,
+  "runtime": "scripts/dar_runtime.py on scripts/pq_mxv.py (INT4 nearest V)",
+  "float_weights": {
+   "source": "e14._prepare_rotated_model: original weights, same norm fusion and rotations",
+   "embedding_equal": true,
+   "lm_head_equal": true,
+   "linear_weights_that_differ": 252,
+   "linear_weights": 252
+  }
+ },
+ "passes": {
+  "W4A4K4": {
+   "w": true,
+   "a": true,
+   "k": true
+  },
+  "C0_repeat": {
+   "w": true,
+   "a": true,
+   "k": true
+  },
+  "W4AfK4": {
+   "w": true,
+   "a": false,
+   "k": true
+  },
+  "W4A4Kf": {
+   "w": true,
+   "a": true,
+   "k": false
+  },
+  "WfA4K4": {
+   "w": false,
+   "a": true,
+   "k": true
+  }
+ },
+ "reference": "BF16, default attention",
+ "sequences": [
+  "m2_con364",
+  "m2_con465",
+  "m2_con448",
+  "m2_con509",
+  "m2_con492",
+  "m2_con390",
+  "m2_con478",
+  "m2_con486"
+ ],
+ "started": "2026-12-21 16:35:30",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1806345",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "harness_commit": "951f7c2483129716bf9a1553f09425f53f152340"
+}
