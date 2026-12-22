@@ -603,3 +603,9 @@
 2026-12-22T12:10:02Z job=1809340 name=rq-dar-extblind-m1-down gpu=a6000 qos=rose commit=4cd7ef5 cmd: pq scripts/dar_perturb.py --site down --layers 0 9 18 --candidates c0 f:gnow f:gfut --sequences data/dar/m1_blind_test.jsonl --no-long --out runs/dar/perturb/m1_down_blind_test_ext
 2026-12-22T12:10:03Z job=1809341 name=rq-mx-m1 gpu=a6000 qos=override-limits-but-killable commit=4cd7ef5 cmd: pq scripts/dar_mx.py --model m1 --out runs/dar/mx/m1
 2026-12-22T12:24:17Z cpu commit=4cd7ef5 cmd: scripts/analysis/dar_zero_report.py --model m1  (runs/dar/zero/m1 from job 1809157, harness 724b06b)
+2026-12-22T12:30:03Z job=1809387 name=rq-zero-m2 gpu=6000ada qos=rose commit=b126faf cmd: pq scripts/dar_zero.py --model m2 --out runs/dar/zero/m2
+2026-12-22T12:30:03Z job=1809388 name=rq-lite-m1 gpu=a6000 qos=rose commit=b126faf cmd: pq scripts/dar_lite.py --model m1 --out runs/dar/lite/m1
+2026-12-22T12:30:03Z job=1809389 name=rq-rot-g1haar-0of4 gpu=a6000 qos=rose commit=b126faf cmd: pq scripts/gen_eval.py --backend prismquant --model m1 --checkpoint g1haar --quant-config w4a4kv4 --out runs/dar/math500/m1_g1haar --max-new-tokens 32768 --shard 0/4 --batch-size 125
+2026-12-22T12:30:03Z job=1809390 name=rq-rot-g1haar-1of4 gpu=a6000 qos=override-limits-but-killable commit=b126faf cmd: pq scripts/gen_eval.py --backend prismquant --model m1 --checkpoint g1haar --quant-config w4a4kv4 --out runs/dar/math500/m1_g1haar --max-new-tokens 32768 --shard 1/4 --batch-size 125
+2026-12-22T12:30:03Z job=1809391 name=rq-rot-g1haar-2of4 gpu=a6000 qos=override-limits-but-killable commit=b126faf cmd: pq scripts/gen_eval.py --backend prismquant --model m1 --checkpoint g1haar --quant-config w4a4kv4 --out runs/dar/math500/m1_g1haar --max-new-tokens 32768 --shard 2/4 --batch-size 125
+2026-12-22T12:36:56Z cpu commit=b126faf cmd: scripts/analysis/dar_select.py blind m1  (opened once; R4 frozen d3b10f7, R1 frozen ebb4432)

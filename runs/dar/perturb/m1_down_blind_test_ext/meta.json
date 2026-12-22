@@ -1,0 +1,86 @@
+{
+ "command": "scripts/dar_perturb.py --site down --layers 0 9 18 --candidates c0 f:gnow f:gfut --sequences data/dar/m1_blind_test.jsonl --no-long --out runs/dar/perturb/m1_down_blind_test_ext",
+ "args": {
+  "model": "m1",
+  "tag": "c0",
+  "site": "down",
+  "sequences": "data/dar/m1_blind_test.jsonl",
+  "rows": null,
+  "layers": [
+   0,
+   9,
+   18
+  ],
+  "candidates": [
+   "c0",
+   "f:gnow",
+   "f:gfut"
+  ],
+  "positions": 8,
+  "controls": false,
+  "replace_check": 0,
+  "no_long": true,
+  "shuffle_from": null,
+  "shift": 0,
+  "out": "runs/dar/perturb/m1_down_blind_test_ext"
+ },
+ "rows": [
+  "clean",
+  "blank",
+  "c0",
+  "f:gnow",
+  "f:gfut"
+ ],
+ "amplitudes": [
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "layers": [
+  0,
+  9,
+  18
+ ],
+ "site": "down",
+ "backbone": "original weights, float32, default attention",
+ "H": [
+  64,
+  256
+ ],
+ "seed": 20261221,
+ "sequences": [
+  "m1_blind270",
+  "m1_blind284",
+  "m1_blind306",
+  "m1_blind228",
+  "m1_blind333",
+  "m1_blind232",
+  "m1_blind245",
+  "m1_blind326",
+  "m1_blind360",
+  "m1_blind227",
+  "m1_blind509",
+  "m1_blind210",
+  "m1_blind354",
+  "m1_blind382",
+  "m1_blind214",
+  "m1_blind416",
+  "m1_blind366",
+  "m1_blind479",
+  "m1_blind465",
+  "m1_blind362",
+  "m1_blind274",
+  "m1_blind297",
+  "m1_blind435",
+  "m1_blind213"
+ ],
+ "started": "2026-12-22 12:32:23",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1809340",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "b126faf4a9bd1755a7b7c41e1d6c94b9dc24601b"
+}

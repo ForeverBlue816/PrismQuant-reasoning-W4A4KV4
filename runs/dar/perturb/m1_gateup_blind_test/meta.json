@@ -1,0 +1,103 @@
+{
+ "command": "scripts/dar_perturb.py --site gateup --sequences data/dar/m1_blind_test.jsonl --layers 0 9 18 27 --candidates c0 f:all f:early f:late f:qa f:qb haar identity --out runs/dar/perturb/m1_gateup_blind_test",
+ "args": {
+  "model": "m1",
+  "tag": "c0",
+  "site": "gateup",
+  "sequences": "data/dar/m1_blind_test.jsonl",
+  "rows": null,
+  "layers": [
+   0,
+   9,
+   18,
+   27
+  ],
+  "candidates": [
+   "c0",
+   "f:all",
+   "f:early",
+   "f:late",
+   "f:qa",
+   "f:qb",
+   "haar",
+   "identity"
+  ],
+  "positions": 8,
+  "controls": false,
+  "replace_check": 0,
+  "no_long": false,
+  "shuffle_from": null,
+  "shift": 0,
+  "out": "runs/dar/perturb/m1_gateup_blind_test"
+ },
+ "rows": [
+  "clean",
+  "blank",
+  "c0",
+  "f:all",
+  "f:early",
+  "f:late",
+  "f:qa",
+  "f:qb",
+  "haar",
+  "identity"
+ ],
+ "amplitudes": [
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "layers": [
+  0,
+  9,
+  18,
+  27
+ ],
+ "site": "gateup",
+ "backbone": "original weights, float32, default attention",
+ "H": [
+  64,
+  256
+ ],
+ "seed": 20261221,
+ "sequences": [
+  "m1_blind270",
+  "m1_blind284",
+  "m1_blind306",
+  "m1_blind228",
+  "m1_blind333",
+  "m1_blind232",
+  "m1_blind245",
+  "m1_blind326",
+  "m1_blind360",
+  "m1_blind227",
+  "m1_blind509",
+  "m1_blind210",
+  "m1_blind354",
+  "m1_blind382",
+  "m1_blind214",
+  "m1_blind416",
+  "m1_blind366",
+  "m1_blind479",
+  "m1_blind465",
+  "m1_blind362",
+  "m1_blind274",
+  "m1_blind297",
+  "m1_blind435",
+  "m1_blind213"
+ ],
+ "started": "2026-12-22 12:10:56",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1809338",
+ "gpu": "NVIDIA RTX 6000 Ada Generation",
+ "harness_commit": "4cd7ef5e02a0e7e63319d82af55cc048dad16b26"
+}

@@ -1,0 +1,95 @@
+{
+ "command": "scripts/dar_perturb.py --site qkv --sequences data/dar/m1_selection.jsonl --layers 0 9 18 27 --candidates c0 f:all f:early f:late f:qa f:qb haar identity --out runs/dar/perturb/m1_qkv_selection",
+ "args": {
+  "model": "m1",
+  "tag": "c0",
+  "site": "qkv",
+  "sequences": "data/dar/m1_selection.jsonl",
+  "rows": null,
+  "layers": [
+   0,
+   9,
+   18,
+   27
+  ],
+  "candidates": [
+   "c0",
+   "f:all",
+   "f:early",
+   "f:late",
+   "f:qa",
+   "f:qb",
+   "haar",
+   "identity"
+  ],
+  "positions": 8,
+  "controls": false,
+  "replace_check": 0,
+  "no_long": false,
+  "shuffle_from": null,
+  "shift": 0,
+  "out": "runs/dar/perturb/m1_qkv_selection"
+ },
+ "rows": [
+  "clean",
+  "blank",
+  "c0",
+  "f:all",
+  "f:early",
+  "f:late",
+  "f:qa",
+  "f:qb",
+  "haar",
+  "identity"
+ ],
+ "amplitudes": [
+  0.0,
+  0.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0,
+  1.0
+ ],
+ "layers": [
+  0,
+  9,
+  18,
+  27
+ ],
+ "site": "qkv",
+ "backbone": "original weights, float32, default attention",
+ "H": [
+  64,
+  256
+ ],
+ "seed": 20261221,
+ "sequences": [
+  "dev150",
+  "dev162",
+  "dev50",
+  "dev174",
+  "dev68",
+  "dev71",
+  "dev27",
+  "dev55",
+  "dev186",
+  "dev144",
+  "dev100",
+  "dev32",
+  "dev74",
+  "dev131",
+  "dev167",
+  "dev159"
+ ],
+ "started": "2026-12-22 09:50:48",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1808917",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "d3b10f7ade5572067aff3c22408f854112a5305e"
+}
