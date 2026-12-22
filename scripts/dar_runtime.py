@@ -98,7 +98,7 @@ def build(e14, base):
     return DAR
 
 
-def load(model: str = "m1", tag: str = "c0", float_weights: bool = True):
+def load(model: str = "m1", tag: str = "c0", float_weights: bool = True, wrap=None):
     """Returns model, hooks, info. With float_weights the bank holds both weight sets (on the GPU)."""
     import pq_pipeline
     from nar import e14_w4a4kv4 as e14
@@ -108,7 +108,10 @@ def load(model: str = "m1", tag: str = "c0", float_weights: bool = True):
     settings = dict(activation_kind=hooks.activation_kind, quantize_kv=True)
     rotations = hooks.rotations
     hooks.close()
-    dar = build(e14, base)(net, rotations, **settings)
+    hooks_class = build(e14, base)
+    if wrap is not None:        # a subclass with more modes (scripts/dar_mx.py)
+        hooks_class = wrap(hooks_class)
+    dar = hooks_class(net, rotations, **settings)
     dar.install()
     info = {**info, "runtime": "scripts/dar_runtime.py on scripts/pq_mxv.py (INT4 nearest V)"}
     if float_weights:

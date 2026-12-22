@@ -7,6 +7,14 @@
    "held_out_Dplus_of_the_size_choice_over_C0": 1.1230662073337456,
    "score_choice_not_worse": 1.0,
    "qualifies": true
+  },
+  "r1": {
+   "median_within_cell_spearman_4_probes": 0.6666666666666669,
+   "at_least_0.5": true,
+   "held_out_Dplus_of_the_score_choice_over_C0": 0.8527627989972931,
+   "held_out_Dplus_of_the_size_choice_over_C0": 0.8051996562037481,
+   "score_choice_not_worse": 0.0,
+   "qualifies": false
   }
  },
  "detail": {
@@ -96,6 +104,46 @@
     "size and D0": 0.35922839104321147,
     "size, D0 and probe score": 0.8061458212096808,
     "probe score alone": 0.7802880415348232
+   }
+  },
+  "r1": {
+   "cells": 733,
+   "median_spearman": {
+    "fut4": 0.6666666666666669,
+    "fut1": 0.38095238095238104,
+    "now4": 0.8571428571428572
+   },
+   "share_of_cells_with_positive_correlation": 0.9618008185538881,
+   "choices_by_fold": [
+    [
+     "global R1",
+     0,
+     "f:all",
+     "f:qb"
+    ],
+    [
+     "global R1",
+     1,
+     "f:late",
+     "f:late"
+    ],
+    [
+     "global R1",
+     2,
+     "f:late",
+     "f:early"
+    ],
+    [
+     "global R1",
+     3,
+     "f:late",
+     "f:early"
+    ]
+   ],
+   "out_of_fold_r2_of_log_dplus": {
+    "size and D0": 0.3283208697389264,
+    "size, D0 and probe score": 0.8040138625321022,
+    "probe score alone": 0.7897620434523163
    }
   }
  }

@@ -443,6 +443,9 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
     from nar import e19_qwen3_e2e as e19
     from nar import experiment as base
     key, model_id, workdir, e22 = setup(model, tag)
+    mx_name = None
+    if quant_config.startswith("mxwa_"):      # MXFP4 weights and inputs (scripts/dar_mx.py); K, V, rotations and window as w4a4kv4
+        mx_name, quant_config = quant_config[len("mxwa_"):], "w4a4kv4"
     if quant_config not in RUNTIME_CONFIGS:
         raise ValueError(quant_config)
     variant = variant_of(workdir)
@@ -465,12 +468,16 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
     else:                      # same quantizers, quantized prefix kept between steps (pq_fast_runtime.py)
         import pq_fast_runtime
         hooks_class = pq_fast_runtime.build(e14, base, kv_kind)
+    if mx_name is not None:
+        import dar_mx
+        hooks_class = dar_mx.wrap(hooks_class)
     net, rotations = e14.load_quantized_model(workdir, e22.artifact_root(), key, rotation, args.seed,
                                               args.weight_row_batch, protocol=e22.PROTOCOL)
     e22._clear_generation_limits(net)
     trip = e19.round_trip_audit(rotations, rotations.layers, tolerance=args.round_trip_tolerance)
     hooks = hooks_class(net, rotations, activation_kind=activation_kind, quantize_kv=quantize_kv)
     hooks.install()
+    mx_info = dar_mx.load_weights(net, model, mx_name, tag) if mx_name is not None else None
     done = json.loads((e14.checkpoint_dir(e22.artifact_root(), key, rotation, args.seed, e22.PROTOCOL)
                        / "DONE.json").read_text())
     info = {"model_key": key, "tag": tag, "workdir": str(workdir), "rotation": rotation,
@@ -479,7 +486,7 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
             "kv_quantizer": ("per-token asymmetric INT4, no window" if quant_config == "w4a4kv4_kvtoken"
                              else "KIVI-style INT4, 32-token window" if quantize_kv else None),
             "kv_runtime": "reference" if reference_runtime else "incremental",
-            "quant_config": quant_config, "v_rounding": v_rounding, "compute_dtype": "float32", "research_commit": e19.git_commit(),
+            "quant_config": quant_config if mx_name is None else f"mxwa_{mx_name}", "mx": mx_info, "v_rounding": v_rounding, "compute_dtype": "float32", "research_commit": e19.git_commit(),
             "rotation_set": variant.get("rotation_set"),
             "round_trip_max_relative_error": max(e["round_trip_relative_error"] for e in trip),
             "ranks": rotations.ranks(), "gptq": done["gptq"],

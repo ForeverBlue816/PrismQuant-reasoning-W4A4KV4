@@ -25,7 +25,7 @@ PQ_PYTHON = "/projects/nar/nar-validation/venv/bin/python"
 FQ_M1 = f"{ROOT}/models/flatquant/m1_w4a4kv4/DeepSeek-R1-Distill-Qwen-1.5B/w4a4/calib"
 FQ_M2 = f"{ROOT}/models/flatquant/m2_w4a4kv4/Qwen3-4B-Thinking-2507/w4a4/calib"
 KILLABLE, ROSE = "override-limits-but-killable", "rose"
-SUBMIT_LIMIT = {KILLABLE: 5, ROSE: 5}
+SUBMIT_LIMIT = {KILLABLE: 5, ROSE: 5}        # the cluster refuses a sixth queued job of a user in either QoS
 PQ_GPUS = ["pro6000", "a6000", "6000ada", "l40", "a40", "rtx5090"]
 FQ_GPUS = ["a40", "l40", "a6000", "6000ada"]          # the FlatQuant envs have no Blackwell build
 M2_GPUS = ["pro6000", "a6000", "6000ada", "l40", "a40"]   # one M2 row at the token limit does not fit in 32 GB
@@ -485,7 +485,9 @@ for _track, _sites in (("r4", [DAR_SITES[0]]), ("r1", list(DAR_SITES[1:]))):
             "cmd": f"{_base} --sequences data/dar/m1_blind_test.jsonl --no-long --out runs/dar/perturb/m1_{_site}_blind_test_ext"}
 # section 7.1: M2 on its own, whatever M1 shows. Same chain as M1 (candidates, sites, probe, Shuffle, blind test) with
 # M2's layers. One float32 model fits the 48 GB cards; the self-tests hold a second model and go to a pro6000.
-M2_DAR = {**DAR, "gpus": [g for g in VR_GPUS if g != "a40"], "qos": [ROSE, KILLABLE]}
+# 2026-12-22: the queue holds 5 jobs a QoS; the M2 chain of the old protocol is "late" (two queue slots at most), so that the
+# first batch of the follow-up task and the end of the M1 tracks are not kept out by it.
+M2_DAR = {**DAR, "gpus": [g for g in VR_GPUS if g != "a40"], "qos": [ROSE, KILLABLE], "late": True}
 M2_CAND, M2_POLICY = "runs/dar/candidates/m2/DONE", "runs/dar/select/m2_policy_{track}.FROZEN"
 TASKS["rq-dar-cand-m2"] = {**M2_DAR, "done": M2_CAND, "needs": ["runs/dar/perturb/selftest_m2.PASSED"], "time": "1:30:00",
                            "cmd": "scripts/dar_candidates.py --model m2 --sequences data/dar/m2_construction.jsonl --layers 0 12 23"}
@@ -565,10 +567,26 @@ DAR4 = "configs/dar/amendment_4.json"
 ROT_GPUS = ["a6000", "6000ada", "l40", "rtx5090", "pro6000"]
 for _tag in ("g1haar", "g1r1haar", "g1r2haar", "g1r4haar"):
     RUNS[f"rot-{_tag}"] = {"dir": f"runs/dar/math500/m1_{_tag}", "env": "pq", "shards": 4, "gpus": ROT_GPUS, "qos": [ROSE, KILLABLE],
-                           "time": "2:00:00", "batch": {None: 125, "rtx5090": 64}, "needs": DAR4, "cmd": pq("m1", _tag)}
+                           "time": "2:00:00", "batch": {None: 125, "rtx5090": 64}, "needs": DAR4, "group": ("rot-", 3), "cmd": pq("m1", _tag)}
 RUNS["rot-c0rep"] = {"dir": "runs/dar/math500/m1_c0_repeat100", "env": "pq", "shards": 1, "gpus": ROT_GPUS, "qos": [ROSE, KILLABLE],
-                     "time": "2:00:00", "batch": {None: 100, "rtx5090": 64}, "subset": ABLATION_SUBSET, "needs": DAR4,
+                     "time": "2:00:00", "batch": {None: 100, "rtx5090": 64}, "subset": ABLATION_SUBSET, "needs": DAR4, "group": ("rot-", 3),
                      "cmd": f"{pq('m1', 'c0')} --subset-file {ABLATION_SUBSET}"}
+# Section 5.1 of the same task: MXFP4 weights and inputs on the C0 runtime. One job: format self-test, freeze of mx0,
+# runtime check and the KL table on 8 construction sequences; then the untrained baseline on the 32 development questions
+# and on AIME-120 (Phase 1 decoding). The R1-Haar comparison without training is a second, short job.
+MX_GPUS = ["a6000", "6000ada", "l40", "pro6000"]
+MX0 = "runs/quantize/m1_mxwa_mx0.json"
+TASKS["rq-mx-m1"] = {"done": "runs/dar/mx/m1/DONE_c0", "needs": [DAR4], "time": "2:00:00", "gpus": MX_GPUS, "qos": [ROSE, KILLABLE],
+                     "cmd": "scripts/dar_mx.py --model m1 --out runs/dar/mx/m1"}
+TASKS["rq-mx-m1-r1haar"] = {"done": "runs/dar/mx/m1/DONE_g1r1haar", "needs": ["runs/dar/mx/m1/DONE_c0"], "time": "1:30:00",
+                            "gpus": MX_GPUS, "qos": [KILLABLE, ROSE],
+                            "cmd": "scripts/dar_mx.py --model m1 --tag g1r1haar --steps kl --passes C0 Wmx_Amx --out runs/dar/mx/m1"}
+RUNS["mx0-dev"] = {"dir": "runs/dar/mx/gen/m1_mx0_dev32", "env": "pq", "shards": 1, "gpus": ROT_GPUS, "qos": [ROSE, KILLABLE],
+                   "time": "3:00:00", "batch": {None: 32}, "data": DAR_FG, "needs": MX0,
+                   "cmd": f"{pq('m1', 'c0', 'mxwa_mx0')} --data {DAR_FG}"}
+RUNS["mx0-aime"] = {"dir": "runs/dar/mx/gen/m1_mx0_aime120", "env": "pq", "shards": 4, "gpus": ROT_GPUS, "qos": [KILLABLE, ROSE],
+                    "time": "2:00:00", "batch": {None: 30}, "data": AIME, "needs": MX0, "group": ("mx0-aime", 2),
+                    "cmd": f"{pq('m1', 'c0', 'mxwa_mx0')} --data {AIME}"}
 # section 4.1 on M2: C0 and the three single restorations on its 8 long development sequences; section 7.1: M2's own
 # single-perturbation self-test (relative depths 0, 12, 23 and the last layer 35). Float32 M2 with two weight sets: pro6000.
 TASKS["rq-dar-wak-m2"] = {**DAR, "gpus": ["pro6000"], "done": "runs/dar/wak/m2_attr8/DONE", "needs": [DAR_WAK_OK, DAR_FREEZE],
@@ -850,6 +868,9 @@ def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete:
                     break
                 if low and sum(any(job["name"].startswith(f"rq-{other}-") for other, spec in RUNS.items() if spec.get("low"))
                                for job in jobs) >= LOW_JOBS:
+                    break
+                if run.get("group") and name not in names and \
+                        sum(job["name"].startswith(f"rq-{run['group'][0]}") for job in jobs) >= run["group"][1]:
                     break
                 if name not in names:
                     submit(name, run["gpus"], run["qos"], run["time"], run["env"],
