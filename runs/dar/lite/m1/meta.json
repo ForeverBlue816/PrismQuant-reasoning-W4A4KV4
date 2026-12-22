@@ -1,0 +1,10 @@
+{
+ "command": "scripts/dar_lite.py --model m1 --out runs/dar/lite/m1",
+ "angles": 8,
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1809388",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "b126faf4a9bd1755a7b7c41e1d6c94b9dc24601b"
+}
