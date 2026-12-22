@@ -418,9 +418,12 @@ def selection(setup: Setup, cli, out: Path) -> None:
             if not done and logp is not None:
                 s = window["sources"]
                 with torch.no_grad():
-                    x2 = x.double().square().sum(-1).float()
-                    xu2 = torch.stack([(x @ bases[name]).double().square().sum(-1).float() for name in names])
-                    xu2_own = torch.einsum("letd,ledr->letr", x, own).double().square().sum(-1).float()
+                    # layer by layer: the float64 copy of all layers at once does not fit next to M2's prefix cache
+                    x2 = torch.stack([x[layer].double().square().sum(-1).float() for layer in range(setup.layers)])
+                    xu2 = torch.stack([torch.stack([(x[layer] @ bases[name]).double().square().sum(-1).float()
+                                                    for layer in range(setup.layers)]) for name in names])
+                    xu2_own = torch.stack([torch.einsum("etd,edr->etr", x[layer], own[layer]).double().square().sum(-1).float()
+                                           for layer in range(setup.layers)])
                     e2 = []
                     kl = torch.zeros((len(REAL), len(CONFIGS)), dtype=torch.float64)
                     lo, hi = window["lo"] - window["start"], window["hi"] - window["start"]
