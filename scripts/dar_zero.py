@@ -17,7 +17,7 @@ Stages (one job, resumable per window):
   sel         selection set, per window: x and the per-source scalars of every candidate subspace; the real INT4 error
               injected at the sources (q/k/v entry, gate/up entry, both) for 6 rotations and the KL to the clean pass;
               the same probes with z = g^T e for those rotations
-  report      (CPU) J_iso, J_diag, J_joint, J_cross, measured KL, the preset rules -> runs/dar/report/zero_<model>.*
+  report      scripts/analysis/dar_zero_report.py (CPU): J_iso, J_diag, J_joint, J_cross, measured KL, the preset rules
 """
 from __future__ import annotations
 

@@ -20,5 +20,7 @@ Mean over the positions of a sequence, then over sequences. Future: smallest D+ 
 | f:qa | 0.9192 | 1.1056 | 1.1128 | 1.1128 [1.0461, 1.1915] | False |  |
 | f:qb | 0.9144 | 1.0735 | 1.0110 | 1.0110 [0.8641, 1.2135] | False |  |
 
+Shuffle (errors of another sequence at the position of the same rank): shift 1: f:qb (D+ / C0 of the candidates: 1.0000, 0.9364, 0.8337, 0.9444, 0.9203, 0.8153); shift 5: f:all (D+ / C0 of the candidates: 1.0000, 0.8537, 0.9458, 0.8777, 0.8562, 0.8840); shift 11: f:late (D+ / C0 of the candidates: 1.0000, 0.7647, 0.8053, 0.7557, 0.8447, 0.7925).
+
 
 All rules choose the same rotation in every unit of this track: False.
