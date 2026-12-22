@@ -1,0 +1,25 @@
+{
+ "command": "scripts/dar_zero.py --model m1 --out runs/dar/zero/m1",
+ "args": {
+  "model": "m1",
+  "stages": [
+   "selftest",
+   "con",
+   "moments",
+   "sel"
+  ],
+  "rows": null,
+  "out": "runs/dar/zero/m1"
+ },
+ "window": 4096,
+ "tail": 256,
+ "probes": 4,
+ "c_preset": 6.53e-06,
+ "rank": 12,
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1809157",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "724b06b3601deefabd68cb19ed80c4cdb385a0ce"
+}
