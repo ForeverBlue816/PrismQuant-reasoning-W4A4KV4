@@ -1,0 +1,23 @@
+{
+ "written": "2026-12-23T02:56:10Z",
+ "amends": "configs/dar/amendment_4.json, section_5_mx_wa_rl, self-test 'B = 0 reproduces mx0 layer by layer' (how the functional part of it is judged). Nothing else is changed: policy, pool, schedule, caps, reward, estimator, replay check, export and gates stay as written.",
+ "committed_before": "the first rollout of training. No training step, no export and no AIME-120 grade exists at this point.",
+ "seen_before_writing": [
+  "two runs of the self-test on the real M1 with mx0 (runs/dar/mx/rl_m1/selftest_run1.json, job 1811016; the second with the per-piece diagnosis, job 1811049, harness d78f734)",
+  "all user-specified checks passed in both: refusals, B = 0 code equality (0 of 770,703,360 gate/up weights changed), sampler against replay (mean 1e-16, P99 6e-15 against the limits 1e-3 / 1e-2), prefix invariance 0, decoding against replay by prefill <= 7e-14, gradient of A zero and of B finite",
+  "the first implementation of the layer check (float64 layer of this implementation on the float32 runtime's own layer input; pass if the worst layer's median relative difference of the layer update is below 1e-3) failed at one layer: layer 2 median 4.0e-2, 168 of 300 tokens above 1e-3; the other 27 layers 3e-8 to 5e-8"
+ ],
+ "finding": {
+  "pieces_on_the_runtime_inputs": "q/k/v, o, gate, up and down outputs from the runtime's own (quantized) inputs: difference exactly 0 at every layer shown; activation quantizers: 0 except single tokens; v_proj 9e-8",
+  "layer_2": "one token (position 82) has a different MXFP4 code in the q/k/v input (float64 against float32 RMSNorm); its q, k, v differ, and from position 82 on 62% to 74% of the later tokens differ through the attention. With the runtime's own q/k/v the attention of layer 2 differs at 1 token of 300.",
+  "yardstick": "this implementation against itself with the layer input multiplied by 1 + 1e-7 N(0,1): medians 1e-16 at every layer, but 17 to 122 of 300 tokens move by more than 1e-3 (up to 0.11) at layers 2, 3, 4, 6 and 22. A change of the size of float32 rounding therefore produces the same pattern inside one implementation.",
+  "semantic_difference_for_scale": "attention without the cache quantizers against the runtime: every token from position 32 on differs (median 0.05 to 0.15) at every layer. A difference of the two implementations' rules looks like this, not like layer 2."
+ },
+ "criterion": {
+  "a": "every piece on the runtime's own inputs (q/k/v input after its quantizer; q, k, v outputs; attention with the K/V cache quantizers from the runtime's q/k/v up to o_proj's quantized input; o_proj output; gate/up input after its quantizer; gate and up outputs; down input after rotation and quantizer from the runtime's gate/up; down output): median per-token relative difference below 1e-3 at every layer (the old threshold, applied per piece)",
+  "b": "the whole-layer comparison is reported; a layer whose update has a median of 1e-3 or more must start to differ at the same position at which one of the pieces of (a) starts to differ; otherwise the self-test fails",
+  "c": "rotations in float64 against the runtime below 1e-3 (unchanged)",
+  "fixed_here": "thresholds are those of the first implementation; no threshold was fitted to the two runs"
+ },
+ "consequence": "the sampler and the replay are one float64 function (replay check unchanged and passed); the exported checkpoint is scored by the float32 Phase 1 runtime, which realises other rounding flips than the float64 sampler, as any two float32 runs of the 4-bit model do (runs/dar/mx/m1/runtime.json: the same code at two sequence lengths, mean KL 0.073)."
+}

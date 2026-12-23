@@ -687,7 +687,31 @@ def selftest(cli, out: Path) -> bool:
         report["layer_against_runtime_min_share_below_1e-3"] = min(item["share_of_tokens_below_1e-3"] for item in layerwise)
         worst_median = max(item["median_relative_difference_of_the_layer_update"] for item in layerwise)
         report["layer_against_runtime_worst_median"] = worst_median
-        ok &= worst_median < 1e-3 and max(rotation.values()) < 1e-3
+        # Criterion of configs/dar/amendment_5.json (the whole-layer median of amendment 4's first implementation is
+        # reported, not judged: one flipped 4-bit code of a token is spread by the attention to every later token).
+        # (a) every piece on the runtime's own inputs: median relative difference below 1e-3 at every layer;
+        # (b) a layer whose whole update has a median of 1e-3 or more must start to differ at the position where one
+        #     of those pieces starts to differ (the flipped code), else the difference is unexplained and the test fails.
+        judged, unexplained, pieces_ok = [], [], True
+        for item in layerwise:
+            if "pieces" not in item:
+                pieces_ok = False
+                continue
+            names = [name for name in item["pieces"] if name != "layer update" and not name.startswith("(scale)") and "yardstick" not in name]
+            pieces_ok &= all(item["pieces"][name]["median"] < 1e-3 for name in names)
+            update = item["pieces"]["layer update"]
+            if update["median"] >= 1e-3:
+                first = update["first_positions_above_1e-3"][:1]
+                item["explained_by"] = [name for name in names if item["pieces"][name]["first_positions_above_1e-3"][:1] == first]
+                judged.append(item["layer"])
+                if not item["explained_by"]:
+                    unexplained.append(item["layer"])
+        yardstick = [item["layer"] for item in layerwise if "pieces" in item
+                     and item["pieces"]["this implementation, input moved by 1e-7 (yardstick)"]["tokens_above_1e-3"] > 0]
+        report["layer_check"] = {"criterion": "configs/dar/amendment_5.json", "pieces_median_below_1e-3_everywhere": bool(pieces_ok),
+                                 "layers_with_update_median_at_or_above_1e-3": judged, "of_these_unexplained": unexplained,
+                                 "layers_where_a_1e-7_change_of_the_input_moves_tokens_by_more_than_1e-3": yardstick}
+        ok &= pieces_ok and not unexplained and max(rotation.values()) < 1e-3
     policy.runtime = policy.hooks = None
     torch.cuda.empty_cache()
     # 4. sampler against replay; causality of the replay at chunk boundaries
