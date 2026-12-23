@@ -1,0 +1,105 @@
+{
+  "command": "scripts/pq_pipeline.py --model m2 --tag zall --rotation-set {\"r1\":\"c0\",\"r2\":\"c0\",\"r4\":\"c0\",\"factors\":{\"r1\":\"runs/dar/candidates/m2/zero_all/r1.pt\"}} --factors-from c0 --record runs/quantize/m2_prismquant_zall.json",
+  "model": "m2",
+  "model_key": "qwen3_4b_thinking_2507",
+  "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+  "tag": "zall",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m2_zall",
+  "rotation": "nar_kmax",
+  "protocol": "g128_asym",
+  "weights": "gptq",
+  "activation_kind": "asymmetric_g128",
+  "started": "2026-12-23 02:34:35",
+  "rotation_set": {
+    "r1": "c0",
+    "r2": "c0",
+    "r4": "c0",
+    "factors": {
+      "r1": "runs/dar/candidates/m2/zero_all/r1.pt"
+    }
+  },
+  "shared_calibration": {
+    "factors_from": "c0",
+    "activations": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/pq_work/m2_c0/activations",
+    "token_caches": [
+      "qwen3_4b_thinking_2507-quarot-wikitext2-train-seed0-n128-l2048.pt",
+      "qwen3_4b_thinking_2507-test-o0-n146-l2048.pt",
+      "qwen3_4b_thinking_2507-train-o0-n128-l2048.pt"
+    ]
+  },
+  "calibration_override": null,
+  "calibration": {
+    "sequences": 128,
+    "sequence_length": 2048,
+    "tokens": 262144
+  },
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_only_control": [
+    {
+      "below_reference_share": "1.0",
+      "chunks": "64",
+      "chunks_below_reference": "64",
+      "fold_dtype": "float32",
+      "max_abs_logit_difference": "0.00016689300537109375",
+      "max_abs_nll_delta": "2.6226043701171875e-06",
+      "max_round_trip_relative_error": "7.713300647083088e-07",
+      "mean_nll_delta": "-1.4193356037139893e-06",
+      "model": "qwen3_4b_thinking_2507",
+      "model_id": "Qwen/Qwen3-4B-Thinking-2507",
+      "passed": "True",
+      "ppl_abs_difference": "1.558611941376853e-05",
+      "quantizer": "identity",
+      "r1_rank": "20",
+      "r1_slots": "20",
+      "r2_rank": "1",
+      "r4_rank": "76",
+      "r4_slots": "76",
+      "reference_ppl": "10.981286197909398",
+      "relative_l2_logit_difference": "4.570764303934993e-06",
+      "required_max_abs_nll_delta": "0.001",
+      "required_ppl_abs_difference": "0.01",
+      "rotation": "nar_kmax",
+      "rotation_only_ppl": "10.981270611789984",
+      "round_trip_tolerance": "1e-06",
+      "seed": "0",
+      "sign_balanced": "False",
+      "sign_test_applicable": "False"
+    }
+  ],
+  "finished": "2026-12-23 02:51:21",
+  "seconds": 1008.7365872859955,
+  "peak_gpu_memory_gib": {
+    "allocated": 19.827606678009033,
+    "reserved": 21.025390625
+  },
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+  "resources": {
+    "state": "finished",
+    "stage": "GPTQ",
+    "stages_entered": [
+      {
+        "stage": "rotation-only control",
+        "at_seconds": 2.1094727516174316,
+        "rss": 0.5490837097167969,
+        "peak_rss": 0.5490837097167969
+      },
+      {
+        "stage": "GPTQ",
+        "at_seconds": 143.910653591156,
+        "rss": 1.9461784362792969,
+        "peak_rss": 23.69879150390625
+      }
+    ],
+    "seconds": 1008.7371151447296,
+    "host_memory_gib": {
+      "rss": 3.282085418701172,
+      "peak_rss": 24.367069244384766
+    },
+    "gpu_memory_gib": {
+      "allocated_peak": 19.827606678009033,
+      "reserved_peak": 21.025390625
+    },
+    "slurm_job_id": "1811030",
+    "written": "2026-12-23 02:51:21"
+  }
+}

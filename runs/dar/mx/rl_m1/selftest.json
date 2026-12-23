@@ -1,0 +1,5852 @@
+{
+ "refused": {
+  "BF16": true,
+  "INT4 C0": true,
+  "Lite": true,
+  "MX-W-only": true,
+  "MX-A-only": true,
+  "MX-WA on another rotation": true
+ },
+ "module_refusals": {
+  "weight_off_the_grid": true,
+  "float_gate_weight": true,
+  "activation_not_mx": true
+ },
+ "b_zero": {
+  "gate_up_weights_equal_to_mx0": true,
+  "e2m1_codes_changed": 0.0,
+  "e8m0_exponents_changed": 0.0,
+  "decoded_weights_changed": 0.0,
+  "codes_changed_count": 0,
+  "gate_up_weights": 770703360
+ },
+ "rotation_float64_vs_runtime_max_abs_diff": {
+  "r2": 3.588940407084351e-07,
+  "r4": 5.916174639075678e-07
+ },
+ "layer_against_runtime": [
+  {
+   "layer": 0,
+   "median_relative_difference_of_the_layer_update": 3.0436989677536145e-08,
+   "share_of_tokens_below_1e-3": 0.9333333333333333,
+   "max": 0.04992414472421045,
+   "pieces": {
+    "layer update": {
+     "median": 3.0436989677536145e-08,
+     "max": 0.04992414472421045,
+     "tokens_above_1e-3": 20,
+     "first_positions_above_1e-3": [
+      7,
+      128,
+      131,
+      134,
+      138,
+      139,
+      141,
+      144,
+      145,
+      146,
+      152,
+      163
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.03125,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.11046511627906977
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 9.075523231636026e-08,
+     "max": 1.742903072913906e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.017697521244182234,
+     "tokens_above_1e-3": 20,
+     "first_positions_above_1e-3": [
+      7,
+      128,
+      131,
+      134,
+      138,
+      139,
+      141,
+      144,
+      145,
+      146,
+      152,
+      163
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.03125,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.11046511627906977
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.05079090165590086,
+     "max": 0.10943646226231853,
+     "tokens_above_1e-3": 269,
+     "first_positions_above_1e-3": [
+      7,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.03125,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0015718229319291435,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      146,
+      218
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.011627906976744186
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 5.82981570167797e-17,
+     "max": 7.334011654149737e-17,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 1,
+   "median_relative_difference_of_the_layer_update": 4.959691698262596e-08,
+   "share_of_tokens_below_1e-3": 0.9766666666666667,
+   "max": 0.03820598827374608,
+   "pieces": {
+    "layer update": {
+     "median": 4.959691698262596e-08,
+     "max": 0.03820598827374608,
+     "tokens_above_1e-3": 7,
+     "first_positions_above_1e-3": [
+      51,
+      101,
+      163,
+      165,
+      176,
+      203,
+      272
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.03125,
+      "64-128": 0.015625,
+      "128-300": 0.029069767441860465
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.507465908683855e-08,
+     "max": 1.0363713718115017e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.011128943730260406,
+     "tokens_above_1e-3": 4,
+     "first_positions_above_1e-3": [
+      51,
+      101,
+      163,
+      272
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.03125,
+      "64-128": 0.015625,
+      "128-300": 0.011627906976744186
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.05406480969382948,
+     "max": 0.1530783408956037,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.004573995209512101,
+     "tokens_above_1e-3": 5,
+     "first_positions_above_1e-3": [
+      63,
+      165,
+      176,
+      203,
+      293
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.03125,
+      "64-128": 0.0,
+      "128-300": 0.023255813953488372
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.0002547118471121e-16,
+     "max": 1.206457422548757e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 2,
+   "median_relative_difference_of_the_layer_update": 0.03997183981732449,
+   "share_of_tokens_below_1e-3": 0.44,
+   "max": 0.1283769058392824,
+   "pieces": {
+    "layer update": {
+     "median": 0.03997183981732449,
+     "max": 0.1283769058392824,
+     "tokens_above_1e-3": 168,
+     "first_positions_above_1e-3": [
+      82,
+      83,
+      84,
+      88,
+      91,
+      92,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.625,
+      "128-300": 0.7441860465116279
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.012804015969210686,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      82
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.005507392763281381,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      82
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.00666968925182756,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      82
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.390479835463233e-08,
+     "max": 0.015481792665790127,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      82
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.035726748388955544,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      166
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.10418651106746626,
+     "max": 0.1639296893996845,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 9.515372223477135e-06,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 8.927073256502655e-17,
+     "max": 0.08187209762756983,
+     "tokens_above_1e-3": 17,
+     "first_positions_above_1e-3": [
+      249,
+      250,
+      252,
+      255,
+      256,
+      257,
+      258,
+      259,
+      260,
+      261,
+      263,
+      264
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.09883720930232558
+     }
+    }
+   },
+   "explained_by": [
+    "qkv input after its quantizer",
+    "self_attn.q_proj output",
+    "self_attn.k_proj output",
+    "self_attn.v_proj output"
+   ]
+  },
+  {
+   "layer": 3,
+   "median_relative_difference_of_the_layer_update": 4.006070319354814e-08,
+   "share_of_tokens_below_1e-3": 0.9966666666666667,
+   "max": 0.0020071903301524083,
+   "pieces": {
+    "layer update": {
+     "median": 4.006070319354814e-08,
+     "max": 0.0020071903301524083,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      270
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.39029583339804e-08,
+     "max": 1.1163541801879803e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.11445713905747734,
+     "max": 0.17980994494953137,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.002384167904890798,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      270
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.0146413664864175e-16,
+     "max": 0.11178072970278394,
+     "tokens_above_1e-3": 60,
+     "first_positions_above_1e-3": [
+      167,
+      168,
+      169,
+      170,
+      171,
+      172,
+      173,
+      174,
+      179,
+      181,
+      182,
+      183
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.3488372093023256
+     }
+    }
+   }
+  },
+  {
+   "layer": 4,
+   "median_relative_difference_of_the_layer_update": 3.5077646678390664e-08,
+   "share_of_tokens_below_1e-3": 0.9966666666666667,
+   "max": 0.07266534546556296,
+   "pieces": {
+    "layer update": {
+     "median": 3.5077646678390664e-08,
+     "max": 0.07266534546556296,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      272
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 4.938809742698029e-10,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.369634264149543e-08,
+     "max": 1.0538529101976214e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.00470416377518918,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      272
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.09854143520727657,
+     "max": 0.16381432068004528,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 8.61940567207296e-17,
+     "max": 0.12085225566045656,
+     "tokens_above_1e-3": 64,
+     "first_positions_above_1e-3": [
+      114,
+      115,
+      117,
+      118,
+      120,
+      123,
+      124,
+      128,
+      129,
+      131,
+      133,
+      134
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.109375,
+      "128-300": 0.3313953488372093
+     }
+    }
+   }
+  },
+  {
+   "layer": 5,
+   "median_relative_difference_of_the_layer_update": 3.4740107735346045e-08,
+   "share_of_tokens_below_1e-3": 0.9933333333333334,
+   "max": 0.003947346006387877,
+   "pieces": {
+    "layer update": {
+     "median": 3.4740107735346045e-08,
+     "max": 0.003947346006387877,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      98,
+      295
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.739405373947835e-08,
+     "max": 1.5510626082201165e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.10786869917552672,
+     "max": 0.16162213844250345,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.005756349145641111,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      98,
+      295
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 9.34099407635081e-17,
+     "max": 1.0045186987758877e-15,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 6,
+   "median_relative_difference_of_the_layer_update": 3.174862174986491e-08,
+   "share_of_tokens_below_1e-3": 0.9933333333333334,
+   "max": 0.07709915180465089,
+   "pieces": {
+    "layer update": {
+     "median": 3.174862174986491e-08,
+     "max": 0.07709915180465089,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      81,
+      92
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.03125,
+      "128-300": 0.0
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.486321954942674e-08,
+     "max": 1.1502003244278372e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.006583971900984682,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      81
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.1282161080245832,
+     "max": 0.20058180482021157,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.007086887010887999,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      92
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.0
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 9.314236658789235e-17,
+     "max": 0.16075714949040215,
+     "tokens_above_1e-3": 122,
+     "first_positions_above_1e-3": [
+      85,
+      86,
+      87,
+      88,
+      96,
+      97,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.5625,
+      "128-300": 0.5
+     }
+    }
+   }
+  },
+  {
+   "layer": 7,
+   "median_relative_difference_of_the_layer_update": 3.125419749530097e-08,
+   "share_of_tokens_below_1e-3": 1.0,
+   "max": 2.3207185182961676e-07,
+   "pieces": {
+    "layer update": {
+     "median": 3.125419749530097e-08,
+     "max": 2.3207185182961676e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.466019850008614e-08,
+     "max": 1.3748945231916905e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.07081413198248908,
+     "max": 0.12904655060909573,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 8.792390962344359e-17,
+     "max": 5.182995594093099e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 8,
+   "median_relative_difference_of_the_layer_update": 2.7963422087588933e-08,
+   "share_of_tokens_below_1e-3": 0.9900000000000001,
+   "max": 0.11279465474787154,
+   "pieces": {
+    "layer update": {
+     "median": 2.7963422087588933e-08,
+     "max": 0.11279465474787154,
+     "tokens_above_1e-3": 3,
+     "first_positions_above_1e-3": [
+      79,
+      216,
+      217
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.011627906976744186
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.503110391969557e-08,
+     "max": 1.2961951405295248e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.008825443007333181,
+     "tokens_above_1e-3": 3,
+     "first_positions_above_1e-3": [
+      79,
+      216,
+      217
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.011627906976744186
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.12758794948433966,
+     "max": 0.22403267897303203,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 8.39772664736013e-17,
+     "max": 8.023328776947533e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 9,
+   "median_relative_difference_of_the_layer_update": 3.028172235148523e-08,
+   "share_of_tokens_below_1e-3": 0.9666666666666667,
+   "max": 0.11202060510202796,
+   "pieces": {
+    "layer update": {
+     "median": 3.028172235148523e-08,
+     "max": 0.11202060510202796,
+     "tokens_above_1e-3": 10,
+     "first_positions_above_1e-3": [
+      46,
+      288,
+      289,
+      290,
+      291,
+      292,
+      293,
+      294,
+      297,
+      299
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.03125,
+      "64-128": 0.0,
+      "128-300": 0.05232558139534883
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.408625908530011e-08,
+     "max": 1.0700914291209469e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.013791900877560027,
+     "tokens_above_1e-3": 9,
+     "first_positions_above_1e-3": [
+      288,
+      289,
+      290,
+      291,
+      292,
+      293,
+      294,
+      297,
+      299
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.05232558139534883
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.10094337198677354,
+     "max": 0.18512058118801203,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0015666843050200904,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      46
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.03125,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 9.392502284490516e-17,
+     "max": 5.643374782046046e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 10,
+   "median_relative_difference_of_the_layer_update": 2.9644954776708457e-08,
+   "share_of_tokens_below_1e-3": 0.9933333333333334,
+   "max": 0.10439037056807951,
+   "pieces": {
+    "layer update": {
+     "median": 2.9644954776708457e-08,
+     "max": 0.10439037056807951,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      103,
+      227
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.374034678934519e-08,
+     "max": 1.021659334697278e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.005276989749143387,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      103
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.10419775496152998,
+     "max": 0.15292297276464403,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0019696968905654386,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      227
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 9.388787659566328e-17,
+     "max": 2.7512090575447087e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 11,
+   "median_relative_difference_of_the_layer_update": 2.9984881153557324e-08,
+   "share_of_tokens_below_1e-3": 0.9633333333333334,
+   "max": 0.12554750308442608,
+   "pieces": {
+    "layer update": {
+     "median": 2.9984881153557324e-08,
+     "max": 0.12554750308442608,
+     "tokens_above_1e-3": 11,
+     "first_positions_above_1e-3": [
+      22,
+      130,
+      145,
+      148,
+      168,
+      174,
+      184,
+      191,
+      223,
+      285,
+      293
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.03125,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.05813953488372093
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.467791192223198e-08,
+     "max": 1.121655538701924e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.019814123736255365,
+     "tokens_above_1e-3": 10,
+     "first_positions_above_1e-3": [
+      130,
+      145,
+      148,
+      168,
+      174,
+      184,
+      191,
+      223,
+      285,
+      293
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.05813953488372093
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.09385377118821288,
+     "max": 0.14563312404984524,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0018937525983265147,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      22
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.03125,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 9.571227887889842e-17,
+     "max": 0.06455987455164032,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      293
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    }
+   }
+  },
+  {
+   "layer": 12,
+   "median_relative_difference_of_the_layer_update": 3.115632957702286e-08,
+   "share_of_tokens_below_1e-3": 0.9966666666666667,
+   "max": 0.0029246333151033057,
+   "pieces": {
+    "layer update": {
+     "median": 3.115632957702286e-08,
+     "max": 0.0029246333151033057,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      263
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.421279373846616e-08,
+     "max": 1.1041099358922813e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.12721523481532487,
+     "max": 0.1779078348133937,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.003695593639343258,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      263
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.0076668064946106e-16,
+     "max": 1.2362410452736816e-15,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 13,
+   "median_relative_difference_of_the_layer_update": 3.364090790099195e-08,
+   "share_of_tokens_below_1e-3": 0.9866666666666667,
+   "max": 0.0487998925102044,
+   "pieces": {
+    "layer update": {
+     "median": 3.364090790099195e-08,
+     "max": 0.0487998925102044,
+     "tokens_above_1e-3": 4,
+     "first_positions_above_1e-3": [
+      40,
+      69,
+      112,
+      225
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.03125,
+      "64-128": 0.03125,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.516285194527677e-08,
+     "max": 1.1167859801350635e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.004545724573271171,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      225
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.07866502394957192,
+     "max": 0.13559104894652033,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0039062276484500545,
+     "tokens_above_1e-3": 3,
+     "first_positions_above_1e-3": [
+      40,
+      69,
+      112
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.03125,
+      "64-128": 0.03125,
+      "128-300": 0.0
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.0436022678830844e-16,
+     "max": 4.857184434675131e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 14,
+   "median_relative_difference_of_the_layer_update": 3.1575081835339174e-08,
+   "share_of_tokens_below_1e-3": 0.7566666666666667,
+   "max": 0.1453173646574959,
+   "pieces": {
+    "layer update": {
+     "median": 3.1575081835339174e-08,
+     "max": 0.1453173646574959,
+     "tokens_above_1e-3": 73,
+     "first_positions_above_1e-3": [
+      160,
+      161,
+      162,
+      163,
+      165,
+      166,
+      172,
+      177,
+      178,
+      179,
+      180,
+      181
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.42441860465116277
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.50829179253109e-08,
+     "max": 1.1442145765453828e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.03285516532067231,
+     "tokens_above_1e-3": 72,
+     "first_positions_above_1e-3": [
+      160,
+      161,
+      162,
+      163,
+      165,
+      166,
+      172,
+      177,
+      178,
+      179,
+      180,
+      181
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.41860465116279066
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.14647064023501144,
+     "max": 0.22506929703710793,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0036826480276569936,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      211
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 9.56121301061803e-17,
+     "max": 4.2828138392213786e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 15,
+   "median_relative_difference_of_the_layer_update": 3.235017572642176e-08,
+   "share_of_tokens_below_1e-3": 0.9933333333333334,
+   "max": 0.0024062879778386976,
+   "pieces": {
+    "layer update": {
+     "median": 3.235017572642176e-08,
+     "max": 0.0024062879778386976,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      63,
+      286
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.03125,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.482907686418344e-08,
+     "max": 1.0410518755163359e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.0778952498306503,
+     "max": 0.1288023847803872,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0035374081233043387,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      63,
+      286
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.03125,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.0653218964374699e-16,
+     "max": 5.265754762551608e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 16,
+   "median_relative_difference_of_the_layer_update": 3.141141707700612e-08,
+   "share_of_tokens_below_1e-3": 0.9833333333333334,
+   "max": 0.003001570707864564,
+   "pieces": {
+    "layer update": {
+     "median": 3.141141707700612e-08,
+     "max": 0.003001570707864564,
+     "tokens_above_1e-3": 5,
+     "first_positions_above_1e-3": [
+      186,
+      220,
+      248,
+      276,
+      289
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.029069767441860465
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.42331954201135e-08,
+     "max": 1.073901020070173e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.1253724898186975,
+     "max": 0.17017211736106305,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.004050517128356353,
+     "tokens_above_1e-3": 5,
+     "first_positions_above_1e-3": [
+      186,
+      220,
+      248,
+      276,
+      289
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.029069767441860465
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.0554368434395649e-16,
+     "max": 6.286301333137207e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 17,
+   "median_relative_difference_of_the_layer_update": 3.231803721754474e-08,
+   "share_of_tokens_below_1e-3": 0.9933333333333334,
+   "max": 0.09001521667886464,
+   "pieces": {
+    "layer update": {
+     "median": 3.231803721754474e-08,
+     "max": 0.09001521667886464,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      138,
+      161
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.011627906976744186
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.402975448126706e-08,
+     "max": 1.053800281305798e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0089266813626123,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      138
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.11135491151980284,
+     "max": 0.1770519395926199,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.003442605962188658,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      161
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.0499972406837428e-16,
+     "max": 5.326330841662663e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 18,
+   "median_relative_difference_of_the_layer_update": 3.679815039940203e-08,
+   "share_of_tokens_below_1e-3": 0.9966666666666667,
+   "max": 0.003677443846592683,
+   "pieces": {
+    "layer update": {
+     "median": 3.679815039940203e-08,
+     "max": 0.003677443846592683,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      174
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.547192003703198e-08,
+     "max": 1.0737917026678023e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.07199589065880944,
+     "max": 0.12728404103039942,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.005614517587156094,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      174
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.076201435282228e-16,
+     "max": 7.97305283009594e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 19,
+   "median_relative_difference_of_the_layer_update": 3.620220674074858e-08,
+   "share_of_tokens_below_1e-3": 0.9866666666666667,
+   "max": 0.059617022317538744,
+   "pieces": {
+    "layer update": {
+     "median": 3.620220674074858e-08,
+     "max": 0.059617022317538744,
+     "tokens_above_1e-3": 4,
+     "first_positions_above_1e-3": [
+      154,
+      198,
+      204,
+      214
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.023255813953488372
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.407357961684552e-08,
+     "max": 1.0120130430672488e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.003582388988310307,
+     "tokens_above_1e-3": 3,
+     "first_positions_above_1e-3": [
+      198,
+      204,
+      214
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.01744186046511628
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.10856677878707512,
+     "max": 0.21907474791967074,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.002217459797771522,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      154
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.0097501606763592e-16,
+     "max": 8.492409976324726e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 20,
+   "median_relative_difference_of_the_layer_update": 3.814745805970706e-08,
+   "share_of_tokens_below_1e-3": 0.9933333333333334,
+   "max": 0.0606190833890864,
+   "pieces": {
+    "layer update": {
+     "median": 3.814745805970706e-08,
+     "max": 0.0606190833890864,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      185,
+      273
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.011627906976744186
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.4303445768803e-08,
+     "max": 1.0526864823933809e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.005585720594732264,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      185,
+      273
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.011627906976744186
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.09933302377957255,
+     "max": 0.16628060699080935,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.086521311369847e-16,
+     "max": 0.0779654052259756,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      108
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 21,
+   "median_relative_difference_of_the_layer_update": 4.037466069551444e-08,
+   "share_of_tokens_below_1e-3": 1.0,
+   "max": 3.229341466178526e-07,
+   "pieces": {
+    "layer update": {
+     "median": 4.037466069551444e-08,
+     "max": 3.229341466178526e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.68114641916571e-08,
+     "max": 1.2369420663418434e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.10470323240356674,
+     "max": 0.16091995733736206,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.0299540337336913e-16,
+     "max": 1.0557061152821768e-15,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 22,
+   "median_relative_difference_of_the_layer_update": 4.3758590324583174e-08,
+   "share_of_tokens_below_1e-3": 0.9900000000000001,
+   "max": 0.07637123083486426,
+   "pieces": {
+    "layer update": {
+     "median": 4.3758590324583174e-08,
+     "max": 0.07637123083486426,
+     "tokens_above_1e-3": 3,
+     "first_positions_above_1e-3": [
+      205,
+      215,
+      261
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.01744186046511628
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.484685565117574e-08,
+     "max": 1.051727893630996e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.011151019889299495,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      205,
+      215
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.011627906976744186
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.07314133742726607,
+     "max": 0.1538758748509097,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0017483252236569614,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      261
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.114502939884445e-16,
+     "max": 0.11314153978673068,
+     "tokens_above_1e-3": 68,
+     "first_positions_above_1e-3": [
+      205,
+      206,
+      207,
+      208,
+      209,
+      211,
+      213,
+      214,
+      215,
+      219,
+      220,
+      222
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.3953488372093023
+     }
+    }
+   }
+  },
+  {
+   "layer": 23,
+   "median_relative_difference_of_the_layer_update": 4.386739096962139e-08,
+   "share_of_tokens_below_1e-3": 0.9966666666666667,
+   "max": 0.0044581451098355505,
+   "pieces": {
+    "layer update": {
+     "median": 4.386739096962139e-08,
+     "max": 0.0044581451098355505,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      205
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.48679130671927e-08,
+     "max": 1.2375375682196466e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.11648960678827118,
+     "max": 0.2178385832626043,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.005870481788783281,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      205
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.098870871953879e-16,
+     "max": 2.461488478414502e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 24,
+   "median_relative_difference_of_the_layer_update": 5.1862585165958744e-08,
+   "share_of_tokens_below_1e-3": 0.8333333333333334,
+   "max": 0.08966603633554383,
+   "pieces": {
+    "layer update": {
+     "median": 5.1862585165958744e-08,
+     "max": 0.08966603633554383,
+     "tokens_above_1e-3": 50,
+     "first_positions_above_1e-3": [
+      65,
+      66,
+      69,
+      74,
+      78,
+      81,
+      84,
+      86,
+      87,
+      89,
+      94,
+      95
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.375,
+      "128-300": 0.1511627906976744
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.483880138076543e-08,
+     "max": 1.1479742772911846e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.03022032548995742,
+     "tokens_above_1e-3": 50,
+     "first_positions_above_1e-3": [
+      65,
+      66,
+      69,
+      74,
+      78,
+      81,
+      84,
+      86,
+      87,
+      89,
+      94,
+      95
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.375,
+      "128-300": 0.1511627906976744
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.10265220320300918,
+     "max": 0.161549870491244,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.228170639796539e-16,
+     "max": 3.836686149776526e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 25,
+   "median_relative_difference_of_the_layer_update": 4.6301457598641113e-08,
+   "share_of_tokens_below_1e-3": 0.9933333333333334,
+   "max": 0.008054764188944283,
+   "pieces": {
+    "layer update": {
+     "median": 4.6301457598641113e-08,
+     "max": 0.008054764188944283,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      79,
+      203
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.50691035953532e-08,
+     "max": 1.0772881714263885e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.10818612456565248,
+     "max": 0.1467389195423011,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.008422349913358431,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      79,
+      203
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.015625,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.117475200598362e-16,
+     "max": 1.4689806774306837e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 26,
+   "median_relative_difference_of_the_layer_update": 5.001112578585842e-08,
+   "share_of_tokens_below_1e-3": 0.9766666666666667,
+   "max": 0.0812088502715659,
+   "pieces": {
+    "layer update": {
+     "median": 5.001112578585842e-08,
+     "max": 0.0812088502715659,
+     "tokens_above_1e-3": 7,
+     "first_positions_above_1e-3": [
+      8,
+      74,
+      117,
+      201,
+      204,
+      218,
+      245
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.03125,
+      "32-64": 0.0,
+      "64-128": 0.03125,
+      "128-300": 0.023255813953488372
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.544318900850125e-08,
+     "max": 1.2923064448425457e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.008951346269028156,
+     "tokens_above_1e-3": 4,
+     "first_positions_above_1e-3": [
+      201,
+      204,
+      218,
+      245
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.023255813953488372
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.12059033340433459,
+     "max": 0.17687096753111384,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.0020343332699474933,
+     "tokens_above_1e-3": 3,
+     "first_positions_above_1e-3": [
+      8,
+      74,
+      117
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.03125,
+      "32-64": 0.0,
+      "64-128": 0.03125,
+      "128-300": 0.0
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 1.2073086248821805e-16,
+     "max": 1.5219759011974246e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  },
+  {
+   "layer": 27,
+   "median_relative_difference_of_the_layer_update": 3.952211188617641e-08,
+   "share_of_tokens_below_1e-3": 0.9966666666666667,
+   "max": 0.001262939170517035,
+   "pieces": {
+    "layer update": {
+     "median": 3.952211188617641e-08,
+     "max": 0.001262939170517035,
+     "tokens_above_1e-3": 1,
+     "first_positions_above_1e-3": [
+      16
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.03125,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "qkv input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.q_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.k_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "self_attn.v_proj output": {
+     "median": 8.637807535501415e-08,
+     "max": 1.2810444298458954e-07,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     },
+     "recorded_after_R2": true
+    },
+    "attention from the runtime's q/k/v: o_proj input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "(scale) attention without cache quantizers against the runtime's o_proj input": {
+     "median": 0.09181935845203026,
+     "max": 0.1319558179283128,
+     "tokens_above_1e-3": 268,
+     "first_positions_above_1e-3": [
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 1.0,
+      "64-128": 1.0,
+      "128-300": 1.0
+     }
+    },
+    "self_attn.o_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "gate/up input after its quantizer": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.gate_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "mlp.up_proj output": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "down input after rotation and quantizer, from the runtime's gate/up": {
+     "median": 0.0,
+     "max": 0.002143237437218542,
+     "tokens_above_1e-3": 2,
+     "first_positions_above_1e-3": [
+      16,
+      187
+     ],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.03125,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.005813953488372093
+     }
+    },
+    "mlp.down_proj output from the runtime's input": {
+     "median": 0.0,
+     "max": 0.0,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    },
+    "this implementation, input moved by 1e-7 (yardstick)": {
+     "median": 8.460050525137612e-17,
+     "max": 1.1043644350211552e-16,
+     "tokens_above_1e-3": 0,
+     "first_positions_above_1e-3": [],
+     "share_above_1e-3_by_position": {
+      "0-32": 0.0,
+      "32-64": 0.0,
+      "64-128": 0.0,
+      "128-300": 0.0
+     }
+    }
+   }
+  }
+ ],
+ "layer_against_runtime_min_share_below_1e-3": 0.44,
+ "layer_against_runtime_worst_median": 0.03997183981732449,
+ "layer_check": {
+  "criterion": "configs/dar/amendment_5.json",
+  "pieces_median_below_1e-3_everywhere": true,
+  "layers_with_update_median_at_or_above_1e-3": [
+   2
+  ],
+  "of_these_unexplained": [],
+  "layers_where_a_1e-7_change_of_the_input_moves_tokens_by_more_than_1e-3": [
+   2,
+   3,
+   4,
+   6,
+   11,
+   20,
+   22
+  ]
+ },
+ "sampler_against_replay": {
+  "seconds_per_step": 0.24640875220298766,
+  "rows": [
+   {
+    "prompt_tokens": 47,
+    "tokens": 400,
+    "mean_abs_diff": 1.716487195435601e-16,
+    "p99_abs_diff": 5.6632476486129225e-15,
+    "max_abs_diff": 1.2656542480726785e-14,
+    "sum_logp": -159.66499070433863
+   },
+   {
+    "prompt_tokens": 47,
+    "tokens": 400,
+    "mean_abs_diff": 1.0443902687118367e-16,
+    "p99_abs_diff": 2.8052560274716125e-15,
+    "max_abs_diff": 1.2212453270876722e-14,
+    "sum_logp": -180.99638765135668
+   },
+   {
+    "prompt_tokens": 34,
+    "tokens": 400,
+    "mean_abs_diff": 9.148064250563692e-17,
+    "p99_abs_diff": 2.838285162454206e-15,
+    "max_abs_diff": 5.773159728050814e-15,
+    "sum_logp": -159.74474454000847
+   },
+   {
+    "prompt_tokens": 42,
+    "tokens": 400,
+    "mean_abs_diff": 7.909905369585247e-17,
+    "p99_abs_diff": 1.94455562763096e-15,
+    "max_abs_diff": 1.2878587085651816e-14,
+    "sum_logp": -151.97037257723133
+   }
+  ],
+  "streams_distinct": true
+ },
+ "replay_prefix_invariance": [
+  {
+   "length": 95,
+   "max_abs_diff": 0.0
+  },
+  {
+   "length": 96,
+   "max_abs_diff": 0.0
+  },
+  {
+   "length": 97,
+   "max_abs_diff": 0.0
+  },
+  {
+   "length": 127,
+   "max_abs_diff": 0.0
+  },
+  {
+   "length": 128,
+   "max_abs_diff": 0.0
+  },
+  {
+   "length": 129,
+   "max_abs_diff": 0.0
+  }
+ ],
+ "decoding_against_replay_by_prefill": [
+  {
+   "prefill": 31,
+   "max_abs_diff": 3.4638958368304884e-14
+  },
+  {
+   "prefill": 32,
+   "max_abs_diff": 3.4638958368304884e-14
+  },
+  {
+   "prefill": 33,
+   "max_abs_diff": 5.5067062021407764e-14
+  },
+  {
+   "prefill": 63,
+   "max_abs_diff": 6.705747068735946e-14
+  },
+  {
+   "prefill": 64,
+   "max_abs_diff": 6.705747068735946e-14
+  },
+  {
+   "prefill": 65,
+   "max_abs_diff": 6.705747068735946e-14
+  }
+ ],
+ "gradient": {
+  "grad_replay_against_sampler_max_abs_diff": 5.773159728050814e-15,
+  "norm_of_grad_A_at_B_zero": 0.0,
+  "norm_of_grad_B": 48.99334863067714,
+  "finite": true
+ },
+ "peak_memory_gb": 34.337218284606934,
+ "passed": true
+}

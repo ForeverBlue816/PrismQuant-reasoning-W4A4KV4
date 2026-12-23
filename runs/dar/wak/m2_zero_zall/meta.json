@@ -1,0 +1,118 @@
+{
+ "command": "scripts/dar_wak.py --model m2 --tag zall --passes wa --sequences data/dar/m2_selection.jsonl --out runs/dar/wak/m2_zero_zall",
+ "args": {
+  "model": "m2",
+  "tag": "zall",
+  "sequences": "data/dar/m2_selection.jsonl",
+  "rows": null,
+  "limit": null,
+  "passes": "wa",
+  "plain": false,
+  "check": false,
+  "chunk": 512,
+  "out": "runs/dar/wak/m2_zero_zall"
+ },
+ "quantized": {
+  "model_key": "qwen3_4b_thinking_2507",
+  "tag": "zall",
+  "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m2_zall",
+  "rotation": "nar_kmax",
+  "weights": "gptq",
+  "gptq_protocol": "g128_asym",
+  "activation_kind": "asymmetric_g128",
+  "quantize_kv": true,
+  "kv_quantizer": "KIVI-style INT4, 32-token window",
+  "kv_runtime": "reference",
+  "quant_config": "w4a4kv4_vnearest",
+  "mx": null,
+  "v_rounding": {
+   "mode": "nearest",
+   "sign_seed": null,
+   "scope": "values outside the 32-token full-precision window",
+   "group": "one token and KV head (head_dim values)"
+  },
+  "compute_dtype": "float32",
+  "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+  "rotation_set": {
+   "r1": "c0",
+   "r2": "c0",
+   "r4": "c0",
+   "factors": {
+    "r1": "runs/dar/candidates/m2/zero_all/r1.pt"
+   }
+  },
+  "round_trip_max_relative_error": 7.861419248911261e-07,
+  "ranks": {
+   "r1_rank": 20,
+   "r1_slots": 20,
+   "r4_rank": 76,
+   "r4_slots": 76,
+   "r2_rank": 1
+  },
+  "gptq": {
+   "act_order": false,
+   "bits": 4,
+   "blocksize": 128,
+   "calibration_dataset": "WikiText-2 train",
+   "calibration_seed": 0,
+   "calibration_sequences": 128,
+   "excluded": [
+    "embed_tokens",
+    "lm_head"
+   ],
+   "grid": 100,
+   "groupsize": 128,
+   "hessian_dtype": "torch.float32",
+   "hessian_product_dtype": "torch.float32",
+   "maxshrink": 0.8,
+   "mse_clipping": true,
+   "norm": 2.4,
+   "percdamp": 0.01,
+   "perchannel": true,
+   "protocol": "g128_asym",
+   "sequence_length": 2048,
+   "static_groups": false,
+   "symmetric": false
+  },
+  "calibration_override": null,
+  "runtime": "scripts/dar_runtime.py on scripts/pq_mxv.py (INT4 nearest V)"
+ },
+ "passes": {
+  "W4A4K4": {
+   "w": true,
+   "a": true,
+   "k": true
+  },
+  "W4AfK4": {
+   "w": true,
+   "a": false,
+   "k": true
+  }
+ },
+ "reference": "BF16, default attention",
+ "sequences": [
+  "m2_sel210",
+  "m2_sel378",
+  "m2_sel281",
+  "m2_sel264",
+  "m2_sel273",
+  "m2_sel353",
+  "m2_sel377",
+  "m2_sel317",
+  "m2_sel270",
+  "m2_sel265",
+  "m2_sel362",
+  "m2_sel226",
+  "m2_sel366",
+  "m2_sel302",
+  "m2_sel274",
+  "m2_sel311"
+ ],
+ "started": "2026-12-23 03:07:17",
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1811121",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+ "harness_commit": "7cd17e37c417c1fe641f88e423279e454c9070da"
+}

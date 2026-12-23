@@ -1,0 +1,37 @@
+{
+ "command": "scripts/dar_mx_rl.py --model m1 --hours 3.0 --out runs/dar/mx/rl_m1",
+ "args": {
+  "model": "m1",
+  "name": "mx0",
+  "export_name": "mx_export",
+  "steps": [
+   "selftest",
+   "train"
+  ],
+  "selftest_tokens": 400,
+  "hours": 3.0,
+  "out": "runs/dar/mx/rl_m1"
+ },
+ "manifest": {
+  "weight": "MXFP4",
+  "activation": "MXFP4",
+  "kv": "C0",
+  "rotation": "C0"
+ },
+ "rank": 8,
+ "alpha": 8.0,
+ "caps": {
+  "rollouts": 256,
+  "generated_tokens": 2097152,
+  "updates": 16
+ },
+ "rate": 0.0001,
+ "clip": 1.0,
+ "temperature": 0.8,
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1811120",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+ "harness_commit": "7cd17e37c417c1fe641f88e423279e454c9070da"
+}

@@ -680,3 +680,12 @@
 2026-12-23T02:32:28Z job=1811034 name=rq-rot-g1r2haar-3of4 gpu=a6000 qos=override-limits-but-killable commit=cd86e5c cmd: pq scripts/gen_eval.py --backend prismquant --model m1 --checkpoint g1r2haar --quant-config w4a4kv4 --out runs/dar/math500/m1_g1r2haar --max-new-tokens 32768 --shard 3/4 --batch-size 125
 2026-12-23T02:33:19Z cpu commit=cd86e5c cmd: scripts/analysis/dar_rot_math.py  (g1haar, g1r1haar complete; g1r2haar, g1r4haar pending)
 2026-12-23T02:33:19Z cpu commit=cd86e5c cmd: scripts/analysis/dar_freegen.py mx0_dev32_m1 runs/dar/freegen/m1_c0 runs/dar/mx/gen/m1_mx0_dev32 runs/dar/freegen/m1_bf16 runs/dar/freegen/m1_g1haar
+2026-12-23T02:37:45Z job=1811049 name=rq-mxrl-m1 gpu=pro6000 qos=rose commit=d78f734 cmd: pq scripts/dar_mx_rl.py --model m1 --hours 3.0 --out runs/dar/mx/rl_m1
+2026-12-23T02:37:57Z job=1811051 name=rq-zero-kl-m2c0 gpu=pro6000 qos=rose commit=d78f734 cmd: pq scripts/dar_wak.py --model m2 --tag c0 --passes wa --sequences data/dar/m2_selection.jsonl --out runs/dar/wak/m2_zero_c0
+2026-12-23T02:37:57Z job=1811052 name=rq-rot-g1r2haar-0of4 gpu=a6000 qos=rose commit=d78f734 cmd: pq scripts/gen_eval.py --backend prismquant --model m1 --checkpoint g1r2haar --quant-config w4a4kv4 --out runs/dar/math500/m1_g1r2haar --max-new-tokens 32768 --shard 0/4 --batch-size 125
+2026-12-23T02:57:10Z job=1811117 name=rq-zero-kl-m2zdar gpu=pro6000 qos=rose commit=7cd17e3 cmd: pq scripts/dar_wak.py --model m2 --tag zdar --passes wa --sequences data/dar/m2_selection.jsonl --out runs/dar/wak/m2_zero_zdar
+2026-12-23T02:57:10Z job=1811118 name=rq-zero-kl-m2zall gpu=pro6000 qos=rose commit=7cd17e3 cmd: pq scripts/dar_wak.py --model m2 --tag zall --passes wa --sequences data/dar/m2_selection.jsonl --out runs/dar/wak/m2_zero_zall
+2026-12-23T02:57:11Z job=1811120 name=rq-mxrl-m1 gpu=pro6000 qos=rose commit=7cd17e3 cmd: pq scripts/dar_mx_rl.py --model m1 --hours 3.0 --out runs/dar/mx/rl_m1
+2026-12-23T02:57:23Z job=1811121 name=rq-zero-kl-m2zall gpu=pro6000 qos=rose commit=7cd17e3 cmd: pq scripts/dar_wak.py --model m2 --tag zall --passes wa --sequences data/dar/m2_selection.jsonl --out runs/dar/wak/m2_zero_zall
+2026-12-23T02:57:23Z job=1811122 name=rq-rot-g1r2haar-0of4 gpu=pro6000 qos=rose commit=7cd17e3 cmd: pq scripts/gen_eval.py --backend prismquant --model m1 --checkpoint g1r2haar --quant-config w4a4kv4 --out runs/dar/math500/m1_g1r2haar --max-new-tokens 32768 --shard 0/4 --batch-size 125
+2026-12-23T03:10:54Z cpu commit=7cd17e3 cmd: scripts/analysis/dar_zero_gptq.py --model m2
