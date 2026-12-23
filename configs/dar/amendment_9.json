@@ -1,0 +1,95 @@
+{
+ "written": "2026-12-23T12:59:53Z",
+ "instructions": "docs/2026-12-23c/START_HERE.md (kit in docs/2026-12-23c/kit)",
+ "status": "EXPLORATORY. One new training line: the M1 MX-WA RL run as a single-node data-parallel job. It replaces the training and selection part of configs/dar/amendment_7.json, whose run (runs/dar/mx_scale/m1_sky_v1) was never started: no state, rollout or score of it exists. Amendment 7 itself is not rewritten.",
+ "committed_before": "any GPU job of this line; no rollout, development score or formal score of the line exists when this file is written",
+ "base_commit": "5224dfa",
+ "sha256": {
+  "instructions": "efb3e23c8a9c8ebb4489acd8b26d4c56ff8cf07c0ae6cb9dee85ffa21d9b362e",
+  "kit": {
+   "dp.sh": "37d43040b502fa3fbaf8282265b9764103ad5970bca24b0baca237cf83fc3019",
+   "install_dp.py": "a83a65507852e5a603ada827e294d396b823ca9584b3e50a5e5fec3675afdd37",
+   "make_resume_test.py": "3d66395eecbd6e2aff83245203f33dedf34f1f0cb7978593763ea83e3ac41883",
+   "probe_dp.py": "69b5f96e503036d4befb2c190a2e661e32abc46c1f9fdeedf635599a7ea74f59",
+   "report_dp.py": "3fec085d04b498a48341750e89a9b456d6c4e3ddd60b38726cdd471f3d0a8d70",
+   "select_dp.py": "f3e8ec81c8e103358014629b3233f359379f8c6606dd408aeaf73dc76318e0a3",
+   "test_plan.py": "804be86b72f4a85916c444c6dd7f4566099f8209d93d137d5e6585c268c5c49b",
+   "test_report.py": "e3e6857c7e7e8856292ff3c002e22cf00e4bcc144d9e1a14daac39a6689488be",
+   "test_select.py": "0360f8fe5df1fd2d147d3ae656e14f37c2b5f22299af2859607f2ace2eff5c93"
+  },
+  "generated_by_the_kit": {
+   "dar_mx_rl_dp.py": "3ce42502590796b51433198ae9629427674a093df7caee4caf8d45d89d1ee827",
+   "dar_mx_scale_dp.py": "8281a8958f01a5fd09a84d5ae8d8ac2fbfcaebbea52115d042d32cb8aad07d3c",
+   "test_mx_scale_dp_resume.py": "f9bf2f7a857b2d19ecc2b8137f14cf316504651644c499c35f718489b80e08e6"
+  },
+  "sources_checked_by_the_kit": {
+   "dar_mx_rl.py": "e6864484f344fe0ae8d131f5767b03466b1a69a2776d6a50cbec4d618bcc11ea",
+   "dar_mx_scale.py": "92eb61a662dc7b09a1d491d9782d5a744240290162bbadad8c7d831cb919c305",
+   "test_mx_scale_gpu.py": "a8b07bd5f97b63b7f7e3202e0007e62911a79272c72d6869960b70f041bef8db"
+  }
+ },
+ "seen_before_writing": [
+  "the old MATH-64 trial (runs/dar/mx/rl_m1, old protocol, still running): training log of its first batches only; no export, no score of an export",
+  "mx0 on the 32 development questions (19 of 32 within 32,768) and BF16 baselines; mx0 on AIME-120 is incomplete and ungraded, mx0 on MATH-500 does not exist",
+  "kit setup on CPU: install hashes matched, plan / select / report logic tests passed (no GPU evidence yet)"
+ ],
+ "configuration": {
+  "choice": "4 GPUs of one model on one node, 16 questions x 4 rollouts a global batch (GPUS=4, GLOBAL_Q=16), run dp_m1_g4_q16_01, directory runs/dar/mx_scale/dp_m1_g4_q16_01",
+  "why_not_8": "the instruction prefers 8 cards only if 8 of one model start promptly on one node. At 2026-12-23T12:53Z no GPU node had 4 free cards; the scheduler's start estimates (sbatch --test-only, 11.5 h, the queue that is not preempted) were 2026-12-29T20:32 for 8 pro6000 and 2026-12-31T03:02 for 8 a40, against 2026-12-28T00:08 (4 l40), 2026-12-28T22:52 (4 6000ada) and 2026-12-29T16:56 (4 pro6000). No prompt 8-card start: 4 cards, without waiting for a larger set.",
+  "fixed_for_the_run": "number of cards and global batch never change; the GPU model of the first training job is recorded in <run>/gpu_model and every later training job must be that model (slurm/dp_job.sh refuses another)",
+  "batches": "64 at most (1,024 questions); snapshots after 4, 16, 32, 48, 64 batches = 64, 256, 512, 768, 1,024 questions",
+  "job": "one node, one parent process, ntasks=1, all cards visible to it; 36 h allocations with TRAIN_HOURS=35; a job that ends before its target (kit exit 75) is submitted again with the identical command"
+ },
+ "training_definition": {
+  "pool": "the first 1,024 questions of the frozen order (configs/dar/mx_scale_pool_m1.json); the 832 extension questions stay unused; texts and rollouts stay local",
+  "caps": {
+   "questions": 1024,
+   "rollouts": 4096,
+   "generated_tokens": 33554432,
+   "optimizer_steps": 64
+  },
+  "policy": "W and A MXFP4, K/V, recent window and rotations of C0; rank-8 increments of gate_proj / up_proj only, alpha 8; float64 sampling and differentiable replay; AdamW 1e-4, weight decay 0, one global gradient clipping at 1.0; temperature 0.8, 8,192 new tokens a rollout; reward and strict integer check as in amendment 7",
+  "data_parallel": "one model copy a card; the four rollouts of a question on one card; policy hash checked before sampling; rollouts collected in the question order; random stream (4, idx, sample, global question index // 4); advantage = 4/3 x (reward - mean of the question's four); every gradient normalized by the number of rollouts of the global batch (zero-advantage rollouts counted); replay shares by length squared, summed in card order, one update; a batch without signal is skipped and counted",
+  "not_done": "no linear scaling of the learning rate, no second update on the same rollouts, no BF16 / INT4 / other layers / floating-point bypass at deployment",
+  "consequence": "at most 64 optimizer steps instead of 256 for the same questions: another learning trajectory than amendment 7's recipe and than the old MATH-64 trial; comparisons with those are comparisons of whole recipes"
+ },
+ "checks_before_training": {
+  "resume_test": "kit resume-test: one card, test pool of 8, interruption, resume, reuse of the sampled rollouts of the same policy, separate export",
+  "probe": "kit probe: 4 cards, 4 questions x 4 rollouts a card, 128 tokens: first card's tokens and EOS equal to the original sampler and max |logp difference| < 1e-9; relative gradient difference < 1e-8; one-step parameter difference < 1e-9; replay against sampling mean <= 1e-3 and P99 <= 1e-2, also after the update on every card. Thresholds are not relaxed; probe rollouts never enter training.",
+  "selftest": "the formal self-test of the trainer runs in the first training job",
+  "stops": "FAULT (16 batches in a row without a question of mixed rewards; updates without any decoded weight ever changing) and REFUSED (replay bounds, non-finite values) stop the run until looked at"
+ },
+ "selection": {
+  "data": "the frozen 64 development questions only, 8,192 new tokens, Phase 1 sampler, seed 0, grader AND strict integer check, traces at the limit not counted",
+  "evaluated": "mx0 and the snapshots after 64, 256, 512 questions; after the second half also 768 and 1,024",
+  "halfway": "if the snapshots of 256 AND 512 questions are both at least 6 correct below mx0 with a lower budget area each, the second half is not run",
+  "lock": "among the evaluated snapshots: most correct within 8,192, then highest budget area over 2 / 4 / 8 Ki, then the earlier snapshot; written once (kit select_dp.py); reported also if it is not above mx0; never changed by a formal result",
+  "after_lock": "scripts/verify_dp_lock.py in clean processes: sha256 of lock, export.valid, record and file; codes, exponents and decoded weights rebuilt from the snapshot against the file; the evaluation loader's module weights against the decoded file; one real load with the locked quant config"
+ },
+ "formal_evaluation": {
+  "protocol": "Phase 1 runtime, seed 0, 32,768 new tokens; AIME-120 and MATH-500 in four single-card shards each, graded once when complete; the 32 development questions as an additional reference",
+  "baselines": {
+   "BF16": {
+    "aime120": "runs/aime/m1_bf16",
+    "math500": "runs/e1/m1_bf16",
+    "dev32": "runs/dar/freegen/m1_bf16"
+   },
+   "MX0": {
+    "aime120": "runs/dar/mx/gen/m1_mx0_aime120 (incomplete: finished under its original configuration)",
+    "math500": "runs/dar/mx/gen/m1_mx0_math500 (missing: run with mx0's configuration, 4 shards)",
+    "dev32": "runs/dar/mx/gen/m1_mx0_dev32"
+   },
+   "note": "C0 is never used in place of MX0. The BF16 runs and mx0 dev-32 passed the kit's loader checks (settings, counts, grades) on 2026-12-23."
+  },
+  "comparison": "kit report_dp.py: official accuracy (project grader; may include answers of traces at the limit), correct and ended within 8K / 16K / 32K, mean and median length, share at the limit, paired differences to BF16 and MX0 with 95% intervals (10,000 resamples of questions, seed 42: question sampling only)",
+  "order": "the formal sets are generated only after LOCKED.json and its verification; the AIME-120 grades of mx0 are read only then (the old trial's export involves no choice)"
+ },
+ "deliverables": [
+  "the loadable locked model: merged .pt, quant-config record, hashes, exact base model and C0 rotation dependencies, a load command that was run",
+  "one results table (BF16, MX0, locked model per data set) with training size, effective steps, wall-clock and GPU hours"
+ ],
+ "not_part_of_this_delivery": "amendment 7's later items (AIME 2026, HMMT, the M2 release rule) are not run under this instruction",
+ "other_lines": "unchanged: the old MATH-64 trial under its protocol, amendments 6 and 8, the remaining rotation runs",
+ "driver": "slurm/driver.py section 'docs/2026-12-23c' (tasks rq-dp-*, dp_steps), slurm/dp_job.sh; the jobs of amendment 7's line are removed from the list",
+ "reports": "results_mx_scale.md"
+}

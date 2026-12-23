@@ -725,3 +725,6 @@
 2026-12-23T11:20:03Z job=1812498 name=rq-mxrl-m1 gpu=a6000 qos=rose commit=86f245f cmd: pq scripts/dar_mx_rl.py --model m1 --hours 3.0 --out runs/dar/mx/rl_m1
 2026-12-23T11:50:02Z job=1812527 name=rq-rot-g1r4haar-0of4 gpu=a6000 qos=rose commit=86f245f cmd: pq scripts/gen_eval.py --backend prismquant --model m1 --checkpoint g1r4haar --quant-config w4a4kv4 --out runs/dar/math500/m1_g1r4haar --max-new-tokens 32768 --shard 0/4 --batch-size 125
 2026-12-23T12:04:09Z job=1812534 name=rq-mxs-test gpu=pro6000x2 qos=rose commit=18783ed cmd: pq scripts/test_mx_scale_gpu.py
+2026-12-23T12:40:03Z job=1812586 name=rq-mxrl-m1 gpu=pro6000 qos=rose commit=5224dfa cmd: pq scripts/dar_mx_rl.py --model m1 --hours 3.0 --out runs/dar/mx/rl_m1
+2026-12-23T12:40:04Z job=1812587 name=rq-first4-m2zall gpu=pro6000 qos=rose commit=5224dfa cmd: pq scripts/dar_first_kl.py --model m2 --tag zall --out runs/dar/first4/m2_zall
+2026-12-23T13:00:05Z job=1812637 name=rq-dp-resume gpu=pro6000 qos=rose commit=5224dfa cmd: slurm/dp_job.sh - resume-test

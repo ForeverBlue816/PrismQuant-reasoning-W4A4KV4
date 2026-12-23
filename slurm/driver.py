@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import glob
 import json
+import os
 import subprocess
 import time
 from pathlib import Path
@@ -684,30 +685,57 @@ for _model in ("m2", "m1"):
     TASKS[f"rq-first-{_model}"] = {"done": f"runs/dar/first/{_model}/DONE", "needs": ["configs/dar/amendment_6a.json", f"runs/dar/zero/{_model}/DONE"],
                                    "time": "0:45:00", "gpus": ["pro6000", "a6000", "6000ada", "l40"], "qos": [ROSE, KILLABLE],
                                    "cmd": f"scripts/dar_first.py --model {_model} --out runs/dar/first/{_model}"}
-# configs/dar/amendment_7.json: the new M1 MX-WA RL line on the frozen ordered pool (scripts/dar_mx_scale.py). Order: the
-# GPU test of interruption, resume and separate export; then the stage to 128 batches (4 GPUs: sampling on one, the
-# differentiable replays on all); the stage to 256 needs the marker of the rule at 128 batches. Every snapshot of the
-# evaluation list is exported by its own job and read on the 64 new development questions with at most 8,192 new tokens.
-SKY = "runs/dar/mx_scale/m1_sky_v1"
-SKY_TEST = "runs/dar/mx_scale/test_resume/PASSED"
-SKY_POOL, SKY_RECORD, DEV64 = "data/dar/mx_scale/m1_train.jsonl", "configs/dar/mx_scale_pool_m1.json", "data/dar/mx_scale/m1_dev64.jsonl"
-SKY_GPUS = ["pro6000", "a6000", "6000ada", "l40"]
-TASKS["rq-mxs-test"] = {"done": SKY_TEST, "needs": ["configs/dar/amendment_7.json", "configs/dar/mx_scale_pool_m1_test8.json", MX0],
-                        "time": "2:30:00", "gpus": SKY_GPUS, "gpu_count": 2, "qos": [ROSE, KILLABLE], "cmd": "scripts/test_mx_scale_gpu.py"}
-for _stop, _need in ((128, SKY_TEST), (256, f"{SKY}/CONTINUE_b256")):
-    TASKS[f"rq-mxs-m1-b{_stop}"] = {"done": f"{SKY}/stage_b{_stop:03d}.DONE", "needs": ["configs/dar/amendment_7.json", SKY_POOL, SKY_RECORD, MX0, SKY_TEST, _need],
-                                    "time": "72:00:00", "gpus": SKY_GPUS, "gpu_count": 4, "qos": [ROSE, KILLABLE],
-                                    "cmd": f"scripts/dar_mx_scale.py --model m1 --pool {SKY_POOL} --pool-record {SKY_RECORD} --max-batches 256 "
-                                           f"--stop-at {_stop} --hours 71 --out {SKY}"}
-for _batches in (16, 64, 128, 192, 256):
-    TASKS[f"rq-mxs-exp-b{_batches:03d}"] = {"done": f"{SKY}/export_b{_batches:03d}/export.valid", "needs": [f"{SKY}/snapshots/b{_batches:03d}.json"],
-                                            "time": "0:45:00", "gpus": MX_GPUS, "qos": [ROSE, KILLABLE],
-                                            "cmd": f"scripts/dar_mx_scale.py --model m1 --steps snapshot-export --snapshot {_batches} --out {SKY}"}
-for _key, _config, _need in [("mx0", "mxwa_mx0", MX0), ("old", "mxwa_mx_export", MXE_VALID)] + \
-        [(f"b{b:03d}", f"mxwa_sky_b{b:03d}", f"{SKY}/export_b{b:03d}/export.valid") for b in (16, 64, 128, 192, 256)]:
-    RUNS[f"mxs-dev-{_key}"] = {"dir": f"runs/dar/mx_scale/gen/m1_{_key}_dev64", "env": "pq", "shards": 1, "gpus": ROT_GPUS, "qos": [KILLABLE, ROSE],
-                               "time": "1:30:00", "batch": {None: 64, "rtx5090": 32}, "data": DEV64, "needs": _need, "max_new": 8192,
-                               "group": ("mxs-dev", 2), "cmd": f"{pq('m1', 'c0', _config)} --data {DEV64}"}
+# docs/2026-12-23c, configs/dar/amendment_9.json: the M1 MX-WA RL line as one data-parallel run (4 GPUs of one node, 16
+# questions x 4 rollouts a batch, 64 batches at most). It replaces the line of amendment 7 (runs/dar/mx_scale/m1_sky_v1),
+# which was never started: its jobs are no longer on this list. Every stage is one call of the kit's dp.sh through
+# slurm/dp_job.sh (first argument: the marker written on success; a training job that ends before its target is
+# submitted again with the identical command). The CPU steps (select, grade, compare) are in dp_steps().
+DP_RUN, DP_Q = "dp_m1_g4_q16_01", 16
+DP_OUT, DP_A9 = f"runs/dar/mx_scale/{DP_RUN}", "configs/dar/amendment_9.json"
+DP_RESUME, DP_PROBE = "runs/dar/mx_scale/dp_test_resume/PASSED", "runs/dar/mx_scale/dp_checks/probe_g4_q16.PASSED"
+DP_POOL = ["data/dar/mx_scale/m1_train.jsonl", "configs/dar/mx_scale_pool_m1.json", "data/dar/mx_scale/m1_dev64.jsonl"]
+DP_LOCK, DP_VERIFIED = f"{DP_OUT}/LOCKED.json", f"{DP_OUT}/final/VERIFIED.json"
+_pin = EXP / DP_OUT / "gpu_model"      # the first training job fixes the GPU model of the run
+DP_TRAIN_GPUS = [_pin.read_text().strip()] if _pin.exists() and _pin.read_text().strip() else ["pro6000", "6000ada", "l40", "a6000"]
+DP = {"script": "slurm/dp_job.sh", "gpus": MX_GPUS, "qos": [KILLABLE, ROSE], "unless": [f"{DP_OUT}/FAULT"]}
+
+
+def dp_label(questions: int) -> str:
+    return f"b{questions // DP_Q:03d}"
+
+
+TASKS["rq-dp-resume"] = {**DP, "env": "-", "cmd": "resume-test", "done": DP_RESUME, "needs": [DP_A9, MX0, "configs/dar/mx_scale_pool_m1_test8.json"],
+                         "time": "2:30:00", "qos": [ROSE]}
+TASKS["rq-dp-probe"] = {**DP, "env": DP_PROBE, "cmd": "probe", "done": DP_PROBE, "needs": [DP_A9, MX0], "time": "1:30:00",
+                        "gpus": ["pro6000", "6000ada", "l40", "a6000"], "gpu_count": 4, "qos": [ROSE, KILLABLE]}
+TASKS["rq-dp-dev-mx0"] = {**DP, "env": f"{DP_OUT}/dev/qmx0/DP_DONE", "cmd": "dev mx0", "done": f"{DP_OUT}/dev/qmx0/DP_DONE",
+                          "needs": [DP_A9, MX0, *DP_POOL], "time": "1:30:00"}
+for _target, _need in ((512, DP_PROBE), (1024, f"{DP_OUT}/GO_SECOND_HALF.json")):
+    TASKS[f"rq-dp-train-{_target}"] = {**DP, "env": "-", "cmd": f"TRAIN_HOURS=35 train {_target}", "done": f"{DP_OUT}/stage_{dp_label(_target)}.DONE",
+                                       "needs": [DP_A9, MX0, *DP_POOL, DP_RESUME, DP_PROBE, _need], "time": "36:00:00", "gpus": DP_TRAIN_GPUS,
+                                       "gpu_count": 4, "qos": [ROSE], "unless": [f"{DP_OUT}/FAULT", DP_LOCK]}
+for _questions in (64, 256, 512, 768, 1024):
+    _label = dp_label(_questions)
+    TASKS[f"rq-dp-export-q{_questions}"] = {**DP, "env": "-", "cmd": f"export {_questions}", "done": f"{DP_OUT}/export_{_label}/export.valid",
+                                            "needs": [f"{DP_OUT}/snapshots/{_label}.json"], "time": "0:45:00", "unless": [f"{DP_OUT}/FAULT", DP_LOCK]}
+    TASKS[f"rq-dp-dev-q{_questions}"] = {**DP, "env": f"{DP_OUT}/dev/q{_questions}/DP_DONE", "cmd": f"dev {_questions}",
+                                         "done": f"{DP_OUT}/dev/q{_questions}/DP_DONE", "needs": [f"{DP_OUT}/export_{_label}/export.valid"],
+                                         "time": "1:30:00", "unless": [f"{DP_OUT}/FAULT", DP_LOCK]}
+TASKS["rq-dp-verify"] = {"done": DP_VERIFIED, "needs": [DP_LOCK], "time": "1:00:00", "gpus": MX_GPUS, "qos": [ROSE, KILLABLE],
+                         "cmd": f"scripts/verify_dp_lock.py --run {DP_RUN}"}
+DP_SETS = {"dev32": (32, 1, "3:00:00", "", "runs/dar/freegen/m1_bf16", "runs/dar/mx/gen/m1_mx0_dev32"),
+           "aime120": (120, 4, "4:00:00", "", "runs/aime/m1_bf16", "runs/dar/mx/gen/m1_mx0_aime120"),
+           "math500": (500, 4, "5:00:00", "EVAL_BATCH=125 ", "runs/e1/m1_bf16", "runs/dar/mx/gen/m1_mx0_math500")}
+for _set, (_count, _shards, _time, _vars, _bf16, _mx0) in DP_SETS.items():
+    for _shard in range(_shards):
+        _marker = f"{DP_OUT}/final/{_set}/DP_DONE.{_shard}of{_shards}"
+        TASKS[f"rq-dp-eval-{_set}-{_shard}of{_shards}"] = {**DP, "env": _marker, "cmd": f"{_vars}eval {_set} {_shard}/{_shards}", "done": _marker,
+                                                           "needs": [DP_VERIFIED], "time": _time}
+TASKS = {**{name: task for name, task in TASKS.items() if name.startswith("rq-dp-")},      # the training line first
+         **{name: task for name, task in TASKS.items() if not name.startswith("rq-dp-")}}
+# The untrained MX0 baseline on MATH-500 with the Phase 1 protocol (missing so far; AIME-120 is the run mx0-aime above).
+RUNS["mx0-math"] = {"dir": "runs/dar/mx/gen/m1_mx0_math500", "env": "pq", "shards": 4, "gpus": MX_GPUS, "qos": [KILLABLE, ROSE],
+                    "time": "5:00:00", "batch": {None: 125}, "needs": MX0, "group": ("mx0-math", 2), "cmd": pq('m1', 'c0', 'mxwa_mx0')}
 # configs/dar/amendment_8.json: the two-by-two of the first position on M2 (base R_all + matched GPTQ). Short forward
 # jobs next to the training: the four groups with the equal-cost control at position 1, and group A of R_DAR + GPTQ. The
 # closed loop of B, C, D on the 32 development questions follows the KL job (group A = runs/dar/freegen/m2_zall).
@@ -832,7 +860,8 @@ def may_submit(name: str) -> bool:
 
 
 def submit(name: str, gpus: list[str], qos_order: list[str], time_limit: str, env: str, command: str,
-           jobs: list[dict], free: dict[str, int], batch: dict | None = None, mem: str | None = None, count: int = 1) -> bool:
+           jobs: list[dict], free: dict[str, int], batch: dict | None = None, mem: str | None = None, count: int = 1,
+           script: str = "slurm/job.sh") -> bool:
     if not may_submit(name):
         return False
     for qos in qos_order:
@@ -842,14 +871,14 @@ def submit(name: str, gpus: list[str], qos_order: list[str], time_limit: str, en
         if batch is not None:
             command = f"{command} --batch-size {batch.get(gpu, batch[None])}"
         out = sh("sbatch", "--parsable", "--requeue", f"--gres=gpu:{gpu}:{count}", "--time", time_limit, "--qos", qos,
-                 *(["--mem", mem] if mem else []), "--job-name", name, "--output", f"logs/{name}-%j.out", "slurm/job.sh", env, *command.split()).strip()
+                 *(["--mem", mem] if mem else []), "--job-name", name, "--output", f"logs/{name}-%j.out", script, env, *command.split()).strip()
         if not out.isdigit():
             log(f"submit failed for {name}: {out!r}")
             return False
         commit = sh("git", "rev-parse", "--short", "HEAD").strip()
         stamp = time.strftime("%FT%TZ", time.gmtime())
         with open(EXP / "logs" / "commands.log", "a") as handle:
-            handle.write(f"{stamp} job={out} name={name} gpu={gpu}{'' if count == 1 else f'x{count}'} qos={qos} commit={commit} cmd: {env} {command}\n")
+            handle.write(f"{stamp} job={out} name={name} gpu={gpu}{'' if count == 1 else f'x{count}'} qos={qos} commit={commit} cmd: {'' if script == 'slurm/job.sh' else script + ' '}{env} {command}\n")
         log(f"submitted {name} job {out} on {gpu} ({qos})")
         jobs.append({"id": out, "name": name, "state": "PENDING", "qos": qos, "reason": "", "submitted": "", "gpu": gpu})
         free[gpu] = free.get(gpu, 0) - count
@@ -921,6 +950,7 @@ def cycle() -> bool:
     build_inputs(complete)
     summarize_measurements()
     dar6_reports()
+    dp_steps(complete)
     vr_dev_gate()
     all_done &= tasks_pass(jobs, free, names, complete)     # measurements first: generation runs wait on them
     all_done &= runs_pass(jobs, free, names, complete, low=False)
@@ -986,14 +1016,11 @@ def dar6_reports() -> None:
             ("freegen_m2_dev32", [PQ_PYTHON, "scripts/analysis/dar_freegen_m2.py"], report / "freegen_m2_dev32.json",
              [EXP / f"runs/dar/freegen/m2_{tag}/graded_traces.jsonl.gz" for tag in ("c0", "zall", "zdar", "bf16")], 2),
             ("first_kl_m2", [PQ_PYTHON, "scripts/analysis/dar_first_kl_report.py", "--model", "m2"], report / "first_kl_m2.json",
-             [EXP / "runs/dar/first4/m2_zall/DONE", EXP / "runs/dar/first4/m2_zdar/DONE"], 1),
-            ("mx_scale_dev64_m1", [PQ_PYTHON, "scripts/analysis/mx_scale_dev64.py"], report / "mx_scale_dev64_m1.json",
-             [EXP / f"runs/dar/mx_scale/gen/m1_{key}_dev64/graded_traces.jsonl.gz" for key in ("mx0", "old", "b016", "b064", "b128", "b192", "b256")]
-             + [EXP / SKY / f"stage_b{stop}.DONE" for stop in (128, 256)], 1)]
+             [EXP / "runs/dar/first4/m2_zall/DONE", EXP / "runs/dar/first4/m2_zdar/DONE"], 1)]
     for name, step, output, inputs, least in jobs:
         hold = EXP / "logs" / f"HOLD_report_{name}"
         present = [path for path in inputs if path.exists()]
-        if hold.exists() or len(present) < least or (name in ("freegen_m2_dev32", "first_kl_m2", "mx_scale_dev64_m1") and not inputs[0].exists()):
+        if hold.exists() or len(present) < least or (name in ("freegen_m2_dev32", "first_kl_m2") and not inputs[0].exists()):
             continue
         if output.exists() and output.stat().st_mtime >= max(path.stat().st_mtime for path in present):
             continue
@@ -1001,6 +1028,45 @@ def dar6_reports() -> None:
         log(f"{' '.join(step[1:])}: {(result.stdout + result.stderr).strip()[-300:]}")
         if result.returncode:
             hold.write_text(result.stderr[-2000:])
+
+
+def dp_steps(complete: dict[str, bool]) -> None:
+    """The CPU steps of the data-parallel line, each one call of the kit's dp.sh (seconds to a few minutes): the selection
+    at the halfway point and at the end, and for every formal set one grading when all its shards are done, then one
+    comparison with the BF16 and MX0 runs of the same protocol. A failure is logged and holds that step only."""
+    out = EXP / DP_OUT
+    if (out / "FAULT").exists():
+        return
+    environment = {**os.environ, "KIT": str(EXP / "docs/2026-12-23c/kit"), "GPUS": "4", "GLOBAL_Q": str(DP_Q),
+                   "PQ_PYTHON": PQ_PYTHON, "GRADER_PYTHON": GRADER_PYTHON}
+
+    def step(name: str, *arguments: str) -> None:
+        hold = EXP / "logs" / f"HOLD_dp_{name}"
+        if hold.exists():
+            return
+        result = subprocess.run(["bash", "docs/2026-12-23c/kit/dp.sh", *arguments], capture_output=True, text=True, cwd=EXP, env=environment)
+        log(f"dp.sh {' '.join(arguments)}: exit {result.returncode} {(result.stdout + result.stderr).strip()[-300:]}")
+        if result.returncode:
+            hold.write_text((result.stdout + result.stderr)[-3000:])
+
+    dev = lambda key: (out / f"dev/q{key}/DP_DONE").exists()      # noqa: E731
+    if not (out / "LOCKED.json").exists():
+        if not (out / "GO_SECOND_HALF.json").exists():
+            if (out / f"stage_{dp_label(512)}.DONE").exists() and all(dev(key) for key in ("mx0", 64, 256, 512)):
+                step("select_half", "select")
+        elif (out / f"stage_{dp_label(1024)}.DONE").exists() and all(dev(key) for key in (768, 1024)):
+            step("select_end", "select")
+    baseline = {"dev32": "mx0-dev", "aime120": "mx0-aime", "math500": "mx0-math"}
+    for name, (count, shards, _time, _vars, bf16, mx0) in DP_SETS.items():
+        final = out / "final" / name
+        if not all((final / f"DP_DONE.{shard}of{shards}").exists() for shard in range(shards)):
+            continue
+        summary = final / "summary.json"
+        if not summary.exists() or not json.loads(summary.read_text()).get("complete"):
+            step(f"grade_{name}", "grade", name)
+        elif not (final / "comparison.json").exists() and complete[baseline[name]] and (EXP / mx0 / "summary.json").exists() \
+                and json.loads((EXP / mx0 / "summary.json").read_text()).get("complete"):
+            step(f"compare_{name}", "compare", name, bf16, mx0)
 
 
 def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete: dict[str, bool], low: bool) -> bool:
@@ -1071,7 +1137,7 @@ def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete
         if late:      # at most two late jobs in the queue: with a run holding one of the two slots, the second one waits its turn
             if sum(bool(TASKS.get(job["name"], {}).get("late")) for job in jobs) >= ROSE_RUNNING:
                 continue
-        if (EXP / task["done"]).exists():
+        if (EXP / task["done"]).exists() or any((EXP / path).exists() for path in task.get("unless", [])):
             continue
         all_done = False
         if name in names or not all(complete[key] for key in task["after"]):
@@ -1081,7 +1147,8 @@ def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete
         if any(job["name"].startswith(f"rq-{key}-") for key in task["after"] for job in jobs):
             continue
         command = task["cmd"]() if callable(task["cmd"]) else task["cmd"]
-        submit(name, task["gpus"], task["qos"], task["time"], task["env"], command, jobs, free, mem=task.get("mem"), count=task.get("gpu_count", 1))
+        submit(name, task["gpus"], task["qos"], task["time"], task["env"], command, jobs, free, mem=task.get("mem"), count=task.get("gpu_count", 1),
+               script=task.get("script", "slurm/job.sh"))
     return all_done
 
 
