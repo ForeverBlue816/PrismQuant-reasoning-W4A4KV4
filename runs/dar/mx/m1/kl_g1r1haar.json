@@ -1,0 +1,65 @@
+{
+ "command": "scripts/dar_mx.py --model m1 --tag g1r1haar --steps kl --passes C0 Wmx_Amx --out runs/dar/mx/m1",
+ "model": "m1",
+ "rotation_tag": "g1r1haar",
+ "sequences": [
+  "dev1",
+  "dev6",
+  "dev10",
+  "dev17",
+  "dev114",
+  "dev33",
+  "dev37",
+  "dev154"
+ ],
+ "metric": "mean KL(BF16 || pass) over the measured positions of a sequence, then over the sequences",
+ "passes": {
+  "C0": [
+   "w4",
+   "a4"
+  ],
+  "Wmx_Amx": [
+   "wmx",
+   "amx"
+  ]
+ },
+ "summary": {
+  "C0": {
+   "mean": 0.04913054027364903,
+   "per_sequence": [
+    0.040068711165523,
+    0.06006162933160675,
+    0.05469905039173286,
+    0.05640924275556373,
+    0.04301567688519926,
+    0.03671730093137458,
+    0.06959421651892388,
+    0.032478494209268176
+   ]
+  },
+  "Wmx_Amx": {
+   "mean": 0.11630544723683336,
+   "per_sequence": [
+    0.09703069817509402,
+    0.13628671740911769,
+    0.12830835753382097,
+    0.13138450537275062,
+    0.10156545517284533,
+    0.08348761684073783,
+    0.1671596183932269,
+    0.08522060899707348
+   ],
+   "minus_C0": 0.06717490696318433,
+   "minus_C0_interval": [
+    0.057062133284867485,
+    0.07838435120403914
+   ]
+  }
+ },
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1810240",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+ "harness_commit": "959ba375ed410e9bbe9111fc6ac0b8d291efb810"
+}

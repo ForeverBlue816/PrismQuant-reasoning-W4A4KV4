@@ -1,0 +1,20 @@
+{
+  "run": "m1_g1haar",
+  "n": 500,
+  "expected": 500,
+  "complete": true,
+  "correct": 373,
+  "accuracy": 74.6,
+  "mean_tokens": 8421.0,
+  "median_tokens": 3851.5,
+  "pct_hit_max_new_tokens": 8.2,
+  "pct_no_boxed_answer": 7.6,
+  "total_generated_tokens": 4210490,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}

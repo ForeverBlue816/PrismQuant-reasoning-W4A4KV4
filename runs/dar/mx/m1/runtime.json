@@ -1,0 +1,126 @@
+{
+ "weights_equal_to_the_bank": true,
+ "runtime": "incremental",
+ "mx": {
+  "checkpoint": "mx0",
+  "sha256": "534351a8c48750617951065b9d32bc93bde482f06722357ec1bab300f3ab505c",
+  "weight": "MXFP4",
+  "activation": "MXFP4",
+  "kv": "C0",
+  "rotation": "C0",
+  "linears": 196
+ },
+ "pairs": [
+  {
+   "pair": "one pass of 1024 tokens against the same pass again",
+   "positions": 1024,
+   "mean_kl": 0.0,
+   "top1_agreement": 1.0,
+   "max_abs_logp_diff_first_position": 0.0
+  },
+  {
+   "pair": "one pass of 1024 tokens against one pass of 1000 tokens (yardstick: another shape, same code)",
+   "positions": 1000,
+   "mean_kl": 0.07274376116109614,
+   "top1_agreement": 0.9330000281333923,
+   "max_abs_logp_diff_first_position": 0.0
+  },
+  {
+   "pair": "prefill 2 + 80 decoded tokens against one pass",
+   "prefill": 2,
+   "positions": 81,
+   "mean_kl": 0.38832343220460686,
+   "top1_agreement": 0.7160493731498718,
+   "max_abs_logp_diff_first_position": 0.4378213882446289
+  },
+  {
+   "pair": "prefill 4 + 80 decoded tokens against one pass",
+   "prefill": 4,
+   "positions": 81,
+   "mean_kl": 0.34649395257398896,
+   "top1_agreement": 0.7283950448036194,
+   "max_abs_logp_diff_first_position": 3.599146842956543
+  },
+  {
+   "pair": "prefill 8 + 80 decoded tokens against one pass",
+   "prefill": 8,
+   "positions": 81,
+   "mean_kl": 0.36324697358851726,
+   "top1_agreement": 0.7283950448036194,
+   "max_abs_logp_diff_first_position": 3.681687355041504
+  },
+  {
+   "pair": "prefill 31 + 80 decoded tokens against one pass",
+   "prefill": 31,
+   "positions": 81,
+   "mean_kl": 0.4222775391699502,
+   "top1_agreement": 0.7654321193695068,
+   "max_abs_logp_diff_first_position": 7.678553581237793
+  },
+  {
+   "pair": "prefill 32 + 80 decoded tokens against one pass",
+   "prefill": 32,
+   "positions": 81,
+   "mean_kl": 0.4169955223026685,
+   "top1_agreement": 0.7777777910232544,
+   "max_abs_logp_diff_first_position": 5.828392028808594
+  },
+  {
+   "pair": "prefill 33 + 80 decoded tokens against one pass",
+   "prefill": 33,
+   "positions": 81,
+   "mean_kl": 0.30573576095931054,
+   "top1_agreement": 0.7777777910232544,
+   "max_abs_logp_diff_first_position": 6.416882514953613
+  },
+  {
+   "pair": "prefill 63 + 80 decoded tokens against one pass",
+   "prefill": 63,
+   "positions": 81,
+   "mean_kl": 0.23702891509336083,
+   "top1_agreement": 0.790123462677002,
+   "max_abs_logp_diff_first_position": 4.299925804138184
+  },
+  {
+   "pair": "prefill 64 + 80 decoded tokens against one pass",
+   "prefill": 64,
+   "positions": 81,
+   "mean_kl": 0.2805109955633571,
+   "top1_agreement": 0.7530864477157593,
+   "max_abs_logp_diff_first_position": 4.9530439376831055
+  },
+  {
+   "pair": "prefill 65 + 80 decoded tokens against one pass",
+   "prefill": 65,
+   "positions": 81,
+   "mean_kl": 0.21651589797665302,
+   "top1_agreement": 0.8395061492919922,
+   "max_abs_logp_diff_first_position": 4.73521614074707
+  },
+  {
+   "pair": "prefill 96 + 80 decoded tokens against one pass",
+   "prefill": 96,
+   "positions": 81,
+   "mean_kl": 0.2815472809526966,
+   "top1_agreement": 0.8024691343307495,
+   "max_abs_logp_diff_first_position": 6.254810333251953
+  },
+  {
+   "pair": "prefill 97 + 80 decoded tokens against one pass",
+   "prefill": 97,
+   "positions": 81,
+   "mean_kl": 0.22346790231198088,
+   "top1_agreement": 0.8395061492919922,
+   "max_abs_logp_diff_first_position": 5.393117904663086
+  },
+  {
+   "pair": "prefill 500 + 80 decoded tokens against one pass",
+   "prefill": 500,
+   "positions": 81,
+   "mean_kl": 0.07827770404742897,
+   "top1_agreement": 0.9753086566925049,
+   "max_abs_logp_diff_first_position": 6.453800201416016
+  }
+ ],
+ "first_position_after_a_short_prefill_max_abs_logp_diff": 3.681687355041504
+}

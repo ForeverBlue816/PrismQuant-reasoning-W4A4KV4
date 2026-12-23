@@ -1,0 +1,20 @@
+{
+  "run": "m1_mx0_dev32",
+  "n": 32,
+  "expected": 32,
+  "complete": true,
+  "correct": 19,
+  "accuracy": 59.38,
+  "mean_tokens": 11409.8,
+  "median_tokens": 5459.0,
+  "pct_hit_max_new_tokens": 25.0,
+  "pct_no_boxed_answer": 21.88,
+  "total_generated_tokens": 365112,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}
