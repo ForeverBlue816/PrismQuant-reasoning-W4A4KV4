@@ -708,3 +708,4 @@
 2026-12-23T07:10:04Z job=1811769 name=rq-mech-m2 gpu=pro6000 qos=rose commit=f92c1fd cmd: pq scripts/dar_mech.py --model m2 --out runs/dar/mech/m2
 2026-12-23T07:16:04Z scripts/analysis/dar_mech_report.py --model m2 ; --model m1 (CPU; parts a and d from existing selection arrays) -> runs/dar/report/mech_{m2,m1}.{md,json}
 2026-12-23T07:17:25Z job=1811792 name=rq-first-m2 gpu=l40 qos=rose commit=8509f03 cmd: pq scripts/dar_first.py --model m2 --out runs/dar/first/m2
+2026-12-23T07:20:39Z scripts/analysis/dar_rot_math.py (CPU; R2-Haar added) -> runs/dar/report/rot_math500_m1.{md,json}, plots/dar_fig3_rotation_math500.png

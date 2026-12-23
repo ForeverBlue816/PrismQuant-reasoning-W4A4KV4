@@ -1,10 +1,10 @@
-# Rotation and reasoning at W4A4KV4: MATH-500 controls, DAR-Zero, DAR-Lite
+# Rotation and reasoning at W4A4KV4: MATH-500 controls, DAR-Zero, DAR-Lite, mechanism
 
 Models: DeepSeek-R1-Distill-Qwen-1.5B (M1), Qwen3-4B-Thinking-2507 (M2). Instructions of 2026-12-22 (`docs/2026-12-22/START_HERE.md`), frozen in `configs/dar/amendment_4.json` before any result below was read; start commit `d3b10f7`. The MXFP4 W+A reinforcement-learning trial is in `results_mx_wa_rl.md`. Status: 2026-12-23; open items are listed at the end.
 
 ## Answers
 
-**1. Do the rotations matter on MATH-500 (M1, 500 questions, 32,768 new tokens)?** Yes, and almost all of it is R1. Replacing only R1 by a Haar matrix costs 10.85 points of budget area [8.12, 13.54] and makes the traces 1.27 times longer on questions both models answer correctly; replacing all three rotations costs 11.14 [8.56, 13.79] and 1.28 times. By the preset rule: on the M1 MATH questions that both answer correctly, C0 is shorter than all-Haar (1.276 [1.199, 1.359]). R2-Haar and R4-Haar alone are still running.
+**1. Do the rotations matter on MATH-500 (M1, 500 questions, 32,768 new tokens)?** Yes, and almost all of it is R1. Replacing only R1 by a Haar matrix costs 10.85 points of budget area [8.12, 13.54] and makes the traces 1.27 times longer on questions both models answer correctly; replacing all three rotations costs 11.14 [8.56, 13.79] and 1.28 times. By the preset rule: on the M1 MATH questions that both answer correctly, C0 is shorter than all-Haar (1.276 [1.199, 1.359]). R2-Haar alone costs 4.50 [2.08, 6.91] and 1.14 times, although its fixed-prefix KL is not above C0's (0.0405 against 0.0410). R4-Haar alone is still running.
 
 **2. What do joint calibration, per-token weights and learning in a fixed subspace contribute?** Measured by the KL of a floating-point model with only the real INT4 activation error injected at the two R1 entries (selection set, 16 questions):
 
@@ -24,6 +24,8 @@ The largest step is the re-estimation itself, and most of it is the coordinate c
 
 **4. Which line deserves M2?** After matched GPTQ on M2 the full W4A4KV4 fixed-prefix KL is 0.1106 for C0, 0.0899 for R_all (-18.7% [-20.3, -17.0]) and 0.0840 for R_DAR (-24.0% [-25.9, -21.8]). R_DAR is 6.5% [4.0, 8.7] below R_all, short of the 10% gate, so no free generation was run for this line. What is supported is a better conventional calibration of R1; the future-aware weighting adds a smaller, significant KL gain on M2 and none that passes a gate on M1. There is no closed-loop evidence for either: a lower fixed-prefix KL has already failed to shorten reasoning once (C1 against C0, below).
 
+**Why does R_DAR help at the q/k/v entry on M2 and nowhere else? (exploratory, `configs/dar/amendment_6.json`)** Because of one position. Position 0 of the sequence (`<|im_start|>`, the same input vector in every sequence) holds 65% of the future q/k/v weight on M2; 97% of the difference between R_layer and R_DAR, in the prediction and in the measured-error estimate alike, comes from that position. In windows where position 0 lies in a clean floating-point prefix, R_DAR and R_layer give the same q/k/v KL (ratio 1.000 [0.952, 1.046] on M2, 1.000 [0.963, 1.045] on M1); the whole gain is in first windows (0.366 on M2, 0.757 on M1). The gate/up entry has no weight at position 0. So what the future-aware weights protect is the input of the first token, which every later position attends to, and not the history of the reasoning. Section 5.
+
 (Question 3, AIME-120 for MXFP4 W+A before and after training, is answered in `results_mx_wa_rl.md`.)
 
 ## 1. MATH-500 rotation controls (M1)
@@ -37,6 +39,7 @@ The largest step is the re-estimation itself, and most of it is the coordinate c
 | C1 | 410 | 415 | 68.52 | 5348 | 8 | 3 | 19.53 | 0.1805 | – |
 | all-Haar | 363 | 373 | 58.97 | 8421 | 41 | 26 | 22.89 | 0.2029 | 0.0512 |
 | R1-Haar | 361 | 365 | 59.26 | 8730 | 56 | 34 | 21.47 | 0.1852 | 0.0481 |
+| R2-Haar | 392 | 395 | 65.61 | 6070 | 15 | 13 | 21.01 | 0.1863 | 0.0405 |
 
 | run - C0 | budget area (pp) | within 32K (pp) | length ratio, both correct | only run / only C0 correct |
 |---|---|---|---|---|
@@ -44,10 +47,12 @@ The largest step is the re-estimation itself, and most of it is the coordinate c
 | C1 | -1.58 [-3.97, +0.77] | +1.20 [-1.80, +4.00] | 1.138 [1.081, 1.197] | 31 / 25 |
 | all-Haar | -11.14 [-13.79, -8.56] | -7.20 [-10.60, -3.80] | 1.276 [1.199, 1.359] | 20 / 56 |
 | R1-Haar | -10.85 [-13.54, -8.12] | -8.80 [-12.40, -5.20] | 1.273 [1.204, 1.349] | 22 / 66 |
+| R2-Haar | -4.50 [-6.91, -2.08] | -2.80 [-5.80, +0.20] | 1.142 [1.081, 1.206] | 23 / 37 |
 
 - A fixed-prefix KL increase of 0.0071 (R1-Haar) and of 0.0102 (all-Haar) give the same closed-loop loss; the KL does not order the two.
 - Counterexample to "lower KL, shorter reasoning": C1 has the lower round-2 KL than C0 and writes 1.138 times longer traces on questions both answer correctly.
 - C0 against BF16 on questions both answer correctly: 1.024 [0.976, 1.075]; C0 loses accuracy (38 against 15 questions), not length.
+- Second counterexample: R2-Haar has a fixed-prefix KL 0.0006 below C0's [0.0000, 0.0011] and loses 4.50 points of budget area [2.08, 6.91], with traces 1.142 times longer [1.081, 1.206] on questions both answer correctly.
 
 ## 2. DAR-Zero
 
@@ -104,8 +109,41 @@ Frozen selections (`runs/dar/select/m1_policy.json`), blind test opened once on 
 | R4 | 0.927 [0.834, 1.038] | 0.845 [0.726, 0.972] | 0.944 [0.839, 1.060] | 0.987, 0.946, 0.913 | 1.049 [0.911, 1.194] |
 | R1 | 0.912 [0.781, 1.084] | 0.912 (same rotation) | 0.957 [0.866, 1.056] | 0.902, 0.957, 0.912 | 1.000 |
 
+## 5. Where the sensitivity sits (mechanism analysis, exploratory)
+
+`scripts/analysis/dar_mech_report.py` -> `runs/dar/report/mech_{m1,m2}.md`. Written after the KL results were seen (`configs/dar/amendment_6.json`, `amendment_6a.json`); descriptive, no rotation was built from it. Weight of a source = squared gradient of the log-probability of sampled targets (the last 256 positions of a 4096-token window) with respect to the entry's input, as in DAR-Zero; "future" = joint weight minus the weight of the source's own target.
+
+| | M1 | M2 |
+|---|---|---|
+| q/k/v entry: share of the joint weight | 0.253 | 0.495 [0.476, 0.516] |
+| q/k/v entry: part of it from the source's own target | 0.244 | 0.095 [0.087, 0.103] |
+| gate/up entry: part from the source's own target | 0.651 | 0.487 |
+| future q/k/v weight held by position 0 | 9.4% | 65.3% |
+| future q/k/v weight held by the prompt (M2: 2.1% of the sources) | 20.8% | 66.6% |
+| future gate/up weight held by position 0 | 0.0% | 0.0% |
+| J_iso(R_layer) - J_iso(R_DAR): position 0 / rest of the prompt / generated tokens | 49% / 50% / 1% | 98% / 0% / 2% |
+| measured-error estimate J_diag, same difference | 47% / 48% / 5% | 97% / 0% / 3% |
+| squared norm of position 0's input left outside the protected subspace: C0 / R_all / R_layer / R_DAR | 0.96 / 0.50 / 0.59 / 0.07 | 0.83 / 0.34 / 0.33 / 0.08 |
+
+A4-only KL of the selection stage split by window (in later windows the earlier tokens are a clean floating-point prefix):
+
+| model, windows | entry | C0 | R_all | R_layer | R_DAR | R_DAR / R_layer | R_all / C0 |
+|---|---|---|---|---|---|---|---|
+| M2, first (16 questions) | q/k/v | 0.01465 | 0.01047 | 0.01078 | 0.00395 | 0.366 [0.352, 0.382] | 0.714 [0.677, 0.755] |
+| M2, later (14) | q/k/v | 0.00529 | 0.00329 | 0.00323 | 0.00323 | 1.000 [0.952, 1.046] | 0.622 [0.587, 0.656] |
+| M2, first | gate/up | 0.01796 | 0.01087 | 0.01078 | 0.01073 | 0.995 [0.958, 1.029] | 0.605 [0.582, 0.627] |
+| M2, later | gate/up | 0.01523 | 0.00901 | 0.00863 | 0.00886 | 1.026 [0.995, 1.056] | 0.591 [0.568, 0.614] |
+| M1, first (16) | q/k/v | 0.00441 | 0.00306 | 0.00326 | 0.00247 | 0.757 [0.730, 0.788] | 0.693 [0.665, 0.721] |
+| M1, later (16) | q/k/v | 0.00267 | 0.00198 | 0.00197 | 0.00197 | 1.000 [0.963, 1.045] | 0.740 [0.707, 0.779] |
+
+- The gain of R_DAR over R_layer exists only where position 0 (M1: position 0 and the prompt) receives the error. On generated-token sources the future-aware weights change nothing that the KL can see. This is the strongest evidence against reading the M2 result as "protecting the reasoning history".
+- The gain of the plain re-estimation (R_all against C0) is of the same size in first and later windows and at both entries: it does not depend on position 0.
+- C0's q/k/v KL is 2.8 times higher in first windows than in later ones on M2 (0.0147 against 0.0053): the error at the first positions is a large part of C0's q/k/v damage. The masked diagnostic (`scripts/dar_first.py`: error at every source, at every source but position 0, at position 0 only) measures that part directly; it is in the queue.
+- Not done here: leaving position 0 unquantized, or keeping its K/V in floating point, as a method. That changes what W4A4KV4 covers and has not been decided.
+
 ## Open
 
-- MATH-500: R2-Haar, R4-Haar, and the repeat of C0 on a small batch.
+- MATH-500: R4-Haar, and the repeat of C0 on a small batch.
 - Old protocol on M2 (selection and blind test) waits for queue slots.
-- Not run because no gate asked for it: matched GPTQ of R_all or R_DAR on M1; free generation of the M2 checkpoints R_all and R_DAR.
+- Exploratory runs added on 2026-12-23 (`configs/dar/amendment_6.json`; the gates above and their outcomes stay): M2 on its 32 development questions for BF16, C0, R_all + GPTQ and R_DAR + GPTQ with a preset split by BF16 trace length, AIME-120 for a checkpoint that passes the release rule; matched GPTQ of R_all on M1; the per-target gradients by prediction distance and by q / k / v path (`scripts/dar_mech.py`) and the masked-error diagnostic (`scripts/dar_first.py`). All in the queue.
+- Not run: matched GPTQ of R_DAR on M1 (deferred).

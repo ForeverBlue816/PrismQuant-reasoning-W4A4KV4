@@ -1,6 +1,6 @@
 {
  "command": "scripts/analysis/dar_rot_math.py",
- "written": "2026-12-23 02:32:45",
+ "written": "2026-12-23 07:19:33",
  "questions": 500,
  "runs": {
   "bf16": {
@@ -523,6 +523,125 @@
     "only_first_correct": 8,
     "only_reference_correct": 75
    }
+  },
+  "g1r2haar": {
+   "n": 500,
+   "final_correct": 395,
+   "within": {
+    "2048": 136,
+    "4096": 283,
+    "8192": 368,
+    "12288": 388,
+    "16384": 392,
+    "24576": 395,
+    "32768": 395
+   },
+   "accuracy_within": {
+    "2048": 27.2,
+    "4096": 56.6,
+    "8192": 73.6,
+    "12288": 77.6,
+    "16384": 78.4,
+    "24576": 79.0,
+    "32768": 79.0
+   },
+   "budget_area": 65.60515031201322,
+   "accuracy_16k": 78.4,
+   "accuracy_32k": 79.0,
+   "natural_end": 485,
+   "at_limit": 15,
+   "natural_end_share": 97.0,
+   "at_limit_share": 3.0,
+   "mean_tokens": 6070.078,
+   "total_tokens": 3035039,
+   "tokens_per_correct": 7683.6430379746835,
+   "with_close_think": 486,
+   "with_close_think_share": 97.2,
+   "repeated_tail": 13,
+   "repeated_tail_share": 2.6,
+   "repeated_tail_at_limit": 12,
+   "repeated_tail_natural_end": 1,
+   "traces_under_12000": 434,
+   "hesitation_per_1k_tokens": 21.010941204730393,
+   "p_to_h_under_12000": 0.18633540372670807,
+   "h_share_under_12000": 0.3068447168709866,
+   "p_to_h_all": 0.20451720213604133,
+   "h_share_all": 0.39196338283037946,
+   "directory": "runs/dar/math500/m1_g1r2haar",
+   "minus_c0": {
+    "budget_area": {
+     "n": 500,
+     "value": -4.5004887502163475,
+     "low": -6.908985000288462,
+     "high": -2.077333664196368
+    },
+    "accuracy_16k": {
+     "n": 500,
+     "value": -3.0,
+     "low": -6.0,
+     "high": 0.0
+    },
+    "accuracy_32k": {
+     "n": 500,
+     "value": -2.8,
+     "low": -5.8,
+     "high": 0.2
+    },
+    "tokens": {
+     "n": 500,
+     "value": 1253.278,
+     "low": 767.19705,
+     "high": 1758.5293499999998
+    },
+    "length_ratio_both_correct": {
+     "n": 372,
+     "ratio": 1.1415818763145693,
+     "low": 1.081446098519076,
+     "high": 1.2061351365466757,
+     "first_longer": 223,
+     "first_shorter": 149,
+     "sd_log_ratio": 0.5409849877251554
+    },
+    "only_first_correct": 23,
+    "only_reference_correct": 37
+   },
+   "minus_bf16": {
+    "budget_area": {
+     "n": 500,
+     "value": -8.204248125036058,
+     "low": -10.762744375108174,
+     "high": -5.683496250072116
+    },
+    "accuracy_16k": {
+     "n": 500,
+     "value": -7.2,
+     "low": -10.4,
+     "high": -4.0
+    },
+    "accuracy_32k": {
+     "n": 500,
+     "value": -7.4,
+     "low": -10.6,
+     "high": -4.0
+    },
+    "tokens": {
+     "n": 500,
+     "value": 1518.906,
+     "low": 1027.22295,
+     "high": 2031.3597499999998
+    },
+    "length_ratio_both_correct": {
+     "n": 377,
+     "ratio": 1.1560434601919485,
+     "low": 1.095322033221489,
+     "high": 1.2193429721738502,
+     "first_longer": 235,
+     "first_shorter": 142,
+     "sd_log_ratio": 0.5293652371183009
+    },
+    "only_first_correct": 18,
+    "only_reference_correct": 55
+   }
   }
  },
  "fixed_prefix_kl": {
@@ -572,7 +691,6 @@
   }
  },
  "missing": [
-  "g1r2haar",
   "g1r4haar"
  ],
  "claim": {
