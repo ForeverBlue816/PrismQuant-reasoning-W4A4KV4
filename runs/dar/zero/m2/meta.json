@@ -1,0 +1,25 @@
+{
+ "command": "scripts/dar_zero.py --model m2 --out runs/dar/zero/m2",
+ "args": {
+  "model": "m2",
+  "stages": [
+   "selftest",
+   "con",
+   "moments",
+   "sel"
+  ],
+  "rows": null,
+  "out": "runs/dar/zero/m2"
+ },
+ "window": 4096,
+ "tail": 256,
+ "probes": 4,
+ "c_preset": 3.91e-06,
+ "rank": 20,
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1809772",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+ "harness_commit": "959ba375ed410e9bbe9111fc6ac0b8d291efb810"
+}

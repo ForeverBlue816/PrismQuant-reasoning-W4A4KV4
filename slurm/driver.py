@@ -609,6 +609,23 @@ TASKS["rq-zero-m1"] = {"done": "runs/dar/zero/m1/DONE", "needs": [DAR4], "time":
 TASKS["rq-zero-m2"] = {"done": "runs/dar/zero/m2/DONE", "needs": ["runs/dar/zero/m1/DONE"], "time": "6:00:00",
                        "gpus": ["pro6000", "a6000", "6000ada", "l40"], "qos": [ROSE, KILLABLE],
                        "cmd": "scripts/dar_zero.py --model m2 --out runs/dar/zero/m2"}
+# Section 3, M2: the GPTQ gate is met (runs/dar/report/zero_m2.md: R_DAR locked, J_iso 30.7% and measured A4-only KL 23.1%
+# below R_all). Matched GPTQ for R_DAR and for R_all (C0 recipe, C0's R2 and R4, only the R1 factor replaced), then the
+# full W4A4KV4 KL on the 16 selection sequences; C0 on the same sequences as the reference.
+ZERO_M2_REPORT = "runs/dar/report/zero_m2.json"
+for _tag, _name in (("zdar", "zero_dar"), ("zall", "zero_all")):
+    _spec = '{"r1":"c0","r2":"c0","r4":"c0","factors":{"r1":"runs/dar/candidates/m2/%s/r1.pt"}}' % _name
+    TASKS[f"rq-quant-m2{_tag}"] = {
+        "done": f"runs/quantize/m2_prismquant_{_tag}.json", "needs": [ZERO_M2_REPORT], "time": "2:00:00",
+        "gpus": ["pro6000", "a6000", "6000ada", "l40"], "qos": [ROSE, KILLABLE],
+        "cmd": f"scripts/pq_pipeline.py --model m2 --tag {_tag} --rotation-set {_spec} --factors-from c0 "
+               f"--record runs/quantize/m2_prismquant_{_tag}.json"}
+for _tag in ("c0", "zdar", "zall"):
+    TASKS[f"rq-zero-kl-m2{_tag}"] = {
+        "done": f"runs/dar/wak/m2_zero_{_tag}/DONE", "needs": [ZERO_M2_REPORT, f"runs/quantize/m2_prismquant_{_tag}.json"],
+        "time": "4:00:00", "gpus": ["pro6000", "a6000", "6000ada", "l40"], "qos": [ROSE, KILLABLE],      # no float weight set in these passes
+        "cmd": f"scripts/dar_wak.py --model m2 --tag {_tag} --passes wa --sequences data/dar/m2_selection.jsonl "
+               f"--out runs/dar/wak/m2_zero_{_tag}"}
 # Section 4 of the same task: DAR-Lite (8 shared angles after C0's R1, SPSA on the construction set, selection evaluation).
 TASKS["rq-lite-m1"] = {"done": "runs/dar/lite/m1/DONE", "needs": [DAR4], "time": "1:00:00", "gpus": ZERO_GPUS, "qos": [ROSE, KILLABLE],
                        "cmd": "scripts/dar_lite.py --model m1 --out runs/dar/lite/m1"}
