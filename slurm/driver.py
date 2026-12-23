@@ -672,6 +672,12 @@ for _tag in ("c0", "zall"):
 RUNS["darfg-m1zall"] = {"dir": "runs/dar/freegen/m1_zall", "env": "pq", "shards": 1, "gpus": PQ_GPUS, "qos": [ROSE, KILLABLE],
                         "time": "3:00:00", "batch": {None: 32}, "data": DAR_FG, "needs": "runs/dar/report/release_freegen_m1_zall",
                         "cmd": f"{pq('m1', 'zall')} --data {DAR_FG}"}
+# (c) mechanism analysis (descriptive): per-target gradients with separate q / k / v taps by prediction distance, and the
+#     attention every position receives; the 16 selection sequences of each model. Resumable per window.
+for _model, _time in (("m2", "6:00:00"), ("m1", "4:00:00")):
+    TASKS[f"rq-mech-{_model}"] = {"done": f"runs/dar/mech/{_model}/DONE", "needs": [DAR6, f"runs/dar/zero/{_model}/DONE"], "time": _time,
+                                  "gpus": ["pro6000", "a6000", "6000ada", "l40"], "qos": [ROSE, KILLABLE],
+                                  "cmd": f"scripts/dar_mech.py --model {_model} --out runs/dar/mech/{_model}"}
 # Priority of 2026-12-23: the M2 development runs first, then the runs that follow the RL export, then the rest.
 DAR6_ORDER = ["darfg-m2zall", "darfg-m2zdar", "darfg-m2c0", "darfg-m2bf16", "darfg-m1zall", "mxe-dev", "mxe-aime", "daraime-m2zall", "daraime-m2zdar"]
 RUNS = {**{key: RUNS[key] for key in DAR6_ORDER}, **{key: run for key, run in RUNS.items() if key not in DAR6_ORDER}}
