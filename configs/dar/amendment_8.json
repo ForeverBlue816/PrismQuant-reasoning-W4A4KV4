@@ -1,0 +1,37 @@
+{
+ "written": "2026-12-23T07:42:38Z",
+ "instructions": "docs/2026-12-23b/START_HERE.md (section 6)",
+ "status": "EXPLORATORY INT4 study of the first position, separate from every RL run. Groups B, C and D are mixed precision and are reported as such.",
+ "committed_before": "any of the runs below is scored",
+ "base_commit": "5bbfd09",
+ "seen_before_writing": [
+  "results_dar.md section 5: on M2 97-98% of the R_layer -> R_DAR proxy gain sits at sequence position 0; in later windows (clean floating-point prefix) R_DAR / R_layer q/k/v KL = 1.000. That share is a share of a proxy, not of the full-model KL or of a task gain, and a clean prefix says nothing about how the first position's error propagates in a real cache.",
+  "M2 matched GPTQ, full KL on 16 selection sequences: C0 0.1106, R_all 0.0899, R_DAR 0.0840",
+  "not seen: the masked-error diagnostic of amendment 6a, any M2 free generation of a re-estimated checkpoint"
+ ],
+ "two_by_two": {
+  "base": "M2, R_all + matched GPTQ (checkpoint tag zall); weights, rotations, groups and the 32-token recent window fixed",
+  "position": "the first valid token of a sequence = global absolute position 0. Not layer 0, not a token id, not repeated at 4096-token windows or pages.",
+  "groups": {
+   "A": "A4 at the shared q/k/v input; C0's K4 V4 once the token leaves the window (the complete baseline)",
+   "B": "no A4 at the shared q/k/v input of position 0, every layer; K/V as A",
+   "C": "A4 as A; position 0 keeps its K and V as they were before cache quantization",
+   "D": "B and C together"
+  },
+  "rules": "W4 unchanged in all four. The floating-point K/V of position 0 come from the run's own projection path, never from a BF16 teacher. K: the codes and scales of the first 32-token chunk are produced as in A from the whole chunk; only position 0 is restored when read, the grid of the other 31 positions is not recomputed. V: the time-window logic stays.",
+  "checks_before_any_score": "codes and scales of all other positions identical to A on the same input; padding and different batch compositions; lengths 31 / 32 / 33 and 4095 / 4096 / 4097; prefill against incremental decoding; a later repetition of the start token is not treated as position 0",
+  "kl": "16 selection sequences of M2, complete model, real continuous cache, fixed prefix: KL to BF16 for A, B, C, D; differences A-B, A-C, A-D and the interaction, paired by sequence (20,000 resamples, seed 20261221); split into the first 4K and later tokens, prompt and generated part. The same for R_DAR + GPTQ (group A only). A 'share recovered' is computed only if R_DAR's advantage over R_all exists with an interval off zero.",
+  "equal_cost_control": "the same protection at the second valid position (absolute position 1) instead of position 0, local checks first",
+  "closed_loop": "B, C, D on the 32 development questions of M2 as in amendment 6 (A = runs/dar/freegen/m2_zall and R_DAR = m2_zdar are reused), the preset split <= 8K / > 8K; extra cache bytes and real allocation, prefill and decode latency are reported",
+  "aime": "if a group has a budget area above A's, at most 1 fewer correct within 32,768 and no more at-limit traces, the one with the highest area runs AIME-120 on M2 (ties: B, then C, then D). Otherwise the study ends at the 32 questions. No extension to the whole prompt."
+ },
+ "constrained_rotation": {
+  "aim": "a closed-form control without any precision exception",
+  "construction": "construction set only. S0 = equal-weight (over layers) second moment of the q/k/v input of global position 0 after the norm and before gamma; its leading eigenvalue share and cumulative spectrum are reported first (the vector is the same across questions at a layer; that does not make layers collinear). u = leading eigenvector of S0, M = the second moment of R_all, Pi = I - u u^T, V = the leading r-1 eigenvectors of Pi M Pi, P = u u^T + V V^T with r = the rank of R_all (maximizes tr(P M) among rank-r subspaces that contain u). Completion to a rotation and quantizer as for R_all (scripts/dar_candidates.build_factor).",
+  "control": "the same construction with a random unit vector u (numpy default_rng(20261223), drawn once before any result)",
+  "gate": "A4-only KL on the selection set (scripts/dar_zero.py selection stage), split into position 0 and the other positions: matched GPTQ only if the KL with both entries is at least 10% below R_all's and below the random-u control's. Then the full-model KL (recorded only) and the 32 development questions.",
+  "wording": "'a rotation can absorb the direction of the first position' and 'the runtime keeps the first position in higher precision' are reported apart. Neither is called protection of the reasoning history."
+ },
+ "priority": "the 2x2 forward passes are a short job and run next to the RL training; the constrained rotation and the minor controls come after the training line and the commitments of amendments 4-6 when the queue is short",
+ "reports": "results_first_token.md"
+}
