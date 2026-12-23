@@ -676,7 +676,7 @@ RUNS["darfg-m1zall"] = {"dir": "runs/dar/freegen/m1_zall", "env": "pq", "shards"
 #     attention every position receives; the 16 selection sequences of each model. Resumable per window.
 for _model, _time in (("m2", "6:00:00"), ("m1", "4:00:00")):
     TASKS[f"rq-mech-{_model}"] = {"done": f"runs/dar/mech/{_model}/DONE", "needs": [DAR6, f"runs/dar/zero/{_model}/DONE"], "time": _time,
-                                  "gpus": ["pro6000", "a6000", "6000ada", "l40"], "qos": [ROSE, KILLABLE],
+                                  "gpus": ["pro6000", "a6000", "6000ada", "l40"], "qos": [KILLABLE, ROSE], "after_runs": True,
                                   "cmd": f"scripts/dar_mech.py --model {_model} --out runs/dar/mech/{_model}"}
 # (d) configs/dar/amendment_6a.json: the A4 error by position of the source (forward passes only, first windows).
 for _model in ("m2", "m1"):
@@ -881,9 +881,11 @@ def cycle() -> bool:
     all_done = True
     build_inputs(complete)
     summarize_measurements()
+    dar6_reports()
     vr_dev_gate()
     all_done &= tasks_pass(jobs, free, names, complete)     # measurements first: generation runs wait on them
     all_done &= runs_pass(jobs, free, names, complete, low=False)
+    all_done &= tasks_pass(jobs, free, names, complete, after=True)
     all_done &= runs_pass(jobs, free, names, complete, low=True)
     all_done &= tasks_pass(jobs, free, names, complete, late=True)
     return all_done
@@ -934,6 +936,27 @@ def summarize_measurements() -> None:
                 hold.write_text(result.stderr[-2000:])
                 (directory / "summary.json").unlink(missing_ok=True)
                 break
+
+
+def dar6_reports() -> None:
+    """configs/dar/amendment_6.json: the CPU reports that carry its release rules (seconds). Each one is run again when one
+    of its inputs is newer than its output; a failure is logged and holds that report only."""
+    report = EXP / "runs/dar/report"
+    jobs = [("zero_gptq_m1", [PQ_PYTHON, "scripts/analysis/dar_zero_gptq.py", "--model", "m1"], report / "zero_gptq_m1.json",
+             [EXP / "runs/dar/wak/m1_zero_c0/DONE", EXP / "runs/dar/wak/m1_zero_zall/DONE"], 2),
+            ("freegen_m2_dev32", [PQ_PYTHON, "scripts/analysis/dar_freegen_m2.py"], report / "freegen_m2_dev32.json",
+             [EXP / f"runs/dar/freegen/m2_{tag}/graded_traces.jsonl.gz" for tag in ("c0", "zall", "zdar", "bf16")], 2)]
+    for name, step, output, inputs, least in jobs:
+        hold = EXP / "logs" / f"HOLD_report_{name}"
+        present = [path for path in inputs if path.exists()]
+        if hold.exists() or len(present) < least or (name == "freegen_m2_dev32" and not inputs[0].exists()):
+            continue
+        if output.exists() and output.stat().st_mtime >= max(path.stat().st_mtime for path in present):
+            continue
+        result = subprocess.run(step, capture_output=True, text=True, cwd=EXP)
+        log(f"{' '.join(step[1:])}: {(result.stdout + result.stderr).strip()[-300:]}")
+        if result.returncode:
+            hold.write_text(result.stderr[-2000:])
 
 
 def runs_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete: dict[str, bool], low: bool) -> bool:
@@ -990,11 +1013,14 @@ def m3_waiting(jobs: list[dict]) -> bool:
     return False
 
 
-def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete: dict[str, bool], late: bool = False) -> bool:
+def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete: dict[str, bool], late: bool = False,
+               after: bool = False) -> bool:
     all_done = True
     for name, spec in TASKS.items():
         task = {**TASK_DEFAULTS, **spec}
         if bool(task.get("late")) != late:      # "late" tasks are submitted after the runs, into whatever is left
+            continue
+        if bool(task.get("after_runs")) != after:      # long analysis jobs: after the runs that are not "low"
             continue
         if late and (EXP / "slurm" / "HOLD_LATE").exists():      # the queue is needed for jobs that come first
             continue
