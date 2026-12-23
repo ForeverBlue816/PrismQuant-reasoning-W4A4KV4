@@ -986,11 +986,14 @@ def dar6_reports() -> None:
             ("freegen_m2_dev32", [PQ_PYTHON, "scripts/analysis/dar_freegen_m2.py"], report / "freegen_m2_dev32.json",
              [EXP / f"runs/dar/freegen/m2_{tag}/graded_traces.jsonl.gz" for tag in ("c0", "zall", "zdar", "bf16")], 2),
             ("first_kl_m2", [PQ_PYTHON, "scripts/analysis/dar_first_kl_report.py", "--model", "m2"], report / "first_kl_m2.json",
-             [EXP / "runs/dar/first4/m2_zall/DONE", EXP / "runs/dar/first4/m2_zdar/DONE"], 1)]
+             [EXP / "runs/dar/first4/m2_zall/DONE", EXP / "runs/dar/first4/m2_zdar/DONE"], 1),
+            ("mx_scale_dev64_m1", [PQ_PYTHON, "scripts/analysis/mx_scale_dev64.py"], report / "mx_scale_dev64_m1.json",
+             [EXP / f"runs/dar/mx_scale/gen/m1_{key}_dev64/graded_traces.jsonl.gz" for key in ("mx0", "old", "b016", "b064", "b128", "b192", "b256")]
+             + [EXP / SKY / f"stage_b{stop}.DONE" for stop in (128, 256)], 1)]
     for name, step, output, inputs, least in jobs:
         hold = EXP / "logs" / f"HOLD_report_{name}"
         present = [path for path in inputs if path.exists()]
-        if hold.exists() or len(present) < least or (name in ("freegen_m2_dev32", "first_kl_m2") and not inputs[0].exists()):
+        if hold.exists() or len(present) < least or (name in ("freegen_m2_dev32", "first_kl_m2", "mx_scale_dev64_m1") and not inputs[0].exists()):
             continue
         if output.exists() and output.stat().st_mtime >= max(path.stat().st_mtime for path in present):
             continue
