@@ -557,10 +557,17 @@ def selftest(cli, out: Path) -> bool:
         report["rotation_float64_vs_runtime_max_abs_diff"] = rotation
         inputs, outputs = {}, {}
         handles = []
+        def record(index: int):
+            def hook(_module, args, output) -> None:      # a forward hook that returns a value replaces the output
+                inputs[index] = args[0].detach()
+                outputs[index] = (output[0] if isinstance(output, tuple) else output).detach()
+            return hook
+
+        import rq_common as rq
         for index, block in enumerate(policy.runtime.model.layers):
-            handles.append(block.register_forward_hook(lambda _m, args, output, index=index: (
-                inputs.__setitem__(index, args[0].detach()), outputs.__setitem__(index, (output[0] if isinstance(output, tuple) else output).detach()))))
-        policy.runtime.model(input_ids=ids.unsqueeze(0), position_ids=torch.arange(ids.shape[0], device=DEVICE).unsqueeze(0))
+            handles.append(block.register_forward_hook(record(index)))
+        policy.runtime.model(input_ids=ids.unsqueeze(0), position_ids=torch.arange(ids.shape[0], device=DEVICE).unsqueeze(0),
+                             past_key_values=rq._new_cache(), use_cache=True)       # the call of the runtime check in dar_mx.py
         for handle in handles:
             handle.remove()
         policy.hooks.close()
