@@ -486,6 +486,87 @@ def increment_norm(policy: Policy) -> float:
 
 
 # ---------------------------------------------------------------------------------------------- self-test --------
+LINEARS = {"self_attn.q_proj": "q", "self_attn.k_proj": "k", "self_attn.v_proj": "v", "self_attn.o_proj": "o",
+           "mlp.gate_proj": "gate", "mlp.up_proj": "up", "mlp.down_proj": "down"}
+BUCKETS = ((0, 32), (32, 64), (64, 128), (128, 10 ** 9))
+
+
+def _token_summary(relative: torch.Tensor) -> dict:
+    """relative [T]: per-token relative difference of one piece."""
+    above = relative > 1e-3
+    positions = torch.nonzero(above).flatten().tolist()
+    return {"median": float(relative.median()), "max": float(relative.max()), "tokens_above_1e-3": len(positions),
+            "first_positions_above_1e-3": positions[:12],
+            "share_above_1e-3_by_position": {f"{lo}-{min(hi, relative.shape[0])}": float(above[lo:hi].double().mean())
+                                              for lo, hi in BUCKETS if lo < relative.shape[0]}}
+
+
+def _layer_diagnosis(policy: "Policy", layer: int, h: torch.Tensor, cos, sin, mine: torch.Tensor, relative: torch.Tensor,
+                     linear_io: dict, length: int) -> dict:
+    net, entry = policy.net, policy.net.layers[layer]
+
+    def per_token(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+        return ((a - b).norm(dim=-1) / b.norm(dim=-1).clamp_min(1e-12)).reshape(-1)
+
+    def seen(name: str, which: int) -> torch.Tensor:
+        return linear_io[(layer, name)][which].double()
+
+    pieces = {"layer update": _token_summary(relative)}
+    # 1. q/k/v: norm, activation quantizer and weight on the runtime's layer input
+    policy.current = {}
+    x = policy.act(layer, "qkv", policy.site(layer, "qkv", net.rms(h)) * entry["g1"])
+    pieces["qkv input after its quantizer"] = _token_summary(per_token(x, seen("self_attn.q_proj", 0)))
+    for name in ("self_attn.q_proj", "self_attn.k_proj"):
+        pieces[f"{name} output"] = _token_summary(per_token(net.linear(layer, LINEARS[name], x, policy), seen(name, 1)))
+    # a hook of the runtime may already have rotated the recorded v_proj output (R2): compare both and say which it is
+    v_mine = net.linear(layer, "v", x, policy)
+    as_is, rotated = per_token(v_mine, seen("self_attn.v_proj", 1)), per_token(policy.vrot(layer, v_mine), seen("self_attn.v_proj", 1))
+    recorded_is_rotated = bool(rotated.median() < as_is.median())
+    pieces["self_attn.v_proj output"] = {**_token_summary(rotated if recorded_is_rotated else as_is), "recorded_after_R2": recorded_is_rotated}
+    # 2. attention with the K/V cache quantizers, from the runtime's own q/k/v outputs
+    q = seen("self_attn.q_proj", 1).view(1, length, net.heads, net.head_dim)
+    k = seen("self_attn.k_proj", 1).view(1, length, net.kv_heads, net.head_dim)
+    v = (seen("self_attn.v_proj", 1) if recorded_is_rotated else policy.vrot(layer, seen("self_attn.v_proj", 1))).view(
+        1, length, net.kv_heads, net.head_dim)
+    if entry["qn"] is not None:
+        q, k = net.rms(q) * entry["qn"], net.rms(k) * entry["kn"]
+    q, k, v = q.transpose(1, 2), k.transpose(1, 2), v.transpose(1, 2)
+    q, k = net._rotate(q, cos.unsqueeze(-3), sin.unsqueeze(-3)), net._rotate(k, cos.unsqueeze(-3), sin.unsqueeze(-3))
+    attended = policy._attention_block(q, k, _KSTE.apply(k), v, _VSTE.apply(v), 0).transpose(1, 2).reshape(1, length, -1)
+    pieces["attention from the runtime's q/k/v: o_proj input after its quantizer"] = _token_summary(
+        per_token(policy.act(layer, "o", attended), seen("self_attn.o_proj", 0)))
+    # the same with the cache quantizers off on this side: how much of o_proj's input the cache quantization moves at all
+    plain = policy._attention_block(q, k, k, v, v, 0).transpose(1, 2).reshape(1, length, -1)
+    pieces["(scale) attention without cache quantizers against the runtime's o_proj input"] = _token_summary(
+        per_token(policy.act(layer, "o", plain), seen("self_attn.o_proj", 0)))
+    # 3. o_proj and the MLP on the runtime's own inputs
+    pieces["self_attn.o_proj output from the runtime's input"] = _token_summary(
+        per_token(net.linear(layer, "o", seen("self_attn.o_proj", 0), policy), seen("self_attn.o_proj", 1)))
+    h1 = h + seen("self_attn.o_proj", 1)
+    policy.current = policy.live[layer]
+    x2 = policy.act(layer, "gateup", policy.site(layer, "gateup", net.rms(h1)) * entry["g2"])
+    pieces["gate/up input after its quantizer"] = _token_summary(per_token(x2, seen("mlp.gate_proj", 0)))
+    gate, up = net.linear(layer, "gate", x2, policy), net.linear(layer, "up", x2, policy)
+    pieces["mlp.gate_proj output"] = _token_summary(per_token(gate, seen("mlp.gate_proj", 1)))
+    pieces["mlp.up_proj output"] = _token_summary(per_token(up, seen("mlp.up_proj", 1)))
+    inner = policy.act(layer, "down", policy.drot(layer, torch.nn.functional.silu(seen("mlp.gate_proj", 1)) * seen("mlp.up_proj", 1)))
+    pieces["down input after rotation and quantizer, from the runtime's gate/up"] = _token_summary(per_token(inner, seen("mlp.down_proj", 0)))
+    pieces["mlp.down_proj output from the runtime's input"] = _token_summary(
+        per_token(net.linear(layer, "down", seen("mlp.down_proj", 0), policy), seen("mlp.down_proj", 1)))
+    policy.current = {}
+    # 4. this implementation against itself: the layer input multiplied by 1 + 1e-7 N(0, 1)
+    generator = torch.Generator(device=h.device).manual_seed(1000 + layer)
+    moved = h * (1 + 1e-7 * torch.randn(h.shape, generator=generator, device=h.device, dtype=h.dtype))
+    q2, k2, v2 = net.pre_attention(layer, moved, cos, sin, policy)
+    attended2 = policy._attention_block(q2, k2, _KSTE.apply(k2), v2, _VSTE.apply(v2), 0).transpose(1, 2).reshape(1, length, -1)
+    policy.current = policy.live[layer]
+    again = net.post_attention(layer, moved, attended2, policy)
+    policy.current = {}
+    self_relative = (((again - moved) - (mine - h)).norm(dim=-1) / (mine - h).norm(dim=-1).clamp_min(1e-12))[0]
+    pieces["this implementation, input moved by 1e-7 (yardstick)"] = _token_summary(self_relative)
+    return {"pieces": pieces}
+
+
 def selftest(cli, out: Path) -> bool:
     report: dict = {}
     # 1. refusals: no training job exists for these configurations; the entry check must stop each of them
@@ -563,9 +644,18 @@ def selftest(cli, out: Path) -> bool:
                 outputs[index] = (output[0] if isinstance(output, tuple) else output).detach()
             return hook
 
+        linear_io = {}          # (layer, module name) -> (input as the linear sees it, i.e. after its quantizer; output)
+
+        def record_linear(index: int, name: str):
+            def hook(_module, args, output) -> None:
+                linear_io[(index, name)] = (args[0].detach(), output.detach())
+            return hook
+
         import rq_common as rq
         for index, block in enumerate(policy.runtime.model.layers):
             handles.append(block.register_forward_hook(record(index)))
+            for name in LINEARS:
+                handles.append(block.get_submodule(name).register_forward_hook(record_linear(index, name)))
         policy.runtime.model(input_ids=ids.unsqueeze(0), position_ids=torch.arange(ids.shape[0], device=DEVICE).unsqueeze(0),
                              past_key_values=rq._new_cache(), use_cache=True)       # the call of the runtime check in dar_mx.py
         for handle in handles:
@@ -586,6 +676,13 @@ def selftest(cli, out: Path) -> bool:
             layerwise.append({"layer": layer, "median_relative_difference_of_the_layer_update": float(relative.median()),
                               "share_of_tokens_below_1e-3": float((relative < 1e-3).double().mean()),
                               "max": float(relative.max())})
+            # where a difference enters: every piece on the runtime's own inputs, and the same layer of this
+            # implementation against itself with its input changed by 1e-7 (relative, the size of float32 rounding)
+            try:
+                layerwise[-1].update(_layer_diagnosis(policy, layer, h, cos, sin, mine, relative, linear_io, ids.shape[0]))
+            except Exception as error:      # a diagnosis: it must not end the self-test
+                policy.current = {}
+                layerwise[-1]["diagnosis_error"] = repr(error)[:500]
         report["layer_against_runtime"] = layerwise
         report["layer_against_runtime_min_share_below_1e-3"] = min(item["share_of_tokens_below_1e-3"] for item in layerwise)
         worst_median = max(item["median_relative_difference_of_the_layer_update"] for item in layerwise)
@@ -644,7 +741,8 @@ def selftest(cli, out: Path) -> bool:
     report["peak_memory_gb"] = torch.cuda.max_memory_allocated() / 2 ** 30
     report["passed"] = bool(ok)
     (out / "selftest.json").write_text(json.dumps(report, indent=1))
-    print("[dar_mx_rl] selftest", "PASSED" if ok else "FAILED", json.dumps(report)[:6000], flush=True)
+    compact = {key: value for key, value in report.items() if key != "layer_against_runtime"}
+    print("[dar_mx_rl] selftest", "PASSED" if ok else "FAILED", json.dumps(compact)[:6000], flush=True)
     del policy
     torch.cuda.empty_cache()
     return bool(ok)
