@@ -1,0 +1,39 @@
+{
+ "written": "2026-12-23T07:14:40Z",
+ "extends": "configs/dar/amendment_6.json, item 4 (mechanism analysis). EXPLORATORY and descriptive; no gate, no rotation, no tuning.",
+ "seen_before_writing": [
+  "part (a) of scripts/analysis/dar_mech_report.py on the existing selection statistics: on M2 position 0 of the sequence holds 65% of the future q/k/v weight; 97-98% of J_iso(R_layer) - J_iso(R_DAR) and of the difference of the measured-error estimate J_diag comes from position 0 (M1: 49% position 0, 50% rest of the prompt)",
+  "the existing A4-only KL of the selection stage split by window: R_DAR / R_layer at the q/k/v entry is 0.366 (M2) and 0.757 (M1) in first windows and 1.000 in later windows, where the earlier tokens are a clean floating-point prefix"
+ ],
+ "question": "Is the gain of R_DAR over R_layer and over R_all at the q/k/v entry the protection of the input vector of position 0 (and of the prompt), and how much of C0's A4-only KL does the error at that one position cause?",
+ "diagnostic": {
+  "script": "scripts/dar_first.py",
+  "out": "runs/dar/first/<model>",
+  "models": [
+   "m2",
+   "m1"
+  ],
+  "data": "first window of each of the 16 selection sequences (data/dar/<model>_selection.jsonl); floating-point model; real dynamic INT4 error of the rotated vector at the sites, as in scripts/dar_zero.py",
+  "rotations": [
+   "c0",
+   "zero_all",
+   "zero_layer",
+   "zero_dar"
+  ],
+  "entries": [
+   "qkv",
+   "qkv+gateup"
+  ],
+  "masks": [
+   "all",
+   "not0",
+   "notprompt",
+   "only0",
+   "onlyprompt"
+  ],
+  "check": "the 'all' mask reproduces kl_sum of the selection stage within 2%",
+  "readout": "KL per target, mean per question, ratio of means with bootstrap over questions (20,000, seed 20261221); KL by target position"
+ },
+ "what_it_is_not": "Leaving position 0 unquantized is not adopted as a method here and no checkpoint is built from it. It changes what W4A4KV4 means and is the user's decision.",
+ "commit_before": "the diagnostic job is submitted"
+}
