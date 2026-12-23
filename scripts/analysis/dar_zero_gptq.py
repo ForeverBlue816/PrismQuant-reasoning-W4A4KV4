@@ -39,6 +39,8 @@ def main() -> None:
     parser.add_argument("--model", default="m2")
     cli = parser.parse_args()
     roots = {tag: EXP / f"runs/dar/wak/{cli.model}_zero_{tag}" for tag in TAGS}
+    roots = {tag: root for tag, root in roots.items() if tag != "zdar" or root.exists()}      # M1: R_all only (amendment 6)
+    tags = {tag: TAGS[tag] for tag in roots}
     ids = sorted(path.stem for path in roots["c0"].glob("*.npz"))
     for tag, root in roots.items():
         missing = [name for name in ids if not (root / f"{name}.npz").exists()]
@@ -55,7 +57,7 @@ def main() -> None:
     for key, label in PASSES.items():
         lines += [f"## {label}", "", "| checkpoint | mean KL | vs C0 | vs R_all + GPTQ | sequences lower than R_all |", "|---|---|---|---|---|"]
         result["passes"][key] = {}
-        for tag, name in TAGS.items():
+        for tag, name in tags.items():
             values = data[tag][key]
             vs_c0 = relative(values, data["c0"][key]) if tag != "c0" else None
             vs_all = relative(values, data["zall"][key]) if tag == "zdar" else None
@@ -65,11 +67,21 @@ def main() -> None:
             result["passes"][key][tag] = {"mean": float(values.mean()), "per_sequence": values.tolist(), "vs_c0": vs_c0, "vs_all": vs_all,
                                           "sequences_lower_than_all": lower}
         lines.append("")
-    gate = result["passes"]["kl_W4A4K4"]["zdar"]["vs_all"]
-    passed = gate[0] <= -0.10
-    result["free_generation_gate"] = {"rule": "full W4A4KV4 KL of the locked candidate at least 10% below R_all's", "relative": gate, "passed": bool(passed)}
-    lines += ["## Rule", "", f"- full W4A4KV4 KL, R_DAR + GPTQ against R_all + GPTQ: {pct(gate)} -> free generation: **{'yes' if passed else 'no'}**", ""]
     out = EXP / "runs/dar/report"
+    lines += ["## Rules", ""]
+    if "zdar" in tags:      # amendment 4, section 3: the gate of the future-aware candidate
+        gate = result["passes"]["kl_W4A4K4"]["zdar"]["vs_all"]
+        passed = gate[0] <= -0.10
+        result["free_generation_gate"] = {"rule": "full W4A4KV4 KL of the locked candidate at least 10% below R_all's", "relative": gate, "passed": bool(passed)}
+        lines.append(f"- amendment 4: full W4A4KV4 KL, R_DAR + GPTQ against R_all + GPTQ: {pct(gate)} -> free generation by this gate: **{'yes' if passed else 'no'}**")
+    else:                   # amendment 6 (exploratory), M1: R_all against C0
+        gate = result["passes"]["kl_W4A4K4"]["zall"]["vs_c0"]
+        passed = gate[0] <= -0.10
+        result["amendment_6_release"] = {"rule": "full W4A4KV4 KL of R_all + GPTQ at least 10% below C0's", "relative": gate, "passed": bool(passed)}
+        lines.append(f"- amendment 6 (exploratory): full W4A4KV4 KL, R_all + GPTQ against C0: {pct(gate)} -> development questions: **{'yes' if passed else 'no'}**")
+        if passed:
+            (out / f"release_freegen_{cli.model}_zall").write_text(json.dumps(result["amendment_6_release"]))
+    lines.append("")
     (out / f"zero_gptq_{cli.model}.md").write_text("\n".join(lines))
     (out / f"zero_gptq_{cli.model}.json").write_text(json.dumps(result, indent=1))
     print("\n".join(lines))

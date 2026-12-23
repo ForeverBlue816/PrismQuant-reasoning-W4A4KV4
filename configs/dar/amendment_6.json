@@ -1,0 +1,144 @@
+{
+ "written": "2026-12-23T07:00:26Z",
+ "instructions": "docs/2026-12-23/START_HERE.md",
+ "status": "EXPLORATORY. Added after the fixed-prefix KL results of the matched GPTQ on M2 were seen. The gates of configs/dar/amendment_4.json and their outcomes stay as recorded (M1: no gate met; M2: GPTQ gate met, free-generation gate not met, R_DAR 6.5% below R_all against the required 10%). Nothing here replaces them.",
+ "committed_before": "any of the runs below is submitted or read",
+ "question": "Does the closed-form re-estimation of R1 as a whole, against the original PrismQuant C0, turn into a closed-loop gain (accuracy within a token budget, length)? The earlier gate asked only for the extra gain of the future-aware weights over R_all.",
+ "seen_before_writing": [
+  "everything of results_dar.md at 29cbba9: MATH-500 controls of M1, DAR-Zero selection reports of M1 and M2, DAR-Lite, the M1 blind test",
+  "M2 matched GPTQ on the 16 selection sequences: full W4A4KV4 KL C0 0.1106, R_all 0.0899 (-18.7%), R_DAR 0.0840 (-24.0%; -6.5% against R_all)",
+  "M1: mx0 on the 32 development questions; RL training steps 0-3 (rewards of the rollouts only)",
+  "not seen: any free generation of an M2 re-estimated checkpoint, any M1 matched GPTQ of a re-estimated R1, any AIME-120 grade of mx0 or of an export"
+ ],
+ "sha256": {
+  "docs/2026-12-23/START_HERE.md": "3552dc8db262c3a43a22b6b15b9ba7d82da15288bae59cca8ac5891a3ec524c5",
+  "data/dar/m2_free_generation_dev.jsonl": "8806fc5d726427147d71e3a4045aca11438cad6790eee793a7c37e54a1a4e721",
+  "data/dar/m1_free_generation_dev.jsonl": "14669efe3032669559383bc82849dd6e1997d59e95b5a0440e1bb46ca47464ea",
+  "data/dar/m1_selection.jsonl": "6faed8c466e3364ff27f1a763f3716b5066b1e01016e08bce29a3ba7d1b486e0",
+  "data/dar/m2_selection.jsonl": "4a7e5c627a52080917dc2add1e8b9e18bd01b07d43fc0f757b88235564c9c819",
+  "data/aime120.jsonl": "bc20c8a227a949425984059485d795f1ac4dd65f6915fc498180c7d6e72c1b7f"
+ },
+ "m2_dev32": {
+  "runs": {
+   "BF16": "runs/dar/freegen/m2_bf16",
+   "C0": "runs/dar/freegen/m2_c0",
+   "R_all + GPTQ": "runs/dar/freegen/m2_zall (checkpoint tag zall)",
+   "R_DAR + GPTQ": "runs/dar/freegen/m2_zdar (checkpoint tag zdar)"
+  },
+  "questions": "data/dar/m2_free_generation_dev.jsonl (32; they are the model's construction and selection questions, so this is a development result, not a held-out one)",
+  "decoding": "Phase 1: scripts/gen_eval.py, seed 0, up to 32,768 new tokens, the model's Phase 1 sampler (M2: temperature 0.6, top_p 0.95, top_k 20), grading by scripts/grade.py",
+  "reuse": "no existing run is comparable: the pool traces of M2 BF16 (runs/round2/pool/m2_bf16) stop at 16,384 tokens, so BF16 is generated again at 32,768; they are used only for the split below",
+  "comparisons": [
+   "R_all - C0",
+   "R_DAR - C0",
+   "R_DAR - R_all"
+  ],
+  "metrics": "primary: budget area (scripts/analysis/dar_budget.py: 2, 4, 8, 12, 16, 24, 32 Ki). Also: correct within 8,192 / 16,384 / 32,768, mean tokens, geometric length ratio on questions both answer correctly, repeated-tail rate, at-limit rate. Every comparison paired by question, 20,000 bootstrap resamples, seed 20261221.",
+  "split": {
+   "rule": "by the length of the existing BF16 pool trace of the question (runs/round2/pool/m2_bf16, n_tokens; generated before this amendment): <= 8192 and > 8192",
+   "short_idx": [
+    214,
+    228,
+    232,
+    234,
+    267,
+    280,
+    333,
+    337,
+    381,
+    437,
+    444,
+    455,
+    458,
+    477,
+    483,
+    510
+   ],
+   "long_idx": [
+    213,
+    284,
+    292,
+    306,
+    341,
+    348,
+    354,
+    360,
+    368,
+    375,
+    439,
+    461,
+    476,
+    479,
+    482,
+    507
+   ],
+   "pool_trace_tokens": {
+    "232": 6439,
+    "437": 2133,
+    "333": 1351,
+    "360": 12927,
+    "458": 7741,
+    "507": 9443,
+    "444": 2300,
+    "267": 3028,
+    "280": 3632,
+    "213": 8758,
+    "482": 11863,
+    "477": 3721,
+    "455": 5669,
+    "341": 15058,
+    "381": 3139,
+    "375": 14870,
+    "214": 2701,
+    "348": 16384,
+    "228": 6715,
+    "483": 2637,
+    "461": 15687,
+    "368": 12149,
+    "234": 2657,
+    "337": 3387,
+    "510": 7113,
+    "439": 10691,
+    "306": 10616,
+    "476": 13372,
+    "292": 8293,
+    "354": 12340,
+    "479": 8259,
+    "284": 8409
+   },
+   "note": "16 and 16 questions; 7 traces are longer than 12,288"
+  },
+  "reading": "32 questions do not decide the long-reasoning question. An unclear result is reported with the split and does not stop the line."
+ },
+ "m2_aime120": {
+  "rule": "a re-estimated checkpoint (R_all or R_DAR) goes to the full AIME-120 (Phase 1 decoding, 32,768 tokens; BF16 and C0 exist: runs/aime/m2_bf16, runs/aime/m2_prismquant_c0) if on the 32 development questions its budget area is above C0's and its count of correct answers within 32,768 tokens is at most 1 below C0's. Point estimates; no significance is required. Otherwise the split is reported first and the user decides.",
+  "runs": "runs/dar/aime/m2_<tag>, released by the file runs/dar/report/release_aime_m2_<tag> written by scripts/analysis/dar_freegen_m2.py"
+ },
+ "m1_r_all": {
+  "checkpoint": "scripts/pq_pipeline.py --model m1 --tag zall, C0's GPTQ recipe, C0's R2 and R4, R1 factor runs/dar/candidates/m1/zero_all/r1.pt (built on the construction set, frozen since the DAR-Zero job)",
+  "kl": "scripts/dar_wak.py --passes wa on the 16 selection sequences of M1, C0 on the same sequences: full W4A4KV4 KL and the KL with the activation quantizers off; scripts/analysis/dar_zero_gptq.py --model m1",
+  "rule": "if the full KL of R_all + GPTQ is at least 10% below C0's: the 32 development questions of M1 (runs/dar/freegen/m1_zall) against the existing runs/dar/freegen/m1_bf16 and m1_c0",
+  "not_run": "matched GPTQ of R_DAR on M1 (deferred by the user)"
+ },
+ "mechanism": {
+  "aim": "descriptive: why R_DAR's gain over R_layer on M2 sits at the q/k/v entry (-53% A4-only KL) and not at the gate/up entry. No rotation is built or searched from it.",
+  "a_existing_statistics": "runs/dar/zero/<model>/sel (w, w_now per layer, entry, source token): per layer and entry the share of the current target (w_now) and of future targets (w - w_now) in the joint weight; concentration; which tokens and where in the sequence the top 1% of the sources are (CPU)",
+  "b_new_gradients": {
+   "script": "scripts/dar_mech.py, floating-point model, the 16 selection sequences, the windows and detached prefix of section 3",
+   "targets": "32 target positions per window, drawn uniformly without replacement from the window's targets, seed (20261223, sequence index, window); y_u sampled from the model's own distribution; one backward pass of log p_u(y_u) per target",
+   "paths": "the shared q/k/v input gets three separate taps, at the inputs of q_proj, k_proj and v_proj; g = g_Q + g_K + g_V (checked against the single-tap gradient of section 3). Reported: ||g_Q||^2, ||g_K||^2, ||g_V||^2 and the three cross terms 2 g_p . g_p', in the coordinates of section 3 (before the norm weight). The gate/up entry keeps its one tap.",
+   "distance": "target position minus source position: 0 (current), 1-8, 9-32, 33-128, 129-512, above 512 (inside the 4096-token window; nothing beyond the window, as in section 3)",
+   "estimate": "sum over the sampled targets x (targets of the window / 32), per layer, path pair and distance class; per question divided by its targets, then the mean over questions; intervals by bootstrap over questions",
+   "checks": "three taps against one tap on one target per model; the total over distances against the existing w of the same windows; distance 0 against the existing w_now"
+  },
+  "c_attention": "in the same floating-point pass, per layer and source position: the attention it receives from later positions of the window (mean over heads, and the largest per-head sum), in total and by the same distance classes. Compared with the future weight w - w_now of the q/k/v entry of that layer (existing sel files): rank correlation per layer and window, and the received attention of the top 1% of the sources against all sources.",
+  "models": "M2; M1 with the same settings as the contrast"
+ },
+ "unchanged": [
+  "MXFP4 W+A RL under amendments 4 and 5: policy, caps, reward, export, the order in which AIME-120 grades are opened",
+  "no INT4 RL",
+  "DAR-Lite stopped: no further angle search",
+  "MATH-500 R2-Haar, R4-Haar and the C0 repeat are completed",
+  "old protocol on M2 as before"
+ ]
+}

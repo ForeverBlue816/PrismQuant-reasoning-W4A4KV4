@@ -638,6 +638,43 @@ TASKS["rq-dar-pert-test-m2"] = {
     **DAR, "gpus": ["pro6000"], "done": "runs/dar/perturb/selftest_m2/DONE", "needs": [DAR_PERT_OK, DAR_FREEZE], "time": "2:00:00",
     "cmd": "scripts/dar_perturb.py --model m2 --sequences data/dar/m2_construction.jsonl --rows 0 1 2 3 --layers 0 12 23 35 "
            "--candidates c0 haar --positions 4 --controls --replace-check 2 --out runs/dar/perturb/selftest_m2"}
+# Task of 2026-12-23 (docs/2026-12-23/START_HERE.md, configs/dar/amendment_6.json; exploratory, added after the M2 KL
+# results): does the closed-form re-estimation of R1 against C0 give a closed-loop gain?
+# (a) M2 on its 32 development questions: BF16, C0 and the two matched-GPTQ checkpoints; AIME-120 for a checkpoint that
+#     scripts/analysis/dar_freegen_m2.py releases. The float32 M2 runtime holds four rows at the limit in 96 GB.
+DAR6 = "configs/dar/amendment_6.json"
+M2_FG = "data/dar/m2_free_generation_dev.jsonl"
+RUNS["darfg-m2bf16"] = {"dir": "runs/dar/freegen/m2_bf16", "env": "pq", "shards": 1, "gpus": M2_GPUS, "qos": [ROSE, KILLABLE],
+                        "time": "4:00:00", "batch": {None: 32}, "data": M2_FG, "needs": DAR6,
+                        "cmd": f"scripts/gen_eval.py --backend bf16 --model m2 --data {M2_FG}"}
+for _tag in ("zall", "zdar", "c0"):
+    RUNS[f"darfg-m2{_tag}"] = {"dir": f"runs/dar/freegen/m2_{_tag}", "env": "pq", "shards": 2, "gpus": ["pro6000"], "qos": [ROSE, KILLABLE],
+                               "time": "8:00:00", "batch": {None: 8, "pro6000": 16}, "data": M2_FG, "needs": DAR6,
+                               "cmd": f"{pq('m2', _tag)} --data {M2_FG}"}
+for _tag in ("zall", "zdar"):
+    RUNS[f"daraime-m2{_tag}"] = {"dir": f"runs/dar/aime/m2_{_tag}", "env": "pq", "shards": 4, "gpus": ["pro6000"], "qos": [ROSE, KILLABLE],
+                                 "time": "8:00:00", "batch": {None: 8, "pro6000": 16}, "data": AIME,
+                                 "needs": f"runs/dar/report/release_aime_m2_{_tag}", "group": ("daraime-m2", 3),
+                                 "cmd": f"{pq('m2', _tag)} --data {AIME}"}
+# (b) M1: matched GPTQ of R_all (only R1 replaced), full KL on the 16 selection sequences next to C0; the development
+#     questions if scripts/analysis/dar_zero_gptq.py --model m1 releases them (full KL at least 10% below C0).
+_spec = '{"r1":"c0","r2":"c0","r4":"c0","factors":{"r1":"runs/dar/candidates/m1/zero_all/r1.pt"}}'
+TASKS["rq-quant-m1zall"] = {"done": "runs/quantize/m1_prismquant_zall.json", "needs": [DAR6], "time": "1:30:00",
+                            "gpus": ["a6000", "6000ada", "l40", "pro6000"], "qos": [ROSE, KILLABLE],
+                            "cmd": f"scripts/pq_pipeline.py --model m1 --tag zall --rotation-set {_spec} --factors-from c0 "
+                                   "--record runs/quantize/m1_prismquant_zall.json"}
+for _tag in ("c0", "zall"):
+    TASKS[f"rq-zero-kl-m1{_tag}"] = {
+        "done": f"runs/dar/wak/m1_zero_{_tag}/DONE", "needs": [DAR6, f"runs/quantize/m1_prismquant_{_tag}.json"], "time": "1:30:00",
+        "gpus": ["a6000", "6000ada", "l40", "pro6000"], "qos": [ROSE, KILLABLE],
+        "cmd": f"scripts/dar_wak.py --model m1 --tag {_tag} --passes wa --sequences data/dar/m1_selection.jsonl "
+               f"--out runs/dar/wak/m1_zero_{_tag}"}
+RUNS["darfg-m1zall"] = {"dir": "runs/dar/freegen/m1_zall", "env": "pq", "shards": 1, "gpus": PQ_GPUS, "qos": [ROSE, KILLABLE],
+                        "time": "3:00:00", "batch": {None: 32}, "data": DAR_FG, "needs": "runs/dar/report/release_freegen_m1_zall",
+                        "cmd": f"{pq('m1', 'zall')} --data {DAR_FG}"}
+# Priority of 2026-12-23: the M2 development runs first, then the runs that follow the RL export, then the rest.
+DAR6_ORDER = ["darfg-m2zall", "darfg-m2zdar", "darfg-m2c0", "darfg-m2bf16", "darfg-m1zall", "mxe-dev", "mxe-aime", "daraime-m2zall", "daraime-m2zdar"]
+RUNS = {**{key: RUNS[key] for key in DAR6_ORDER}, **{key: run for key, run in RUNS.items() if key not in DAR6_ORDER}}
 TASK_DEFAULTS = {"env": "pq", "time": "1:30:00", "gpus": ["pro6000", "a6000", "6000ada", "l40", "a40"],
                  "qos": [KILLABLE, ROSE], "after": [], "needs": []}
 
