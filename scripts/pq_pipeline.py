@@ -446,6 +446,9 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
     mx_name = None
     if quant_config.startswith("mxwa_"):      # MXFP4 weights and inputs (scripts/dar_mx.py); K, V, rotations and window as w4a4kv4
         mx_name, quant_config = quant_config[len("mxwa_"):], "w4a4kv4"
+    first_mode = None
+    if quant_config.startswith("w4a4kv4_first"):      # first-position study (scripts/pq_first.py): mode A-D, then the position
+        first_mode, quant_config = quant_config[len("w4a4kv4_first"):], "w4a4kv4"
     if quant_config not in RUNTIME_CONFIGS:
         raise ValueError(quant_config)
     variant = variant_of(workdir)
@@ -471,12 +474,17 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
     if mx_name is not None:
         import dar_mx
         hooks_class = dar_mx.wrap(hooks_class)
+    if first_mode is not None:
+        import pq_first
+        hooks_class = pq_first.wrap(hooks_class, e14)
     net, rotations = e14.load_quantized_model(workdir, e22.artifact_root(), key, rotation, args.seed,
                                               args.weight_row_batch, protocol=e22.PROTOCOL)
     e22._clear_generation_limits(net)
     trip = e19.round_trip_audit(rotations, rotations.layers, tolerance=args.round_trip_tolerance)
     hooks = hooks_class(net, rotations, activation_kind=activation_kind, quantize_kv=quantize_kv)
     hooks.install()
+    if first_mode is not None:
+        hooks.set_first(first_mode[0], int(first_mode[1:] or 0))
     mx_info = dar_mx.load_weights(net, model, mx_name, tag) if mx_name is not None else None
     done = json.loads((e14.checkpoint_dir(e22.artifact_root(), key, rotation, args.seed, e22.PROTOCOL)
                        / "DONE.json").read_text())
@@ -486,7 +494,9 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
             "kv_quantizer": ("per-token asymmetric INT4, no window" if quant_config == "w4a4kv4_kvtoken"
                              else "KIVI-style INT4, 32-token window" if quantize_kv else None),
             "kv_runtime": "reference" if reference_runtime else "incremental",
-            "quant_config": quant_config if mx_name is None else f"mxwa_{mx_name}", "mx": mx_info, "v_rounding": v_rounding, "compute_dtype": "float32", "research_commit": e19.git_commit(),
+            "quant_config": quant_config if mx_name is None else f"mxwa_{mx_name}", "mx": mx_info,
+            "first_position": (None if first_mode is None else {"mode": first_mode[0], "position": int(first_mode[1:] or 0),
+                                                                "a4_bypass_at_qkv_input": hooks.first_a, "kv_kept": hooks.first_kv}), "v_rounding": v_rounding, "compute_dtype": "float32", "research_commit": e19.git_commit(),
             "rotation_set": variant.get("rotation_set"),
             "round_trip_max_relative_error": max(e["round_trip_relative_error"] for e in trip),
             "ranks": rotations.ranks(), "gptq": done["gptq"],

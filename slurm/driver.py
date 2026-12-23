@@ -592,14 +592,15 @@ RUNS["mx0-aime"] = {"dir": "runs/dar/mx/gen/m1_mx0_aime120", "env": "pq", "shard
 # training on the 64-problem pool under the frozen caps, export of mx_export. Then the exported checkpoint on the 32
 # development questions and on AIME-120 with the Phase 1 decoding.
 MXE = "runs/quantize/m1_mxwa_mx_export.json"
+MXE_VALID = "runs/dar/mx/rl_m1/DONE"      # written only after the export reproduced the training state (not the quantize file alone)
 TASKS["rq-mxrl-m1"] = {"done": "runs/dar/mx/rl_m1/DONE", "needs": [MX0, "data/dar/rl_pool64.jsonl", "configs/dar/rl_pool.json"],
                        "time": "4:00:00", "gpus": MX_GPUS, "qos": [ROSE, KILLABLE],
                        "cmd": "scripts/dar_mx_rl.py --model m1 --hours 3.0 --out runs/dar/mx/rl_m1"}
 RUNS["mxe-dev"] = {"dir": "runs/dar/mx/gen/m1_mx_export_dev32", "env": "pq", "shards": 1, "gpus": ROT_GPUS, "qos": [ROSE, KILLABLE],
-                   "time": "3:00:00", "batch": {None: 32}, "data": DAR_FG, "needs": MXE,
+                   "time": "3:00:00", "batch": {None: 32}, "data": DAR_FG, "needs": MXE_VALID,
                    "cmd": f"{pq('m1', 'c0', 'mxwa_mx_export')} --data {DAR_FG}"}
 RUNS["mxe-aime"] = {"dir": "runs/dar/mx/gen/m1_mx_export_aime120", "env": "pq", "shards": 4, "gpus": ROT_GPUS, "qos": [KILLABLE, ROSE],
-                    "time": "2:00:00", "batch": {None: 30}, "data": AIME, "needs": MXE, "group": ("mxe-aime", 2),
+                    "time": "2:00:00", "batch": {None: 30}, "data": AIME, "needs": MXE_VALID, "group": ("mxe-aime", 2),
                     "cmd": f"{pq('m1', 'c0', 'mxwa_mx_export')} --data {AIME}"}
 # Section 3 of the same task: DAR-Zero. One resumable job per model: self-test, probes on the construction set, moments
 # and candidates, selection pass with the real-error test. M2 follows M1's job (independent repetition).
@@ -683,6 +684,42 @@ for _model in ("m2", "m1"):
     TASKS[f"rq-first-{_model}"] = {"done": f"runs/dar/first/{_model}/DONE", "needs": ["configs/dar/amendment_6a.json", f"runs/dar/zero/{_model}/DONE"],
                                    "time": "0:45:00", "gpus": ["pro6000", "a6000", "6000ada", "l40"], "qos": [ROSE, KILLABLE],
                                    "cmd": f"scripts/dar_first.py --model {_model} --out runs/dar/first/{_model}"}
+# configs/dar/amendment_7.json: the new M1 MX-WA RL line on the frozen ordered pool (scripts/dar_mx_scale.py). Order: the
+# GPU test of interruption, resume and separate export; then the stage to 128 batches (4 GPUs: sampling on one, the
+# differentiable replays on all); the stage to 256 needs the marker of the rule at 128 batches. Every snapshot of the
+# evaluation list is exported by its own job and read on the 64 new development questions with at most 8,192 new tokens.
+SKY = "runs/dar/mx_scale/m1_sky_v1"
+SKY_TEST = "runs/dar/mx_scale/test_resume/PASSED"
+SKY_POOL, SKY_RECORD, DEV64 = "data/dar/mx_scale/m1_train.jsonl", "configs/dar/mx_scale_pool_m1.json", "data/dar/mx_scale/m1_dev64.jsonl"
+SKY_GPUS = ["pro6000", "a6000", "6000ada", "l40"]
+TASKS["rq-mxs-test"] = {"done": SKY_TEST, "needs": ["configs/dar/amendment_7.json", "configs/dar/mx_scale_pool_m1_test8.json", MX0],
+                        "time": "2:30:00", "gpus": SKY_GPUS, "gpu_count": 2, "qos": [ROSE, KILLABLE], "cmd": "scripts/test_mx_scale_gpu.py"}
+for _stop, _need in ((128, SKY_TEST), (256, f"{SKY}/CONTINUE_b256")):
+    TASKS[f"rq-mxs-m1-b{_stop}"] = {"done": f"{SKY}/stage_b{_stop:03d}.DONE", "needs": ["configs/dar/amendment_7.json", SKY_POOL, SKY_RECORD, MX0, SKY_TEST, _need],
+                                    "time": "72:00:00", "gpus": SKY_GPUS, "gpu_count": 4, "qos": [ROSE, KILLABLE],
+                                    "cmd": f"scripts/dar_mx_scale.py --model m1 --pool {SKY_POOL} --pool-record {SKY_RECORD} --max-batches 256 "
+                                           f"--stop-at {_stop} --hours 71 --out {SKY}"}
+for _batches in (16, 64, 128, 192, 256):
+    TASKS[f"rq-mxs-exp-b{_batches:03d}"] = {"done": f"{SKY}/export_b{_batches:03d}/export.valid", "needs": [f"{SKY}/snapshots/b{_batches:03d}.json"],
+                                            "time": "0:45:00", "gpus": MX_GPUS, "qos": [ROSE, KILLABLE],
+                                            "cmd": f"scripts/dar_mx_scale.py --model m1 --steps snapshot-export --snapshot {_batches} --out {SKY}"}
+for _key, _config, _need in [("mx0", "mxwa_mx0", MX0), ("old", "mxwa_mx_export", MXE_VALID)] + \
+        [(f"b{b:03d}", f"mxwa_sky_b{b:03d}", f"{SKY}/export_b{b:03d}/export.valid") for b in (16, 64, 128, 192, 256)]:
+    RUNS[f"mxs-dev-{_key}"] = {"dir": f"runs/dar/mx_scale/gen/m1_{_key}_dev64", "env": "pq", "shards": 1, "gpus": ROT_GPUS, "qos": [KILLABLE, ROSE],
+                               "time": "1:30:00", "batch": {None: 64, "rtx5090": 32}, "data": DEV64, "needs": _need, "max_new": 8192,
+                               "group": ("mxs-dev", 2), "cmd": f"{pq('m1', 'c0', _config)} --data {DEV64}"}
+# configs/dar/amendment_8.json: the two-by-two of the first position on M2 (base R_all + matched GPTQ). Short forward
+# jobs next to the training: the four groups with the equal-cost control at position 1, and group A of R_DAR + GPTQ. The
+# closed loop of B, C, D on the 32 development questions follows the KL job (group A = runs/dar/freegen/m2_zall).
+FIRST4 = "runs/dar/first4"
+for _tag, _passes in (("zall", ""), ("zdar", " --passes A")):
+    TASKS[f"rq-first4-m2{_tag}"] = {"done": f"{FIRST4}/m2_{_tag}/DONE", "needs": ["configs/dar/amendment_8.json", f"runs/quantize/m2_prismquant_{_tag}.json"],
+                                    "time": "1:00:00", "gpus": ["pro6000", "a6000", "6000ada", "l40"], "qos": [ROSE, KILLABLE],
+                                    "cmd": f"scripts/dar_first_kl.py --model m2 --tag {_tag}{_passes} --out {FIRST4}/m2_{_tag}"}
+for _group in ("B", "C", "D"):
+    RUNS[f"first-m2{_group}"] = {"dir": f"{FIRST4}/gen/m2_zall_{_group}", "env": "pq", "shards": 2, "gpus": ["pro6000"], "qos": [KILLABLE, ROSE],
+                                 "time": "8:00:00", "batch": {None: 8, "pro6000": 16}, "data": M2_FG, "needs": f"{FIRST4}/m2_zall/DONE",
+                                 "group": ("first-m2", 2), "cmd": f"{pq('m2', 'zall', f'w4a4kv4_first{_group}')} --data {M2_FG}"}
 # Priority of 2026-12-23: the M2 development runs first, then the runs that follow the RL export, then the rest.
 DAR6_ORDER = ["darfg-m2zall", "darfg-m2zdar", "darfg-m2c0", "darfg-m2bf16", "darfg-m1zall", "mxe-dev", "mxe-aime", "daraime-m2zall", "daraime-m2zdar"]
 RUNS = {**{key: RUNS[key] for key in DAR6_ORDER}, **{key: run for key, run in RUNS.items() if key not in DAR6_ORDER}}
@@ -795,16 +832,16 @@ def may_submit(name: str) -> bool:
 
 
 def submit(name: str, gpus: list[str], qos_order: list[str], time_limit: str, env: str, command: str,
-           jobs: list[dict], free: dict[str, int], batch: dict | None = None, mem: str | None = None) -> bool:
+           jobs: list[dict], free: dict[str, int], batch: dict | None = None, mem: str | None = None, count: int = 1) -> bool:
     if not may_submit(name):
         return False
     for qos in qos_order:
         if sum(job["qos"] == qos for job in jobs) >= SUBMIT_LIMIT[qos]:
             continue
-        gpu = next((model for model in gpus if free.get(model, 0) > 0), gpus[0])
+        gpu = next((model for model in gpus if free.get(model, 0) >= count), gpus[0])
         if batch is not None:
             command = f"{command} --batch-size {batch.get(gpu, batch[None])}"
-        out = sh("sbatch", "--parsable", "--requeue", f"--gres=gpu:{gpu}:1", "--time", time_limit, "--qos", qos,
+        out = sh("sbatch", "--parsable", "--requeue", f"--gres=gpu:{gpu}:{count}", "--time", time_limit, "--qos", qos,
                  *(["--mem", mem] if mem else []), "--job-name", name, "--output", f"logs/{name}-%j.out", "slurm/job.sh", env, *command.split()).strip()
         if not out.isdigit():
             log(f"submit failed for {name}: {out!r}")
@@ -812,10 +849,10 @@ def submit(name: str, gpus: list[str], qos_order: list[str], time_limit: str, en
         commit = sh("git", "rev-parse", "--short", "HEAD").strip()
         stamp = time.strftime("%FT%TZ", time.gmtime())
         with open(EXP / "logs" / "commands.log", "a") as handle:
-            handle.write(f"{stamp} job={out} name={name} gpu={gpu} qos={qos} commit={commit} cmd: {env} {command}\n")
+            handle.write(f"{stamp} job={out} name={name} gpu={gpu}{'' if count == 1 else f'x{count}'} qos={qos} commit={commit} cmd: {env} {command}\n")
         log(f"submitted {name} job {out} on {gpu} ({qos})")
         jobs.append({"id": out, "name": name, "state": "PENDING", "qos": qos, "reason": "", "submitted": "", "gpu": gpu})
-        free[gpu] = free.get(gpu, 0) - 1
+        free[gpu] = free.get(gpu, 0) - count
         return True
     return False
 
@@ -862,6 +899,8 @@ def retarget(jobs: list[dict], free: dict[str, int]) -> None:
             log(f"{job['name']} job {job['id']} waited {waited / 60:.0f} min on {KILLABLE}; cancelled to move to {ROSE}")
             continue
         others = [gpu for gpu in candidates(job["name"]) if gpu != job["gpu"] and free.get(gpu, 0) > 0]
+        if TASKS.get(job["name"], {}).get("gpu_count", 1) > 1:      # a job of several GPUs keeps its place in the queue
+            continue
         if waited > RETARGET_AFTER and free.get(job["gpu"], 0) <= 0 and others:
             sh("scancel", job["id"])
             jobs.remove(job)
@@ -945,11 +984,13 @@ def dar6_reports() -> None:
     jobs = [("zero_gptq_m1", [PQ_PYTHON, "scripts/analysis/dar_zero_gptq.py", "--model", "m1"], report / "zero_gptq_m1.json",
              [EXP / "runs/dar/wak/m1_zero_c0/DONE", EXP / "runs/dar/wak/m1_zero_zall/DONE"], 2),
             ("freegen_m2_dev32", [PQ_PYTHON, "scripts/analysis/dar_freegen_m2.py"], report / "freegen_m2_dev32.json",
-             [EXP / f"runs/dar/freegen/m2_{tag}/graded_traces.jsonl.gz" for tag in ("c0", "zall", "zdar", "bf16")], 2)]
+             [EXP / f"runs/dar/freegen/m2_{tag}/graded_traces.jsonl.gz" for tag in ("c0", "zall", "zdar", "bf16")], 2),
+            ("first_kl_m2", [PQ_PYTHON, "scripts/analysis/dar_first_kl_report.py", "--model", "m2"], report / "first_kl_m2.json",
+             [EXP / "runs/dar/first4/m2_zall/DONE", EXP / "runs/dar/first4/m2_zdar/DONE"], 1)]
     for name, step, output, inputs, least in jobs:
         hold = EXP / "logs" / f"HOLD_report_{name}"
         present = [path for path in inputs if path.exists()]
-        if hold.exists() or len(present) < least or (name == "freegen_m2_dev32" and not inputs[0].exists()):
+        if hold.exists() or len(present) < least or (name in ("freegen_m2_dev32", "first_kl_m2") and not inputs[0].exists()):
             continue
         if output.exists() and output.stat().st_mtime >= max(path.stat().st_mtime for path in present):
             continue
@@ -1037,7 +1078,7 @@ def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete
         if any(job["name"].startswith(f"rq-{key}-") for key in task["after"] for job in jobs):
             continue
         command = task["cmd"]() if callable(task["cmd"]) else task["cmd"]
-        submit(name, task["gpus"], task["qos"], task["time"], task["env"], command, jobs, free, mem=task.get("mem"))
+        submit(name, task["gpus"], task["qos"], task["time"], task["env"], command, jobs, free, mem=task.get("mem"), count=task.get("gpu_count", 1))
     return all_done
 
 

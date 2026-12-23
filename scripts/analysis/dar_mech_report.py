@@ -338,8 +338,23 @@ def main() -> None:
         kl = [d["kl"].astype(np.float64) for d in data]                                   # [rotations, masks, entries, targets]
         sums, counts = np.stack([k.sum(-1) for k in kl]), np.array([k.shape[-1] for k in kl], dtype=np.float64)
         check = json.loads((first_dir / "check.json").read_text())
+        against = np.array([float(d["against_selection"]) for d in data])
+        saved_sums = []
+        for row, d in zip([row for row in rows if (first_dir / f"{row['id']}.npz").exists()], data):
+            reference = np.load(EXP / f"runs/dar/zero/{model}/sel/{row['id']}_w0.npz")
+            real, configs = list(reference["real"]), list(reference["configs"])
+            saved_sums.append([[reference["kl_sum"][real.index(name), configs.index(entry)] for entry in entries] for name in rotations])
+        pooled = float(np.abs(sums[:, :, 0].sum(0) / np.array(saved_sums).sum(0) - 1).max())
         lines += [f"Error at chosen sources only (scripts/dar_first.py, configs/dar/amendment_6a.json; first window of {len(files)} questions, "
-                  f"{int(counts.sum())} targets). The mask 'all' reproduces the selection stage within {check['all_mask_against_selection_max_relative_difference']:.1e}.", ""]
+                  f"{int(counts.sum())} targets). Check against the selection stage (mask 'all', same error and targets): the preset bound "
+                  f"of 2% per sequence is **{'met' if check['passed'] else 'not met'}** (largest difference of one sequence "
+                  f"{check['all_mask_against_selection_max_relative_difference']:.3f}). {int((against < 1e-9).sum())} of {len(files)} sequences are "
+                  f"reproduced to 1e-9 (their selection pass ran on the same GPU model as this job); the others differ by "
+                  f"{np.median(against[against >= 1e-9]) if (against >= 1e-9).any() else 0.0:.3f} in the median with either sign, and the KL summed "
+                  f"over the {len(files)} sequences differs by at most {pooled:.3f} over rotations and entries. The dynamic INT4 rounding makes the "
+                  "KL of a single sequence depend on the hardware's last bits; the tables below are means over sequences with paired intervals.", ""]
+        result.setdefault("d", {})["check"] = {"preset_bound_met": bool(check["passed"]), "largest_difference_of_one_sequence": float(against.max()),
+                                               "sequences_reproduced_to_1e-9": int((against < 1e-9).sum()), "pooled_largest_difference": pooled}
         masked = {}
         for entry in entries:
             e = entries.index(entry)

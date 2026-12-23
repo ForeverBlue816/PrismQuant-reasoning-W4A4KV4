@@ -49,6 +49,7 @@ QUERY_BLOCK, HEAD_BLOCK = 1024, 512
 GRADER_PYTHON = "/projects/river/envs/fq-reason/bin/python"
 CHUNK = 32
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
+POOL_PATH = EXP / "data/dar/rl_pool64.jsonl"      # the self-test takes its prompts from here; scripts/dar_mx_scale.py sets its own pool
 
 
 class Refused(RuntimeError):
@@ -624,7 +625,7 @@ def selftest(cli, out: Path) -> bool:
     ok &= b_zero and change["codes_changed_count"] == 0
     # 3. float64 pieces against the float32 runtime: rotations, then every layer on the runtime's own layer input
     tokenizer = tokenizer_of(cli.model)
-    rows = [json.loads(line) for line in open(EXP / "data/dar/rl_pool64.jsonl")]
+    rows = [json.loads(line) for line in open(POOL_PATH)]
     construction = [json.loads(line) for line in open(EXP / f"data/dar/{cli.model}_construction.jsonl")]
     ids = torch.tensor(construction[0]["ids"][:300], device=DEVICE)
     with torch.no_grad():

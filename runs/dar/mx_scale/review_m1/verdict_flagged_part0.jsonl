@@ -1,0 +1,255 @@
+{"hash": "02335fe00bfc0cb5a04f33c0145d765e5baf337e5fdb865f0ecdb276f42a1097", "verdict": "reject", "category": "multi_answer", "note": "asks for both corrected average and variance (70 and 90)", "known_source": null}
+{"hash": "0262031b0451e7fa33ee0e7f58b24b8f2c63786a3329e7112479e8cc58ada417", "verdict": "ok", "category": null, "note": "m+n; gold assumes the two removed pairs have different numbers (mild ambiguity; same-number reading gives 50); variant of an AIME 2000 problem", "known_source": null}
+{"hash": "00b7fa40c7f53a9bbd67f6f43450b8d2ca6bf2817c870bd0015146c583bdfa61", "verdict": "ok", "category": null, "note": "unit (minutes); verified 7:20", "known_source": null}
+{"hash": "027946a14af0d004db2843d8552bcaa06c392e1a9c1ad749fcb649e62bd7719d", "verdict": "reject", "category": "garbled", "note": "statement only, no question (and missing context about the tickets)", "known_source": null}
+{"hash": "00d56944ff7264ead9d976eee962f43250d875ff1ac5530bd723eeb1806b32fb", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0286bef029eb973bc229a80a1605a1a46e908a4e5396d51d5c426fffaf4ae88b", "verdict": "ok", "category": null, "note": "unit (yuan); assumes rent changes in 20-yuan steps", "known_source": null}
+{"hash": "0291c419a2601aaa0a34734dafd70d49dc2f4dc10dfde280060fcf4dec952c4e", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "02a34ef0be1ccdc2c4fd4b0188bd94e48f5220bde5d59499af9836f715942498", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "02b4ca36d77a8a298ebcd059539d5f6d6ee6979f822f72eec42ac81f3c89c9ce", "verdict": "reject", "category": "not_single_integer", "note": "yes/no question (\"Can he get 123?\"); gold just repeats 123", "known_source": null}
+{"hash": "00f482721b6666fe983ddd6805ea8f87abe27790aeb221f4414727a97bd08158", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "00f9d454287f4ac679c855f5314e76dc0a0136158ff3d2c87cd4e36f326b8b8c", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0183c1f4b6841f9ff209a5d40dd1791ac04fce73df060ca2253e1c364c2954a2", "verdict": "ok", "category": null, "note": "", "known_source": "AIME 2014 I #12"}
+{"hash": "00ff06539c0cff59a3d5b125b045b30fbacce7907d8005a1420dd8126d791d1e", "verdict": "ok", "category": null, "note": "find-all with a single solution", "known_source": null}
+{"hash": "02df25d70ad5eedee090294beaec353a24e4539e8721a45b56a32d306dfa8339", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "02e6a2947c71fff533c393f96e8662876e98d1d52a07e9664d1bd0e8447acc81", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "011606b7dce01bf127a0b59f1f474ccff7379284c2bf57421fc148fe575c47f6", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "02ea280e0e8420788ec75f701ba325e7f1e2dd965a0dc56f98c39f0d1d0d43a5", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "02f2fcf194fcf1cf131ce5a5a466897742bfa703443ca50907b816606a6eeee6", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "018fa317a48318488405f12895b6803fe47a224f27ae0314d2419ab92ecfe7fc", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0349add80cb0c5bbbb0953e8454d9296157d61cb63dfedc75090bd6d11f81f19", "verdict": "ok", "category": null, "note": "find-all with a single solution", "known_source": null}
+{"hash": "012ac2a6a42c645b765dd74e9872ccf87fce360e385da014dc82701d94d2800d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "034c3ba3df36ea5166528caa9e3e0538ce28cf5cae60a5899d8b4f6ae9dcc496", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "012b27d6e51f4fb845085e1e02910a91ee105e213099b8963d77384da2edd135", "verdict": "ok", "category": null, "note": "verified 506", "known_source": null}
+{"hash": "0130ec58219853ef2475085d7adafb7fce2e2f4fb1c993afff67350831b50b55", "verdict": "reject", "category": "gold_wrong", "note": "4 weights give only 15 subset sums (<40), so at least 6 are needed; known answer is 7 (1/3,2/3,...,64/3)", "known_source": null}
+{"hash": "0371a77919d19c143bb811732631a7632aea1f48d738fe02d6bbf44cd1fd7384", "verdict": "reject", "category": "multi_answer", "note": "two parts; part I asks for period and symmetry centre", "known_source": null}
+{"hash": "037dd6bfc932f84ad5d5ab7726eb061756124ee9390e492596c5905fea1c660e", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "03af8e3f89ed7b6259a758ff029a637ee4148685ea2c6f79e82d1498db30f655", "verdict": "reject", "category": "multi_answer", "note": "two parts (general formula, then sum)", "known_source": null}
+{"hash": "0144b9d526228e5c37029824b6dfde9a90ccb62e64385b410e176d65fff9749d", "verdict": "ok", "category": null, "note": "find-all with a single value", "known_source": null}
+{"hash": "01d8c6017f1bd9ef6a93d76bc626eed22a1df2616f98791b0ee33a55c47efd57", "verdict": "reject", "category": "gold_wrong", "note": "product of first 11 terms is negative; maximum is at n=12 (checked exactly), gold says 11", "known_source": null}
+{"hash": "01490efe0f3fbddabaca1022da9f51b65f0f4b38abce883d29e8a3d48a8f05b1", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "014d8dcec410e7be8b38de9fd9dbf6e71e52acb1ec2fb9de641522d8fb464699", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "01e200203e31bba3a17b31e908e0749e526f5b7a427e0896b968fd97d7cc3e05", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "045af6d00c5897e7074874b68c754529a42110162fb073c34ee60824b22608e0", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "04767bc65d44c099bfb788eccc9d9e2031110071f3ea9a9268a0272c3a215215", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "04778173c5c325471ed062a139c01120c399d3656c6c428680b71c1ab5c00cb2", "verdict": "ok", "category": null, "note": "ten-team variant of an AIME 1999 problem", "known_source": null}
+{"hash": "049ade404ec41ca5a5b81e36faa1cf724c2f32c952891fe04924a8e77197c378", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "04a420707e5217350cd761813cae13d30b7a69004817b6530cc39f6d958e30ce", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "01ef5f1ba72f7df0f40b30838dd40d2e0ffaf20cecb080b7099de4fc56b5e41b", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "019d6913974646e468be81d16dbd5b6bfd17125411928f68672ad58b5d6c3efd", "verdict": "reject", "category": "garbled", "note": "answer leak: problem text ends with \"Answer: 25\" (gold itself is correct)", "known_source": null}
+{"hash": "04d7b9549247f9911cb83d5a5086c776381d1d7e99cbda512a9824b86452aad2", "verdict": "reject", "category": "multi_answer", "note": "two parts (formula for b_n, then S_3)", "known_source": null}
+{"hash": "019e2a108b637c18edaf2bc3739519254518bbf4f55b253938619a7f2d4219b9", "verdict": "ok", "category": null, "note": "unit (points)", "known_source": null}
+{"hash": "0502934bbadd0b1ba076024be2df65d504ff842cb8800ac33d92b54743469aa1", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "052aa21ca96ed1273ef1a771ec61d2af99035103cce6d0b3879743b156a99ef1", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "01a19c984cf86d832de029706ed15ead9de3cad6b07ff4bc70c89fc8ffc7bfca", "verdict": "ok", "category": null, "note": "unit (sheets)", "known_source": null}
+{"hash": "05476be5846e13dcc56fdbe59a1451d687a10c6013d2cafdb8dc7d3cd1b1a7da", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "054df150c66475f32bc6608ca685489bf165a8fb65d47d53ff6ad790b89f673f", "verdict": "ok", "category": null, "note": "unit (degrees); text says \"acute\" but the angle is 130", "known_source": null}
+{"hash": "01ce2e3d5d4fabe9b29b5939fadc0e54ed51c3f91dbd989fa7523eee886078a7", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0563d52d52cec73e379278a500d0f86563bba792853dc466a3cf5a722ea52a4a", "verdict": "reject", "category": "not_single_integer", "note": "exact answer 8*ln(12/7)/ln(4/3) = 14.99 min; gold 15 is a rounding the text does not ask for", "known_source": null}
+{"hash": "021325336d2dc05c9580a65def6776037d00e268c48db5ffb0f1d1ffbc11ef3d", "verdict": "reject", "category": "gold_wrong", "note": "as worded (three students refuse to stand next to the fourth) no line-up exists, answer 0; gold 12 belongs to the original \"two refuse to stand next to each other\"", "known_source": null}
+{"hash": "01d3131faa9985d119b6c0419a985a143f3dddecb1d94c3df0d6f0b8814bf260", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "05773a61fd2770a73a09dcd176ef6147394c308a7ad135640b29af3f5fd5be9a", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "01e011442cec1d3941274e218343a8efc7339581e8080ee9e11f27cc414fe6aa", "verdict": "reject", "category": "ambiguous", "note": "product is 4246_9; text asks for the \"base nine sum\" = 17_9, gold 16 is the decimal digit sum", "known_source": null}
+{"hash": "059f760a0177e8b35f688bde45f6d18e61a0c7647caf6691c0cf7da1aad4b02d", "verdict": "ok", "category": null, "note": "", "known_source": "All-Union MO 1990"}
+{"hash": "05cc7f12babe7e314aa3605afe9c12048fd9e83187b964db62774a8774540566", "verdict": "ok", "category": null, "note": "unit (newtons)", "known_source": null}
+{"hash": "05dde4db05558dc0cf512325efd6f4d9cb792db0c7f1e249171dfe7a833b1ff6", "verdict": "ok", "category": null, "note": "", "known_source": "AIME 1993 #12"}
+{"hash": "01fe32990aa0957339bca762f535d50e04c8984cdfc5a7cdf11c3f63bbecad4c", "verdict": "ok", "category": null, "note": "find-all with a single solution", "known_source": null}
+{"hash": "022f1e78cbffef95e6e97b50a77a2c337e46d3e020bb890b4d24168d54ef3986", "verdict": "reject", "category": "gold_wrong", "note": "real solutions are x=1 and x=5/4, sum 9/4, so a+b=13; gold 2", "known_source": null}
+{"hash": "022957416f665d13d1e34a3fae8c0e2cdefa09a9cf1c17e6b26c7497da383bfe", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "061f350d0ab8de49a0f9a48fd8d701c4f6f8ed4ff1afe54dd5831ce6f24a51d1", "verdict": "reject", "category": "not_single_integer", "note": "answer is the triple (x,y,z)=(1,1,1)", "known_source": null}
+{"hash": "06206a2393f2d0201bc80d3c05541670d9b870f932bb5def54ae79c9eb58d0be", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0627b70f6ea3a546e60c7d9c82caba2790b78a0e6b6989476d43ee6286e6d1d0", "verdict": "reject", "category": "multi_answer", "note": "parts a-c including show/convince; empty table", "known_source": null}
+{"hash": "063e80d1a9cecc59f3eb57536c544ab863a8d39c67e0847684f81c5642f5fb15", "verdict": "ok", "category": null, "note": "", "known_source": "AIME 2010 II #13"}
+{"hash": "06446270bcf3bfafd1607c8627c2dd702db79bebff4554b59bdf847a9172b10d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "022a4878db83a973a456fc61910e020bd164e0ef8b03e22e1ac7b6258ad3da86", "verdict": "ok", "category": null, "note": "unit (minutes)", "known_source": null}
+{"hash": "06597361de54ae475510be5e56043dd216eee0945e3c64bd3e06be80cfac4b59", "verdict": "ok", "category": null, "note": "unit (kg box)", "known_source": null}
+{"hash": "02341b3d8beeae8f7344dbf1b7c671325630558b538c3111dc04a2eaee2eb28d", "verdict": "ok", "category": null, "note": "unit (degrees)", "known_source": null}
+{"hash": "025254d537cacde828b1e9a63d0ecabad3e0ff9b2bf378e07f1ad52b56f91e98", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "02528cc7ca77065ac1c5303710e7bbafadf8410a1c5ce331a885b69cf1a97cb0", "verdict": "ok", "category": null, "note": "unit (mph); wording awkward but parseable", "known_source": null}
+{"hash": "068a9509fd0251a3efaa0eff7068b88e6ea57ffd75fd3a440cc11534fe056a78", "verdict": "ok", "category": null, "note": "", "known_source": "AIME 1988 #8"}
+{"hash": "06af06a9fb93a418c1d9a7be8ef6fa2d90bb81be53a61025afdf533c1b0c2bc7", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "06c94c1c4fb9884913e62d3a7142564b1fbbe5406226e1d0c4d5be6bd72de23e", "verdict": "reject", "category": "multi_answer", "note": "two parts; part 2 asks for two shelf lives", "known_source": null}
+{"hash": "06ed7aef3aff4a08b0cc433f0fce22ca069c8e635676512b6b60ed502fce74d7", "verdict": "reject", "category": "multi_answer", "note": "asks for mean and variance (14 and 18)", "known_source": null}
+{"hash": "028879e0fd3f1e818649d02ea54ebc87438687554cd7b3deb994a206d6e614c8", "verdict": "ok", "category": null, "note": "unit (mushrooms)", "known_source": null}
+{"hash": "02a9c6e761e7d39c9365f1ad33f1ed28c34b949130432a7096bd943f3e684fe1", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "06fc5f72e9c0d1f70ecb7cd304399678c4d3554b52d9ae57511f75257a41810d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "02aa93e290b0b6e6d2b67a10f11732278c73d3fb6bb9784a3c3201cdb066fc07", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "070e2747342fb6b2aefa6c0474e57f67d7b81c9d66faa1d28dc3d394ade11a95", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "070f69d15444c01286a79cd024e9ee73443d7041f166f55ffdb900f2fdfcd544", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "073a947c5d9f85f7c4ccc2048950d64b75cc01415e74c545c0c1cb8d868dcee0", "verdict": "ok", "category": null, "note": "unit (percent)", "known_source": null}
+{"hash": "074a230f90aa8497bb72be313b23d00d74b0e4313c9b7972aeac728c0143590f", "verdict": "reject", "category": "multi_answer", "note": "asks for min m+n and the lengths of the cuts", "known_source": null}
+{"hash": "074f382f7dece98da4fdd84d90f2b67c1a03062564eb24bb48d17a07e3ee16bc", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "024634abe41e30bf850884229db20307fed5eda7993bbaba24f50b0d1532f8ba", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "078a9c810d5ca2717520c32fb738e1a838fcb3f689cca8df5ba5e28d31fdf7cb", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "07a7cedd964981ee561e7b79093d9da298171800d92302ccc8683df5bae4a46a", "verdict": "ok", "category": null, "note": "variant of AIME 2010 I #4", "known_source": null}
+{"hash": "030385c5079f0e69bfa648014272c39caff898412bf06c06706bad76bca62b21", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "07f4daa7900eea4c4290a2814fabd8b028d0a98793c92436f02ad97949feb3f8", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "07fa0140758751ff0c6b7dd38abeb53d45f4f82c0aa4ad6e4f4366852efaf18e", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "035e4be052b942d432d2b822a3934d04d26b63dcab938334aded9479d6b854f1", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0366598cb7c78b7a5cb039b0a252d506aa7a04b94fcdd87624defde68b4705ff", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "082696b837d699da8cac2580c6d114a2e245a44624541782275d901faab19264", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0834e9ee41ee53cb452be27f0c9c64eb5bdf76fc27488afccd7a077aa40596da", "verdict": "reject", "category": "multi_answer", "note": "two parts (general term, then max n)", "known_source": null}
+{"hash": "037632c389501ee7692e8c685b1dc3bfcf2f7bc9cd888db246382864cf31e9a9", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "08cab335e356e199cdf535c78b913572d82ee10dd2116418b3ea1baace306e4a", "verdict": "ok", "category": null, "note": "unit (km/h)", "known_source": null}
+{"hash": "0906861906a42348753b8cf3237001bb706eab6b5ca83c201872980a40b20b53", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "092d7e731b63c0480913e9f86b24b4ec98ff105308c9d67c720d74f655fb82a5", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "037dff0d6cdd9cb0189215c2985e4f76102b837a9f61f668641ec9ec88f802a5", "verdict": "reject", "category": "multi_answer", "note": "asks for area, perimeter and a yes/no on acute angles", "known_source": null}
+{"hash": "09310731cf7ee0f53068368bb289d1423ee24960d2a19cb943a5571810ae3bd8", "verdict": "ok", "category": null, "note": "unit (km)", "known_source": null}
+{"hash": "093a652a1ec9a341114654dac8eff85d19da22ca78bcdaa27d4884b7143e4779", "verdict": "reject", "category": "not_single_integer", "note": "x_25 can be 1 or -(3±sqrt5)/2; answer is a set, gold lists only 1", "known_source": null}
+{"hash": "039199b3882de7270882d49654497810bee9fda84321291210442f3aee634f2c", "verdict": "reject", "category": "garbled", "note": "trailing instruction \"Translate the above text into English ... output the translation result directly\" conflicts with solving; math itself fine (27)", "known_source": null}
+{"hash": "0944a088a981884f2cdab21e9e8d7f6e8c20fc2b2159522362b29a390836b41b", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "029a37918a6aaccdf9c3755735843de92f4b5a0a27c217169661323c04feeccd", "verdict": "ok", "category": null, "note": "unit (ounces)", "known_source": null}
+{"hash": "098680c2b5754dde5d7bb832e044c11177c08fb6654f9a7615e5d805537f25bb", "verdict": "reject", "category": "ambiguous", "note": "\"not divisible by at least one of 4 or 9\": literal reading gives 280, gold 112 uses \"divisible by neither\"", "known_source": null}
+{"hash": "02ac95350a3786050c6fde9b8cdb2181c5e584a5db89c3ef9f44cc77cf68f43c", "verdict": "reject", "category": "multi_answer", "note": "two parts (general formula, then smallest m)", "known_source": null}
+{"hash": "03aa49224048142c778ac3c3f9350774e5ebf782b009f4e5a743ab93fb821951", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "09bc5fed93dd88f5ddb37113396930b10b9acd884c3d7df244190426915ece7e", "verdict": "reject", "category": "gold_wrong", "note": "largest such number is 315 (=630_7); gold 156 is the example given in the text; variant of AIME 2001 I #8", "known_source": null}
+{"hash": "03c28466360ec365591a0d9f4f9b5b8fbbe786fbac0b107c79866275b77f62af", "verdict": "ok", "category": null, "note": "unit (yuan); trailing translation note is harmless", "known_source": null}
+{"hash": "09c1a6624c42581460d0981f343541645aba5eecaecc44664b81f845f577f465", "verdict": "reject", "category": "garbled", "note": "trailing translation-request boilerplate; same problem appears cleanly in this file as hash 0aa5292d1a5d6f71c18c37f45ba3c8dc3544d407c4b5ed9f5e71160d96656618", "known_source": null}
+{"hash": "02b428b686e229c25ca23ec3b77fc1d603e46ed5e0c68e79851930af6000e34f", "verdict": "ok", "category": null, "note": "find-all with a single value", "known_source": null}
+{"hash": "09cf4fb6a965de577088b396e115c2c52ec27b9d78edea97c3653e6b2e675b5a", "verdict": "ok", "category": null, "note": "15% and 45% of 50 are not integers, white = 20 is still forced", "known_source": null}
+{"hash": "040ac02d381ed13afc909c9dbf9d8f9e017d45b1b75ae1047c9b1e36da4ce77a", "verdict": "ok", "category": null, "note": "ratio equals 1", "known_source": null}
+{"hash": "09d87d505882e6c90167c081c10d53f446aafc4ed15d9832fb501468aff7c53a", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "09eaabc5b83ab52943181728deb5c836b3195a8753f9cc4ce702c03869866261", "verdict": "ok", "category": null, "note": "Jane-is-30 variant of AIME 2002 I #3; verified 21", "known_source": null}
+{"hash": "0a17d14b3c087d4fe83df71af6d5bec284a96a1bfe3faf5219685f7c6ceb9905", "verdict": "reject", "category": "not_single_integer", "note": "two sub-items; answers are arithmetic expressions, gold 24 is the target given in the text", "known_source": null}
+{"hash": "02ca9dca52cc905e5f1c77e250b6e10803a1c249b069a61506b5d3a312d07166", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "041ebcc2b41f69584aef756f2919ff20c69afe03052493d761a5bfdd7c4d2c61", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0a28dcee82aa863fcb4d8e1888808af623feffda7e120863cf13f440b07d73cb", "verdict": "ok", "category": null, "note": "unit (cm^2)", "known_source": null}
+{"hash": "0a56a642c1836744063f359824e25e93c4970b9569257cfac5b0410c591b5480", "verdict": "reject", "category": "multi_answer", "note": "three parts, part 1 has two blanks", "known_source": null}
+{"hash": "0a582fc7bc836aa82abf885d425ff24bcace23b36756c732e62c7ffc2e367ce5", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0a63ce3cd20c758aa2d6c898b7e0f929e766f001f5c133d7acb39230cd9ea446", "verdict": "reject", "category": "choice_or_proof", "note": "multiple choice A-E", "known_source": null}
+{"hash": "0a69fcee5c73b2d4f6735973f7a620e9f59297769184e272d42f636783c4c765", "verdict": "reject", "category": "ambiguous", "note": "garbled rewording: both 25 (all unit squares) and 49 (24 unit + one 5x5) fit; original answer is 49", "known_source": null}
+{"hash": "0a933491f5709030648856ddda4af6709faa577bc6fc746d414c40d46ebd9aba", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0aa5292d1a5d6f71c18c37f45ba3c8dc3544d407c4b5ed9f5e71160d96656618", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0ab4b98747b2922c9116b4d1e37c2238405153079e6208065ac063097867e09b", "verdict": "reject", "category": "multi_answer", "note": "text itself gives \"Answer: 15 or 18 hours\"; two answers and an answer leak", "known_source": null}
+{"hash": "04ca956f5c8f261e5a57c2a1656605b94e26d9fec1e705cf5d6260a435759b26", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0adfaba4135caef342284ac338ba7e08180bbfd048f9f3bf2cac1b1628107a28", "verdict": "ok", "category": null, "note": "variant of an AIME 2001 problem; verified 9/32", "known_source": null}
+{"hash": "0ae5e0834c932a31295738db54ead9fbc515c3eca2bff0f518b351583d11ddc7", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0aecbf2656d1d2fa9ae80ca657bf293cf054a881d0d44ec7af1e5ca8f7e83996", "verdict": "reject", "category": "gold_wrong", "note": "with \"three new members\" the count is 20->56->200->776->3080; gold 980 = 12*3^4+8 assumes two recruits each", "known_source": null}
+{"hash": "04d850689a600eabbb2da5f519d1ade0cbfa9b2e24afa74620df89afcfc277d4", "verdict": "ok", "category": null, "note": "unit (metres)", "known_source": null}
+{"hash": "04f5408d377c51840a0641c5fd7309703a773eb0669946f4ecb1b557aec8b1b3", "verdict": "ok", "category": null, "note": "unit (km)", "known_source": null}
+{"hash": "0b36c58122fe4a839d5a99eb85c729a50275faa7c55514e43001a4ce355f938f", "verdict": "ok", "category": null, "note": "last two digits are 08, gold 8", "known_source": "China High School League 1993"}
+{"hash": "050a573ebe1719ed5979c1f2f3148a8a904feae8bd2bfdae25c140e418af3bca", "verdict": "reject", "category": "ambiguous", "note": "difference is 3*sqrt2 = sqrt(18)/1; no square-free m exists, gold 19 uses m=18 against the stated condition", "known_source": null}
+{"hash": "0b5ae745fa43f47186412055e006658d6129a2d0f74520a02d0b149409180d82", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0b67ce374fb608ffccc6a07700f97ad61aca9e08ae27abbb99d72a5291438983", "verdict": "ok", "category": null, "note": "unit (degrees)", "known_source": null}
+{"hash": "033b8fb954fd43d2637974a50a1cc1c196a6564f57a53e13e925ca49d22f7071", "verdict": "reject", "category": "ambiguous", "note": "screen may be moved either way: f = 100 cm or 60 cm; gold gives only 100", "known_source": null}
+{"hash": "0b72060fa93a381716050e0434e75bbea88f0ea408e0d47e0f57039903ec113e", "verdict": "ok", "category": null, "note": "unit (minutes)", "known_source": null}
+{"hash": "051c73ba9b3aba55cea842465d42c17802b28822991496df0c5bb4357a49fd2d", "verdict": "ok", "category": null, "note": "unit (km)", "known_source": null}
+{"hash": "0b8d16770b4b416aa0da039a50e8edf873c45aed128dafe5475f315bb74c7c51", "verdict": "ok", "category": null, "note": "find-all with a single value", "known_source": null}
+{"hash": "0b9e706360f54137ddec6e42f9d40df7e3e608d423f9e5b4365bf2c4bc75a580", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0ba69a202516da6fc9187784f5b9e4464b76d849689e69995327655f772c2fcd", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "03479c2106f885f3bc28083be8b295e4cc9a0b0308ebda27657b082b9d6ebf27", "verdict": "ok", "category": null, "note": "", "known_source": "Japan MO 1991"}
+{"hash": "051df99bd396b404025b096f03dea61feb32c70377b6321014307f4b1e084e94", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0bb6e6c80b8344f7c318df2ef4db65d61af38431ac0cb1e9849681b8bcca12a8", "verdict": "ok", "category": null, "note": "stray \"132009\" prefix (problem 13, 2009); question clear", "known_source": null}
+{"hash": "035bcfec48da6a2da881a363b6fde1303ead7c8f3451179b57da0e7e71e4c382", "verdict": "reject", "category": "multi_answer", "note": "two unrelated sub-problems; gold answers only the second", "known_source": null}
+{"hash": "052c2c0295ad91e42d99461b99d083bba1f27a2fae5bbb1aea614e2637fc3ae0", "verdict": "ok", "category": null, "note": "", "known_source": "China High School League 2004 (Liaoning preliminary)"}
+{"hash": "0bd1d20bc6b86801638c2a59016d96aea3f76894d128d3d8a7ee8f8b8dae7349", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0bd621b84e7abb09f97b4ccea40d98d5f5988fb2cb70dcccea2330d2fa96109c", "verdict": "ok", "category": null, "note": "unit (percent); verified 54", "known_source": null}
+{"hash": "0bf5e056033b9ab5c7b17c71c69e1986b743c61a5d21251a7e04b95121f6f027", "verdict": "reject", "category": "garbled", "note": "statement with no question (\"12·63 can be expressed as ...\")", "known_source": "AIME 1993 #6"}
+{"hash": "0c515ea4e7a6ab7af28982cedc8634746e04cbedddf78eb2737f146595bad949", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0c5e2ed9a82f253922e09b3ebce2c6a6a1a7db88ef7f6e3a13f5a37f493abb96", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0c8b8fedea3fb2f05f04a9a090f5ab3166fc27f7221924d4529d05df7985ab84", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "05623b58e4a0f269fe2ea352e9e2c947ec2d2ca35fa427f099e7f4fadc358765", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0c993c8b99ff898685e871c740cc8c18d7b169d7f269db7109893e38c5b8ed53", "verdict": "ok", "category": null, "note": "", "known_source": "AIME 1987 #4"}
+{"hash": "058b0a0e0b78943cc2de1b107172d583a8371172e87252022b9a5567588dc1f6", "verdict": "ok", "category": null, "note": "find-all with a single solution", "known_source": null}
+{"hash": "0ca97c2f5c4082f906aa5e4bc295dc3ed2554e9c4749a631b5285f2252f669be", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0590069812181339a94a5d683676043a35d135b9b9ed19586977ba250b390e20", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0599dd8709b198759937b7ffa63a9cb0fc5458219088dbdd2cb02b9ac91c9030", "verdict": "reject", "category": "garbled", "note": "as worded (all differences divisible by 5) n is unbounded; a negation was lost, gold 25 does not follow", "known_source": null}
+{"hash": "0d80033916435e79ab388d0152cf14d769144a0a6f1492c4e7901b4167e20e1a", "verdict": "ok", "category": null, "note": "unit (percent); rounding stated in the text", "known_source": null}
+{"hash": "0399ef77f0e6f24b74316ac736ee586d7411c2b365beacc24ec6e65af48423ad", "verdict": "ok", "category": null, "note": "", "known_source": "USAMO 2020 #4"}
+{"hash": "059d27b02a6595509fde959a8a94240c12e8293dc2cae7ea5ebed6e16ba7ef19", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "05ad7a8f7cda8235f6eae09bbf4ca61d93de787754472bfb73287c99416fd674", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0da6769d104499cd19bfdc62eaf9172978780754dbabca866705a61ffda0e202", "verdict": "ok", "category": null, "note": "unit (degrees)", "known_source": null}
+{"hash": "03a6e12ad9603193f3cb5c186937247e3993c6d02d9101fefcb45032215171fd", "verdict": "reject", "category": "ambiguous", "note": "depends on whether 0 is a natural number: 105 or 115", "known_source": null}
+{"hash": "0de96f2251ba2fe49f0feb47f35a50e1a075718f057e7c966ff6fc79507b54bb", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "05cdd6eb40e71d02e2dd544999c6c626046bd29f21226058ee7eec5c2323a05a", "verdict": "ok", "category": null, "note": "bare expression, \"evaluate\" implied; verified 1", "known_source": null}
+{"hash": "0e4e29e9b0734f9326953483a8f273df5d81288eb3518a626d8de061a61a9aa5", "verdict": "ok", "category": null, "note": "same problem as hash 101da2694b8a249f7494ef66036aeae16a17ffb0e8450a7198250acbc91fde54 in this file", "known_source": null}
+{"hash": "03c914c27f3273dedcdc523f629c49e4b48d94160540574b9408a855e6b5e16d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0661ba99cc0dc4906bcf66f425163deef7f8268de86518e1b854a8a5b82cc854", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0ec407a1cc00f7586f855e9418d5075d2a7c9e2dc8cdcda4d5c2cf11f58124ee", "verdict": "ok", "category": null, "note": "find-all with a single solution", "known_source": "Thailand MO 2003"}
+{"hash": "066227b861131123c3cebf9e00ad923433814c00ae5de78732edc428ee3972eb", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "03daf176d35ec282d5f9b527282a8b065f6d9543733fa26dcccaa577a112d6e9", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0f36221e570f6a66832057bafaea7a0409c58d7fd18f6927381a92a4583486eb", "verdict": "reject", "category": "multi_answer", "note": "two parts (solve equation, then count subsets)", "known_source": null}
+{"hash": "0f66237ad6f6f23bf9cd0ec13e438dcd786f76a74f01f270a91f26082d08f50a", "verdict": "ok", "category": null, "note": "final sentence lacks \"is ___\", question clear", "known_source": null}
+{"hash": "0f756ed47500d46557d8306a22842ac0f1813160581d6a80af6e9b0ac7e755e2", "verdict": "ok", "category": null, "note": "unit (km)", "known_source": null}
+{"hash": "0f7b1a6c51497a56e95e0b846f5d25d1bbe8d661b8201013780e61e2902e38dd", "verdict": "ok", "category": null, "note": "8-metre variant of AIME 1985 #12", "known_source": null}
+{"hash": "0f86da5ef140029649dc913a6cfb6b95ba4187c945edabdb88fe530fb5b5bea1", "verdict": "ok", "category": null, "note": "unit (percent)", "known_source": null}
+{"hash": "0fa45bc92f645159c7b03e3e60fa9128c6cc84af0740ffc022ad409b297aac54", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0fb6d10ee6dd15a88d8bafae4e48a954c71dc96d0e43b4b8e551c10f56ab9d03", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "03ec7f5188743b5a00201ce89ec519ea5a740c2105d0f7a1fcbc022a754d8f49", "verdict": "ok", "category": null, "note": "verified 50", "known_source": null}
+{"hash": "06cdc8f40e41a9d91187975226eaf0f0d1344a827d157d3651f2781774f42045", "verdict": "ok", "category": null, "note": "", "known_source": "AIME 1985 #5"}
+{"hash": "101d0d97466b7875df608225dbcf188cc127f8d245a26d5446ac369ae0ff7bfa", "verdict": "reject", "category": "garbled", "note": "text contains a worked solution ending \"Answer: 2\", which is wrong (min at t=2 is 3 = gold)", "known_source": null}
+{"hash": "03ef9f42c16490322d75c07fdf04ab9df3b00eea19ed63a3114e67097d8cbf6c", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "101da2694b8a249f7494ef66036aeae16a17ffb0e8450a7198250acbc91fde54", "verdict": "ok", "category": null, "note": "same problem as hash 0e4e29e9b0734f9326953483a8f273df5d81288eb3518a626d8de061a61a9aa5 in this file", "known_source": null}
+{"hash": "102170f490217215af458a46fd163b2cc7fbb5bee3434914e4e022861c84a3af", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "04029aec53a54a809ee611b7c62b09c8333064401f703058ba1bbf7bc7ad141a", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1034317b68d1a11ab073f68fe3e1be1f07ce2cb1b425ad42d86baa7c9d173fa6", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "103e0485c2e1edfe4db14bb3cba4922fb8a93414bd9e6da18f198ab67760726c", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "104979ec80f008e4c727ef2082d8b37b5db00d7db8d835176df0c5d2cee5e983", "verdict": "ok", "category": null, "note": "unit (minutes)", "known_source": null}
+{"hash": "105b1025413474b88fadccdb6afb5e4f4c21dabcf59ee30367ab2b374c486199", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "107005f8b569c97c4c700b64efd1ec9a982698684571e511e9554309ee6d138a", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "040d2a68dc89a6277503b0ef0918afdef8adf750368d2d7933091c453ebcd7f7", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "107976c1a8d99ebc69a4e4db4dfcb00e85cbbb325c1727defc6d29e93515d425", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "10d9f5f682670f5a5472f31bdd4b8d37baad342c0f832b231a4b76047bdab8d6", "verdict": "reject", "category": "choice_or_proof", "note": "multiple choice A-E", "known_source": null}
+{"hash": "077277df1daac8b963b05f36fbf2cfb62ad7747c849a0f1324e1187d55c2f5ef", "verdict": "ok", "category": null, "note": "", "known_source": "AIME 1993 #8"}
+{"hash": "118bb440be353f192d97c13e2f9774f986cdbb38d14b61f5c4aecb77657e7731", "verdict": "reject", "category": "gold_wrong", "note": "rule is the Gregorian one; a 200-year window can hold 49 leap years (e.g. 1904-2103), gold 48 is the minimum", "known_source": null}
+{"hash": "118dffc15822b7acce6b0513f8e23c66663ecd12c0fc8b00a47c64d7e5a00fdb", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1190d1d1ba386f4711e51a10a64173fec8092c2179615bf9e1802890c2b6d64a", "verdict": "ok", "category": null, "note": "ratio equals 2", "known_source": null}
+{"hash": "11b065499c4a1d1303f0e85ab83113cc6cb143558b55256934e7605a68728f62", "verdict": "reject", "category": "gold_wrong", "note": "I_n = 2*pi*int_0^n dt/(cos(pi t/n)+t^2) -> pi^2 (numerically 9.86 at n=1000); not 0 and not an integer", "known_source": null}
+{"hash": "079fe3a8198ec1b10e08691a57a3ce1e9b197a32a3198f8fd277da27773e0915", "verdict": "ok", "category": null, "note": "unit (cm); \"investigate whether exactly one\" wording, single number 18", "known_source": null}
+{"hash": "12040343252e11aed6771e6239f1bc6a35b537b61637b7fca9e87526c7ee487f", "verdict": "reject", "category": "multi_answer", "note": "two parts (answers 3 and 4); gold is part 2 only", "known_source": null}
+{"hash": "12551fe6d79d6537dc5dd02732319173a0832ab2d6b774cf9448730086e50f29", "verdict": "reject", "category": "multi_answer", "note": "asks for dimensions (8 m x 6 m) and area", "known_source": null}
+{"hash": "0483f96268547c9e81d2b414dde9c1bffe30c2094ab3184725e05cd87f0c7a7a", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "07a0eb1b97da9a7278cd4942b9271eb493ebeb4540378084c1b82f1ab4374682", "verdict": "ok", "category": null, "note": "convention (sum of integer solutions) stated in the text", "known_source": null}
+{"hash": "126e1f0864b8d4d84a5167a829315972214b5f39e17390a4454c6ccbcf51f387", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "07a181fff522d46a4bdb56a494956215fa6d13a7a96457d858df216307f421b3", "verdict": "ok", "category": null, "note": "premise flaw: the point is not actually inside the triangle (x+y = s+3/s), computed answer 17 is unique", "known_source": null}
+{"hash": "12768ebb5403fc485682d979e77c969786c43b55cb07d5c7a1ff16015cdffefd", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1285d0b9c557c02691fcb8abba4267b99363e33b5e6a6903e490d3e4e8d1e244", "verdict": "ok", "category": null, "note": "", "known_source": "China High School League 1989"}
+{"hash": "12974a636caf146be8e5fd7175bb5f9aaae351a02e45600e825255f0d81946b1", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "07c24fdb7ec319bb6ae0bd6581c8b7db19cf8b35c90155b708e4b08d83313d8d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "129d8ba9f8f3d856cb9c91c12979b929145d978bb5bd2b7ecbad6bdf0b7c3908", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "12a7405946c8663368a01d2d8a8b6069909341834df0702bf5288af6cdea81ab", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "12ca7b7d7aedfeea3564d2814f15d8b93f5762dd7b59c1bf3ba172703abd4ad2", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "04a2f2cdb129e1738d4f51f5bce0a68154ddd44c0bc78d48399f94c296227b52", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "07e35e4df256de22c364cff7d6ec8ffb29d778234d44a7c91eebc0378bcf0dbb", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "12d3f0ecbbe6b913c84fc2dea400176664784fa6999c545d9f06e5efe567e6dd", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "07ed1561a2775b30f0639d77831d2e2457b37f94d6ea900fe504ebc03309eb06", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1304d7e0a7ed4fe5c899baf0983468dc9fc0711e6433bd7b7e84624d904a6c79", "verdict": "reject", "category": "not_single_integer", "note": "65*3/7 = 27.86 tulips is not an integer; gold 28 is an unstated rounding", "known_source": null}
+{"hash": "1307e57873d68f6c916e429727f570beded84421818d7ba01998da5b23c07f95", "verdict": "ok", "category": null, "note": "", "known_source": "AIME 1987 #1"}
+{"hash": "130c60f9d6d73c2030aaf9a1e5c73ebebca7ed3e250d1eba1f9f4116407035d8", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1311adba2886374dd18f08308b8e72c1ed839b373e1a4f93bf1e5b6c3e8ce80d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0821c18dcbcc4f334b96ab39311c346df6352f2fa6eb546b26e5a28e037af6ee", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "13137d5d83b8e66a42a2c7f6a7435a5e0e695ba8f2c9559bdfd437dc2429eef4", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "134bf44e5cfb0273ec27e9ab76eb25d1c05fa42d36aceb7c8d798e81f152234b", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0836c0b40f1e0b9061f16fd7bde9efa74ff1f72eed739a544de1b617453ddbd7", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "135a04ad2a8fd7fe8f1e050740e3fa4875d8b5caa637141712351159d58f56b5", "verdict": "reject", "category": "gold_wrong", "note": "largest set with all ratios >2 is {1,3,7,...,1023} (10 numbers), so m=11; gold 12", "known_source": null}
+{"hash": "08647fe4a23682901ebca1f5a06a191175160052279c4c4136a1a9c2f21ac13f", "verdict": "reject", "category": "multi_answer", "note": "asks for the point (1,2) and the maximum value 11", "known_source": null}
+{"hash": "136392d518d1a2bcc94fd6b6db7508735de74587762956cfdfbfefc58d1c3975", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1378c06ebaa1827a2d6a10c6c29c4854445a24dd71304bb132a742771017f319", "verdict": "ok", "category": null, "note": "unit (employees)", "known_source": null}
+{"hash": "137b40d337061f682931a046fdccd6e202808ff9ba61c460e4c2abb704c025d2", "verdict": "ok", "category": null, "note": "unit (bags)", "known_source": null}
+{"hash": "138e0f928d943061bbe0870aa04f7a8cdd1c0a9f0ab559785c609b3e6cec0447", "verdict": "reject", "category": "ambiguous", "note": "text says \"the other three events\" but names only two; gold 22 needs the reading with three events in total", "known_source": null}
+{"hash": "1395b5087fd6715f214803df5c48a5b11e2e57adf27cdfa9d03752778aa3047b", "verdict": "reject", "category": "gold_wrong", "note": "rows 1-3, 4-6, ..., 16-18 give 3+6+...+18 = 63, which is also the lower bound; gold 108", "known_source": null}
+{"hash": "050448235802e620897e8a7155ae71dfe8a1e26c0ec69828389a5c48e06c8420", "verdict": "reject", "category": "gold_wrong", "note": "1/2222 = 0.0(0045): first 50 digits sum to 12*9 = 108 (checked), gold 90", "known_source": null}
+{"hash": "13c5ce4dafb7e13b82f227a2c7b1dab5c8837d988cbd3b7e53e8c2274e7cec5a", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "13c93dca3e3667e2840625a053f3e3de5c9a0a6ffb4111e0b4b36739affb0205", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "13ef650c7cd54d6a2ec1f1c2df263ab55d35b0b38fb7d8ca014eed0dbad7072b", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1437c7caabe56abcb6a72f6ec681b46870d5008215cc486c50c7ac87b282c9f5", "verdict": "ok", "category": null, "note": "convention (sum of n over solutions) stated in the text", "known_source": null}
+{"hash": "14382014d8caf0105979567fe9eb1a9c555468f3a0247e2f2164b96ecc50b37d", "verdict": "ok", "category": null, "note": "verified 50", "known_source": null}
+{"hash": "143bfe80f206ea5d46029d03e10ee73d2fc00abd1ee54ecd342130c6159015a6", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "08c9047441ac3560df73232cc90d80505b9ff624e07151b277b0af2c51c5b58b", "verdict": "reject", "category": "ambiguous", "note": "formula gives 300 on a test stated to be out of 150; 300 vs capped 150", "known_source": null}
+{"hash": "1480338e5da2a4011e160e338f89ed26cb85ca82d3061778cef29a1383ce5a84", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1491cb458ad1647960c77ac699afb9955eff4d638c9f04b78661c85b1fe3b03c", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "14ad6ac92162ca7e7982db9e8f142f41ddae5b49da2fa0dc705191811323a0fe", "verdict": "reject", "category": "multi_answer", "note": "asks for q and S_6 (2 and 63)", "known_source": null}
+{"hash": "14b043ff8c7831dabbc9e1b409b05bc5420184a67181ce8bc7f0915cad2c4cef", "verdict": "ok", "category": null, "note": "", "known_source": "AMC 12 2000 #14"}
+{"hash": "0549a3eba6398a582bf1af6b4a8d20682db33fe77161d73911a1b3c2a2f3d089", "verdict": "ok", "category": null, "note": "unit (km)", "known_source": "HOMC 2018"}
+{"hash": "14b6a295762201577840b989a64b81bf55a62e115637671f68181020524c1cf1", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "09053ed3fbe6e0d6b9159e9ab428131521516042da03337f74cffcc9d5ff2613", "verdict": "ok", "category": null, "note": "unit (dollars)", "known_source": null}
+{"hash": "14c42c982a4b61809163e245d98f8ef0938adc17a4a00f056b646e7cfa71bebc", "verdict": "ok", "category": null, "note": "ratio equals 1", "known_source": null}
+{"hash": "14d3f42b7f233beb7713529406d50b1bf89dcdd46acc103fbed1b0871f6f66e8", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "14fbcf80b2d838bdf8deab559ce061bf7c60c1b013e08687d706b14d48ffa02b", "verdict": "reject", "category": "ambiguous", "note": "\"proper\" fractions not stated: (5,7,9), (35,1,9), (7,1,45), (1,7,45) all fit, sums 21, 45, 53", "known_source": null}
+{"hash": "150997461f6c37ed73dda6ed037fade6bace9eb8a613232af81b2b407ed3e06f", "verdict": "ok", "category": null, "note": "unit (cm)", "known_source": null}
+{"hash": "1555b88ea1674ae50abd19c169c9e4e73dce41c272f5ddc6eb13f2bffd480d00", "verdict": "ok", "category": null, "note": "bare expression, \"simplify\" implied; equals 1", "known_source": null}
+{"hash": "057834c0852e797792db6d50c4c02ed48a7ab2468e0e3d61a33889df3606b0e2", "verdict": "reject", "category": "ambiguous", "note": "reversed(a)*b = 238 has three solutions: correct product 301, 697 or 994", "known_source": null}
+{"hash": "092f66ed44a920cf6a0d2af72f2728439b29cb4fc43800beabeb7126faf4c597", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "156cf1c94f0ac4fab9f3dda18d50f52ee30c178356d9bfbe6c249e6b9df4dff3", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "15731a4220e2235605b48bb8c2e3b98283a3f6592392a8388df31ac492f20560", "verdict": "reject", "category": "garbled", "note": "trailing translation-request sentence; math itself fine (30)", "known_source": null}
+{"hash": "05787151f84d28c4015703a4e11d61a9179ea9817791f28bac23413280239d88", "verdict": "ok", "category": null, "note": "", "known_source": null}

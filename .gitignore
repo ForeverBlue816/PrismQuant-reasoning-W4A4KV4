@@ -22,3 +22,19 @@ runs/mx_v/**/*.npz
 runs/dar/**/*.npz
 runs/dar/candidates/**/*.pt
 runs/dar/zero/**/*.pt
+# amendment 7: the dataset states no licence, question texts stay local (index files with hashes are tracked)
+data/dar/mx_scale/*_train.jsonl
+data/dar/mx_scale/*_dev64.jsonl
+data/dar/mx_scale/*_test8.jsonl
+runs/dar/mx_scale/m1_candidates_v1/
+runs/dar/mx_scale/review_m1/sample*.jsonl
+runs/dar/mx_scale/review_m1/flagged*.jsonl
+runs/dar/mx_scale/review_m1/all_with_flags.jsonl
+runs/dar/mx_scale/**/rollouts/
+runs/dar/mx_scale/**/replay_work/
+runs/dar/mx_scale/**/*.pt
+runs/dar/mx_scale/**/grade_in.jsonl
+runs/dar/mx_scale/**/grade_out.jsonl
+runs/dar/mx_scale/gen/**/traces*.jsonl
+runs/dar/first4/**/*.npz
+slurm/HOLD_LATE

@@ -114,4 +114,43 @@ In a later window the earlier tokens, position 0 and the prompt among them, are 
 | later | 14 | gateup | 0.01523 | 0.00901 | 0.00863 | 0.00886 | 1.026 [0.995, 1.056] | 0.983 [0.945, 1.015] | 0.591 [0.568, 0.614] |
 | later | 14 | both | 0.02050 | 0.01260 | 0.01272 | 0.01226 | 0.964 [0.930, 1.013] | 0.973 [0.937, 1.018] | 0.615 [0.598, 0.634] |
 
-Masked error (scripts/dar_first.py): not complete yet.
+Error at chosen sources only (scripts/dar_first.py, configs/dar/amendment_6a.json; first window of 16 questions, 60754 targets). Check against the selection stage (mask 'all', same error and targets): the preset bound of 2% per sequence is **not met** (largest difference of one sequence 0.192). 4 of 16 sequences are reproduced to 1e-9 (their selection pass ran on the same GPU model as this job); the others differ by 0.101 in the median with either sign, and the KL summed over the 16 sequences differs by at most 0.029 over rotations and entries. The dynamic INT4 rounding makes the KL of a single sequence depend on the hardware's last bits; the tables below are means over sequences with paired intervals.
+
+Entry qkv: mean KL per target.
+
+| R1 | all | not0 | notprompt | only0 | onlyprompt | not0 / all | only0 / all | notprompt / all |
+|---|---|---|---|---|---|---|---|---|
+| c0 | 0.01468 | 0.00682 | 0.00647 | 0.00791 | 0.00824 | 0.465 [0.441, 0.486] | 0.539 [0.518, 0.557] | 0.441 [0.414, 0.470] |
+| zero_all | 0.01053 | 0.00432 | 0.00411 | 0.00644 | 0.00672 | 0.410 [0.394, 0.426] | 0.611 [0.584, 0.638] | 0.391 [0.373, 0.409] |
+| zero_layer | 0.01083 | 0.00426 | 0.00390 | 0.00642 | 0.00669 | 0.394 [0.378, 0.410] | 0.593 [0.578, 0.608] | 0.360 [0.341, 0.380] |
+| zero_dar | 0.00394 | 0.00405 | 0.00372 | 0.00000 | 0.00023 | 1.028 [0.995, 1.058] | 0.001 [0.000, 0.001] | 0.945 [0.911, 0.980] |
+
+| ratio | all | not0 | notprompt | only0 | onlyprompt |
+|---|---|---|---|---|---|
+| dar / layer | 0.364 [0.347, 0.381] | 0.950 [0.889, 1.005] | 0.955 [0.915, 0.995] | 0.000 [0.000, 0.000] | 0.035 [0.022, 0.050] |
+| dar / all | 0.374 [0.360, 0.388] | 0.938 [0.905, 0.973] | 0.905 [0.876, 0.939] | 0.000 [0.000, 0.000] | 0.035 [0.022, 0.050] |
+| all / c0 | 0.717 [0.678, 0.758] | 0.633 [0.590, 0.679] | 0.636 [0.579, 0.690] | 0.813 [0.785, 0.847] | 0.815 [0.785, 0.850] |
+
+Entry both: mean KL per target.
+
+| R1 | all | not0 | notprompt | only0 | onlyprompt | not0 / all | only0 / all | notprompt / all |
+|---|---|---|---|---|---|---|---|---|
+| c0 | 0.03323 | 0.02642 | 0.02443 | 0.00784 | 0.00866 | 0.795 [0.775, 0.815] | 0.236 [0.230, 0.242] | 0.735 [0.703, 0.764] |
+| zero_all | 0.02136 | 0.01543 | 0.01494 | 0.00653 | 0.00732 | 0.722 [0.692, 0.750] | 0.306 [0.294, 0.320] | 0.699 [0.673, 0.726] |
+| zero_layer | 0.02235 | 0.01527 | 0.01486 | 0.00636 | 0.00716 | 0.683 [0.654, 0.714] | 0.285 [0.275, 0.294] | 0.665 [0.643, 0.688] |
+| zero_dar | 0.01512 | 0.01541 | 0.01431 | 0.00000 | 0.00072 | 1.019 [0.983, 1.059] | 0.000 [0.000, 0.000] | 0.946 [0.923, 0.969] |
+
+| ratio | all | not0 | notprompt | only0 | onlyprompt |
+|---|---|---|---|---|---|
+| dar / layer | 0.677 [0.658, 0.694] | 1.009 [0.971, 1.047] | 0.963 [0.929, 0.995] | 0.000 [0.000, 0.000] | 0.101 [0.066, 0.139] |
+| dar / all | 0.708 [0.688, 0.728] | 0.999 [0.953, 1.045] | 0.958 [0.927, 0.995] | 0.000 [0.000, 0.000] | 0.098 [0.063, 0.138] |
+| all / c0 | 0.643 [0.622, 0.664] | 0.584 [0.560, 0.613] | 0.611 [0.592, 0.632] | 0.833 [0.800, 0.871] | 0.846 [0.807, 0.894] |
+
+KL at the q/k/v entry by position of the target (error at position 0 only / error at every source):
+
+| R1 | 0-512 | 512-1024 | 1024-2048 | 2048-4096 |
+|---|---|---|---|---|
+| c0 | 0.486 | 0.575 | 0.545 | 0.541 |
+| zero_all | 0.623 | 0.640 | 0.598 | 0.608 |
+| zero_layer | 0.609 | 0.616 | 0.574 | 0.592 |
+| zero_dar | 0.001 | 0.001 | 0.000 | 0.000 |

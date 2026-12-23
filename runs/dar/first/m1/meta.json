@@ -1,0 +1,31 @@
+{
+ "command": "scripts/dar_first.py --model m1 --out runs/dar/first/m1",
+ "args": {
+  "model": "m1",
+  "rows": null,
+  "out": "runs/dar/first/m1"
+ },
+ "rotations": [
+  "c0",
+  "f:zero_all",
+  "f:zero_layer",
+  "f:zero_dar"
+ ],
+ "entries": [
+  "qkv",
+  "both"
+ ],
+ "masks": [
+  "all",
+  "not0",
+  "notprompt",
+  "only0",
+  "onlyprompt"
+ ],
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1811890",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+ "harness_commit": "86f245f45cd233d9543cae5c6324edc1db4a11fb"
+}

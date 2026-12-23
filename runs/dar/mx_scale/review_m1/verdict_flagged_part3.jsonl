@@ -1,0 +1,253 @@
+{"hash": "3cdbbf1c8fef5cc70e07b385662c2c0f0e77e06857029f8e9e44e7234dcef5cd", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3ce12ec9c2feaa97b7fd7768c72dc5affaf8f2bbb1ef27e45f1aed0b6a2b716d", "verdict": "ok", "category": null, "note": "p+q form stated; numbers changed from the AIME 2001 original", "known_source": null}
+{"hash": "10c3a7c3f065699ff9c76424555c4a4bbd1c986e389d5b3adb366d6da76e7a18", "verdict": "ok", "category": null, "note": "s+t form stated", "known_source": null}
+{"hash": "3d06651a880d4465d292ed2eb80a9e9d462ffe436158bd417c239df187ba1101", "verdict": "ok", "category": null, "note": "find-all with unique solution n=18", "known_source": null}
+{"hash": "3d07fb553f48d4d89261b7f983577fb97443314bff2f2a6b42d9efb7ffe70a69", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3d0826e1344ba3ac64ffacae9eba931cd6f7916c908ae9c6153d7c8987ec598d", "verdict": "reject", "category": "choice_or_proof", "note": "multiple choice A-E listed (value 2 = option B)", "known_source": null}
+{"hash": "3d0d925f85d43f0da57938cba353a7a45e57d650d313f8ec0d62ea7cebad8325", "verdict": "ok", "category": null, "note": "666-441", "known_source": null}
+{"hash": "3d0f458a8b6bd35ccdf28476e7165147f20b66c234e3cd8479c60b967c5f631f", "verdict": "ok", "category": null, "note": "", "known_source": "AHSME 1988"}
+{"hash": "10c476834b5f087848af1cc8e3325e4d1650d7ea57f2a642c6361ac9685d4b7a", "verdict": "ok", "category": null, "note": "binary representation unique", "known_source": null}
+{"hash": "3d5c3e94acd3a3345e7242a19345c761fe9df218184044b1a4dfb6615f5d4d6c", "verdict": "ok", "category": null, "note": "text states to report sum of x values; x=-2,-1,7", "known_source": null}
+{"hash": "3d70d7fa2821bc344d6879f0b72831d4c625bdda5d67137b90ec6c253b7b3633", "verdict": "reject", "category": "multi_answer", "note": "two parts; part 1 asks for a set", "known_source": null}
+{"hash": "1aaabeedf22829e7d1481bcf07864dd09e9831738271826b0755c1a638f8a989", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3d8b919e1d86eab6ca3c6f783793d4e760c473d7597672d2826ec5957ecaddab", "verdict": "reject", "category": "gold_wrong", "note": "top + three vertical faces gives 9 (5 top layer + 2 + 2); gold 12 is the count for four iced vertical faces", "known_source": null}
+{"hash": "3dac4a92feb7b689fa0e811130c81941a167ae30ef6c5ef632bee9960044f04d", "verdict": "ok", "category": null, "note": "unit; degrees not stated in text (pi/6 equally valid) - probable cause of 32b failures", "known_source": null}
+{"hash": "1abb2088a83c0e87d691e45347872c2e75e2e64fb698b9cf6c78175ae6335383", "verdict": "ok", "category": null, "note": "trailing boilerplate sentence in text", "known_source": null}
+{"hash": "3dade1fae3a8a7fbb5e8a86480eed81e8128d5e119cc7ff42039ccd37229e26f", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1ac70dc26323f2711ce70adaff0676b8f57870a552766fc1df046b94556be6b1", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "10f11d76bf18ea38575beccb205e38781c7fd97efb9cd895b93203e95b5e384a", "verdict": "reject", "category": "garbled", "note": "condition lost: text never says lines PQ and MN pass through focus F; without it no minimum exists (88 only under that assumption)", "known_source": null}
+{"hash": "1ace59b6d44573cb5daa4cf9794a7130e01d799e58f765f5a5a4baa320c2c38c", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3e43765ea1ba00e4b10a7d7bf9d604504eb325f28eb0bec6c93a1b985d02526d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3e514c39df0a40e1bcde892fc7b451964885ac645451c5c2d45d7aed9c0b50ef", "verdict": "ok", "category": null, "note": "unit", "known_source": null}
+{"hash": "3e6b4bff46bdde908b641af17d22568f0046f0b47eb6355e09986936f7e68e85", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3e6d4bc09df090a12ec8ebb229ae335e955f5f7e591a0f9f044ccabe5d7ee6fb", "verdict": "ok", "category": null, "note": "'what values' but unique value 6", "known_source": null}
+{"hash": "3e78345a23a8c90da1c40c06439cee529fb87e4b75fc81773454fd55f7447db3", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3e84687e88dc31f1f1733974bec036596ba89217e0f09b6a7eb95c29eae96d2f", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1ae9017474d33f1a71a95c03a42b2e2594b0131934c7617cce00c1b7d5411554", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3e90e0bbcb0efdd7570b5003dece0fb0c1e87221053d05528357171a47223c32", "verdict": "reject", "category": "ambiguous", "note": "'ground floor' = floor 1 gives 7, = floor 0 gives 8; translation ambiguity", "known_source": null}
+{"hash": "3e978941252107ccd5a677d196bf316b5c72a78b8121ac63cccc55854090c62f", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3eb94f59f480977870ad0d81f8156fdccef91d4516865f56aac389a340f7fd9a", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "111f32c160361766f3b6a6654c0778c46a1a036430dd1387f14841ee3ecdb6cf", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1b377e44bb28f3db7d7b05806650d33cc992ee97bacdbb2c9e0508e08177147a", "verdict": "ok", "category": null, "note": "unit", "known_source": null}
+{"hash": "3f2878d1c5097004403fee31789d139d8c434da8e59498a1ecb32ff2d597a134", "verdict": "ok", "category": null, "note": "", "known_source": "APMO 1998"}
+{"hash": "1b57d146049e54bf9196d5f28b4424439a1dcf4df8fdde291f18aea966fed8cc", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3f545c25764cf44f783af0d8ceaa68af0528fc062b7cf647aaf4ab0048a6e1bf", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3f841288bc429ad398a96c1b9d97fad8c159b9cdd3193be18b372961c24392bd", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "113a2ff1c5ccaae6563312ffae36c93a1e02c42edb5d87bb160be6de045ba9ac", "verdict": "reject", "category": "multi_answer", "note": "three blanks (25, 16, 80)", "known_source": null}
+{"hash": "1b5c623c0f7d395c9e885b3e2131dcbb8544246118ce49cfa79a76e5966860ff", "verdict": "reject", "category": "ambiguous", "note": "depends on placement; original asks for the minimum ('at least'), omitted here", "known_source": null}
+{"hash": "3fa58329806972ba71bfb7e643a16e6c359f7571ac0f605e958e0a2e33877142", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3fb3deefe488a1e9f603e10d08305ff37f8bad0378c99eb3a2b16ff1eeaa8010", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "3fff315d698634c3b5916162fdf185f9527ffcde0c6f4e8a0212d3905da46da4", "verdict": "ok", "category": null, "note": "m+n form stated", "known_source": null}
+{"hash": "1167186599536cad91006b2c5ab2c468c35b5ad05277c744b93fcb79db6e5aac", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "400d57d404fd805de9ad1a573133bdde05be54fa2e11d8b398b8a4223db1f0d1", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "116b3f9040a9fd1b6b5c084c9350476be6b4879923ccbc4d734c203544b6a32d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1b748aa14e4a78ea69f1306bf43a8437d2880a9e80361f1d512e8591d215d4f7", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "404122e7bdcb66c714a1d14733ef894d85a0e0b3f433f4dc79048c5ffc282adf", "verdict": "ok", "category": null, "note": "unit; asks price of each volume, both equal 20", "known_source": null}
+{"hash": "4051c6dfdb09389b6dfbdc051de0b53d523fa4e2d1799190bf7f9dfc1bd81a9b", "verdict": "reject", "category": "choice_or_proof", "note": "multiple choice; answer is a string of zeros (option C), not an integer", "known_source": null}
+{"hash": "4070d49ea600ef32ae9eefa566043769aa1477f70db3417c03a2faf44f1b0463", "verdict": "reject", "category": "gold_wrong", "note": "bulb n is on iff it has an odd number of odd divisors, i.e. n = square or twice a square: 44+31 = 75 (brute force 75); gold 44 is the all-divisors version", "known_source": null}
+{"hash": "1b8805d39f6b2bf74c169d7de1b324acc4d5c17d3798113e3ff4e7f20912a31f", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "408dfd68609ce1e14097cc8dd0b1a53fa4526232c4df22a6f9b0ecf74f9b0e8d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "118196d023f54f54dd2de04baedfde8f34d0b23b04e3b5687504bbc74ff2022d", "verdict": "ok", "category": null, "note": "k+m form stated; text typo 'diagonal RQ' (should be SQ); sqrt(8)-2", "known_source": null}
+{"hash": "1b893ac2f8cfe94368302ef4b625d19f44b91e2c965a2ce7e7ace932951213ad", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "40c80560776374d70d31e3f5767f8acf1c161ded834b5da590c1b317e81bd168", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "40e9f3566f65cd5bd1ef0fbfedf4fff62dde50fd96f5bda84d027f39b39dec17", "verdict": "ok", "category": null, "note": "unit", "known_source": null}
+{"hash": "40f1564046584b6a787e82747e4b08495dcb5c56133861619d4485c14b310301", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "411ca3f026740bd6a85c8c3d6b215a685688fc002c94068c754ae2d7b21b9887", "verdict": "reject", "category": "multi_answer", "note": "three blanks (23, -1/23, 23)", "known_source": null}
+{"hash": "11a3cbbcfff0a0cc163d0b912f8e39a4617d6e9e5791ff2b7b87434ac366331a", "verdict": "reject", "category": "not_single_integer", "note": "exact value 12.3 cents; rounding not stated in text", "known_source": null}
+{"hash": "1bdbcfc8a76f0885ba22bfe87e3094483be7a1d795737635ecc43f7d8921e81a", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4159c6899616b31aca316a6aaa002b1137139a886fb9a04e21b6956a0c887448", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "41621f0abd7a0c6178513cfdcbc4c0772f70639232558cf638556c912b99eb84", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "416ae956c55c42cacc9cc4da6faac83ccf330a0fd7ed2264f0dca5bdd753d08a", "verdict": "ok", "category": null, "note": "refers to 'dots below' but 2x4 grid is described in text", "known_source": null}
+{"hash": "11a7cfc9b2e9b3eebb3da4efa114d3b7873aaa00f66393314f40c727170046a4", "verdict": "ok", "category": null, "note": "ratio is the integer 16", "known_source": null}
+{"hash": "41790c2233f4528c52ebae098d47e96f0097ac02e3357a257fe40619fb4d58c0", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "417acf105d5311e9a93672fef73d04db38d5d73e94baa042738ff040cd89ef8d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1c113c3cb4118b7918b60372849cc9678b0a2ee646ffc4a269f94807758c95f1", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4188c3f5815036735da133e2aaa1b45e053eecf7d08be56ad923636fba69f3e5", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1c390f295bbd225dac2ca0abe9896d87a83f1e7dd50125b589a93a8fd163f2b2", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "419a2dc5d7e6ba216eac07586b93f3bd1ee58f5c5710bb18942cc5045ce1ca21", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "41c5e3be8548b75c079259438b11651853b2fc2a0970643bd7058aff95a873c6", "verdict": "ok", "category": null, "note": "unit; rounding stated (108.39 m)", "known_source": null}
+{"hash": "11d66d7c9874cebc1b60a9431e7574322a9db19227a7b8961eb560d946e55372", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1c40ca8daf624cb94f98db3ed826b8c86b5acfde8308b26737da5ce426041148", "verdict": "ok", "category": null, "note": "find-all with unique root 1", "known_source": null}
+{"hash": "41ec158c885dc215d11da34c398c8b9119c40d3c836673dd530c0b65e8afb360", "verdict": "reject", "category": "choice_or_proof", "note": "multiple choice A-E listed", "known_source": null}
+{"hash": "11ee453377e890d05bd6a2dfecaa8d0afd9b19647a238eab665e26b8f9c52046", "verdict": "reject", "category": "not_single_integer", "note": "exact s = 10.04..., not 10 (s=10 gives 17213.44, not 17218.50); no rounding stated", "known_source": null}
+{"hash": "420a991c33bab796fd0cd60533171b7c55ac48a8fe1a3a323a8175c9506447e8", "verdict": "ok", "category": null, "note": "unit (degrees)", "known_source": null}
+{"hash": "1c60880f905b26d34a0f8750ca6e9a410dff99808b5e590984e37eb2d7a2b02e", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "42148d2f37971db629dd64b1d5eb54490df60c62178fc3fbf074c6c8113bf96c", "verdict": "ok", "category": null, "note": "a+b form stated; sqrt(48)-4", "known_source": null}
+{"hash": "4224dcfe2d6b082900c8c32d28abbf386e69920cc93813be5981cc78123538be", "verdict": "ok", "category": null, "note": "'for which N' with unique solution 24", "known_source": null}
+{"hash": "1c8f5f060e363de9d0c5643447b869e9680cc0370c2d184463a5af4a03682218", "verdict": "ok", "category": null, "note": "a+c form stated", "known_source": "AIME 1990 #7"}
+{"hash": "1242713303676449f62fee4b0a001d61cdc29b0efabd13636c84faf7efcd5afc", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1c910ce42de83e5ad23bf976cf4cbedc8450789aacef0560b151932d0e52726d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "42a820ccbe4c7367b7d5fab619b6f8f5ae5c58625e28b4fb7aa127ea05979299", "verdict": "reject", "category": "multi_answer", "note": "two parts (cos B and perimeter)", "known_source": null}
+{"hash": "42b001626d0abd46b547736d2acd30c7f10857807faecba04d647d956f65f94e", "verdict": "ok", "category": null, "note": "find-all with unique solution x=2", "known_source": "German Mathematical Olympiad 2008"}
+{"hash": "42b245010c1a834c876f0b82c4f9fb9738d8e938efd1d53192b964dcdbc4e9c1", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "129fe487c6a1256c766f1977880f16a521f8da1a8c8f53c23926e860d9a64946", "verdict": "ok", "category": null, "note": "unit", "known_source": null}
+{"hash": "1ca7ee5d38b78762b2be7be1a2f00d7bf675ce65a0b344621ffe78890004d607", "verdict": "ok", "category": null, "note": "no explicit question (simplify); expression is identically 0", "known_source": null}
+{"hash": "42e52260267c348ce5288e2a04bb68aff185ca5ee7ba12d59ff4f4cb46b1aa6a", "verdict": "ok", "category": null, "note": "'all possible values' but unique n=1", "known_source": null}
+{"hash": "42fefbbd20c1be0d445940a323ce321f3557e2d2991d465d2eccb3489857914d", "verdict": "reject", "category": "garbled", "note": "answer leaked in problem text ('[Answer] 630') plus truncated solution stub", "known_source": null}
+{"hash": "12c0194a6e95c67504e7b3bb84d93c3ecfcef105bcca80c86ee400a5f15f1a77", "verdict": "ok", "category": null, "note": "sum of the two given sums: -1007 + 1009 = 2", "known_source": null}
+{"hash": "435cdff3679bcf3edd4771d20f4b05c9d3f567b41b232e4a2aad04cdca8840a6", "verdict": "reject", "category": "multi_answer", "note": "asks for greatest C and also when equality occurs; proof-style olympiad problem", "known_source": null}
+{"hash": "435d2fe254adcfbe24371537631a7c50af0ff07c000961ccd59b78aa8e56d6d8", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "436f4192cc4783a5026077bbeeb4f34d3ef050a13eb9267ddcb91a1c113f9a6e", "verdict": "ok", "category": null, "note": "unit", "known_source": null}
+{"hash": "13214cc958aa928c3b33bafe68809b613bb980c63c0a6cd3831969883001c754", "verdict": "ok", "category": null, "note": "array LaTeX slightly malformed but readable; D in 3..9", "known_source": null}
+{"hash": "1cd6e67d61985e7a98250fa530ec2b68381d638e8ea1a5ddabe9877638c9ae47", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4370174a9753e27187c7f435e2ed2d1df0d99032495c5bf092dcb0611016e3fd", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4372a3e306a659237632b20fc15bab5ee5db9691d8ebc1e9fe52ec2ef72f2253", "verdict": "ok", "category": null, "note": "1,7,13,19", "known_source": null}
+{"hash": "13366af5ae6b1abce8bb4efb2931b5125575d397e4307165d265c97746e3ab78", "verdict": "ok", "category": null, "note": "100a+b form stated; 7/120", "known_source": null}
+{"hash": "13387865b143a51204d9ea172b2c0d6c57e11b0ba1d8afd23ced5ce665efe058", "verdict": "reject", "category": "ambiguous", "note": "'how many knights and liars': gold 25 is the count of each (two quantities); combined count would be 50", "known_source": null}
+{"hash": "43e441bcc485f8b20d783f0c022f14b7da80dd9b8a3283c16266d55db00d7619", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "43e5b02ccc39d83615d3837cf16ccbd0e3b51c0a4de4782e33fc2bbb37ed276c", "verdict": "ok", "category": null, "note": "unit (minutes)", "known_source": null}
+{"hash": "1cf052288dc2680f4c1727a7938bdf43b460011e5641d48505d07c3066e9fb70", "verdict": "reject", "category": "garbled", "note": "answer leaked in problem text ('Result: 960')", "known_source": null}
+{"hash": "1d0238d4ff0133efadd38ee480dd0d2693e4fb41d866d27768ada1a3ba1cdd8c", "verdict": "ok", "category": null, "note": "also says 'justify your answer'", "known_source": null}
+{"hash": "44656b8207293d2e62a6c6a93168ffaed87b20a488297248adccad6edcd7c2e7", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "448129a4d9bcf46037fcf47e80c7cfa5a642234bfdee71204956d3edd84b2f0d", "verdict": "reject", "category": "multi_answer", "note": "asks profit-or-loss determination plus the amount (loss of 15 Marks); sign/direction not captured by integer", "known_source": null}
+{"hash": "13505d06900830b2e36bc1785ca62ed3f0a8a0f929b5c678581d2a4d34c06142", "verdict": "ok", "category": null, "note": "A(8,5)=4", "known_source": null}
+{"hash": "1d223ebae8b6fe712a5d9d16d388ac8e9bc12ccd9ca89c141a330759fc6be0fe", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "44878c45ec72090d8ede44cf4f92882b8ff3026f72992eda55e4e398533c1930", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "449b4e330e1cd1ca7ce3f9133dc6a8ea23535056ae76b854d7fc36be23c9d366", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1377dbb545c9db46f6a754f6d1dc28887cb42fb2a8b8bfd019952ffb0f2dd72d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1d2af10ad304ee326c37f5d2e00606a8494a3e28b204defbb2a037b4aecc2145", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "000a85cc443fd06ccff6da138d744f10d1a3604cc792297afb2c56f78519c82c", "verdict": "ok", "category": null, "note": "a+b+c form stated; relabelled copy of the AIME problem", "known_source": "AIME 2006 II #6"}
+{"hash": "002d801abeeebbf4e5eb62078e45ee4585948b8c8b786f368fa045cafa801370", "verdict": "ok", "category": null, "note": "3s <= 39", "known_source": null}
+{"hash": "00640ae424fb306dc1b69a6e96d04057f494a945b432a7847e1cf690c902a951", "verdict": "ok", "category": null, "note": "unit (percent)", "known_source": null}
+{"hash": "002b70f61ca2891aca396d6af20ab556cb8da278150d5cf4ebe0b1b0de2bf3ec", "verdict": "reject", "category": "multi_answer", "note": "asks for two weights (pears 22 kg, apples 32 kg)", "known_source": null}
+{"hash": "007f52451175504e26da248be6d0a46df586ca3ab2db182bb07e49930ca8ea9c", "verdict": "ok", "category": null, "note": "unit (minutes)", "known_source": null}
+{"hash": "00833a78f981022f61824e2180801e7f7657efc9c4541489ba5d3901067c8345", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "006cb8e582368af98d954edb69fbd5940a98baabba80a36aed608f295ce09955", "verdict": "ok", "category": null, "note": "C(515,8); m mod 1000 stated", "known_source": null}
+{"hash": "00af2bd8234e24ae7c0b4f075bc624551d2291395b6b257a4a137258a1b4d17c", "verdict": "ok", "category": null, "note": "", "known_source": "AHSME 1992"}
+{"hash": "00f10660b7fae6b332d454c568b573af499a778ba6bf515efa1fe4ded3da05b1", "verdict": "ok", "category": null, "note": "unit (degrees, not stated in text)", "known_source": null}
+{"hash": "006f37dcecd49b104fb70eadc8b48a01729bc603c823a700abf31cd2e72fd6b9", "verdict": "ok", "category": null, "note": "brute force over all parenthesizations: integer results include -3,1,3,...; min natural 1 (0 not attainable)", "known_source": null}
+{"hash": "004570c6d17f1d49743c100e0262b91d74980d465fb5876ee8f1a0f203e8ed86", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "0112f230c39a2110c73383f25003648b82a578734b9b1230354e64c1761f2a52", "verdict": "ok", "category": null, "note": "find-all with unique value a=5", "known_source": null}
+{"hash": "012e3787ee35222ac64b05d2403ccef9e023de086ccc1200cbd36485d2b92fa6", "verdict": "ok", "category": null, "note": "gold counts strings with no two adjacent odd digits (final digit may be odd); requiring last digit even would give 405", "known_source": null}
+{"hash": "0077034d7a5b8f08f074094364f7e70c814bddec679fe8ff5dc8466395fabe50", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "01571814666b8719739c6d72684fea40f3f43c58e16088ecfe02745b5c11200b", "verdict": "ok", "category": null, "note": "find-all with unique solution n=7", "known_source": null}
+{"hash": "00639b9bfdea7f6a33c3c26a9f878c60fdf4bcc839a8d60e1b8f7e275a17d26f", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "01689f779fc7759cc3f856b8880db0b3a3a4eb4093018dc94a6275207ef42a3c", "verdict": "ok", "category": null, "note": "unit (days)", "known_source": null}
+{"hash": "009b7f61e0195e3378aa95557e13507b3311478deba8fa6912cf690af9a67e69", "verdict": "reject", "category": "multi_answer", "note": "two parts: a probability, plus distribution table and expectation", "known_source": null}
+{"hash": "01701b5f589dac6ab1b12274a65cd7cca78b88fb97ce472a1c405601f7dc01a2", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "007f32e96d182d8981302a2eb9efc9f4ab6343ddbc14e04cb36f72c9bcbc538a", "verdict": "ok", "category": null, "note": "unit", "known_source": null}
+{"hash": "018f4d0b6045e67b332ccd2c69c19f2b4a11fc85eebd1afa9586edd9376228f0", "verdict": "ok", "category": null, "note": "roots 1, 2n-16, 3n+6", "known_source": null}
+{"hash": "01b302e60604187e4a8c4a0516b2088d097f783bd7212480912007bbf74323e0", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "01e29db16313bb55a4e00fb700029ed964d02066bf2c138fefd03d22c5bd081a", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "022c2e77eb2611917e398d1b4b78ea7ec1b0db22059a38c5e9b3b6ea0e8e64b0", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "022f532932f555ea45cbbf1e76ae4d37b4a6c5476b383c1f17fd08e64695a0d4", "verdict": "ok", "category": null, "note": "asks 'which statements are true'; unique answer is statement number 99; list numbering garbled by OCR", "known_source": null}
+{"hash": "1dc7b3fbb6579e8fa4a5499d7d90a117c418f7e386fedece223a0351b9bd1721", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1dd560d78f00964fc696463c8b751efb2b2146ad3877edcc352b84dcfa1c6ce0", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1dd8f0957369ccd67ece8cc43db3a8cbe3b30b295e2412180b4fb2d3c8dd117a", "verdict": "ok", "category": null, "note": "101 x CD", "known_source": null}
+{"hash": "1ded0081fd87e95134e3ed490e05d3325f62d21cb1fc53c4880afaad32a20881", "verdict": "ok", "category": null, "note": "find-all with unique solution x=1", "known_source": null}
+{"hash": "1defd906ff17911bc161efa4c39aca2ff74313316059518724c39310a29fc9e6", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1e35abd894775fa6d7f17a4419062952da1f3a1826d2b8aceac45836ca2f2572", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1e3fc167c464e646871f5c88a1fa3d4791451d3c08d87e0dbbcc86c133f609b7", "verdict": "reject", "category": "multi_answer", "note": "two parts (total litres 30550 and number of tankers 4)", "known_source": null}
+{"hash": "1e4326b77b72382ee6eeb1b3706a271521a2bab06735c7b8113a2c0fd9718f12", "verdict": "ok", "category": null, "note": "no explicit question; bare arithmetic expression = 3", "known_source": null}
+{"hash": "1e5bcf3407b6a129a427b9ac15a982c22a68abec97a1cb7cf2d873f0ce832851", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1e65ffb2fdcd436fa2cca6e9ae1c3a8596c62aaca7f4f8d79a5fba501c194f3f", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1e75b70735b15ea9ad36fb71c806c90f068f8a2c47f74643d86e27873a7c8595", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1e8ea32d44c5fa79b4f9b2f0bad731ae2958a223f03fc7e4641e5d0bb7b16607", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1ea94450c77895f9c183f8b5ae32f12988df4f97a76e40d02331078a4e408771", "verdict": "ok", "category": null, "note": "'what can the sum be' with unique value 100", "known_source": null}
+{"hash": "1eaf0c701d012cefd21f93ffba85be18e6df1e25ce736fc6ad57fcee911b3bbc", "verdict": "ok", "category": null, "note": "gold counts unordered pairs (ordered would be 216)", "known_source": null}
+{"hash": "1ec68e70615d0ac70ddca2fc09b2aad57cd8b64c4ca3623490acc78f934610f0", "verdict": "ok", "category": null, "note": "brute force: 47,48,49,51,52,53,97,98,99", "known_source": null}
+{"hash": "1ef7847a9bebda5e21bed5039feb75b14a6e69475f7cacc86302076424a715a8", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1f0001eb4de89696406954ea5c2707ec33222542ca7ab6261838ae1c4bb39f5b", "verdict": "ok", "category": null, "note": "m+n form stated; 18/19", "known_source": null}
+{"hash": "1f05b8b0b9dd2d92ea2f8debc15dea56fc0fc5597bc915ba54114129b509cb7a", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1f13d215a8bdd4c8e2e893aa85412d76539ca5b512c2fc11755ca81a5eaf25f6", "verdict": "ok", "category": null, "note": "find-all with unique value a=3", "known_source": null}
+{"hash": "1f2e4fba52cc8832569813702ec9488821d866f35b1b938d3b7828ace4ed19c0", "verdict": "ok", "category": null, "note": "12+24+36", "known_source": null}
+{"hash": "1f7aaa14d10d44db830dcc93ba6251e7cc9a678fe52877a3ea22a0d73cd2f014", "verdict": "reject", "category": "choice_or_proof", "note": "multiple choice A-D listed", "known_source": null}
+{"hash": "1f9687211d0a2d09981145b9d5556e260946f07450794fd74f84f32b5bd2260c", "verdict": "ok", "category": null, "note": "unit", "known_source": null}
+{"hash": "1fca59ee725712b06fb16046d7205cdfd1784b44485bdf7940258230de25f68d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1fda182052e6f8b1dfd889a218b099114b967e10b344f8fdd285b2ad46bbad29", "verdict": "ok", "category": null, "note": "no explicit question; bare arithmetic expression = 20", "known_source": null}
+{"hash": "1fdd18b68c29bb3d445f133a1516036b1d900d0de092fd9ed9534354937e56bb", "verdict": "ok", "category": null, "note": "unit (hours)", "known_source": null}
+{"hash": "1ff45631ddd3da03462673e6c41420f25897caa145d493001dcc70e046299f23", "verdict": "ok", "category": null, "note": "find-all with unique value n=1", "known_source": null}
+{"hash": "2000bab0dee3b5a23d58084c01f41399cdc94c83ed6948b5f700069d0af0c320", "verdict": "reject", "category": "not_single_integer", "note": "answer is the triple (x,y,z)=(2,2,2)", "known_source": null}
+{"hash": "200f3439916ba1085e366fb860b2951f87163cbbdce6c05f223c385e665a25e9", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "202e5beca7d380fb684511bbd00b2bbe30a1f088760e6a7e8c5700db443f12f7", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "20519e1261afb7d81cb1db44aae15abf758d26194216958c342d464a3bdf8e48", "verdict": "ok", "category": null, "note": "", "known_source": "IMO 1975 #4"}
+{"hash": "205939e1175e7793700e572b5d70861a79aafaf9f80794cf2520b18bb536459a", "verdict": "reject", "category": "multi_answer", "note": "two parts (general formula and max lambda)", "known_source": null}
+{"hash": "207cb1a2cc11d9229b23b0cd28b833990069261b4cbaa2694ffb70213f7a3703", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "2095a69a19a6e3a39d25dc6c48cc3be63b574100d181475e22cb1ed7c20f735d", "verdict": "reject", "category": "multi_answer", "note": "two parts (equations and area)", "known_source": null}
+{"hash": "20b9821a64b2b5f509322efe6f06a504291feac00614e66e5f4dd1d348f1d04b", "verdict": "reject", "category": "garbled", "note": "as printed (second equation '-a') gives x=2y, so cos(x+2y) is not determined; gold 1 needs '+a'; also garbled interval and trailing 'Translate the above text' instruction", "known_source": null}
+{"hash": "451c0aa9b37940d335d2850bfa2cec881d5b5428e196fd0d14194e00f4920054", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "45289979b0206874372b966038570f975649d668a3a74563e9229a0b1280e4fe", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4528f05dd23fd06eb07ad6281b15de2daf4b0be7d8ba9c407f5f531df30112fc", "verdict": "ok", "category": null, "note": "unit (yuan)", "known_source": null}
+{"hash": "455bcb9464aa0a6dfb6ecad344ddc7b81faf3f9d1468c6b3f76c6196c177dfb5", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "45bd329459eed5860e5e488a6b38fa1db1b61c5951c152c3f1c253b423fdb718", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "45ddfb80f4896b07217a8d83768c47c723e80d20c102dc2f72c49986c860f6c1", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4621ff492fe53153bb0a5b0a85251e09702a6963f94399909168f548ecad13b4", "verdict": "ok", "category": null, "note": "awkward wording; vertex y-coordinate ranges over [3-sqrt5, 3+sqrt5], product 4", "known_source": null}
+{"hash": "462a86c3b3d6c62db9674ad4b7d29c575ab4749a775665ea01a664a31bd4e1d9", "verdict": "ok", "category": null, "note": "ratio q/p is the integer 144", "known_source": null}
+{"hash": "463c8767f2d0cfc122e8418c499d941a0e72807a79125073d92a0a30079876b6", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "46856228c60338c6d11bab58383b5f0a98196369e2da0bff296beb539505a153", "verdict": "ok", "category": null, "note": "unit (km/h); 'end to beginning' = walking forward", "known_source": null}
+{"hash": "468fd492aecb65fa8e4a6d46794dcbdfb4a13a747d465413e9a210c8915a824b", "verdict": "ok", "category": null, "note": "9/30 of 2100", "known_source": null}
+{"hash": "469125d2b47eda8afc85bed2d1af361be57389143de6303428c26f4ea5deede2", "verdict": "reject", "category": "garbled", "note": "truncated: no question asked (the count of such numbers, 30, is only implied)", "known_source": null}
+{"hash": "4692ea630215b84be119ae55077a5ed7929c0efb86f1ef6f4504c1af506e1655", "verdict": "reject", "category": "ambiguous", "note": "'adding three more toothpicks than the previous stage' and 'total number' admit arithmetic (47), cumulative, or growing-increment readings", "known_source": null}
+{"hash": "46cba976fba073a2391c888022b2952cdca4244ce53cd00a3ea239f3301fbbf5", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "46e6bded9f2f2888d263c4200ac5234322000bdbac3f00411a600c8d5e8bb47c", "verdict": "ok", "category": null, "note": "A+B+C form stated; 2:39:44", "known_source": null}
+{"hash": "47075285c8f6f06cfd5789662558a0e48e1c626f95c4377fc4fa771893713b9b", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "47085f8647942ae7e11264af42061d3da7939fb3acd3214c61d7d3136c567e17", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4757cb87e2f857035d85285a90c7f5a7d6a0c722942043a4368744e29a973f13", "verdict": "ok", "category": null, "note": "ratio is the integer 1", "known_source": null}
+{"hash": "4765d038f489f4420ea18baa146bf9b178579d62a42999f0b70bbdd88eae7120", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4777c145017d177472095b261d82b4e648446d5bbe949ed52acb23b9eba3762d", "verdict": "ok", "category": null, "note": "refers to 'answer to problem 10' but y^2-x^2 = 4*r1*r2 = 30 does not depend on it", "known_source": null}
+{"hash": "47900c0be220c4b97b09c45bba538261309a810110f292dbfff7e2b9b4877ec2", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "479997ab1e1555a22633a1108eafe9c4c9ff0d4d7d9d8a12439c21e711f3d484", "verdict": "ok", "category": null, "note": "a=11b; 27+14+1", "known_source": null}
+{"hash": "47f272a4f52fa7f0232549953af2f4ad5b0ef4bacef073d157fbe5a2afffd841", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "481ff4fd20a43ce42dd689db9d2b9c6240b743332bee668768316bc556da9e51", "verdict": "ok", "category": null, "note": "", "known_source": "AIME 1987 #12"}
+{"hash": "482ec8dc1b5a27b154adcbc4556972a1eea90467c4d241ef4db79a9e0a62bfea", "verdict": "ok", "category": null, "note": "'approximately 3.38' = rounding to 2 decimals; 31 is the only natural number that works", "known_source": null}
+{"hash": "48686a8f9fa6d57cc9384ad38afa626466ed3c30bf0a5a2ac6b0bd7c48cd0f41", "verdict": "ok", "category": null, "note": "awkward wording; 2*4!", "known_source": null}
+{"hash": "4889e38cb604a99dd8d7b7249927c186d769a3bf105d13b35c36f4c7607e87a9", "verdict": "ok", "category": null, "note": "areas 1:3:5:7:9; 315/7", "known_source": null}
+{"hash": "48c21badf4fe31e2bd5a46188764f1e509b9566878e9a55cf4f14dc34b4743e9", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "48c8652f143aac14609cb521554bbecd90f1b35757383a5c8b4d9cf62a5c533f", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "48ee1e6543c7744ac92fd5fe6ff7571efe299bb4eac0ade06954c668e644840a", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "49364661e4e3a064087ff56bfe164220c588c4ae140bfe4932f99ca435af44c1", "verdict": "reject", "category": "ambiguous", "note": "'divisible by each of its distinct, non-zero digits except for 7' is unclear: gold 864 needs distinct nonzero digits and no digit 7; reading 'need not be divisible by 7' gives 872, looser readings 880/888", "known_source": null}
+{"hash": "497a64d33b1a16a6b1a9aa1328c2931b56ab854b44471e0ff07b43e4e8fdf851", "verdict": "ok", "category": null, "note": "near-duplicate of the other sphere-chord item in this file (same answer)", "known_source": null}
+{"hash": "4985eff15cbbe5f7a9aeabcd940a84b99c5114ba6db145d26f5a4572e4b5e15d", "verdict": "ok", "category": null, "note": "b=2, c=-1, d=1", "known_source": null}
+{"hash": "49b85ceb11de0fce083ea87ab4b5ef952de1b08637a29f8d250d54a564242989", "verdict": "ok", "category": null, "note": "", "known_source": "AIME 2007 II #9"}
+{"hash": "49c210f8a7b5df8afdeb6c5fa4a96720c6fcb2e96a1903911ac8e2135c8e2644", "verdict": "ok", "category": null, "note": "unit (degrees)", "known_source": null}
+{"hash": "49ffb66d39a3463e2236a380d02b86ddfdd9e6e5a42b6e25049df7ea378532af", "verdict": "reject", "category": "ambiguous", "note": "n=20 (25 and 9) but also n=11 (16 and 0) if 0 counts as a perfect square; 'the number' not unique", "known_source": null}
+{"hash": "4a43702241f9497009c156e601ed62f71bbbf20a82399ef5f6269a9cc83a62eb", "verdict": "ok", "category": null, "note": "unit (km)", "known_source": null}
+{"hash": "4a56a5740ce6210f428099d4ff4492dd320d10916fa6433d04729a2ec63259d3", "verdict": "reject", "category": "ambiguous", "note": "'triangle bounded by the axes and the curve' is not a well-defined region; gold 300 is the triangle with the intercepts as vertices", "known_source": null}
+{"hash": "4a7ea9cac041db720e6b3cbf5b58856fe7f8fc00a9c12b0fa7016c2754d8941c", "verdict": "ok", "category": null, "note": "find-all with unique solution N=75", "known_source": null}
+{"hash": "4a9ccaa670f002d6266bbdd31cb32efb4748d65e37456eb16541ebcd48cc6082", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4aa9077b7355fa7a316a62fffa916a42b157801a6c5efd01622a8cb573c5b9f0", "verdict": "ok", "category": null, "note": "a_n = sqrt(n)", "known_source": null}
+{"hash": "4ace3330a4d795ed885a9c606cc1f2860451cbb00f7afe740faf3634282d9d36", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4b16f3384b106ca0e94b197f8706f45e96834a39d87e1b05d17491b600fd31a3", "verdict": "ok", "category": null, "note": "7 trips", "known_source": null}
+{"hash": "4b2fd25d57137b46ef590ad56b73f1585f93c685443362197ca81d77eb11b343", "verdict": "ok", "category": null, "note": "asks for the range; f is identically 1 so range is {1}", "known_source": null}
+{"hash": "4b626c0fd375c4872ca2383c48203a03cab07611cfdffed2759c79cd577b3eea", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4b98f52bb54a5a25596c3736fd7be30df766ee58f3650cbae26bc66f55d3ca4c", "verdict": "ok", "category": null, "note": "DP check", "known_source": null}
+{"hash": "4be1d620e542a420590c86377559404dd705f9334eb5b3ddc5d7e767dd5ebcf4", "verdict": "reject", "category": "ambiguous", "note": "both 13 and 24 satisfy the conditions; gold 24 is not unique", "known_source": null}
+{"hash": "4be22f183c47213e215ebfa14b471dae8cfea5249ac810ec4fb1b94521c6a338", "verdict": "ok", "category": null, "note": "unit (feet); 33-12", "known_source": null}
+{"hash": "4be77427b46f4f938e0cd31b5cc4101b2154195a03193f3958239bfb41820aef", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4c0b03ad69097014b5ee69fe0b6e7798ce487dac492e635b2e09294277e1f616", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4c13ece383d8c844b66b01e2c3be78f5a41c8ed66c29e95b31d7f103beaab7e5", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4c1aaa6cc88fb3d9a0de1d6f68d45703ba6bb895ca8d49de596220ea1680ea7c", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4c5c2e79dbe226b0263b668ebfc825b46cfb22a2755249361f1ece5ee0583964", "verdict": "reject", "category": "choice_or_proof", "note": "multiple choice A-E listed", "known_source": null}
+{"hash": "4c68fd2f6f01cb31835c07179e46cfdd39b7dbeba9b3501031eb9ef3cfca6f3b", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4c75c7911a91415a48fb7649fe2ad0dec34bafacf7f3875a8934e2ff26117547", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4c7afb47a2152a41ea2dacac4db907c722fc15cc0cdc430652509745b34d740d", "verdict": "reject", "category": "choice_or_proof", "note": "multiple choice A-E listed", "known_source": null}
+{"hash": "4c96149e6a3d6912dfc46d9c9d2bcdf901b5c67fa73ac6a64e2583871fa48339", "verdict": "ok", "category": null, "note": "find-all with unique value a=4", "known_source": null}
+{"hash": "4cc5ff825859541523a06c575ee2d7190dd91fe877ecfac4a86563f5e72afd92", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4cdcbc031b9f2b1ecb2f32401981aaa7ae58cbfdf892ecdb951546a559ca9543", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4cfa437c7bfb9b6336650e5ce737547c10b9cb10ff512e7f88745c28ccc39fc3", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4d2450f6daa77cf8a6b3dc7f586079e824be4d38b1ee3f099586fadc0124da75", "verdict": "reject", "category": "garbled", "note": "truncated: no question asked (the number of arrangements, 480, is only implied)", "known_source": null}
+{"hash": "4d379f3812cb27f1e91523dbdaacbc681050da1fd4ad6f0dfada8d455cf15e9d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4d9ea36a50dcb268144ca8a440cfceddda1b1891f3e6c6931fa4a036e2cf1e9c", "verdict": "ok", "category": null, "note": "", "known_source": "AIME 1986 #11"}
+{"hash": "4dcdb107373d5c56b026fd04663cb904e9ad4bfba0bc969c2c770ca75218b66f", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4ded45f07e838dc6fcaff017c6acf0e35e96b0084407a4ec49349e7341c9b567", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "4e23ab7aa018ca960742169c79343f84cf4119e91e8e21a34b11a90cd7a96592", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "13dd8c9409b378bba65d94ce33ba35042d511caed529821c2834fd45da126d67", "verdict": "reject", "category": "multi_answer", "note": "asks two counts (89 in total, 10 divisible by 9)", "known_source": null}
+{"hash": "13fa8c1942cd0a165f3c543eae50e0555c9e697081f5829b76817410dba64e5d", "verdict": "ok", "category": null, "note": "find-all with unique value q=1", "known_source": null}
+{"hash": "1401a928f512c6d43595a2eadd89f547c9171ae0a44e33293a6f697f7d73597f", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "14915d06cee219a504a32491749cc5aa68e4c841769d7d2b5bcd43d1607230b3", "verdict": "reject", "category": "multi_answer", "note": "two parts a) and b)", "known_source": null}
+{"hash": "14b8267979ee090df14a2083419d2820987396fba2af652c4a76fba24f916d59", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "14c281bf42a00d7ba37befde99ec4b58c4993364436d3f07baffaeb21c84ec0b", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "14eed3d4b81af89dd715145549e125a84aa7386eaa8bb07bdb26c2894dfd101a", "verdict": "ok", "category": null, "note": "m+n+p form stated; 3*sqrt(21)-12", "known_source": null}
+{"hash": "150ad84757e298ec6f93de983d9cdd7d17bea80898053cb699da356eaf125b2d", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "1531c885e5816afaae2760df59a01b087d541e07c1fb8cdade19519387fed50e", "verdict": "ok", "category": null, "note": "", "known_source": "AIME 1994 #5"}
+{"hash": "1537139db67692b50f75d38886fb9bc5fd7db1ce4da31291a18c2f23680f0f0f", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "153c0e559700832ab12cb020653fba454437a74ffd447e59d1af91a29dc5a3c4", "verdict": "reject", "category": "gold_wrong", "note": "as stated ('each queen attacks at least one other') a full board works, so the maximum is 64, not 16", "known_source": null}
+{"hash": "155d697004f9c3b59ffb48ac558beaccb38f680f1bee8987cc186abf99acbf9a", "verdict": "ok", "category": null, "note": "total chips (32 white + 16 black); 32b failures probably from giving the two colour counts", "known_source": null}
+{"hash": "156b53824a65688e99510bc3a1a5e16af6e426fcf45e0645e810b4a95264b21d", "verdict": "reject", "category": "multi_answer", "note": "two parts (k and profit function; optimal investment and max profit)", "known_source": null}
+{"hash": "158182453a24f65c1c1210f7010c1c272b8f0d3e68ced4f48d92414a751b5b2c", "verdict": "reject", "category": "multi_answer", "note": "two parts; part b asks for a simplified expression", "known_source": null}
+{"hash": "158a314562380d88c0bf0771f08d55ee8b350466d732b081e9718b9d25e51356", "verdict": "reject", "category": "multi_answer", "note": "asks for surface area and volume", "known_source": null}
+{"hash": "159afe7365f8b3ee5f07aeb4216f3a38eb8a89b40d1490077d40708f37e5cd94", "verdict": "ok", "category": null, "note": "a=5,b=5,c=1", "known_source": null}
+{"hash": "15b196ee94f2d46fbee8f0fa6bba3efe98f0f22266ea1b40cb7a0edcb272389f", "verdict": "ok", "category": null, "note": "wrapper text ('Sure, here is the translated text', code fence, exam heading) around an intact problem", "known_source": null}
+{"hash": "15b1dfe6639e4558e903bc89fb0c299a742e82c9b6878b7684371047b186677c", "verdict": "ok", "category": null, "note": "all integers -6..8", "known_source": null}
+{"hash": "15c46879e172b5213b1a438b0ce2b23ece32322fa7a32110a082faf8be28547a", "verdict": "ok", "category": null, "note": "", "known_source": null}
+{"hash": "15cb491b7743ddc5d2897eb9cc226b4bad9b031e7f393ba1cceaeeb413f4a9ce", "verdict": "ok", "category": null, "note": "unit (km/h)", "known_source": null}
