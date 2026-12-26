@@ -1,0 +1,19 @@
+{
+ "written": "2026-12-26T13:18:45Z",
+ "amends": "configs/dar/amendment_9.json, before any training job of the line",
+ "seen_before_writing": [
+  "probe passed on 4 pro6000 (job 1812639): first card equal to the original sampler (max |logp difference| 0.0), relative gradient difference 1.8e-16, one-step parameter difference 7.8e-16, replay mean 1.8e-16 / P99 0.0",
+  "resume test failed (job 1813375) on one criterion only: with 1,024 new tokens all 32 rollouts of the test pool were cut at the limit, no reward difference, no optimizer step, so no update could be compared. Resume = uninterrupted, reuse of the killed batch's rollouts, counters and the separate export all held.",
+  "the old MATH-64 trial ran out of GPU memory in its first differentiable replay on a 48 GB card (job 1813238, 8,192-token rollout); every replay before had run on 96 GB cards",
+  "mx0 on the 64 development questions: 11 correct, 75% of the traces at the 8,192 limit (baseline of the selection, read from the run summary)",
+  "the driver graded mx0 on AIME-120 (10 of 120) and MATH-500 (304 of 500) when their shards completed, and its log shows the counts: seen before the lock, against the order written in amendment 9. The lock is computed by the kit's select_dp.py from the 64 development questions only; no choice of this line or of the old trial can use these counts."
+ ],
+ "changes": {
+  "gpu_model": "training, the resume test and the old trial run on pro6000 (96 GB) only; the 48 GB models are removed from their lists",
+  "resume_test": "scripts/test_mx_scale_dp_resume.py: 8,192 new tokens instead of 1,024 (the production horizon, so that rollouts end and the replay has its real length); the compared update is the one of batch 0 or, if batch 0 has no reward difference, the one of batch 1 (sampled by the killed process, replayed by the resumed one). Thresholds unchanged (1e-9). The failed run is kept in runs/dar/mx_scale/dp_test_resume_failed_20261223.",
+  "unchanged": "probe thresholds, training definition, selection, formal evaluation"
+ },
+ "sha256": {
+  "scripts/test_mx_scale_dp_resume.py": "e40c52ccafd9a18dac428f80ac9205677c8235aaede2baae22695f41bfaa4a34"
+ }
+}

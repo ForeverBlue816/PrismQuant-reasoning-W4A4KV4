@@ -595,7 +595,7 @@ RUNS["mx0-aime"] = {"dir": "runs/dar/mx/gen/m1_mx0_aime120", "env": "pq", "shard
 MXE = "runs/quantize/m1_mxwa_mx_export.json"
 MXE_VALID = "runs/dar/mx/rl_m1/DONE"      # written only after the export reproduced the training state (not the quantize file alone)
 TASKS["rq-mxrl-m1"] = {"done": "runs/dar/mx/rl_m1/DONE", "needs": [MX0, "data/dar/rl_pool64.jsonl", "configs/dar/rl_pool.json"],
-                       "time": "4:00:00", "gpus": MX_GPUS, "qos": [ROSE, KILLABLE],
+                       "time": "4:00:00", "gpus": ["pro6000"], "qos": [ROSE, KILLABLE],      # the 8,192-token replay does not fit 48 GB (job 1813238)
                        "cmd": "scripts/dar_mx_rl.py --model m1 --hours 3.0 --out runs/dar/mx/rl_m1"}
 RUNS["mxe-dev"] = {"dir": "runs/dar/mx/gen/m1_mx_export_dev32", "env": "pq", "shards": 1, "gpus": ROT_GPUS, "qos": [ROSE, KILLABLE],
                    "time": "3:00:00", "batch": {None: 32}, "data": DAR_FG, "needs": MXE_VALID,
@@ -696,7 +696,7 @@ DP_RESUME, DP_PROBE = "runs/dar/mx_scale/dp_test_resume/PASSED", "runs/dar/mx_sc
 DP_POOL = ["data/dar/mx_scale/m1_train.jsonl", "configs/dar/mx_scale_pool_m1.json", "data/dar/mx_scale/m1_dev64.jsonl"]
 DP_LOCK, DP_VERIFIED = f"{DP_OUT}/LOCKED.json", f"{DP_OUT}/final/VERIFIED.json"
 _pin = EXP / DP_OUT / "gpu_model"      # the first training job fixes the GPU model of the run
-DP_TRAIN_GPUS = [_pin.read_text().strip()] if _pin.exists() and _pin.read_text().strip() else ["pro6000", "6000ada", "l40", "a6000"]
+DP_TRAIN_GPUS = [_pin.read_text().strip()] if _pin.exists() and _pin.read_text().strip() else ["pro6000"]      # amendment 9a: 96 GB cards only
 DP = {"script": "slurm/dp_job.sh", "gpus": MX_GPUS, "qos": [KILLABLE, ROSE], "unless": [f"{DP_OUT}/FAULT"]}
 
 
@@ -705,7 +705,7 @@ def dp_label(questions: int) -> str:
 
 
 TASKS["rq-dp-resume"] = {**DP, "env": "-", "cmd": "resume-test", "done": DP_RESUME, "needs": [DP_A9, MX0, "configs/dar/mx_scale_pool_m1_test8.json"],
-                         "time": "2:30:00", "qos": [ROSE]}
+                         "time": "5:00:00", "gpus": ["pro6000"], "qos": [ROSE]}
 TASKS["rq-dp-probe"] = {**DP, "env": DP_PROBE, "cmd": "probe", "done": DP_PROBE, "needs": [DP_A9, MX0], "time": "1:30:00",
                         "gpus": ["pro6000", "6000ada", "l40", "a6000"], "gpu_count": 4, "qos": [ROSE, KILLABLE]}
 TASKS["rq-dp-dev-mx0"] = {**DP, "env": f"{DP_OUT}/dev/qmx0/DP_DONE", "cmd": "dev mx0", "done": f"{DP_OUT}/dev/qmx0/DP_DONE",
