@@ -53,8 +53,11 @@
   "docs/2026-12-26/kit/mx_overlap.py": "ce23374754a27b6ba8b4c845d1e970d8c238dc993bbea21d90b29956c098a7fc",
   "docs/2026-12-26/kit/check_overlap.py": "c69fe90c70d5e5a3b0d3f0e046acb33fa428ac6c31dcc67990b5c9c5f029b921",
   "configs/mx_independent/sets_m1.json": "9cb05b4ce6fec90a18a49677ad835cbc9ffdfb1fd324a37ce64622abd6b8ae97",
-  "scripts/mx_ind.py": "6b2ae6db0c835c161164a69b6c86bfa9f8e65712aa7c1e726eb8ae919c27a1d2",
-  "scripts/mx_ind_local.py": "c5cbea404480c3870bdf9c635d0e5d466ef138ab687c108eb11a2193f1d8fbef",
+  "scripts/mx_ind.py": "2255ad9e2f68422b7dd019b9733bab7e71e59bf36224108e82ff4d6b764791aa",
+  "scripts/mx_ind_local.py": "84bc9099507383fa3fc74c67954509c689b7edb98049bf11873858ef22b4db64",
   "scripts/analysis/mx_ind_report.py": "43f93fce3ac09ab2400ed73d52242abbd7def56eb1a821eb6a6a39c6d892e18a"
- }
+ },
+ "revisions": [
+  "2026-12-26, before any real activation was measured: the inputs of the 112 sites are captured seven layers at a time (the same forward repeated) so that a 24 GB card is enough; no quantity, set or gate changed"
+ ]
 }

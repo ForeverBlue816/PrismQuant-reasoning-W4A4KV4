@@ -790,3 +790,12 @@
 2026-12-25T02:50:03Z job=1816754 name=rq-mx0-math-3of4 gpu=pro6000 qos=override-limits-but-killable commit=a6ce6d2 cmd: pq scripts/gen_eval.py --backend prismquant --model m1 --checkpoint c0 --quant-config mxwa_mx0 --out runs/dar/mx/gen/m1_mx0_math500 --max-new-tokens 32768 --shard 3/4 --batch-size 125
 2026-12-26T13:20:05Z job=1820522 name=rq-dp-resume gpu=pro6000 qos=rose commit=b7d0165 cmd: slurm/dp_job.sh - resume-test
 2026-12-26T13:20:06Z job=1820523 name=rq-mxrl-m1 gpu=pro6000 qos=rose commit=b7d0165 cmd: pq scripts/dar_mx_rl.py --model m1 --hours 3.0 --out runs/dar/mx/rl_m1
+2026-12-26T14:34:18Z job=1820646 name=rq-mxi-constru-0of4 gpu=a40 qos=override-limits-but-killable commit=ab76970 cmd: pq scripts/mx_ind_local.py --set construction --shard 0/4 --out runs/mx_ind/local/construction
+2026-12-26T14:34:18Z job=1820647 name=rq-mxi-constru-1of4 gpu=a40 qos=override-limits-but-killable commit=ab76970 cmd: pq scripts/mx_ind_local.py --set construction --shard 1/4 --out runs/mx_ind/local/construction
+2026-12-26T14:34:18Z job=1820648 name=rq-mxi-constru-2of4 gpu=a40 qos=override-limits-but-killable commit=ab76970 cmd: pq scripts/mx_ind_local.py --set construction --shard 2/4 --out runs/mx_ind/local/construction
+2026-12-26T14:34:19Z job=1820649 name=rq-mxi-constru-3of4 gpu=a40 qos=override-limits-but-killable commit=ab76970 cmd: pq scripts/mx_ind_local.py --set construction --shard 3/4 --out runs/mx_ind/local/construction
+2026-12-26T14:34:52Z job=1820650 name=rq-mxrl-m1 gpu=pro6000 qos=rose commit=ab76970 cmd: pq scripts/dar_mx_rl.py --model m1 --hours 3.0 --out runs/dar/mx/rl_m1
+2026-12-26T14:39:56Z job=1820659 name=rq-mxi-constru-0of4 gpu=a5000 qos=override-limits-but-killable commit=ab76970 cmd: pq scripts/mx_ind_local.py --set construction --shard 0/4 --out runs/mx_ind/local/construction
+2026-12-26T14:39:56Z job=1820660 name=rq-mxi-constru-1of4 gpu=a5000 qos=override-limits-but-killable commit=ab76970 cmd: pq scripts/mx_ind_local.py --set construction --shard 1/4 --out runs/mx_ind/local/construction
+2026-12-26T14:39:56Z job=1820661 name=rq-mxi-constru-2of4 gpu=a5000 qos=override-limits-but-killable commit=ab76970 cmd: pq scripts/mx_ind_local.py --set construction --shard 2/4 --out runs/mx_ind/local/construction
+2026-12-26T14:39:56Z job=1820662 name=rq-mxi-constru-3of4 gpu=a5000 qos=override-limits-but-killable commit=ab76970 cmd: pq scripts/mx_ind_local.py --set construction --shard 3/4 --out runs/mx_ind/local/construction

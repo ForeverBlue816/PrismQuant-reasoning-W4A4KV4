@@ -164,6 +164,7 @@ class Hooks:
     """MXFP4 inputs of the seven linears; one quantization for q/k/v and one for gate/up."""
     def __init__(self, model, mode: str | None):
         self.mode, self.capture, self.handles, self.calls = mode, None, [], 0
+        self.capture_layers = range(10 ** 6)
         for index, layer in enumerate(model.model.layers):
             for entry, names in ENTRIES.items():
                 shared: dict = {}
@@ -175,7 +176,7 @@ class Hooks:
             x = inputs[0]
             if shared.get("x") is not x:
                 shared["x"] = x
-                if self.capture is not None:
+                if self.capture is not None and index in self.capture_layers:
                     self.capture[index, entry] = x.detach()[0]
                 shared["q"] = x if self.mode is None else qdq(x, self.mode)
                 self.calls += 1

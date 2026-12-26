@@ -27,6 +27,7 @@ UP = ("mid7", "ceil6")
 SERIES = [f"d0:{m}" for m in mi.MODES] + [f"{k}:{u}:{m}" for u in UP for k in ("dd", "da") for m in mi.MODES] + \
          [f"{k}:{u}" for u in UP for k in ("noswitch", "peer", "rest", "cross")] + [f"rel:{u}" for u in UP]
 PERTURB_LAYERS, PERTURB_TOKENS = (0, 9, 18, 27), 384
+GROUP = 7
 CHUNK = 2048
 
 
@@ -118,7 +119,7 @@ def main():
     sites = [(layer, entry) for layer in range(layers) for entry in mi.ENTRIES]
     def weight(model, layer, entry):
         return torch.cat([model.model.layers[layer].get_submodule(n).weight.data.float() for n in mi.ENTRIES[entry]]).T
-    (out / f"meta.{shard}of{shards}.json").write_text(json.dumps({"command": " ".join(sys.argv), "sites": sites, "series": SERIES, "models": info, **rq.environment_record()}, indent=1, default=str))
+    (out / f"meta.{shard}of{shards}.json").write_text(json.dumps({"command": " ".join(sys.argv), "sites": sites, "series": SERIES, "models": info, "gpu": torch.cuda.get_device_name(0), **rq.environment_record()}, indent=1, default=str))
     started = time.time()
     for row in rows:
         target = out / f"{row['idx']}.npy"
@@ -129,14 +130,23 @@ def main():
         ids = torch.tensor([prompt + trace["output_ids"]], device="cuda")
         length = ids.shape[1]
         captured = {}
-        for name, model in models.items():
-            model._mx_ind.capture = captured[name] = {}
-            model.model(input_ids=ids, use_cache=False)
-            model._mx_ind.capture = None
+        check_kit = "kit_equal_on_real_inputs" not in checks
+        equal = True
         data = np.zeros((len(sites), len(SERIES), length), np.float32)
         report = {"idx": row["idx"], "level": row["level"], "prompt": len(prompt), "tokens": length, "hit_limit": trace["hit_max_new_tokens"], "events": [], "perturb": {}}
         generator = torch.Generator("cuda").manual_seed(20261226 + row["idx"])
         for number, site in enumerate(sites):
+            if number % (GROUP * len(mi.ENTRIES)) == 0:      # inputs of GROUP layers at a time: the same forward again, to fit 24 GB
+                captured.clear()
+                for name, model in models.items():
+                    captured[name] = {}
+                    model._mx_ind.capture, model._mx_ind.capture_layers = captured[name], range(site[0], site[0] + GROUP)
+                    model.model(input_ids=ids, use_cache=False)
+                    model._mx_ind.capture = None
+            if check_kit and number % 7 == 0:      # the reference encoder on real inputs
+                import mx_overlap as kit
+                x = captured["mid7"][site][:64].float()
+                equal &= all(np.array_equal(kit.qdq(x.cpu().numpy(), m), mi.qdq(x, m).double().cpu().numpy()) for m in mi.MODES)
             w, wq = weight(models["bf16"], *site), weight(models["mid7"], *site)
             out_dim, events, buffer = w.shape[1], {}, torch.zeros(len(SERIES), length, device="cuda")
             for start in range(0, length, CHUNK):
@@ -161,12 +171,7 @@ def main():
             if site[0] in PERTURB_LAYERS:
                 pick = torch.randperm(length, generator=generator, device="cuda")[:PERTURB_TOKENS]
                 report["perturb"][f"{site[0]}.{site[1]}"] = perturb(captured["bf16"][site][pick].float(), w, wq, out_dim, generator)
-        if "kit_equal_on_real_inputs" not in checks:      # the reference encoder on real inputs of all sites
-            import mx_overlap as kit
-            equal = True
-            for site in sites[::7]:
-                x = captured["mid7"][site][:64].float()
-                equal &= all(np.array_equal(kit.qdq(x.cpu().numpy(), m), mi.qdq(x, m).double().cpu().numpy()) for m in mi.MODES)
+        if check_kit:
             index = SERIES.index
             parts = data[:, index("peer:mid7")] + data[:, index("rest:mid7")] + data[:, index("cross:mid7")]
             checks.update(kit_equal_on_real_inputs=equal, decomposition_max_relative_error=float(np.max(np.abs(parts - data[:, index("dd:mid7:mid7")]) / (data[:, index("peer:mid7")] + data[:, index("rest:mid7")] + 1e-30))))
