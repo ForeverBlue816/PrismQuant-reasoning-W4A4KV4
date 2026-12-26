@@ -1,0 +1,20 @@
+{
+  "run": "m1_zall",
+  "n": 32,
+  "expected": 32,
+  "complete": true,
+  "correct": 26,
+  "accuracy": 81.25,
+  "mean_tokens": 5606.9,
+  "median_tokens": 3624.5,
+  "pct_hit_max_new_tokens": 3.12,
+  "pct_no_boxed_answer": 0.0,
+  "total_generated_tokens": 179421,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}

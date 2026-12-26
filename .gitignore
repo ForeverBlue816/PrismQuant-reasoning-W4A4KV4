@@ -38,3 +38,9 @@ runs/dar/mx_scale/**/grade_out.jsonl
 runs/dar/mx_scale/gen/**/traces*.jsonl
 runs/dar/first4/**/*.npz
 slurm/HOLD_LATE
+# the 64 development questions have no licence statement either: their traces stay local
+runs/dar/mx_scale/dp_*/dev/**/graded_traces.jsonl.gz
+runs/dar/mx_scale/dp_*/dev/**/traces*.jsonl
+runs/dar/mx_scale/dp_*/**/rollouts/
+runs/dar/mx_scale/dp_test_*/
+runs/dar/mx_scale/dp_checks/*.log

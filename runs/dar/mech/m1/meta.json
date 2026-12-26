@@ -1,0 +1,40 @@
+{
+ "command": "scripts/dar_mech.py --model m1 --out runs/dar/mech/m1",
+ "args": {
+  "model": "m1",
+  "targets": 32,
+  "rows": null,
+  "limit": null,
+  "out": "runs/dar/mech/m1"
+ },
+ "window": 4096,
+ "tail": 256,
+ "classes": [
+  "0",
+  "1-8",
+  "9-32",
+  "33-128",
+  "129-512",
+  ">512"
+ ],
+ "paths": [
+  "q",
+  "k",
+  "v"
+ ],
+ "received": [
+  "all",
+  "largest head",
+  "1-8",
+  "9-32",
+  "33-128",
+  "129-512",
+  ">512"
+ ],
+ "python": "3.11.16",
+ "torch": "2.11.0+cu128",
+ "transformers": "5.16.0.dev0",
+ "slurm_job_id": "1816340",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
+ "harness_commit": "a6ce6d2b0d6d57936023df760dfdafdcbf9ac5bc"
+}

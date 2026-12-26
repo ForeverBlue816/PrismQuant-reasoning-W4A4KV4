@@ -31,7 +31,7 @@
  "python": "3.11.16",
  "torch": "2.11.0+cu128",
  "transformers": "5.16.0.dev0",
- "slurm_job_id": "1811888",
- "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition",
- "harness_commit": "86f245f45cd233d9543cae5c6324edc1db4a11fb"
+ "slurm_job_id": "1813238",
+ "gpu": "NVIDIA RTX A6000",
+ "harness_commit": "a6ce6d2b0d6d57936023df760dfdafdcbf9ac5bc"
 }

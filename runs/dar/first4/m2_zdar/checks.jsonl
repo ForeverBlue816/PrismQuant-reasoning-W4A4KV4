@@ -1,0 +1,16 @@
+{"id": "m2_sel210", "tokens": 7321, "measure_start": 64, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.0867501175160998, "A_generated_kl": 0.0867501175160998}
+{"id": "m2_sel378", "tokens": 2376, "measure_start": 62, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.05009630023668859, "A_generated_kl": 0.05009630023668859}
+{"id": "m2_sel281", "tokens": 3196, "measure_start": 63, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.08586565820647835, "A_generated_kl": 0.08586565820647835}
+{"id": "m2_sel264", "tokens": 6970, "measure_start": 73, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.0896235305503223, "A_generated_kl": 0.0896235305503223}
+{"id": "m2_sel273", "tokens": 6524, "measure_start": 100, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.07475163485962488, "A_generated_kl": 0.07475163485962488}
+{"id": "m2_sel353", "tokens": 7288, "measure_start": 67, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.07819914258730035, "A_generated_kl": 0.07819914258730035}
+{"id": "m2_sel377", "tokens": 5820, "measure_start": 428, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.09187281799467473, "A_generated_kl": 0.09187279854661054}
+{"id": "m2_sel317", "tokens": 7825, "measure_start": 58, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.08457368953911484, "A_generated_kl": 0.08457368953911484}
+{"id": "m2_sel270", "tokens": 7851, "measure_start": 399, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.06806982458138867, "A_generated_kl": 0.06806981733854406}
+{"id": "m2_sel265", "tokens": 6664, "measure_start": 65, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.08862422841310451, "A_generated_kl": 0.08862422841310451}
+{"id": "m2_sel362", "tokens": 8192, "measure_start": 68, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.0970771282961444, "A_generated_kl": 0.0970771282961444}
+{"id": "m2_sel226", "tokens": 8192, "measure_start": 421, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.08824945777860797, "A_generated_kl": 0.08824946225749394}
+{"id": "m2_sel366", "tokens": 8192, "measure_start": 63, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.08650141800539012, "A_generated_kl": 0.08650141800539012}
+{"id": "m2_sel302", "tokens": 8192, "measure_start": 119, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.0965114334405164, "A_generated_kl": 0.0965114334405164}
+{"id": "m2_sel274", "tokens": 8192, "measure_start": 73, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.09145889019827907, "A_generated_kl": 0.09145889019827907}
+{"id": "m2_sel311", "tokens": 8192, "measure_start": 53, "stats": {"A": {"a_bypassed": 0, "k_restored": 0, "v_restored": 0}}, "existing_full_kl": 0.08628571306975877, "A_generated_kl": 0.08628571306975877}

@@ -1,0 +1,20 @@
+{
+  "run": "qmx0",
+  "n": 64,
+  "expected": 64,
+  "complete": true,
+  "correct": 11,
+  "accuracy": 17.19,
+  "mean_tokens": 7267.5,
+  "median_tokens": 8192.0,
+  "pct_hit_max_new_tokens": 75.0,
+  "pct_no_boxed_answer": 70.31,
+  "total_generated_tokens": 465119,
+  "max_new_tokens": 8192,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}
