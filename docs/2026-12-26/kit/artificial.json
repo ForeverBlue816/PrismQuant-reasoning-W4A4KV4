@@ -1,0 +1,185 @@
+{
+  "synthetic_only": true,
+  "tests": {
+    "blocks": 10000,
+    "all_peer_counts_tested": true,
+    "constrained_cases": 288,
+    "brute_force_scalars": 262144,
+    "torch_max_abs": {
+      "ceil6": 0.0,
+      "mid7": 0.0,
+      "ordered": 0.0,
+      "lane": 0.0,
+      "overlap": 0.0,
+      "stats8": 0.0,
+      "mse3": 0.0
+    },
+    "packed_bytes_per_block": 17,
+    "sse_sandwich": true
+  },
+  "max_sweep": {
+    "ceil6": {
+      "peak_collateral_energy": {
+        "mean": 2.554931640625,
+        "p99": 4.0,
+        "p999": 4.5,
+        "max": 5.0
+      },
+      "integrated_collateral_energy": {
+        "mean": 2.554931640625,
+        "p99": 4.0,
+        "p999": 4.5,
+        "max": 5.0
+      }
+    },
+    "mid7": {
+      "peak_collateral_energy": {
+        "mean": 2.554931640625,
+        "p99": 4.0,
+        "p999": 4.5,
+        "max": 5.0
+      },
+      "integrated_collateral_energy": {
+        "mean": 2.554931640625,
+        "p99": 4.0,
+        "p999": 4.5,
+        "max": 5.0
+      }
+    },
+    "ordered": {
+      "peak_collateral_energy": {
+        "mean": 0.25,
+        "p99": 0.25,
+        "p999": 0.25,
+        "max": 0.25
+      },
+      "integrated_collateral_energy": {
+        "mean": 2.554931640625,
+        "p99": 4.0,
+        "p999": 4.5,
+        "max": 5.0
+      }
+    },
+    "lane": {
+      "peak_collateral_energy": {
+        "mean": 0.25,
+        "p99": 0.25,
+        "p999": 0.25,
+        "max": 0.25
+      },
+      "integrated_collateral_energy": {
+        "mean": 2.554931640625,
+        "p99": 4.0,
+        "p999": 4.5,
+        "max": 5.0
+      }
+    },
+    "overlap": {
+      "peak_collateral_energy": {
+        "mean": 0.52294921875,
+        "p99": 1.0,
+        "p999": 1.25,
+        "max": 1.25
+      },
+      "integrated_collateral_energy": {
+        "mean": 2.554931640625,
+        "p99": 4.0,
+        "p999": 4.5,
+        "max": 5.0
+      }
+    },
+    "stats8": {
+      "peak_collateral_energy": {
+        "mean": 2.554931640625,
+        "p99": 4.0,
+        "p999": 4.5,
+        "max": 5.0
+      },
+      "integrated_collateral_energy": {
+        "mean": 2.554931640625,
+        "p99": 4.0,
+        "p999": 4.5,
+        "max": 5.0
+      }
+    },
+    "mse3": {
+      "peak_collateral_energy": {
+        "mean": 2.554931640625,
+        "p99": 4.0,
+        "p999": 4.5,
+        "max": 5.0
+      },
+      "integrated_collateral_energy": {
+        "mean": 2.554931640625,
+        "p99": 4.0,
+        "p999": 4.5,
+        "max": 5.0
+      }
+    }
+  },
+  "gaussian_bf16_1pct": {
+    "ceil6": {
+      "mse": 0.013294379709488165,
+      "finite_difference_sse": {
+        "mean": 0.08862506893365214,
+        "p99": 0.7754184996687437,
+        "p999": 1.2070973491447512,
+        "max": 2.184466913342476
+      }
+    },
+    "mid7": {
+      "mse": 0.012516545847257983,
+      "finite_difference_sse": {
+        "mean": 0.08437899888394902,
+        "p99": 0.6348082104241293,
+        "p999": 1.2144761328212914,
+        "max": 3.112689569592476
+      }
+    },
+    "ordered": {
+      "mse": 0.012580433178892743,
+      "finite_difference_sse": {
+        "mean": 0.08440316577343772,
+        "p99": 0.6067351013422075,
+        "p999": 1.2008113575121284,
+        "max": 2.184466913342476
+      }
+    },
+    "lane": {
+      "mse": 0.012606560618816327,
+      "finite_difference_sse": {
+        "mean": 0.08503624533204864,
+        "p99": 0.6348082104241293,
+        "p999": 1.2008113575121284,
+        "max": 2.184466913342476
+      }
+    },
+    "overlap": {
+      "mse": 0.012817932193367194,
+      "finite_difference_sse": {
+        "mean": 0.08465177767811845,
+        "p99": 0.6480767562519907,
+        "p999": 1.203818545341481,
+        "max": 2.184466913342476
+      }
+    },
+    "stats8": {
+      "mse": 0.013167675455999013,
+      "finite_difference_sse": {
+        "mean": 0.08209547742171715,
+        "p99": 0.8572104850783953,
+        "p999": 1.2070973491447512,
+        "max": 1.9398952582851052
+      }
+    },
+    "mse3": {
+      "mse": 0.0124424934207596,
+      "finite_difference_sse": {
+        "mean": 0.08377116002975533,
+        "p99": 0.6487955907119688,
+        "p999": 1.214242017325013,
+        "max": 1.9398952582851052
+      }
+    }
+  }
+}

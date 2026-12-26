@@ -1,0 +1,60 @@
+{
+ "written": "2026-12-26T14:30:57Z",
+ "base_commit": "9e5d9b4",
+ "instructions": "docs/2026-12-26/START_HERE.md, kit in docs/2026-12-26/kit (its synthetic result reproduced field by field)",
+ "status": "Independent of PrismQuant, of the MX0 checkpoint and of the RL runs (amendment 9a stays as it is). Written before any real activation is measured.",
+ "model": "M1, original BF16 checkpoint, original coordinates, sdpa attention, no rotation / norm fusion / GPTQ / K-V quantizer",
+ "scope": "q k v o gate up down of every layer, W and A MXFP4 (blocks of 32 along the input dimension); one input quantization for q/k/v and for gate/up; everything else BF16",
+ "sets": {
+  "record": "configs/mx_independent/sets_m1.json",
+  "construction": "32 questions: code checks and exploration",
+  "confirmation": "32 questions: scored once, after CONFIRMATION_RELEASED.json is written",
+  "dev128": "closed loop, only if the gate is passed"
+ },
+ "measurement": {
+  "prefix": "one BF16 trace a question (Phase 1 sampler, seed 0), at most 8,192 new tokens; all tokens of prompt and trace",
+  "sites": "all 28 layers x 4 entries (qkv, o, gateup, down) = 112",
+  "upstreams": {
+   "primary": "mid7 W + mid7 A",
+   "second": "ceil6 W + ceil6 A"
+  },
+  "fixed_weights": "mid7",
+  "encoders": [
+   "ceil6",
+   "stats8",
+   "mid7",
+   "mse3",
+   "ordered (candidate)",
+   "lane (secondary)"
+  ],
+  "statistics": "definitions in scripts/mx_ind_local.py; quantile over the tokens of a site, geometric mean of the ratios to mid7 over sites, 2,000 resamples of questions with every quantile recomputed, seed 20261226"
+ },
+ "gate": {
+  "on": "confirmation set, primary upstream",
+  "pass_if": [
+   "ordered / mid7 of D_delta P99 <= 0.90",
+   "upper end of its 95% interval < 1",
+   "ordered / mid7 of mean D_0 <= 1.02",
+   "neither stats8 nor mse3 is lower than ordered on both D_delta P99 and mean D_0"
+  ],
+  "if_not": "no closed loop, no formal set, no RL; report the negative result",
+  "if_yes": "complete W4A4-KV16 on dev128 as in section 4C, details frozen in a further file first"
+ },
+ "changes_to_the_instruction": [
+  "The quantizer runs in float32 instead of float64; bit-for-bit equality with the reference is tested on synthetic and real inputs.",
+  "All layers instead of 0/9/18/27.",
+  "Added ceiling ('noswitch'): mid7 with only the peers' scale-switch term removed. If even this does not lower D_delta P99 by 10%, spreading the switches cannot either, whatever the order; the literal split into peer change / rest / cross is also reported.",
+  "Mean D_0 is also given without position 0, whose massive activation can dominate a mean. The gate uses the mean as instructed.",
+  "D_delta alone rewards coarse or saturating encoders (their output moves less); it is only read together with D_0."
+ ],
+ "expectation_before_data": "Fail. An output coordinate sums 48 or 280 blocks, so the single-block peak that the theorem bounds is averaged, and the real x' - x is many BF16 steps, outside the one-step sweep of the theorem. Synthetic tokens (48 blocks, random W; Gaussian and heavy-tailed) gave ordered / mid7 P99 between 0.945 and 1.02 for relative noise 0.1% to 20%.",
+ "sha256": {
+  "docs/2026-12-26/START_HERE.md": "ae9a7478fc10a8cc618f579959214acafa4de461f55dd633b69834b0ee748a20",
+  "docs/2026-12-26/kit/mx_overlap.py": "ce23374754a27b6ba8b4c845d1e970d8c238dc993bbea21d90b29956c098a7fc",
+  "docs/2026-12-26/kit/check_overlap.py": "c69fe90c70d5e5a3b0d3f0e046acb33fa428ac6c31dcc67990b5c9c5f029b921",
+  "configs/mx_independent/sets_m1.json": "9cb05b4ce6fec90a18a49677ad835cbc9ffdfb1fd324a37ce64622abd6b8ae97",
+  "scripts/mx_ind.py": "6b2ae6db0c835c161164a69b6c86bfa9f8e65712aa7c1e726eb8ae919c27a1d2",
+  "scripts/mx_ind_local.py": "c5cbea404480c3870bdf9c635d0e5d466ef138ab687c108eb11a2193f1d8fbef",
+  "scripts/analysis/mx_ind_report.py": "43f93fce3ac09ab2400ed73d52242abbd7def56eb1a821eb6a6a39c6d892e18a"
+ }
+}

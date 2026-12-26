@@ -44,3 +44,6 @@ runs/dar/mx_scale/dp_*/dev/**/traces*.jsonl
 runs/dar/mx_scale/dp_*/**/rollouts/
 runs/dar/mx_scale/dp_test_*/
 runs/dar/mx_scale/dp_checks/*.log
+runs/mx_ind/local/**/*.npy
+runs/mx_ind/local/**/questions.*.jsonl
+runs/mx_ind/traces/**/traces*.jsonl
