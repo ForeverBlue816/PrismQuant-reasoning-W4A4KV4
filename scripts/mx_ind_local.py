@@ -27,7 +27,7 @@ UP = ("mid7", "ceil6")
 SERIES = [f"d0:{m}" for m in mi.MODES] + [f"{k}:{u}:{m}" for u in UP for k in ("dd", "da") for m in mi.MODES] + \
          [f"{k}:{u}" for u in UP for k in ("noswitch", "peer", "rest", "cross")] + [f"rel:{u}" for u in UP]
 PERTURB_LAYERS, PERTURB_TOKENS = (0, 9, 18, 27), 384
-GROUP = 7
+GROUP = 4
 CHUNK = 2048
 
 
@@ -82,6 +82,31 @@ def perturb(x, w, wq, out_dim, generator) -> dict:
         dw = (y - x) @ w
         out[name] = {m: (((mi.qdq(y, m) - mi.qdq(x, m)) @ wq - dw).square().sum(-1) / out_dim).cpu().numpy().tolist() for m in mi.MODES}
     return out
+
+
+def finish(name: str, out: Path, shards: int) -> None:
+    """After the last shard: the technical checks, the release of the confirmation set (it depends on these checks only, never
+    on a measured error), and the report."""
+    try:
+        (out / "FINISH.lock").touch(exist_ok=False)
+    except FileExistsError:
+        return
+    expected = [json.loads(line)["idx"] for line in open(EXP / f"data/mx_ind/m1_{name}.jsonl")]
+    checks = [json.loads((out / f"checks.{i}of{shards}.json").read_text()) for i in range(shards)]
+    verdict = {"set": name, "questions": len(expected), "all_questions_measured": all((out / f"{i}.json").exists() and (out / f"{i}.npy").exists() for i in expected),
+               "hooks_off_equal_bf16_logits": all(c["hooks_off_equal_bf16_logits"] for c in checks),
+               "reference_encoder_equal_on_real_inputs": all(c["kit_equal_on_real_inputs"] for c in checks),
+               "decomposition_max_relative_error": max(c["decomposition_max_relative_error"] for c in checks)}
+    verdict["passed"] = bool(all(verdict[k] for k in ("all_questions_measured", "hooks_off_equal_bf16_logits", "reference_encoder_equal_on_real_inputs"))
+                             and verdict["decomposition_max_relative_error"] < 1e-4)
+    verdict["written"] = time.strftime("%FT%TZ", time.gmtime())
+    (out / "VERDICT.json").write_text(json.dumps(verdict, indent=1))
+    print("[mx_ind_local] checks", json.dumps(verdict), flush=True)
+    if not verdict["passed"]:
+        raise SystemExit("technical checks failed; nothing is released")
+    if name == "construction":
+        (EXP / "configs/mx_independent/CONFIRMATION_RELEASED.json").write_text(json.dumps({"released_by": "technical checks of the construction set", **verdict}, indent=1) + "\n")
+    subprocess.run([sys.executable, "scripts/analysis/mx_ind_report.py", name], check=True, cwd=EXP)
 
 
 @torch.inference_mode()
@@ -182,6 +207,8 @@ def main():
         (out / f"checks.{shard}of{shards}.json").write_text(json.dumps(checks, indent=1))
     if not cli.limit:
         (out / f"DONE.{shard}of{shards}").write_text(time.strftime("%F %T"))
+        if all((out / f"DONE.{i}of{shards}").exists() for i in range(shards)):
+            finish(cli.set, out, shards)
 
 
 if __name__ == "__main__":

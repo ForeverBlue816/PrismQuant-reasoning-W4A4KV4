@@ -5,6 +5,7 @@ P95 and above, so each question keeps its own top values. Usage: mx_ind_report.p
 import json, sys
 from pathlib import Path
 import numpy as np
+import torch
 EXP = Path(__file__).resolve().parents[2]
 MODES = ("ceil6", "stats8", "mid7", "mse3", "ordered", "lane")
 SEED, B = 20261226, 2000
@@ -17,13 +18,14 @@ def upper_quantiles(columns, counts, weights, levels, keep=.25):
     size = max(int(len(values) * keep), 1)
     top = np.argpartition(-values, size - 1)[:size]
     top = top[np.argsort(-values[top], kind="stable")]
-    cumulative = np.cumsum(weights[:, owner[top]].astype(np.float32), axis=1, dtype=np.float32)
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    cumulative = torch.cumsum(torch.as_tensor(weights, device=device)[:, torch.as_tensor(owner[top], device=device)].int(), dim=1, dtype=torch.int32)
     total = weights @ counts
     out = np.empty((len(weights), len(levels)))
     for k, level in enumerate(levels):
-        first = (cumulative > ((1 - level) * total)[:, None])
+        first = (cumulative.double() > torch.as_tensor((1 - level) * total, device=device)[:, None])
         assert first[:, -1].all()
-        out[:, k] = values[top][first.argmax(1)]
+        out[:, k] = values[top][first.int().argmax(1).cpu().numpy()]
     return out
 
 

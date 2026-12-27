@@ -92,9 +92,17 @@ def quantize(x: torch.Tensor, mode: str) -> tuple[torch.Tensor, torch.Tensor]:
     return torch.copysign(u, y), e
 
 
+ROWS = 1024
+
+
 def qdq(x: torch.Tensor, mode: str) -> torch.Tensor:
-    u, e = quantize(x, mode)
-    return (u * pow2(e).unsqueeze(-1)).reshape(x.shape).to(x.dtype)
+    flat = x.reshape(-1, x.shape[-1])      # ROWS rows at a time: blocks are independent, and 8K tokens x 8,960 channels do not fit 24 GB at once
+    out = torch.empty_like(flat)
+    for start in range(0, flat.shape[0], ROWS):
+        part = flat[start:start + ROWS]
+        u, e = quantize(part, mode)
+        out[start:start + ROWS] = (u * pow2(e).unsqueeze(-1)).reshape(part.shape).to(x.dtype)
+    return out.reshape(x.shape)
 
 
 # ------------------------------------------------------------------------------------- weight files (17 bytes a block)
