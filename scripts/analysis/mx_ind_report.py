@@ -15,6 +15,8 @@ def upper_quantiles(columns, counts, weights, levels, keep=.25):
     """columns: per question values of one site and series. Weighted by question multiplicity: smallest value v with
     (weight of tokens > v) <= (1 - level) * total. Returns [resamples, levels]."""
     values = np.concatenate(columns); owner = np.repeat(np.arange(len(columns)), counts)
+    if not values.any():      # 0.qkv
+        return np.zeros((len(weights), len(levels)))
     size = max(int(len(values) * keep), 1)
     top = np.argpartition(-values, size - 1)[:size]
     top = top[np.argsort(-values[top], kind="stable")]
@@ -45,7 +47,15 @@ def main():
     weights = np.vstack([np.ones(n, int), np.stack([np.bincount(row, minlength=n) for row in draw])])
     at = {s: i for i, s in enumerate(series)}
     levels = (.99, .95, .999)
-    geo = lambda a, b: np.exp(np.mean(np.log(a) - np.log(b), axis=0))      # noqa: E731  [sites, resamples]
+    # The input of 0.qkv comes from BF16 embeddings and a BF16 norm only: x' = x, D_delta = 0 for every encoder, no ratio.
+    zero = sites.index("0.qkv")
+    assert all(not d[zero, at[s]].any() for d in data for s in series if s.split(":")[0] in ("dd", "da", "noswitch"))
+    moved = np.arange(len(sites)) != zero
+
+    def geo(a, b):      # [sites, resamples]; a site without any perturbation is left out of the ratios of D_delta
+        keep = b.any(axis=1)
+        assert (~keep).sum() <= 1      # only 0.qkv
+        return np.exp(np.mean(np.log(a[keep]) - np.log(b[keep]), axis=0))
     result = {"set": name, "questions": n, "tokens": int(counts.sum()), "sites": len(sites), "limit_hits": sum(r["hit_limit"] for r in reports),
               "token_quantiles_per_question": np.percentile(counts, [0, 25, 50, 75, 100]).tolist(), "checks": [json.loads(p.read_text()) for p in sorted(root.glob("checks.*.json"))]}
     quant, mean = {}, {}
@@ -71,7 +81,7 @@ def main():
             row["d0_mean_without_position0"] = ci(geo(mean[f"d0:{m}:without_position0"], mean["d0:mid7:without_position0"]))
             row["d0_p99"] = ci(geo(quant[f"d0:{m}"][..., 0], quant["d0:mid7"][..., 0]))
             row["dd_p99_by_entry"] = {e: float(geo(quant[f"dd:mid7:{m}"][i, :1, 0], quant["dd:mid7:mid7"][i, :1, 0])[0]) for e in ("qkv", "o", "gateup", "down")
-                                      for i in [[k for k, x in enumerate(sites) if x.endswith("." + e)]]}
+                                      for i in [[k for k, x in enumerate(sites) if x.endswith("." + e) and k != zero]]}
         table[m] = row
     result["ratio_to_mid7"] = table
     events = {}
@@ -90,9 +100,9 @@ def main():
     share = {}
     for up in ("mid7", "ceil6"):
         base = mean[f"dd:{up}:mid7"][:, 0]
-        share[up] = {k: float(np.mean(mean[f"{k}:{up}"][:, 0] / base)) for k in ("peer", "rest", "cross")}
+        share[up] = {k: float(np.mean(mean[f"{k}:{up}"][moved, 0] / base[moved])) for k in ("peer", "rest", "cross")}
         tail = []
-        for k in range(len(sites)):
+        for k in np.flatnonzero(moved):
             v = np.concatenate([d[k, at[f"dd:{up}:mid7"]] for d in data]); mask = v >= quant[f"dd:{up}:mid7"][k, 0, 0]
             tail.append([np.concatenate([d[k, at[f"{c}:{up}"]] for d in data])[mask].sum() / v[mask].sum() for c in ("peer", "rest", "cross")])
         share[up + ":tokens_at_or_above_p99"] = dict(zip(("peer", "rest", "cross"), np.mean(tail, 0).tolist()))
@@ -113,7 +123,7 @@ def main():
     out = EXP / "runs/mx_ind/report"; out.mkdir(parents=True, exist_ok=True)
     (out / f"local_{name}.json").write_text(json.dumps(result, indent=1))
     f = lambda c: f"{c[0]:.3f} [{c[1]:.3f}, {c[2]:.3f}]"      # noqa: E731
-    lines = [f"# Stage B, {name}: ratio to mid7, geometric mean over {len(sites)} sites", "", f"{n} questions, {counts.sum()} tokens; checks {json.dumps(result['checks'])}", "",
+    lines = [f"# Stage B, {name}: ratio to mid7, geometric mean over {len(sites)} sites (D_delta: 111, without 0.qkv, whose input has no perturbation)", "", f"{n} questions, {counts.sum()} tokens; checks {json.dumps(result['checks'])}", "",
              "| encoder | D_delta P99 (mid7 upstream) | D_delta P99 (ceil6 upstream) | D_delta P99.9 | D_delta mean | D_0 mean | D_0 mean without position 0 |", "|---|---|---|---|---|---|---|"]
     for m, r in table.items():
         lines.append(f"| {m} | {f(r['dd_p99:mid7'])} | {f(r['dd_p99:ceil6'])} | {f(r['dd_p99.9:mid7'])} | {f(r['dd_mean:mid7'])} | " + (f"{f(r['d0_mean'])} | {f(r['d0_mean_without_position0'])} |" if "d0_mean" in r else "– | – |"))

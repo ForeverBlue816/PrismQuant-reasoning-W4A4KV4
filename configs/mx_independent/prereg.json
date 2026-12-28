@@ -55,12 +55,13 @@
   "configs/mx_independent/sets_m1.json": "9cb05b4ce6fec90a18a49677ad835cbc9ffdfb1fd324a37ce64622abd6b8ae97",
   "scripts/mx_ind.py": "8e64440812083bc4e3162fbcfc000f82a04eeabc730e549dba36bba5dd0bb6c0",
   "scripts/mx_ind_local.py": "5de88752b4d603808b5011e51761c569794a36df20e1fc29654e866ae37401c5",
-  "scripts/analysis/mx_ind_report.py": "49928f6ae5ff1ea17939fbee1cb050c931f5ceda2cc0c7f50690371f914290c9"
+  "scripts/analysis/mx_ind_report.py": "4c73544d8e5120b2a7ea1c75c156d457be0d44fafef30798119e383d28203d77"
  },
  "revisions": [
   "2026-12-26, before any real activation was measured: the inputs of the 112 sites are captured seven layers at a time (the same forward repeated) so that a 24 GB card is enough; no quantity, set or gate changed",
   "2026-12-27: the first construction jobs ran out of memory on a 24 GB card after 4 of 32 questions (no value read). Activations are quantized 1,024 tokens at a time and captured four layers at a time, with identical values. The confirmation set is released automatically by the technical checks of the construction set (all questions measured, hooks off = BF16, reference encoder equal on real inputs, decomposition error < 1e-4), never by a measured error.",
   "2026-12-27: the bootstrap quantiles of the report run on the GPU (integer sums, same values).",
-  "2026-12-27: the hooks release the shared input and its quantization after their last linear (they had stayed allocated for all layers of the three models, the actual cause of the out-of-memory failures); same values."
+  "2026-12-27: the hooks release the shared input and its quantization after their last linear (they had stayed allocated for all layers of the three models, the actual cause of the out-of-memory failures); same values.",
+  "2026-12-28, after 12 construction questions, before any confirmation question: ratios of D_delta leave out site 0.qkv. Its input is computed by BF16 parts only, so D_delta is exactly 0 for every encoder and the ratio is 0/0. D_0 keeps all 112 sites. Encoders, gate and bounds unchanged."
  ]
 }

@@ -687,10 +687,10 @@ for _model in ("m2", "m1"):
                                    "cmd": f"scripts/dar_first.py --model {_model} --out runs/dar/first/{_model}"}
 # docs/2026-12-26, configs/mx_independent/prereg.json: independent MXFP4 study, local stage. Only the preemptible queue: the
 # two running slots of the other one belong to the RL line. The confirmation set waits for its release file.
-MXI_GPUS = ["a5000", "6000ada", "a6000", "l40", "pro6000"]
+MXI_GPUS = ["a5000", "a6000", "rtx5090", "6000ada", "l40", "pro6000"]
 for _set, _need in (("construction", "configs/mx_independent/prereg.json"), ("confirmation", "configs/mx_independent/CONFIRMATION_RELEASED.json")):
     for _shard in range(4):
-        TASKS[f"rq-mxi-{_set[:7]}-{_shard}of4"] = {"done": f"runs/mx_ind/local/{_set}/DONE.{_shard}of4", "needs": [_need], "time": "0:50:00", "gpus": MXI_GPUS,
+        TASKS[f"rq-mxi-{_set[:7]}-{_shard}of4"] = {"done": f"runs/mx_ind/local/{_set}/DONE.{_shard}of4", "needs": [_need], "time": "0:25:00", "gpus": MXI_GPUS,
                                                    "qos": [KILLABLE], "cmd": f"scripts/mx_ind_local.py --set {_set} --shard {_shard}/4 --out runs/mx_ind/local/{_set}"}
 # docs/2026-12-23c, configs/dar/amendment_9.json: the M1 MX-WA RL line as one data-parallel run (4 GPUs of one node, 16
 # questions x 4 rollouts a batch, 64 batches at most). It replaces the line of amendment 7 (runs/dar/mx_scale/m1_sky_v1),
