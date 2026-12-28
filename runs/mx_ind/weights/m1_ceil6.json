@@ -1,0 +1,12 @@
+{
+ "written": "2026-12-26 14:44:48",
+ "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+ "revision": "ad9f0ae0864d7fbcd1cd905e3c6c5b069cc8b562",
+ "mode": "ceil6",
+ "file": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/mx_ind/m1_ceil6.pt",
+ "sha256": "bb774daf3dc8b90b9d2ac628248137d74a4f1361f798ec8873f7aa1bfdeb361e",
+ "payload_bytes": 696041472,
+ "bytes_per_block": 17,
+ "relative_squared_error": 0.014230902155278379,
+ "linears": 196
+}
