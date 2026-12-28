@@ -1,0 +1,46 @@
+{
+ "written": "2026-12-28, before any trajectory was generated",
+ "instructions": "docs/2026-12-28/START_HERE.md",
+ "scope": "stages A and B on M2 (Qwen3-4B-Thinking-2507), PrismQuant C0 R1, INT4 activation at the 72 R1 entries; no RL, no change of a finished run",
+ "kit": "the three synthetic checks were reproduced (largest difference 2.1e-12)",
+ "trajectories": "BF16, 4 a question, idx = 4 question + sample, seed 0, 32,768 tokens, the project's sampler for M2; 32 construction and 32 validation questions (MATH train, levels 3-5)",
+ "gradient": "weights of the BF16 model, float32 arithmetic, whole trajectory without truncation of K/V; temperature 0.6, top-k 20, top-p 0.95 with the support fixed at the reference; EOS included; a sampled token outside the float32 support is kept and counted",
+ "utility": "correct and length <= b over 2, 4, 8, 12, 16, 24, 32 Ki, trapezoid weights in log2 b; advantage = utility minus the mean of the other three",
+ "solution": "section 3, U = R1^T D, no anchor, t for q/k/v and for gate/up over all layers, solved once on the construction questions; zero branch +1",
+ "gate": {
+  "quantity": "predicted first-order gain of the locked (O*, t*) on the validation questions, mean over the questions",
+  "pass_if": [
+   "gain > 0",
+   "gain > 95th percentile of 1,000 solutions refitted on utilities permuted within the construction questions",
+   "gain > 95th percentile of the locked solution on 1,000 permutations within the validation questions",
+   "gain > 0 without the question of the largest contribution"
+  ],
+  "if_not": "no matched GPTQ, no closed loop, no section 4; the negative result is reported",
+  "if_yes": "small and full step of the locked solution on fixed prefixes, then section 6.C, details frozen first"
+ },
+ "reserve_rule": "fewer than 16 construction questions with non-constant utility: both reserves are added before any solution is computed",
+ "controls": [
+  "t = 0 (least squares)",
+  "constant gain equal to the mean mirrored gain",
+  "t only",
+  "O only",
+  "Haar O",
+  "both halves of the construction set transferred to each other",
+  "leave one question out",
+  "position 0 / prompt / generated"
+ ],
+ "additions_to_the_instruction": [
+  "the gate also needs the locked solution to beat permutations of the validation utilities",
+  "the statistics are stored per trajectory without the advantage, so every control uses the same passes",
+  "no derivation from C0 trajectories or a straight-through path"
+ ],
+ "expectation_before_data": "Gate not passed. (1) O only turns the error of the group means. For rounding errors that are close to white this is 1/128 = 0.8% of the error energy. (2) t = -1 multiplies the residual part by about 0.98 (kit: mu from +0.0004 to -0.020), so a constant gain should do nearly the same. (3) 32 questions x 4 trajectories give a noisy covariance of the utility with a sum over some 10^4 tokens.",
+ "sha256": {
+  "docs/2026-12-28/START_HERE.md": "8880ce2fd7d7b790db217727fff517c8a4c89610e7780d0dc035bf3fc64ae1bb",
+  "docs/2026-12-28/kit/reflected_int4.py": "ca6f6ecdfb5ab8e8a4887f31c19866ff2db9daafa94273e20070f3a77f062a97",
+  "configs/closed_form/sets_m2.json": "3bddfeef588e90d12bf858b83c33785c19f47a0265ad85ef4c7a3e0d18631054",
+  "scripts/cf_core.py": "aa8101b193ad4997a7e020385cbee210212ca6eb15d0280cfb69ffd62d10ba0f",
+  "scripts/cf_collect.py": "90a0b7cff02d1d53189d36635784075dd395724eeebd4e11c93d4e447fbb62bb",
+  "scripts/analysis/cf_report.py": "c9c7abe5fd4faafb6abd8738ce741cb7e2dc2b19fd638a00b7dfd006241dfd15"
+ }
+}

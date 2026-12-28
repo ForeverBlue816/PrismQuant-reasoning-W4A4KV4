@@ -692,6 +692,17 @@ for _set, _need in (("construction", "configs/mx_independent/prereg.json"), ("co
     for _shard in range(4):
         TASKS[f"rq-mxi-{_set[:7]}-{_shard}of4"] = {"done": f"runs/mx_ind/local/{_set}/DONE.{_shard}of4", "needs": [_need], "time": "0:25:00", "gpus": MXI_GPUS,
                                                    "qos": [KILLABLE], "cmd": f"scripts/mx_ind_local.py --set {_set} --shard {_shard}/4 --out runs/mx_ind/local/{_set}"}
+# docs/2026-12-28, configs/closed_form/prereg.json: closed-form INT4 study on M2. BF16 trajectories, grid and derivative
+# checks, statistics of every trajectory; the last shard solves on construction and tests on validation.
+CF, CF_TRACES = "configs/closed_form/prereg.json", "runs/closed_form/traces/m2_main_x4"
+CF_GPUS = ["a6000", "6000ada", "l40", "pro6000"]
+RUNS["cf-m2bf16"] = {"dir": CF_TRACES, "env": "pq", "shards": 8, "gpus": CF_GPUS, "qos": [KILLABLE, ROSE], "time": "3:00:00", "batch": {None: 32},
+                     "data": "data/closed_form/m2_main_x4.jsonl", "needs": CF, "cmd": "scripts/gen_eval.py --backend bf16 --model m2 --data data/closed_form/m2_main_x4.jsonl"}
+TASKS["rq-cf-check"] = {"done": "runs/closed_form/check/PASSED", "needs": [CF, f"{CF_TRACES}/summary.json"], "time": "0:40:00", "gpus": CF_GPUS, "qos": [ROSE, KILLABLE],
+                        "cmd": "scripts/cf_collect.py --check --out runs/closed_form/check"}
+for _shard in range(4):
+    TASKS[f"rq-cf-stats-{_shard}of4"] = {"done": f"runs/closed_form/stats/DONE.{_shard}of4", "needs": ["runs/closed_form/check/PASSED"], "time": "3:00:00", "gpus": CF_GPUS,
+                                         "qos": [KILLABLE, ROSE], "cmd": f"scripts/cf_collect.py --collect --shard {_shard}/4 --out runs/closed_form/stats"}
 # docs/2026-12-23c, configs/dar/amendment_9.json: the M1 MX-WA RL line as one data-parallel run (4 GPUs of one node, 16
 # questions x 4 rollouts a batch, 64 batches at most). It replaces the line of amendment 7 (runs/dar/mx_scale/m1_sky_v1),
 # which was never started: its jobs are no longer on this list. Every stage is one call of the kit's dp.sh through

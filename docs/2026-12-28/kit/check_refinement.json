@@ -1,0 +1,22 @@
+{
+  "input": "synthetic normal activations and independent random signed directions",
+  "d": 1536,
+  "changed_codes": 0,
+  "1": {
+    "max_abs_sse_gap": 2.842170943040401e-14,
+    "linear_surrogate_change": 27.883241804020408
+  },
+  "0": {
+    "max_abs_sse_gap": 2.842170943040401e-14,
+    "linear_surrogate_change": 27.88324180401954
+  },
+  "-1": {
+    "max_abs_sse_gap": 2.842170943040401e-14,
+    "linear_surrogate_change": 27.88324180402012
+  },
+  "joint_signs": {
+    "0": -1,
+    "1": -1
+  },
+  "joint_optimum_gap": 0.0
+}

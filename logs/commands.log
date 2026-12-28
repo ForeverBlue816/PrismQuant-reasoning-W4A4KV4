@@ -858,3 +858,7 @@
 2026-12-28T11:25:58Z job=1825145 name=rq-mxi-constru-3of4 gpu=a5000 qos=override-limits-but-killable commit=7c2de6e cmd: pq scripts/mx_ind_local.py --set construction --shard 3/4 --out runs/mx_ind/local/construction
 2026-12-28T11:27:18Z job=1825154 name=rq-mxi-constru-0of4 gpu=a6000 qos=override-limits-but-killable commit=7c2de6e cmd: pq scripts/mx_ind_local.py --set construction --shard 0/4 --out runs/mx_ind/local/construction
 2026-12-28T12:00:13Z job=1825239 name=rq-mxi-constru-1of4 gpu=a6000 qos=rose commit=7b5c17a cmd: pq scripts/mx_ind_local.py --set construction --shard 1/4 --out runs/mx_ind/local/construction
+2026-12-28T12:31:10Z job=1825288 name=rq-mxi-confirm-0of4 gpu=a5000 qos=override-limits-but-killable commit=e6ea695 cmd: pq scripts/mx_ind_local.py --set confirmation --shard 0/4 --out runs/mx_ind/local/confirmation
+2026-12-28T12:31:11Z job=1825289 name=rq-mxi-confirm-1of4 gpu=a5000 qos=override-limits-but-killable commit=e6ea695 cmd: pq scripts/mx_ind_local.py --set confirmation --shard 1/4 --out runs/mx_ind/local/confirmation
+2026-12-28T12:31:11Z job=1825290 name=rq-mxi-confirm-2of4 gpu=a5000 qos=override-limits-but-killable commit=e6ea695 cmd: pq scripts/mx_ind_local.py --set confirmation --shard 2/4 --out runs/mx_ind/local/confirmation
+2026-12-28T12:31:11Z job=1825291 name=rq-mxi-confirm-3of4 gpu=a5000 qos=override-limits-but-killable commit=e6ea695 cmd: pq scripts/mx_ind_local.py --set confirmation --shard 3/4 --out runs/mx_ind/local/confirmation

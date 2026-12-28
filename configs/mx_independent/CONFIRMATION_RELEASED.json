@@ -1,0 +1,11 @@
+{
+ "released_by": "technical checks of the construction set",
+ "set": "construction",
+ "questions": 32,
+ "all_questions_measured": true,
+ "hooks_off_equal_bf16_logits": true,
+ "reference_encoder_equal_on_real_inputs": true,
+ "decomposition_max_relative_error": 3.331805089601403e-07,
+ "passed": true,
+ "written": "2026-12-28T12:26:08Z"
+}

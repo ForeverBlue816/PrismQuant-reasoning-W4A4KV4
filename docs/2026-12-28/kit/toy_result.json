@@ -1,0 +1,13 @@
+{
+  "source": "synthetic two-step tree",
+  "signs": [
+    -1,
+    -1
+  ],
+  "max_local_derivative_error": 5.594899543659437e-13,
+  "predicted_mean_slope": 0.0001570886501412755,
+  "measured_mean_slope": 0.0001882024578808875,
+  "monte_carlo_se": 2.0188513160898625e-05,
+  "finite_endpoint_change_mean": 0.00021845781617421965,
+  "fraction_opposite_direction": 0.4506
+}
