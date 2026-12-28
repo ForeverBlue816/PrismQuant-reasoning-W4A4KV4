@@ -687,7 +687,7 @@ for _model in ("m2", "m1"):
                                    "cmd": f"scripts/dar_first.py --model {_model} --out runs/dar/first/{_model}"}
 # docs/2026-12-26, configs/mx_independent/prereg.json: independent MXFP4 study, local stage. Only the preemptible queue: the
 # two running slots of the other one belong to the RL line. The confirmation set waits for its release file.
-MXI_GPUS = ["a5000", "a40", "6000ada", "a6000", "l40", "pro6000"]
+MXI_GPUS = ["a5000", "6000ada", "a6000", "l40", "pro6000"]
 for _set, _need in (("construction", "configs/mx_independent/prereg.json"), ("confirmation", "configs/mx_independent/CONFIRMATION_RELEASED.json")):
     for _shard in range(4):
         TASKS[f"rq-mxi-{_set[:7]}-{_shard}of4"] = {"done": f"runs/mx_ind/local/{_set}/DONE.{_shard}of4", "needs": [_need], "time": "0:50:00", "gpus": MXI_GPUS,

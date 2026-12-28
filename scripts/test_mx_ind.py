@@ -47,4 +47,14 @@ with torch.no_grad():
     assert seen[0, "self_attn.q_proj"] is seen[0, "self_attn.k_proj"] is seen[0, "self_attn.v_proj"]
     assert seen[0, "mlp.gate_proj"] is seen[0, "mlp.up_proj"]
     assert torch.equal(seen[0, "self_attn.q_proj"][0], mi.qdq(captured[0, "qkv"], "ordered"))
+    # nothing outlives the forward: inputs and quantized inputs are freed after their last linear
+    import gc, weakref
+    for handle in list(hooks.handles):
+        handle.remove()
+    hooks = mi.Hooks(model, "mid7")
+    alive = []
+    probes = [module.register_forward_pre_hook(lambda _m, a: alive.append(weakref.ref(a[0]))) for _i, _n, module in mi.linears(model)]
+    seen.clear(); captured.clear()
+    model(ids); seen.clear(); gc.collect()
+    assert len(alive) == 14 and not any(ref() is not None for ref in alive)
 print("hooks: off = identical logits; on = one shared quantization a site, seven linears a layer")

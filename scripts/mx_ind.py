@@ -188,7 +188,12 @@ class Hooks:
                     self.capture[index, entry] = x.detach()[0]
                 shared["q"] = x if self.mode is None else qdq(x, self.mode)
                 self.calls += 1
-            return (shared["q"],)
+                shared["left"] = len(ENTRIES[entry])
+            q = shared["q"]
+            shared["left"] -= 1
+            if not shared["left"]:      # the last linear of the entry: keep neither tensor (all layers of three models would be 38 GB)
+                shared.clear()
+            return (q,)
         return hook
 
     def close(self):
