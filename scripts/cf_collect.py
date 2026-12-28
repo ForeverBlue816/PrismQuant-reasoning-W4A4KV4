@@ -22,9 +22,12 @@ import rq_common as rq
 EXP = HERE.parent
 
 
-def trajectories(traces):
-    rows = {r["idx"]: r for p in sorted((EXP / traces).glob("traces*.jsonl")) for r in map(json.loads, open(p))}
-    source = {r["idx"]: r for r in map(json.loads, open(EXP / "data/closed_form/m2_main_x4.jsonl"))}
+PARTS = ("main", "reserve")
+
+
+def trajectories(parts=PARTS):
+    rows = {r["idx"]: r for part in parts for p in sorted((EXP / f"runs/closed_form/traces/m2_{part}_x4").glob("traces*.jsonl")) for r in map(json.loads, open(p))}
+    source = {r["idx"]: r for part in parts for r in map(json.loads, open(EXP / f"data/closed_form/m2_{part}_x4.jsonl"))}
     if set(rows) != set(source): raise SystemExit("trajectories incomplete")
     return {i: {**source[i], "prompt": rows[i]["prompt"], "output_ids": rows[i]["output_ids"], "hit": rows[i]["hit_max_new_tokens"]} for i in sorted(rows)}
 
@@ -81,11 +84,27 @@ def grid_check(setup, score, tokenizer, rows, out):
                               "sse_over_residual_energy": [float(over.quantile(q)) for q in (.5, .99)],
                               "sse_ratio_ls_over_original": float((sse[0].sum() / sse[1].sum())),
                               "mu": {str(t): float((e[t] * r).sum() / r2.sum()) for t in e}, "nu": {str(t): float(sse[t].sum() / r2.sum()) for t in e}}
+            # the orbit of scripts/cf_core.orbit: special cases, equal error a token, gains, fp16 metadata
+            yy = y.double(); g = cf.grid(yy); m = yy.shape[-2]
+            eye, flip = torch.eye(2 * m, device="cuda", dtype=torch.float64), torch.cat([torch.ones(m), -torch.ones(m)]).cuda().double().diag()
+            haar = torch.linalg.qr(torch.randn(2 * m, 2 * m, generator=torch.Generator().manual_seed(layer)).double())[0].cuda()
+            turn = torch.linalg.matrix_exp(.3 * (haar - haar.T) / (haar - haar.T).norm() * 2 ** .5)
+            base = (cf.decode(g, 1) - yy).square().sum((-1, -2))
+            orbit = {"identity_is_original": float((cf.orbit(g, eye)[0] - cf.decode(g, 1)).abs().max()), "flip_is_mirror": float((cf.orbit(g, flip)[0] - cf.decode(g, -1)).abs().max())}
+            for name, M in (("haar", haar), ("turn_0.3_rad", turn)):
+                q, bad = cf.orbit(g, M)
+                gap = ((q - yy).square().sum((-1, -2)) - base).abs() / base
+                q16, _ = cf.orbit(cf.grid(y), M.float(), meta16=True)
+                gap16 = ((q16 - y).double().square().sum((-1, -2)) - base).abs() / base
+                orbit[name] = {"groups_kept_at_original_gain": bad, "token_sse_rel_gap": [float(gap.quantile(v)) for v in (.5, .99, 1.)], "token_sse_rel_gap_fp16_metadata": [float(gap16.quantile(v)) for v in (.5, .99)]}
+            item["orbit"] = orbit
             report["sites"].append(item)
         del seen
     s = report["sites"]
     report["passed"] = bool(report["rotation"]["max_abs_FtF_minus_I"] < 1e-4 and all(i["deployed_quantizer_reproduced"] for i in s) and all(i["fp64_ideal"]["sse_rel_gap_t1_tm1"][2] < 1e-9 for i in s)
-                            and all(i["fp64_ideal"]["min_gain"] > 0 and i["fp16_metadata"]["min_gain"] > 0 for i in s))
+                            and all(i["fp64_ideal"]["min_gain"] > 0 and i["fp16_metadata"]["min_gain"] > 0 for i in s)
+                            and all(max(i["orbit"]["identity_is_original"], i["orbit"]["flip_is_mirror"]) < 1e-9 for i in s)
+                            and all(i["orbit"]["turn_0.3_rad"]["groups_kept_at_original_gain"] > 0 or i["orbit"]["turn_0.3_rad"]["token_sse_rel_gap"][2] < 1e-9 for i in s))
     (out / "grid.json").write_text(json.dumps(report, indent=1))
     print("[cf] grid check", report["passed"], json.dumps(s[0]), flush=True)
     return report["passed"]
@@ -106,13 +125,18 @@ def derivative_check(setup, score, tokenizer, row, out):
     with torch.no_grad(): score.forward(ids, Rec())
     dots = {k: 0. for k in directions}
     surrogate = torch.zeros(len(cf.SCALARS), dtype=torch.float64, device="cuda")
-    def visit(layer, entry, u, g):
-        assert torch.allclose(u, fixed[layer, entry], atol=1e-4)
+    def visit(_segment, layer, entry, u, g):
+        assert torch.allclose(u, fixed[layer, entry][:u.shape[0]], atol=1e-4)
         for k, d in directions.items(): dots[k] += float((g.double() * d(u).double()).sum())
-        surrogate.add_(cf.statistics(u, g, f, [(0, ids.shape[0])])[0][0])
+        surrogate.add_(cf.statistics(u, g, f, [(0, u.shape[0])])[0][0])
     total, keeps, outside = score.gradients(ids, prompt, visit)
+    whole, dots_whole = surrogate.clone(), dict(dots)
+    surrogate.zero_(); dots.update({k: 0. for k in dots})
+    score.gradients(ids, prompt, visit, budgets=[200, 500, 32768])      # three segments must add up to the whole score
+    by_segment = max(abs(dots[k] - dots_whole[k]) / max(abs(dots_whole[k]), 1e-9) for k in dots)
+    dots, surrogate = dots_whole, whole
     S = dict(zip(cf.SCALARS, surrogate.tolist()))
-    result = {"tokens": int(ids.shape[0]), "log_p": total, "sampled_tokens_outside_support": outside,
+    result = {"tokens": int(ids.shape[0]), "log_p": total, "sampled_tokens_outside_support": outside, "segments_against_whole_relative": by_segment,
               "surrogate_from_statistics": {"error_t1": S["dc"] + S["z"] - S["r"], "error_tm1_minus_t1": 2 * (S["az"] - S["z"])}, "directions": {}}
     ok = True
     limits = {"error_t1": 3e-2, "error_tm1_minus_t1": 1., "minus_u": 1e-2}      # the second direction is itself about 2% of the vector
@@ -130,7 +154,7 @@ def derivative_check(setup, score, tokenizer, row, out):
         result["directions"][k] = line
         ok &= line["best_relative_error"] < .05
     for k, v in result["surrogate_from_statistics"].items(): ok &= abs(v - dots[k]) <= 1e-3 * abs(dots[k]) + 1e-3
-    result["passed"] = bool(ok)
+    result["passed"] = bool(ok and by_segment < 1e-3)
     (out / "derivative.json").write_text(json.dumps(result, indent=1))
     print("[cf] derivative check", json.dumps(result), flush=True)
     return result["passed"]
@@ -138,14 +162,13 @@ def derivative_check(setup, score, tokenizer, row, out):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--traces", default="runs/closed_form/traces/m2_main_x4")
     p.add_argument("--check", action="store_true"); p.add_argument("--collect", action="store_true")
     p.add_argument("--shard", default="0/1"); p.add_argument("--out", required=True)
     cli = p.parse_args()
     out = EXP / cli.out; out.mkdir(parents=True, exist_ok=True)
     from transformers import AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(rq.snapshot_path(rq.MODELS["m2"]["id"]))
-    rows = trajectories(cli.traces)
+    rows = trajectories(("main",) if cli.check and not cli.collect else PARTS)
     setup = dar_zero.Setup("m2")
     score = cf.Score(setup.net, rq.MODELS["m2"]["sampling"])
     if cli.check:
@@ -165,14 +188,18 @@ def main():
             path = out / f"{idx}.npz"
             if number % shards != shard or path.exists(): continue
             ids, prompt = ids_of(tokenizer, row)
-            S = np.zeros((setup.layers, 2, 3, len(cf.SCALARS))); K = np.zeros((setup.layers, 2, 3, setup.rank, setup.rank))
-            def visit(layer, entry, u, g):
-                s, k = cf.statistics(u, g, matrix, [(0, 1), (1, prompt), (prompt, ids.shape[0])])
-                S[layer, fwd.ENTRIES.index(entry)], K[layer, fwd.ENTRIES.index(entry)] = s.cpu().numpy(), k.cpu().numpy()
-            total, _keeps, outside = score.gradients(ids, prompt, visit)
+            n = len(cf.BUDGETS)
+            S = np.zeros((n, setup.layers, 2, 3, len(cf.SCALARS))); K = np.zeros((n, setup.layers, 2, 3, 2 * setup.rank, 2 * setup.rank), np.float32)
+            used = [0]
+            def visit(segment, layer, entry, u, g):
+                size = u.shape[0]
+                s, k = cf.statistics(u, g, matrix, [(0, 1), (1, min(prompt, size)), (min(prompt, size), size)])
+                S[segment, layer, fwd.ENTRIES.index(entry)], K[segment, layer, fwd.ENTRIES.index(entry)] = s.cpu().numpy(), k.cpu().numpy()
+                used[0] = max(used[0], segment + 1)
+            total, _keeps, outside = score.gradients(ids, prompt, visit, budgets=list(cf.BUDGETS))
             assert np.isfinite(S).all() and np.isfinite(K).all()
             part = out / f"{idx}.part.npz"
-            np.savez_compressed(part, S=S, K=K, log_p=total, outside=outside, prompt=prompt, tokens=ids.shape[0]); part.rename(path)
+            np.savez_compressed(part, S=S[:used[0]], K2=K[:used[0]], log_p=total, outside=outside, prompt=prompt, tokens=ids.shape[0]); part.rename(path)
             print(f"[cf] {idx} {ids.shape[0]} tokens, log p {total:.1f}, outside {outside}, {(time.time() - started) / 60:.1f} min, peak {torch.cuda.max_memory_allocated() / 2**30:.0f} GB", flush=True)
             torch.cuda.empty_cache()
         (out / f"DONE.{shard}of{shards}").write_text(json.dumps({"command": " ".join(sys.argv), **rq.environment_record()}, default=str))

@@ -39,8 +39,36 @@
   "docs/2026-12-28/START_HERE.md": "8880ce2fd7d7b790db217727fff517c8a4c89610e7780d0dc035bf3fc64ae1bb",
   "docs/2026-12-28/kit/reflected_int4.py": "ca6f6ecdfb5ab8e8a4887f31c19866ff2db9daafa94273e20070f3a77f062a97",
   "configs/closed_form/sets_m2.json": "3bddfeef588e90d12bf858b83c33785c19f47a0265ad85ef4c7a3e0d18631054",
-  "scripts/cf_core.py": "aa8101b193ad4997a7e020385cbee210212ca6eb15d0280cfb69ffd62d10ba0f",
-  "scripts/cf_collect.py": "90a0b7cff02d1d53189d36635784075dd395724eeebd4e11c93d4e447fbb62bb",
-  "scripts/analysis/cf_report.py": "c9c7abe5fd4faafb6abd8738ce741cb7e2dc2b19fd638a00b7dfd006241dfd15"
+  "data/closed_form/m2_reserve_x4.jsonl": "4364a5dc7bcdc6d72d56f921b7cd342082b2e8dad07a10647085c3c08c60fbd7",
+  "scripts/cf_core.py": "0500ee5222f03f100df11aa9bb7f2d00d40285ec9de5d12c6cb4ee091e57afca",
+  "scripts/cf_collect.py": "9a628aa8f93e3d39f34d5cc0b689580ad5890d97c46784275164ca6ddfcdb36d",
+  "scripts/analysis/cf_report.py": "94d6f60e240fa0159660d7fe7f47b90e376e55a847e40613e3325b42cebdc985",
+  "scripts/test_cf.py": "554191e875a7fbd9c20690fd3c060fed2ff01c8e1ba95bd78f8cdca032d3d866"
+ },
+ "revision_1": {
+  "written": "2026-12-28, before any trajectory was generated (all generation jobs still pending); it replaces the gate, the reserve rule and the estimator above",
+  "why": "The registered expectation was a failure for two reasons that the method itself can address: (a) power: the score of a whole trajectory sums about 10^4 token terms, of which few matter for the utility; with 128 trajectories a direction needs a utility-score correlation of 0.15-0.2 to be seen; (b) leverage: O only turns the zero-mean error of the group means, t only flips the gain part.",
+  "changes": {
+   "data": "all four frozen sets are used: 64 construction and 64 validation questions x 4 trajectories (the reserves join their sets; no interim look at the validation questions)",
+   "estimator": "unbiased, lower variance: the score is taken separately for the generated tokens between consecutive budgets (7 segments); segment j uses the baseline mean over the other three trajectories of Y min(f(L), W_j), W_j = weight of the budgets a trajectory can still reach once it is past budget j - 1. The baseline depends on the other trajectories and the segment only. The plain leave-one-out estimator is reported next to it.",
+   "method_joint": "cf_core.orbit: with the codes fixed, w = (error of the group means, gain deviation |z| (1 - a)) in R^2m of a token may be replaced by M w, M static and orthogonal: the same squared error on every token (not per group). It contains the instruction's solution as M = diag(O*, t* I) and also moves the systematic gain part into a shift of the group means along the utility gradient. Per entry (q/k/v, gate/up): M = polar(K2 + rho |K2|_2 I), rho from (0, .25, .5, 1, 2, 4, 8, 16, 32) by 8-fold cross-validation over the construction questions; if no rho has a positive cross-validated gain, M = I and the method has failed.",
+   "realization": "both methods only change the scale and offset the encoder writes for the same codes; R1 and the GPTQ weights of C0 stay (scripts/test_cf.py: the error equals the kit's refined rotation). A closed-loop test therefore needs no new GPTQ.",
+   "gate": {
+    "methods": [
+     "instruction: O* and t* (section 3, unchanged)",
+     "joint"
+    ],
+    "pass_if_for_one_method": [
+     "validation gain > 0",
+     "gain > 97.5th percentile of 2,000 refits (whole procedure, cross-validation included) on utilities permuted within the construction questions",
+     "gain > 97.5th percentile of the locked solution on 2,000 permutations within the validation questions",
+     "gain > 0 without the question of the largest contribution",
+     "the locked solution differs from the original decoder"
+    ],
+    "level": "97.5 instead of 95 because two methods are tested",
+    "unchanged": "what follows a pass or a failure"
+   }
+  },
+  "expectation_before_data": "instruction: not passed (as before). joint: not passed more likely than passed; I put the chance of a pass at about one in five. A pass needs a consistent direction of the mean utility gradient in the 2m-dimensional space across questions."
  }
 }

@@ -12,6 +12,7 @@ from torch.nn.attention import SDPBackend, sdpa_kernel
 import dar_fwd as fwd
 
 G = 128
+BUDGETS = (2048, 4096, 8192, 12288, 16384, 24576, 32768)
 CLASSES = ("position0", "prompt", "generated")
 SCALARS = ("dc", "z", "az", "r", "runtime", "g2", "gu2", "x2", "r2", "e2_t1", "e2_t0", "e2_tm1", "c2", "ev_t1", "ev_t0", "ev_tm1", "gain", "groups")
 # dc: sum c.(U^T g); z, az, r: sums over groups of <Rg, z>, a <Rg, z>, <Rg, r>. First-order change of log P by
@@ -49,14 +50,17 @@ def group(x):
 
 
 def statistics(u, g, matrix, bounds):
-    """u, g [T, d]: site input and d log P / d (additive perturbation). Per position class: SCALARS and K = sum c (U^T g)^T."""
+    """u, g [T, d]: site input and d (score) / d (additive perturbation). Per position class: SCALARS and
+    K2 = sum_tokens p w^T [2m, 2m] with w = (c, omega), p = (U^T g, <R g, z / |z|> per group); see orbit()."""
     y, gr = group(u @ matrix), group(g @ matrix)
     q = grid(y)
-    z, a, r = q["z"], q["a"], y - q["ybar"]
+    z, a, r = q["z"], q["a"].squeeze(-1), y - q["ybar"]
     c = (q["qbar"] - q["ybar"]).squeeze(-1) * G ** .5            # D^T (q - y), the same for every t
     gu = gr.sum(-1) / G ** .5                                   # U^T g
     gz, zz, rz, rr = (gr * z).sum(-1), z.square().sum(-1), (r * z).sum(-1), r.square().sum(-1)
-    a = a.squeeze(-1)
+    zn = zz.sqrt()
+    omega = (1 - a) * zn
+    gzh = torch.where(zn > 0, gz / zn.clamp_min(1e-30), torch.zeros_like(gz))
     runtime = grid(y, meta16=True)
     e16 = decode(runtime, 1, meta16=True) - y
     def sse(h):
@@ -67,8 +71,30 @@ def statistics(u, g, matrix, bounds):
            "r2": rr, "e2_t1": sse(1.), "e2_t0": sse(a), "e2_tm1": sse(2 * a - 1), "c2": c.square(), "ev_t1": along(1.), "ev_t0": along(a), "ev_tm1": along(2 * a - 1),
            "gain": 2 * a - 1, "groups": torch.ones_like(a)}
     per = torch.stack([per[k].double().sum(-1) for k in SCALARS], -1)      # [T, S]
+    p, w = torch.cat([gu, gzh], -1).double(), torch.cat([c, omega], -1).double()
     parts = [slice(lo, hi) for lo, hi in bounds]
-    return torch.stack([per[p].sum(0) for p in parts]), torch.stack([c[p].double().T @ gu[p].double() for p in parts])
+    return torch.stack([per[x].sum(0) for x in parts]), torch.stack([p[x].T @ w[x] for x in parts])
+
+
+def orbit(g: dict, M: torch.Tensor, meta16: bool = False, floor: float = .25):
+    """The equal-error orbit of one token. With the codes fixed, a decoder mean_j + gamma_j z_j of group j has the error
+    (mean_j - ybar_j) 1 + (gamma_j - a_j) z_j + (a_j z_j - r_j), three orthogonal parts. w = (c, omega) in R^2m holds the
+    first two of all groups: c_j = sqrt(G) (qbar_j - ybar_j), omega_j = (1 - a_j) |z_j| (the original decoder). The decoder
+    with w' = M w, M orthogonal and static, has the same squared error on every token. M = I: original; M = diag(I, -I):
+    the mirror t = -1; M = diag(O^T, I): the rotation R(O) of section 3, here without touching R1 or the weights.
+    Groups whose gain would fall below `floor` (or that are constant) keep their original gain; their number is returned."""
+    m = g["a"].shape[-2]
+    a, zn = g["a"].squeeze(-1), g["z"].square().sum(-1).sqrt()
+    w = torch.cat([(g["qbar"] - g["ybar"]).squeeze(-1) * G ** .5, (1 - a) * zn], -1)
+    new = w @ M.to(w.dtype).T
+    gamma = a + new[..., m:] / zn.clamp_min(1e-30)
+    bad = (zn == 0) | (gamma < floor)
+    gamma = torch.where(bad, torch.ones_like(gamma), gamma).unsqueeze(-1)
+    mean = g["ybar"] + new[..., :m].unsqueeze(-1) / G ** .5
+    s, lo = gamma * g["s"], mean - gamma * g["s"] * g["kbar"]
+    if meta16:
+        s, lo = s.to(torch.float16).to(g["s"].dtype), lo.to(torch.float16).to(g["s"].dtype)
+    return lo + s * g["k"], int(bad.sum())
 
 
 def attend_causal(net, q, k, v, *_):
@@ -136,26 +162,34 @@ class Score:
         h, *_ = self.forward(ids, taps)
         return self.head(h, ids, prompt, keeps)[0]
 
-    def gradients(self, ids, prompt, visit):
-        """visit(layer, entry, u [T, d], g [T, d]) for every site, from the last layer to the first."""
+    def gradients(self, ids, prompt, visit, budgets=None):
+        """visit(segment, layer, entry, u [P, d], g [P, d]) for every site, from the last layer to the first. Segment j is
+        the score of the generated tokens number budgets[j - 1] + 1 .. budgets[j] (one segment, all tokens, without
+        budgets); P = the positions before the last token of the segment (later positions have no gradient)."""
         h, kept, cos, sin = self.forward(ids, store=True)
-        total, grad, keeps, outside = self.head(h, ids, prompt, backward=True)
+        total, head, keeps, outside = self.head(h, ids, prompt, backward=True)
         del h
-        for layer in reversed(range(len(self.net.layers))):
-            sites = {}
-            class Tap(fwd.Taps):
-                def site(self, _layer, entry, u):
-                    u.retain_grad(); sites[entry] = u
-                    return u
-            x = kept.pop().requires_grad_(True)
-            with torch.enable_grad():
-                out = self.block(layer, x, cos, sin, Tap())
-            out.backward(grad)
-            grad = x.grad
-            with torch.no_grad():
-                for entry, u in sites.items():
-                    visit(layer, entry, u.detach()[0], u.grad[0])
-            del sites, out, x
+        last = ids.shape[0] - 1                                   # rows prompt - 1 .. last - 1 predict the generated tokens
+        edges = [prompt - 1] + [min(prompt - 1 + b, last) for b in (budgets or [last])]
+        for segment, (lo, hi) in enumerate(zip(edges[:-1], edges[1:])):
+            if hi <= lo:
+                break
+            grad = torch.zeros_like(head[:, :hi]); grad[:, lo:hi] = head[:, lo:hi]
+            for layer in reversed(range(len(self.net.layers))):
+                sites = {}
+                class Tap(fwd.Taps):
+                    def site(self, _layer, entry, u):
+                        u.retain_grad(); sites[entry] = u
+                        return u
+                x = kept[layer][:, :hi].detach().requires_grad_(True)
+                with torch.enable_grad():
+                    out = self.block(layer, x, cos[:hi], sin[:hi], Tap())
+                out.backward(grad)
+                grad = x.grad
+                with torch.no_grad():
+                    for entry, u in sites.items():
+                        visit(segment, layer, entry, u.detach()[0], u.grad[0])
+                del sites, out, x
         return total, keeps, outside
 
 
