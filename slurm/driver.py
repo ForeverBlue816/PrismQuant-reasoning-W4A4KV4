@@ -753,6 +753,7 @@ for _set, (_count, _shards, _time, _vars, _bf16, _mx0) in DP_SETS.items():
                                                            "needs": [DP_VERIFIED], "time": _time}
 TASKS = {**{name: task for name, task in TASKS.items() if name.startswith("rq-dp-")},      # the training line first
          **{name: task for name, task in TASKS.items() if not name.startswith("rq-dp-")}}
+TASKS = {"rq-cf-check": TASKS.pop("rq-cf-check"), **TASKS}      # 20 minutes, and eight jobs wait on it: first in line
 # The untrained MX0 baseline on MATH-500 with the Phase 1 protocol (missing so far; AIME-120 is the run mx0-aime above).
 RUNS["mx0-math"] = {"dir": "runs/dar/mx/gen/m1_mx0_math500", "env": "pq", "shards": 4, "gpus": MX_GPUS, "qos": [KILLABLE, ROSE],
                     "time": "5:00:00", "batch": {None: 125}, "needs": MX0, "group": ("mx0-math", 2), "cmd": pq('m1', 'c0', 'mxwa_mx0')}

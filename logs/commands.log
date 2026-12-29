@@ -911,3 +911,6 @@
 2026-12-29T11:10:03Z job=1828893 name=rq-dp-eval-math500-1of4 gpu=a6000 qos=rose commit=a8585cb cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.1of4 EVAL_BATCH=125 eval math500 1/4
 2026-12-29T11:10:03Z job=1828894 name=rq-dp-eval-math500-2of4 gpu=a6000 qos=rose commit=a8585cb cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.2of4 EVAL_BATCH=125 eval math500 2/4
 2026-12-29T11:10:03Z job=1828895 name=rq-dp-eval-math500-3of4 gpu=a6000 qos=rose commit=a8585cb cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.3of4 EVAL_BATCH=125 eval math500 3/4
+2026-12-29T11:56:04Z job=1828996 name=rq-dp-eval-math500-3of4 gpu=a6000 qos=rose commit=d184c7c cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.3of4 EVAL_BATCH=125 eval math500 3/4
+2026-12-29T11:56:36Z job=1828997 name=rq-dp-eval-math500-3of4 gpu=a6000 qos=rose commit=d184c7c cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.3of4 EVAL_BATCH=125 eval math500 3/4
+2026-12-29T11:56:48Z job=1828998 name=rq-cf-check gpu=a6000 qos=rose commit=d184c7c cmd: pq scripts/cf_collect.py --check --out runs/closed_form/check
