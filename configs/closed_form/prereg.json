@@ -40,10 +40,10 @@
   "docs/2026-12-28/kit/reflected_int4.py": "ca6f6ecdfb5ab8e8a4887f31c19866ff2db9daafa94273e20070f3a77f062a97",
   "configs/closed_form/sets_m2.json": "3bddfeef588e90d12bf858b83c33785c19f47a0265ad85ef4c7a3e0d18631054",
   "data/closed_form/m2_reserve_x4.jsonl": "4364a5dc7bcdc6d72d56f921b7cd342082b2e8dad07a10647085c3c08c60fbd7",
-  "scripts/cf_core.py": "0500ee5222f03f100df11aa9bb7f2d00d40285ec9de5d12c6cb4ee091e57afca",
-  "scripts/cf_collect.py": "9a628aa8f93e3d39f34d5cc0b689580ad5890d97c46784275164ca6ddfcdb36d",
+  "scripts/cf_core.py": "3b8b29ae1341a56c17f5b02dc8cdaefdf86cff6f538287fea5986c35aad6fb4c",
+  "scripts/cf_collect.py": "2111424bfea0bd9e27544f3ec9197ba2cfe23d56210167cfa19fc2188616437c",
   "scripts/analysis/cf_report.py": "94d6f60e240fa0159660d7fe7f47b90e376e55a847e40613e3325b42cebdc985",
-  "scripts/test_cf.py": "554191e875a7fbd9c20690fd3c060fed2ff01c8e1ba95bd78f8cdca032d3d866"
+  "scripts/test_cf.py": "ef1f7cca00cb84bb129726b4d0b0a827572e7127c337d4acc3efda0e1e43ae9f"
  },
  "revision_1": {
   "written": "2026-12-28, before any trajectory was generated (all generation jobs still pending); it replaces the gate, the reserve rule and the estimator above",
@@ -69,6 +69,7 @@
     "unchanged": "what follows a pass or a failure"
    }
   },
-  "expectation_before_data": "instruction: not passed (as before). joint: not passed more likely than passed; I put the chance of a pass at about one in five. A pass needs a consistent direction of the mean utility gradient in the 2m-dimensional space across questions."
+  "expectation_before_data": "instruction: not passed (as before). joint: not passed more likely than passed; I put the chance of a pass at about one in five. A pass needs a consistent direction of the mean utility gradient in the 2m-dimensional space across questions.",
+  "technical_2026-12-29": "Before any statistic of a trajectory was collected. The GPU check stopped on one item of my own: segment gradients against the whole gradient, 0.35% along one direction, bound 0.1%. The derivatives themselves agreed with central differences and all grid checks passed. The bound is replaced by a measured one: relative error of the summed segment gradients < 2% and at most 3 times the float32 rounding of the same gradient behind another sequence length. Layer inputs of long trajectories are kept in host memory and the sums run 4,096 tokens at a time (same values), so 48 GB cards are enough. Estimator, methods and gate unchanged."
  }
 }

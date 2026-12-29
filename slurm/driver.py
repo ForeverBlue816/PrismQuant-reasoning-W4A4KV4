@@ -699,11 +699,12 @@ CF_GPUS = ["a6000", "6000ada", "l40", "pro6000"]
 for _part, _key in (("main", "cf-m2bf16"), ("reserve", "cf-m2bf16r")):      # the first key is the name of the jobs already queued
     RUNS[_key] = {"dir": f"runs/closed_form/traces/m2_{_part}_x4", "env": "pq", "shards": 8, "gpus": CF_GPUS, "qos": [KILLABLE, ROSE], "time": "3:00:00", "batch": {None: 32},
                              "data": f"data/closed_form/m2_{_part}_x4.jsonl", "needs": CF, "cmd": f"scripts/gen_eval.py --backend bf16 --model m2 --data data/closed_form/m2_{_part}_x4.jsonl"}
-TASKS["rq-cf-check"] = {"done": "runs/closed_form/check/PASSED", "needs": [CF, "runs/closed_form/traces/m2_main_x4/summary.json"], "time": "0:40:00", "gpus": CF_GPUS, "qos": [ROSE, KILLABLE],
+TASKS["rq-cf-check"] = {"done": "runs/closed_form/check/PASSED", "needs": [CF, "runs/closed_form/traces/m2_main_x4/summary.json"], "time": "0:20:00", "gpus": CF_GPUS, "qos": [ROSE, KILLABLE],
                         "cmd": "scripts/cf_collect.py --check --out runs/closed_form/check"}
-for _shard in range(4):      # a 32,768-token trajectory needs about 45 GB: the 96 GB cards only
-    TASKS[f"rq-cf-stats-{_shard}of4"] = {"done": f"runs/closed_form/stats/DONE.{_shard}of4", "needs": ["runs/closed_form/check/PASSED", "runs/closed_form/traces/m2_reserve_x4/summary.json"],
-                                         "time": "8:00:00", "gpus": ["pro6000"], "qos": [KILLABLE, ROSE], "cmd": f"scripts/cf_collect.py --collect --shard {_shard}/4 --out runs/closed_form/stats"}
+for _part in ("main", "reserve"):
+    for _shard in range(4):
+        TASKS[f"rq-cf-stats-{_part}-{_shard}of4"] = {"done": f"runs/closed_form/stats/DONE.{_part}.{_shard}of4", "needs": ["runs/closed_form/check/PASSED", f"runs/closed_form/traces/m2_{_part}_x4/summary.json"],
+                                                     "time": "4:00:00", "gpus": CF_GPUS, "qos": [KILLABLE, ROSE], "cmd": f"scripts/cf_collect.py --collect --part {_part} --shard {_shard}/4 --out runs/closed_form/stats"}
 # docs/2026-12-23c, configs/dar/amendment_9.json: the M1 MX-WA RL line as one data-parallel run (4 GPUs of one node, 16
 # questions x 4 rollouts a batch, 64 batches at most). It replaces the line of amendment 7 (runs/dar/mx_scale/m1_sky_v1),
 # which was never started: its jobs are no longer on this list. Every stage is one call of the kit's dp.sh through

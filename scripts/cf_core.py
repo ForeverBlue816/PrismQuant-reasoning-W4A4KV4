@@ -12,6 +12,7 @@ from torch.nn.attention import SDPBackend, sdpa_kernel
 import dar_fwd as fwd
 
 G = 128
+OFFLOAD = 8192      # longer trajectories keep the layer inputs in host memory (48 GB cards)
 BUDGETS = (2048, 4096, 8192, 12288, 16384, 24576, 32768)
 CLASSES = ("position0", "prompt", "generated")
 SCALARS = ("dc", "z", "az", "r", "runtime", "g2", "gu2", "x2", "r2", "e2_t1", "e2_t0", "e2_tm1", "c2", "ev_t1", "ev_t0", "ev_tm1", "gain", "groups")
@@ -97,6 +98,16 @@ def orbit(g: dict, M: torch.Tensor, meta16: bool = False, floor: float = .25):
     return lo + s * g["k"], int(bad.sum())
 
 
+def statistics_chunked(u, g, matrix, bounds, size=4096):
+    """The same sums, `size` tokens at a time."""
+    total = None
+    for start in range(0, u.shape[0], size):
+        stop = min(start + size, u.shape[0])
+        part = statistics(u[start:stop], g[start:stop], matrix, [(min(max(a, start), stop) - start, min(max(b, start), stop) - start) for a, b in bounds])
+        total = part if total is None else tuple(x + y for x, y in zip(total, part))
+    return total
+
+
 def attend_causal(net, q, k, v, *_):
     with sdpa_kernel([SDPBackend.EFFICIENT_ATTENTION if q.is_cuda else SDPBackend.MATH]):
         out = F.scaled_dot_product_attention(q, net.repeat(k), net.repeat(v), is_causal=True)
@@ -150,7 +161,7 @@ class Score:
         cos, sin = net.rope(torch.arange(ids.shape[0], device=net.device))
         h, kept = net.embed(ids).unsqueeze(0), []
         for layer in range(len(net.layers)):
-            if store: kept.append(h)
+            if store: kept.append(h.cpu() if h.is_cuda and ids.shape[0] > OFFLOAD else h)
             h = self.block(layer, h, cos, sin, taps or fwd.Taps())
         return h, kept, cos, sin
 
@@ -181,7 +192,7 @@ class Score:
                     def site(self, _layer, entry, u):
                         u.retain_grad(); sites[entry] = u
                         return u
-                x = kept[layer][:, :hi].detach().requires_grad_(True)
+                x = kept[layer][:, :hi].to(grad.device).detach().requires_grad_(True)
                 with torch.enable_grad():
                     out = self.block(layer, x, cos[:hi], sin[:hi], Tap())
                 out.backward(grad)

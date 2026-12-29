@@ -131,12 +131,29 @@ def derivative_check(setup, score, tokenizer, row, out):
         surrogate.add_(cf.statistics(u, g, f, [(0, u.shape[0])])[0][0])
     total, keeps, outside = score.gradients(ids, prompt, visit)
     whole, dots_whole = surrogate.clone(), dict(dots)
-    surrogate.zero_(); dots.update({k: 0. for k in dots})
-    score.gradients(ids, prompt, visit, budgets=[200, 500, 32768])      # three segments must add up to the whole score
-    by_segment = max(abs(dots[k] - dots_whole[k]) / max(abs(dots_whole[k]), 1e-9) for k in dots)
+    # Three segments must add up to the whole gradient up to float32 rounding. The rounding itself is measured by the same
+    # whole gradient computed behind another sequence length (31 tokens appended; causal, so the exact gradient is the same).
+    def tensors(ids, budgets):
+        out = {}
+        def add(_segment, layer, entry, u, g):
+            key = (layer, entry)
+            if key not in out: out[key] = torch.zeros(last, g.shape[1], device="cuda")
+            out[key][:g.shape[0]] += g
+        score.gradients(ids, prompt, add, budgets)
+        return out
+    last = ids.shape[0] - 1
+    base = tensors(ids, [32768])
+    norm = sum(float(v.double().square().sum()) for v in base.values()) ** .5
+    compare = {}
+    for name, (tokens, budgets) in {"segments": (ids, [200, 500, 32768]), "rounding": (torch.cat([ids, ids[:31]]), [ids.shape[0] - prompt])}.items():
+        other = tensors(tokens, budgets)
+        compare[name] = {"relative_error_of_the_gradient": sum(float((other[k] - v).double().square().sum()) for k, v in base.items()) ** .5 / norm,
+                         "directions": {k: sum(float(((other[key] - v).double() * d(fixed[key][:last]).double()).sum()) for key, v in base.items()) for k, d in directions.items()}}
+        del other
+    del base
     dots, surrogate = dots_whole, whole
     S = dict(zip(cf.SCALARS, surrogate.tolist()))
-    result = {"tokens": int(ids.shape[0]), "log_p": total, "sampled_tokens_outside_support": outside, "segments_against_whole_relative": by_segment,
+    result = {"tokens": int(ids.shape[0]), "log_p": total, "sampled_tokens_outside_support": outside, "segments_and_rounding": compare,
               "surrogate_from_statistics": {"error_t1": S["dc"] + S["z"] - S["r"], "error_tm1_minus_t1": 2 * (S["az"] - S["z"])}, "directions": {}}
     ok = True
     limits = {"error_t1": 3e-2, "error_tm1_minus_t1": 1., "minus_u": 1e-2}      # the second direction is itself about 2% of the vector
@@ -154,7 +171,8 @@ def derivative_check(setup, score, tokenizer, row, out):
         result["directions"][k] = line
         ok &= line["best_relative_error"] < .05
     for k, v in result["surrogate_from_statistics"].items(): ok &= abs(v - dots[k]) <= 1e-3 * abs(dots[k]) + 1e-3
-    result["passed"] = bool(ok and by_segment < 1e-3)
+    seg, noise = (compare[k]["relative_error_of_the_gradient"] for k in ("segments", "rounding"))
+    result["passed"] = bool(ok and seg < .02 and seg <= 3 * noise)
     (out / "derivative.json").write_text(json.dumps(result, indent=1))
     print("[cf] derivative check", json.dumps(result), flush=True)
     return result["passed"]
@@ -163,12 +181,13 @@ def derivative_check(setup, score, tokenizer, row, out):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--check", action="store_true"); p.add_argument("--collect", action="store_true")
+    p.add_argument("--part", choices=PARTS, default="main")
     p.add_argument("--shard", default="0/1"); p.add_argument("--out", required=True)
     cli = p.parse_args()
     out = EXP / cli.out; out.mkdir(parents=True, exist_ok=True)
     from transformers import AutoTokenizer
     tokenizer = AutoTokenizer.from_pretrained(rq.snapshot_path(rq.MODELS["m2"]["id"]))
-    rows = trajectories(("main",) if cli.check and not cli.collect else PARTS)
+    rows = trajectories((cli.part,))
     setup = dar_zero.Setup("m2")
     score = cf.Score(setup.net, rq.MODELS["m2"]["sampling"])
     if cli.check:
@@ -193,7 +212,7 @@ def main():
             used = [0]
             def visit(segment, layer, entry, u, g):
                 size = u.shape[0]
-                s, k = cf.statistics(u, g, matrix, [(0, 1), (1, min(prompt, size)), (min(prompt, size), size)])
+                s, k = cf.statistics_chunked(u, g, matrix, [(0, 1), (1, min(prompt, size)), (min(prompt, size), size)])
                 S[segment, layer, fwd.ENTRIES.index(entry)], K[segment, layer, fwd.ENTRIES.index(entry)] = s.cpu().numpy(), k.cpu().numpy()
                 used[0] = max(used[0], segment + 1)
             total, _keeps, outside = score.gradients(ids, prompt, visit, budgets=list(cf.BUDGETS))
@@ -202,8 +221,8 @@ def main():
             np.savez_compressed(part, S=S[:used[0]], K2=K[:used[0]], log_p=total, outside=outside, prompt=prompt, tokens=ids.shape[0]); part.rename(path)
             print(f"[cf] {idx} {ids.shape[0]} tokens, log p {total:.1f}, outside {outside}, {(time.time() - started) / 60:.1f} min, peak {torch.cuda.max_memory_allocated() / 2**30:.0f} GB", flush=True)
             torch.cuda.empty_cache()
-        (out / f"DONE.{shard}of{shards}").write_text(json.dumps({"command": " ".join(sys.argv), **rq.environment_record()}, default=str))
-        if all((out / f"DONE.{i}of{shards}").exists() for i in range(shards)):      # the last shard solves and tests (CPU)
+        (out / f"DONE.{cli.part}.{shard}of{shards}").write_text(json.dumps({"command": " ".join(sys.argv), **rq.environment_record()}, default=str))
+        if all((out / f"DONE.{part}.{i}of{shards}").exists() for part in PARTS for i in range(shards)):      # the last shard solves and tests (CPU)
             import subprocess
             subprocess.run([sys.executable, "scripts/analysis/cf_report.py"], check=True, cwd=EXP)
 

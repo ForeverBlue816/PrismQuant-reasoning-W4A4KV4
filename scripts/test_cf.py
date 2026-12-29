@@ -29,6 +29,7 @@ for seed in range(3):      # any orthogonal M: the same squared error on every t
     M = np.linalg.qr(np.random.default_rng(seed).normal(size=(2 * m, 2 * m)))[0]
     q, bad = cf.orbit(mine, torch.tensor(M)); e = error(M)
     assert bad == 0 and np.allclose((e * e).sum(1), (base * base).sum(1), rtol=1e-10) and np.isclose(((e - base) * Gr).sum(), ((M - I2) * K2).sum())
+whole = cf.statistics_chunked(u, g, F, [(0, 1), (1, 7), (7, 24)], 5); assert torch.allclose(whole[0], S) and torch.allclose(whole[1], K)
 print("orbit: equal squared error per token, first-order change <M - I, K2>")
 from transformers import Qwen3Config, Qwen3ForCausalLM
 torch.manual_seed(0)
