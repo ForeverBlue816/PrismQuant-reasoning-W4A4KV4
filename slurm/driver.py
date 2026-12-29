@@ -704,7 +704,7 @@ TASKS["rq-cf-check"] = {"done": "runs/closed_form/check/PASSED", "needs": [CF, "
 for _part in ("main", "reserve"):
     for _shard in range(4):
         TASKS[f"rq-cf-stats-{_part}-{_shard}of4"] = {"done": f"runs/closed_form/stats/DONE.{_part}.{_shard}of4", "needs": ["runs/closed_form/check/PASSED", f"runs/closed_form/traces/m2_{_part}_x4/summary.json"],
-                                                     "time": "4:00:00", "gpus": CF_GPUS, "qos": [KILLABLE, ROSE], "cmd": f"scripts/cf_collect.py --collect --part {_part} --shard {_shard}/4 --out runs/closed_form/stats"}
+                                                     "time": "2:00:00", "gpus": CF_GPUS, "qos": [ROSE, KILLABLE] if _shard % 2 else [KILLABLE, ROSE], "cmd": f"scripts/cf_collect.py --collect --part {_part} --shard {_shard}/4 --out runs/closed_form/stats"}
 # docs/2026-12-23c, configs/dar/amendment_9.json: the M1 MX-WA RL line as one data-parallel run (4 GPUs of one node, 16
 # questions x 4 rollouts a batch, 64 batches at most). It replaces the line of amendment 7 (runs/dar/mx_scale/m1_sky_v1),
 # which was never started: its jobs are no longer on this list. Every stage is one call of the kit's dp.sh through
@@ -753,7 +753,8 @@ for _set, (_count, _shards, _time, _vars, _bf16, _mx0) in DP_SETS.items():
                                                            "needs": [DP_VERIFIED], "time": _time}
 TASKS = {**{name: task for name, task in TASKS.items() if name.startswith("rq-dp-")},      # the training line first
          **{name: task for name, task in TASKS.items() if not name.startswith("rq-dp-")}}
-TASKS = {"rq-cf-check": TASKS.pop("rq-cf-check"), **TASKS}      # 20 minutes, and eight jobs wait on it: first in line
+# The closed-form statistics are short jobs that continue where they stopped; the evaluations are long. Short ones first.
+TASKS = {**{name: task for name, task in TASKS.items() if name.startswith("rq-cf-")}, **{name: task for name, task in TASKS.items() if not name.startswith("rq-cf-")}}
 # The untrained MX0 baseline on MATH-500 with the Phase 1 protocol (missing so far; AIME-120 is the run mx0-aime above).
 RUNS["mx0-math"] = {"dir": "runs/dar/mx/gen/m1_mx0_math500", "env": "pq", "shards": 4, "gpus": MX_GPUS, "qos": [KILLABLE, ROSE],
                     "time": "5:00:00", "batch": {None: 125}, "needs": MX0, "group": ("mx0-math", 2), "cmd": pq('m1', 'c0', 'mxwa_mx0')}
@@ -888,7 +889,8 @@ def submit(name: str, gpus: list[str], qos_order: list[str], time_limit: str, en
     for qos in qos_order:
         if sum(job["qos"] == qos for job in jobs) >= SUBMIT_LIMIT[qos]:
             continue
-        gpu = next((model for model in gpus if free.get(model, 0) >= count), gpus[0])
+        waiting = {model: sum(job["state"] == "PENDING" and job["gpu"] == model for job in jobs) for model in gpus}
+        gpu = next((model for model in gpus if free.get(model, 0) >= count), min(gpus, key=waiting.get))      # none free: the type fewest of our jobs wait for
         if batch is not None:
             command = f"{command} --batch-size {batch.get(gpu, batch[None])}"
         out = sh("sbatch", "--parsable", "--requeue", f"--gres=gpu:{gpu}:{count}", "--time", time_limit, "--qos", qos,
@@ -931,7 +933,7 @@ def candidates(name: str) -> list[str]:
 def retarget(jobs: list[dict], free: dict[str, int]) -> None:
     """A job waiting long for a GPU type with no free card, while another type it can use has one,
     is cancelled; the cycle then submits it again on the free type."""
-    now = time.time()
+    now, reserved = time.time(), {}
     for job in list(jobs):
         if job["state"] != "PENDING" or job["reason"] not in ("Priority", "Resources"):
             continue
@@ -954,7 +956,11 @@ def retarget(jobs: list[dict], free: dict[str, int]) -> None:
         if waited > RETARGET_AFTER and free.get(job["gpu"], 0) <= 0 and others:
             sh("scancel", job["id"])
             jobs.remove(job)
+            free[others[0]] -= 1      # one free card takes one job: the others keep their place in the queue
+            reserved[job["name"]] = others[0]
             log(f"{job['name']} job {job['id']} waited {waited / 60:.0f} min for {job['gpu']}; cancelled to move to {others[0]}")
+    for gpu in reserved.values():      # the cards are still free when the jobs are submitted again
+        free[gpu] += 1
 
 
 def run_complete(key: str) -> bool:

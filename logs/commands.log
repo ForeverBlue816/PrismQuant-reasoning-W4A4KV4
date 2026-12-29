@@ -914,3 +914,24 @@
 2026-12-29T11:56:04Z job=1828996 name=rq-dp-eval-math500-3of4 gpu=a6000 qos=rose commit=d184c7c cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.3of4 EVAL_BATCH=125 eval math500 3/4
 2026-12-29T11:56:36Z job=1828997 name=rq-dp-eval-math500-3of4 gpu=a6000 qos=rose commit=d184c7c cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.3of4 EVAL_BATCH=125 eval math500 3/4
 2026-12-29T11:56:48Z job=1828998 name=rq-cf-check gpu=a6000 qos=rose commit=d184c7c cmd: pq scripts/cf_collect.py --check --out runs/closed_form/check
+2026-12-29T13:10:02Z job=1829170 name=rq-cf-check gpu=pro6000 qos=rose commit=8f21da4 cmd: pq scripts/cf_collect.py --check --out runs/closed_form/check
+2026-12-29T13:10:03Z job=1829171 name=rq-dp-eval-dev32-0of1 gpu=pro6000 qos=override-limits-but-killable commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/dev32/DP_DONE.0of1 eval dev32 0/1
+2026-12-29T13:10:03Z job=1829172 name=rq-dp-eval-aime120-0of4 gpu=a6000 qos=override-limits-but-killable commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/aime120/DP_DONE.0of4 eval aime120 0/4
+2026-12-29T13:10:03Z job=1829173 name=rq-dp-eval-aime120-1of4 gpu=a6000 qos=override-limits-but-killable commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/aime120/DP_DONE.1of4 eval aime120 1/4
+2026-12-29T13:10:03Z job=1829174 name=rq-dp-eval-aime120-2of4 gpu=a6000 qos=override-limits-but-killable commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/aime120/DP_DONE.2of4 eval aime120 2/4
+2026-12-29T13:10:03Z job=1829175 name=rq-dp-eval-aime120-3of4 gpu=a6000 qos=rose commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/aime120/DP_DONE.3of4 eval aime120 3/4
+2026-12-29T13:10:03Z job=1829176 name=rq-dp-eval-math500-0of4 gpu=a6000 qos=rose commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.0of4 EVAL_BATCH=125 eval math500 0/4
+2026-12-29T13:10:03Z job=1829177 name=rq-dp-eval-math500-1of4 gpu=a6000 qos=rose commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.1of4 EVAL_BATCH=125 eval math500 1/4
+2026-12-29T13:10:03Z job=1829178 name=rq-dp-eval-math500-2of4 gpu=a6000 qos=rose commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.2of4 EVAL_BATCH=125 eval math500 2/4
+2026-12-29T13:20:05Z job=1829204 name=rq-dp-eval-math500-3of4 gpu=pro6000 qos=rose commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.3of4 EVAL_BATCH=125 eval math500 3/4
+2026-12-29T14:00:04Z job=1829255 name=rq-dp-eval-aime120-0of4 gpu=pro6000 qos=override-limits-but-killable commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/aime120/DP_DONE.0of4 eval aime120 0/4
+2026-12-29T14:00:05Z job=1829256 name=rq-dp-eval-aime120-1of4 gpu=pro6000 qos=override-limits-but-killable commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/aime120/DP_DONE.1of4 eval aime120 1/4
+2026-12-29T14:00:05Z job=1829257 name=rq-dp-eval-aime120-2of4 gpu=a6000 qos=override-limits-but-killable commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/aime120/DP_DONE.2of4 eval aime120 2/4
+2026-12-29T14:00:05Z job=1829258 name=rq-dp-eval-aime120-3of4 gpu=a6000 qos=rose commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/aime120/DP_DONE.3of4 eval aime120 3/4
+2026-12-29T14:00:05Z job=1829259 name=rq-dp-eval-math500-0of4 gpu=a6000 qos=rose commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.0of4 EVAL_BATCH=125 eval math500 0/4
+2026-12-29T14:00:05Z job=1829260 name=rq-dp-eval-math500-1of4 gpu=a6000 qos=rose commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.1of4 EVAL_BATCH=125 eval math500 1/4
+2026-12-29T14:00:05Z job=1829261 name=rq-dp-eval-math500-2of4 gpu=a6000 qos=rose commit=8f21da4 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.2of4 EVAL_BATCH=125 eval math500 2/4
+2026-12-29T16:38:50Z job=1829605 name=rq-cf-stats-main-0of4 gpu=6000ada qos=override-limits-but-killable commit=8f21da4 cmd: pq scripts/cf_collect.py --collect --part main --shard 0/4 --out runs/closed_form/stats
+2026-12-29T16:38:50Z job=1829606 name=rq-cf-stats-main-1of4 gpu=l40 qos=rose commit=8f21da4 cmd: pq scripts/cf_collect.py --collect --part main --shard 1/4 --out runs/closed_form/stats
+2026-12-29T16:38:50Z job=1829607 name=rq-cf-stats-main-2of4 gpu=a6000 qos=override-limits-but-killable commit=8f21da4 cmd: pq scripts/cf_collect.py --collect --part main --shard 2/4 --out runs/closed_form/stats
+2026-12-29T16:38:50Z job=1829608 name=rq-cf-stats-main-3of4 gpu=6000ada qos=rose commit=8f21da4 cmd: pq scripts/cf_collect.py --collect --part main --shard 3/4 --out runs/closed_form/stats
