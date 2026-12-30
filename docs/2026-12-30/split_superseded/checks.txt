@@ -1,0 +1,8 @@
+tree (0.6, 0.6) events 256 law err 5.6e-17 min/max Pass@2 gain -1.2326e-32 / 0.140511
+tree (0.6, 0.85) events 256 law err 3.5e-17 min/max Pass@2 gain -6.6957e-05 / 0.140245
+rank-3 witness 0.3006096053557273 0.6012192107114546 independent T bound 0.5555555555555556
+FFS counterexample: iid pass .75 FFS .25; split pass 1 FFS 0
+rounding passed 128 coordinates x 1024 phases; max absolute group sum error 0.6875
+spectral checks passed
+mock Qwen-shaped MLP, scoped hooks, posterior update and batch compaction passed
+Upstream rq_common.generate_batch at 3839a4f + synthetic PyTorch model: 24 deterministic paired rerun checks passed.

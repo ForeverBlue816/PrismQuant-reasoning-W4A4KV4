@@ -1,0 +1,45 @@
+{
+ "written": "2026-12-30, before any trajectory of this study was generated",
+ "instructions": "docs/2026-12-30/START_HERE.md (replaces the split instruction; its files are kept in docs/2026-12-30/split_superseded and are not run)",
+ "scope": "M1 (DeepSeek-R1-Distill-Qwen-1.5B), PrismQuant C0 W4A4KV4, unchanged. One calibration, one screening. No training, no second model, no added forward call.",
+ "sets": "configs/one_bit/sets.json: 32 tuning, 64 construction, 128 screening, 256 fresh questions (opened only if the gate passes); MATH train and test in equal parts, levels 3/4/5 = 1:2:5; earlier sets, MATH-500, AIME-120 and near duplicates removed",
+ "outcome": "Y = correct and ended by itself within 16,384 new tokens; two runs = 32,768 at most. 4,096 and 8,192 are reported with the same codes.",
+ "readings": {
+  "codes": "the uint8 codes the runtime's own A4 call returns at the gate/up input of layer 14 (index from 0), 1,536 channels, one count table per trajectory",
+  "L": "KT code length per channel, table updated after the length; last prompt token = first previous code",
+  "coded_step": "first t in [64, 1023] (t generated tokens) with largest probability <= 0.75 after temperature, top-k, top-p and renormalization",
+  "c": "L_t above the median (mean of the two middle values) of the 32 steps before",
+  "entropy_context": "entropy of the same sampling distribution above the median of its 32 steps before",
+  "random_context": "ob_core.random_context(seed, idx)",
+  "order": "the sampler's own sort; ties out of token-id order at a coded step are counted"
+ },
+ "temperature": "4 runs a question at 0.60, 0.75, 0.85 (seeds 60, 75, 85). Same temperature: largest unbiased Pass@2, ties by first-finish accuracy, then the lower temperature. Cold + hot: the same rule over the three pairs.",
+ "selection": "4 runs a question (seed 2000) at the locked temperature. Code of every context = maximum of the mean of M over 2,450 codes (35 without a context) on the construction set at 16,384 tokens; scored once on the screening set.",
+ "gate": {
+  "all_of": [
+   "INT4 gain on the screening set > 0",
+   "> 95th percentile of 2,000 refits with outcomes permuted within the construction questions",
+   "> 95th percentile of the locked code with outcomes permuted within the screening questions",
+   "> 0 without the question of the largest contribution",
+   "INT4 minus entropy context: one-sided 95% bootstrap bound over questions > 0"
+  ],
+  "if_not": "no new paired generation; the fresh questions stay closed; the negative result is reported. If only the last item fails, the signal is not called specific to quantization.",
+  "if_yes": "fresh questions, own random streams: same temperature, cold + hot, entropy code, INT4 code"
+ },
+ "added_to_the_instruction": [
+  "ceiling: |E[Y z]|^2 * 16 bounds the gain of every code word, even one chosen per question; its unbiased estimate is 16 tr(M)",
+  "within-question correlation of code length and outcome, given the entropy",
+  "calibration of the two permutation tests on synthetic questions without an effect: 360 worlds, each rejects 4-5% at 5%, both together 1.4%"
+ ],
+ "expectation_before_data": "Gate not passed. One token of several thousand is steered, the best token is already p <= 0.75, and one code word is shared by all questions. Pass@2 gains by (p+ - p-)^2 / 4, so a difference of 10 points in success between the branches gives 0.25 points. The screening set can see roughly 1 to 1.5 points.",
+ "sha256": {
+  "docs/2026-12-30/START_HERE.md": "0c08d16bd91caf3c7104291bd59230a49cf475e008f6cbd25846abcdeec01b19",
+  "docs/2026-12-30/kit/bitcode.py": "b8e408571953872d03b399554acf44a9a0b414aed91e51e3436ef9815bfda5b7",
+  "configs/one_bit/sets.json": "e9e29b010e9a8f88064d15f2785645915882a76cdd3f3f8d8787c10af48e5482",
+  "scripts/ob_core.py": "48ad9cd162ae5ebd26fd2852d45b2b426d9c45c7674adf0cb813c2d9f958b169",
+  "scripts/ob_generate.py": "40f955b40e491e1364a0e0711577829f15b66facaa6c9faf8c891ed5ce044089",
+  "scripts/test_ob.py": "bd12c9fbfd4fecbd7b2dcf0760e43e896d7f94a1914d5d7e417b70132bf48b23",
+  "scripts/analysis/ob_report.py": "d8d2d9bb3954272b634e04071c65c2a53e467f357658f94b7da2e4e3706e6571",
+  "scripts/test_ob_report.py": "c62efd3cf5786eecba9097b294a511c6f178e8e0afe83bc56369870478006b7b"
+ }
+}

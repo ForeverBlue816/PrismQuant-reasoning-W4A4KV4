@@ -771,6 +771,15 @@ for _group in ("B", "C", "D"):
     RUNS[f"first-m2{_group}"] = {"dir": f"{FIRST4}/gen/m2_zall_{_group}", "env": "pq", "shards": 2, "gpus": ["pro6000"], "qos": [KILLABLE, ROSE],
                                  "time": "8:00:00", "batch": {None: 8, "pro6000": 16}, "data": M2_FG, "needs": f"{FIRST4}/m2_zall/DONE",
                                  "group": ("first-m2", 2), "cmd": f"{pq('m2', 'zall', f'w4a4kv4_first{_group}')} --data {M2_FG}"}
+# docs/2026-12-30, configs/one_bit/prereg.json: one coded sampling step on M1 C0. Check, 3 x 128 tuning runs, temperature
+# lock (CPU, ob_steps), 768 runs on the construction and screening questions, report (CPU).
+OB, OB_LOCK = "configs/one_bit/prereg.json", "configs/one_bit/lock_temperature.json"
+TASKS = {"rq-ob-check": {"done": "runs/one_bit/check/PASSED", "needs": [OB], "time": "0:40:00", "gpus": MX_GPUS, "qos": [KILLABLE, ROSE], "cmd": "scripts/ob_generate.py --check --out runs/one_bit/check"}, **TASKS}
+for _t in (60, 75, 85):
+    RUNS[f"ob-t{_t}"] = {"dir": f"runs/one_bit/tune_t{_t}", "env": "pq", "shards": 2, "gpus": MX_GPUS, "qos": [KILLABLE, ROSE], "time": "3:00:00", "batch": {None: 64}, "data": "data/one_bit/m1_tune_x4.jsonl", "max_new": 16384,
+                         "needs": "runs/one_bit/check/PASSED", "cmd": f"scripts/ob_generate.py --data data/one_bit/m1_tune_x4.jsonl --seed {_t} --temperature {_t / 100}"}
+RUNS["ob-main"] = {"dir": "runs/one_bit/main", "env": "pq", "shards": 8, "gpus": MX_GPUS, "qos": [KILLABLE, ROSE], "time": "4:00:00", "batch": {None: 64, "pro6000": 96}, "data": "data/one_bit/m1_main_x4.jsonl", "max_new": 16384,
+                   "needs": OB_LOCK, "cmd": f"scripts/ob_generate.py --data data/one_bit/m1_main_x4.jsonl --seed 2000 --lock {OB_LOCK}"}
 # Priority of 2026-12-23: the M2 development runs first, then the runs that follow the RL export, then the rest.
 DAR6_ORDER = ["darfg-m2zall", "darfg-m2zdar", "darfg-m2c0", "darfg-m2bf16", "darfg-m1zall", "mxe-dev", "mxe-aime", "daraime-m2zall", "daraime-m2zdar"]
 RUNS = {**{key: RUNS[key] for key in DAR6_ORDER}, **{key: run for key, run in RUNS.items() if key not in DAR6_ORDER}}
@@ -980,12 +989,26 @@ def cycle() -> bool:
     dar6_reports()
     dp_steps(complete)
     vr_dev_gate()
+    ob_steps()
     all_done &= tasks_pass(jobs, free, names, complete)     # measurements first: generation runs wait on them
     all_done &= runs_pass(jobs, free, names, complete, low=False)
     all_done &= tasks_pass(jobs, free, names, complete, after=True)
     all_done &= runs_pass(jobs, free, names, complete, low=True)
     all_done &= tasks_pass(jobs, free, names, complete, late=True)
     return all_done
+
+
+def ob_steps() -> None:
+    """The two CPU steps of the one-bit study, each once (about a minute); a failure is logged and held."""
+    graded = lambda name: (EXP / f"runs/one_bit/{name}/graded_traces.jsonl.gz").exists()      # noqa: E731
+    for step, done, ready in (("tune", OB_LOCK, all(graded(f"tune_t{t}") for t in (60, 75, 85))), ("screen", "runs/one_bit/report/screen.json", graded("main"))):
+        hold = EXP / "logs" / f"HOLD_ob_{step}"
+        if (EXP / done).exists() or hold.exists() or not ready:
+            continue
+        run = subprocess.run([PQ_PYTHON, "scripts/analysis/ob_report.py", step], capture_output=True, text=True, cwd=EXP, env={**os.environ, "OMP_NUM_THREADS": "2", "OPENBLAS_NUM_THREADS": "2"})
+        log(f"one-bit {step}: exit {run.returncode} {(run.stdout + run.stderr).strip()[-300:]}")
+        if run.returncode:
+            hold.write_text(run.stderr[-2000:])
 
 
 def build_inputs(complete: dict[str, bool]) -> None:
