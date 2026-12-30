@@ -11,7 +11,7 @@ EXP = Path(__file__).resolve().parents[2]; sys.path[:0] = [str(EXP / "docs/2026-
 import bitcode as kit
 from ob_core import random_context
 BUDGET, BUDGETS, PERMS, BOOT, SEED = 16384, (4096, 8192, 16384), 2000, 20000, 20261230
-CONTEXTS = ("int4", "entropy", "none", "random")
+CONTEXTS = ("int4", "entropy", "entropy_level", "none", "random")
 
 
 def load(run, data, sets=None):
@@ -25,13 +25,17 @@ def outcome(q, budget):      # correct and ended by itself within the budget; ti
     return (np.array([[bool(r["correct"]) for r in x] for x in q]) & ended).astype(float), np.where(ended, n, np.inf)
 
 
-def features(q, context):
+def entropy_threshold(con):      # splits the coded steps of the construction set into halves
+    return float(np.median([x["ob"]["H"] for row in con for x in row if x.get("ob")]))
+
+
+def features(q, context, level=None):
     Z = np.zeros((len(q), 4, 16))
     for a, x in enumerate(q):
         for b, r in enumerate(x):
             e = r.get("ob")
             if e is None: continue
-            c = {"int4": e["c_int4"], "entropy": e["c_entropy"], "none": 0, "random": random_context(r["seed"], r["idx"])}[context]
+            c = {"int4": e["c_int4"], "entropy": e["c_entropy"], "entropy_level": int(level is not None and e["H"] > level), "none": 0, "random": random_context(r["seed"], r["idx"])}[context]
             Z[a, b, 8 * c:8 * c + 8] = e["z"]
     return Z
 
@@ -85,8 +89,9 @@ def screen(con, val, perms=PERMS):
                            "context_int4_high": float(np.mean([x["c_int4"] for x in e])), "context_entropy_high": float(np.mean([x["c_entropy"] for x in e])), "contexts_agree": float(np.mean([x["c_int4"] == x["c_entropy"] for x in e])),
                            "limit_of_any_bit_p(1-p)": float(100 * (pairs(Y, None) * -1 + Y.mean(1)).mean())}
     Yc, Lc = outcome(con, BUDGET); Yv, Lv = outcome(val, BUDGET); order = lambda Y, L: (lambda o: (np.take_along_axis(Y, o, 1), np.take_along_axis(L, o, 1)))(np.argsort(rng.random(Y.shape), 1))      # noqa: E731
+    level = r["entropy_level_threshold"] = entropy_threshold(con)
     for k in CONTEXTS:
-        Zc, Zv = features(con, k), features(val, k); Mc, _ = kit.moments(Zc, Yc, Lc); Mv, Fv = kit.moments(Zv, Yv, Lv)
+        Zc, Zv = features(con, k, level), features(val, k, level); Mc, _ = kit.moments(Zc, Yc, Lc); Mv, Fv = kit.moments(Zv, Yv, Lv)
         code, top = best(Mc, k); g = 100 * kit.evaluate(code, Mv); gains[k], codes[k] = g, code.astype(int).tolist(); big = int(np.argmax(np.abs(g)))
         refit, own, top_null = [], [], []
         for _ in range(perms):
@@ -109,7 +114,7 @@ def screen(con, val, perms=PERMS):
         return [float(num.sum() / np.sqrt(da.sum() * db.sum())), *map(float, np.percentile(v, [2.5, 97.5]))]
     r["within_question_correlation"] = {"questions": int(ok.sum()), "code_length_with_correct": corr(l, y), "entropy_with_correct": corr(h, y), "code_length_with_entropy": corr(l, h), "code_length_with_correct_given_entropy": corr(res(l, h), res(y, h))}
     m = r["methods"]["int4"]; gate = {"gain_positive": m["screening"][0] > 0, "above_refit_null_95": m["screening"][0] > m["refit_null_mean_95"][1], "above_own_null_95": m["screening"][0] > m["own_null_mean_95"][1],
-                                     "positive_without_largest_question": m["without_largest_question"] > 0, "better_than_entropy_one_sided_95": d["int4_minus_entropy"][1] > 0}
+                                     "positive_without_largest_question": m["without_largest_question"] > 0, "better_than_entropy_one_sided_95": d["int4_minus_entropy"][1] > 0, "better_than_entropy_level_one_sided_95": d["int4_minus_entropy_level"][1] > 0}
     r["gate"] = {**{k: bool(v) for k, v in gate.items()}, "passed": bool(all(gate.values()))}
     return r, codes
 
@@ -137,6 +142,7 @@ if __name__ == "__main__":
         r, codes = screen(*sets); (out / "codes.json").write_text(json.dumps(codes, indent=1) + "\n"); 
         if r["gate"]["passed"]:      # the paired runs on the fresh questions: own seeds, frozen here
             t, (cold, hot) = T["temperature"], T["cold_hot_pair"]
-            runs = [{"name": "same_a", "T": t}, {"name": "same_b", "T": t}, {"name": "cold", "T": cold}, {"name": "hot", "T": hot}] + [{"name": f"{k}_{n}", "T": t, "arm": {"context": k, "code": codes[k], "branch": b}} for k in ("entropy", "int4") for n, b in (("plus", 1), ("minus", -1))]
+            e = max(("entropy", "entropy_level"), key=lambda k: r["methods"][k]["construction"]); arm = lambda k: {"context": k, "code": codes[k], **({"threshold": r["entropy_level_threshold"]} if k == "entropy_level" else {})}      # noqa: E731
+            runs = [{"name": "same_a", "T": t}, {"name": "same_b", "T": t}, {"name": "cold", "T": cold}, {"name": "hot", "T": hot}] + [{"name": f"{label}_{n}", "T": t, "arm": {**arm(k), "branch": b}} for label, k in (("entropy", e), ("int4", "int4")) for n, b in (("plus", 1), ("minus", -1))]
             (EXP / "configs/one_bit/lock_arms.json").write_text(json.dumps({"written": time.strftime("%F %T"), "runs": [{**x, "seed": 3001 + i} for i, x in enumerate(runs)]}, indent=1) + "\n")
         (out / "screen.json").write_text(json.dumps(r, indent=1) + "\n"); print(json.dumps(r["gate"]))

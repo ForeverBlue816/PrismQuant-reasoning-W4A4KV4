@@ -48,7 +48,7 @@ def coded_uniform(u, word, branch):
 
 class Recorder:
     """install(): patches nar.experiment.dynamic_asym_int4 (the call is forwarded unchanged), rq._sample, the compaction hook.
-    arm: None (record only) or {"context": "int4" | "entropy" | "none" | "random", "code": 16 signs, "branch": +-1}."""
+    arm: None (record only) or {"context": "int4" | "entropy" | "entropy_level" (with "threshold") | "none" | "random", "code": 16 signs, "branch": +-1}."""
 
     def __init__(self, rq, model, quantizer_module, arm=None, contexts=None, keep_codes=False, layer=LAYER):
         self.rq, self.model, self.base, self.arm, self.keep, self.layer = rq, model, quantizer_module, arm, keep_codes, layer
@@ -127,6 +127,7 @@ class Recorder:
         past = slice(t - SPAN, t)
         L, Lm, Hm = self.Lb[w, t], median32(self.Lb[w][:, past]), median32(self.Hb[w][:, past])
         c = {"int4": (L > Lm).long(), "entropy": (H[w] > Hm).long(), "none": torch.zeros_like(w)}
+        if self.arm is not None and self.arm["context"] == "entropy_level": c["entropy_level"] = (H[w] > self.arm["threshold"]).long()
         if self.arm is not None:
             a = self.arm
             ctx = c[a["context"]] if a["context"] != "random" else torch.tensor([self.contexts(int(r)) for r in self.rows[w]], device=w.device)
