@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Workers of the one-bit study (docs/2026-12-30, configs/one_bit/prereg.json): every allocation takes the most urgent open unit,
-so the stages follow each other without a new wait in the queue. Decoding is limited by the CPU launching kernels, so several
-workers share a card.  ob_farm.py          the job: starts the workers
+so the stages follow each other without a new wait in the queue. Decoding is limited by the CPU launching kernels, but
+the KV cache fills the card: one worker with a large batch on 48 GB, two on 96 GB.  ob_farm.py          the job: starts the workers
                        ob_farm.py --worker one worker
 Units: open RL evaluation shards (their own unchanged command, before this worker loads a model) -> check -> tuning runs -> main runs
 at the locked temperature (at 0.60 while the lock is not there yet) -> the paired runs if the gate passed. A unit is
@@ -136,20 +136,24 @@ def worker():
         took = False
         for run in stages():
             rows, have = rows_of(run), done_of(run)
+            mine, part = [], []      # several units in one batch: the time of a step hardly depends on the rows, the memory does
             for k in range(run["units"]):
-                part = rows[k::run["units"]]
-                if all(r["idx"] in have for r in part): continue
-                name = f"{run['dir'].split('/')[-1]}.u{k:02d}"; c = Claim(name)
-                if not c.ok: continue
+                unit = rows[k::run["units"]]; left = sum(r["idx"] not in have for r in unit)
+                if not left or (mine and sum(r["idx"] not in have for r in part) + left > batch): continue
+                c = Claim(f"{run['dir'].split('/')[-1]}.u{k:02d}")
+                if c.ok: mine.append((k, c)); part += unit
+            if mine:
+                k = mine[0][0]; name = f"{run['dir'].split('/')[-1]}.u" + "+".join(f"{x:02d}" for x, _ in mine)
                 took = True; out = EXP / run["dir"]; out.mkdir(parents=True, exist_ok=True); sampling = {**base, "temperature": run["T"]}
                 arm = run.get("arm"); rec = ob.Recorder(rq, net, quantizer, arm=arm, contexts=None).install(); started = time.time(); torch.cuda.reset_peak_memory_stats()
                 say(f"start {name}: {sum(r['idx'] not in have for r in part)} rows, T {run['T']}")
-                meta = {"command": "scripts/ob_farm.py", "args": {"max_new_tokens": MAXNEW, "seed": run["seed"], "batch_size": batch, "data": run["data"], "unit": k}, "sampling": sampling, "arm": arm, "backend_info": info, "n_items": len(part), "job": os.environ.get("SLURM_JOB_ID"), "workers_on_the_card": count, **rq.environment_record()}
+                meta = {"command": "scripts/ob_farm.py", "args": {"max_new_tokens": MAXNEW, "seed": run["seed"], "batch_size": batch, "data": run["data"], "units": [x for x, _ in mine]}, "sampling": sampling, "arm": arm, "backend_info": info, "n_items": len(part), "job": os.environ.get("SLURM_JOB_ID"), "workers_on_the_card": count, **rq.environment_record()}
                 try: rq.run_generation(net, tokenizer, part, out / f"traces.u{k:02d}.jsonl", seed=run["seed"], batch_size=batch, max_new_tokens=MAXNEW, extra={"temperature": run["T"]}, **sampling)
-                finally: rec.close(); c.release()
+                finally:
+                    rec.close()
+                    for _, c in mine: c.release()
                 (out / f"meta.u{k:02d}.json").write_text(json.dumps({**meta, "seconds": time.time() - started, "peak_gb": torch.cuda.max_memory_allocated() / 2 ** 30}, indent=1, default=str))
                 say(f"done {name} in {(time.time() - started) / 60:.1f} min"); break
-            if took: break
         idle = 0 if took else idle + 1
         if idle > 20: say("nothing open for 10 minutes"); return
         if not took: time.sleep(30)
@@ -157,13 +161,13 @@ def worker():
 
 def job():
     name = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"], capture_output=True, text=True).stdout.splitlines()[0]
-    total = int(name.split(",")[1]) / 1024; n = 3 if total > 80 else 2 if total > 40 else 1
-    env = {**os.environ, "FARM_WORKERS": str(n), "FARM_BATCH": "48" if total > 46 else "40", "OMP_NUM_THREADS": "1", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}
+    total = int(name.split(",")[1]) / 1024; n = 2 if total > 80 else 1
+    env = {**os.environ, "FARM_WORKERS": str(n), "FARM_BATCH": "96" if total > 40 else "48", "OMP_NUM_THREADS": "1", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}
     say(f"{name}: {n} workers"); procs = []
     for i in range(n):
         if finished(): break
-        share = (.5, .24, .24)[i] if n == 3 else .97 / n      # 96 GB: the first worker has room for the long RL evaluations
-        procs.append(subprocess.Popen([sys.executable, str(HERE / "ob_farm.py"), "--worker"], cwd=EXP, env={**env, "FARM_WORKER": str(i), "FARM_RL": str(int(n == 3 and i == 0)), "FARM_SHARE": f"{share:.3f}",
+        share = .97 / n
+        procs.append(subprocess.Popen([sys.executable, str(HERE / "ob_farm.py"), "--worker"], cwd=EXP, env={**env, "FARM_WORKER": str(i), "FARM_RL": str(int(n == 2 and i == 0)), "FARM_SHARE": f"{share:.3f}",
                                                                                                            "RQ_GUARD_HIGH": f"{.93 * share:.3f}", "RQ_GUARD_LOW": f"{.75 * share:.3f}"})); time.sleep(75 if i < n - 1 else 0)      # one model load at a time: host memory
     codes = [p.wait() for p in procs]
     if finished() and not (ROOT / "FAILED").exists(): (ROOT / "COMPLETE").write_text(time.strftime("%F %T"))

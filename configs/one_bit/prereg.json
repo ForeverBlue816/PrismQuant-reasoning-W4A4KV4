@@ -41,7 +41,7 @@
   "scripts/test_ob.py": "bd12c9fbfd4fecbd7b2dcf0760e43e896d7f94a1914d5d7e417b70132bf48b23",
   "scripts/analysis/ob_report.py": "281dd60a20acb8e57fe39ffe151ea4760b58ec77c87b403469b79bcdef18e51f",
   "scripts/test_ob_report.py": "c62efd3cf5786eecba9097b294a511c6f178e8e0afe83bc56369870478006b7b",
-  "scripts/ob_farm.py": "a4928d6b67fe7ade13486d3b62946cdc71f21321b7e39c593349bb23f6571918"
+  "scripts/ob_farm.py": "2157f9582f0850cd149a719cc64739424a00ff2263eb0afd3742297ee1bb80e9"
  },
  "technical_2026-12-30": "Before any trajectory existed: the stages run in a pool of workers (scripts/ob_farm.py) so that nothing waits in the queue between them; while the temperature is not locked, idle workers already generate the construction and screening runs at 0.60 with the registered seed; they are used only if 0.60 is locked. Units of 48 rows. The paired runs of a passed gate are frozen in configs/one_bit/lock_arms.json by the report itself (seeds 3001-3008, sample 0 of the 256 fresh questions). Rules, sets, estimator and gate unchanged.",
  "amendment_1": {

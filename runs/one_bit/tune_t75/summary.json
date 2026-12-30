@@ -1,0 +1,20 @@
+{
+  "run": "tune_t75",
+  "n": 128,
+  "expected": 128,
+  "complete": true,
+  "correct": 90,
+  "accuracy": 70.31,
+  "mean_tokens": 5907.1,
+  "median_tokens": 3539.0,
+  "pct_hit_max_new_tokens": 13.28,
+  "pct_no_boxed_answer": 13.28,
+  "total_generated_tokens": 756110,
+  "max_new_tokens": 16384,
+  "sampling": {
+    "temperature": 0.75,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 75
+}
