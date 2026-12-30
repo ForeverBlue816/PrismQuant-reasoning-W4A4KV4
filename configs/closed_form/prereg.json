@@ -42,7 +42,7 @@
   "data/closed_form/m2_reserve_x4.jsonl": "4364a5dc7bcdc6d72d56f921b7cd342082b2e8dad07a10647085c3c08c60fbd7",
   "scripts/cf_core.py": "3b8b29ae1341a56c17f5b02dc8cdaefdf86cff6f538287fea5986c35aad6fb4c",
   "scripts/cf_collect.py": "2111424bfea0bd9e27544f3ec9197ba2cfe23d56210167cfa19fc2188616437c",
-  "scripts/analysis/cf_report.py": "94d6f60e240fa0159660d7fe7f47b90e376e55a847e40613e3325b42cebdc985",
+  "scripts/analysis/cf_report.py": "4e82bdd2a00068093a37a22a040894cf70fc932b4cac9ccf52af3aaf8c22519d",
   "scripts/test_cf.py": "ef1f7cca00cb84bb129726b4d0b0a827572e7127c337d4acc3efda0e1e43ae9f"
  },
  "revision_1": {
@@ -70,6 +70,7 @@
    }
   },
   "expectation_before_data": "instruction: not passed (as before). joint: not passed more likely than passed; I put the chance of a pass at about one in five. A pass needs a consistent direction of the mean utility gradient in the 2m-dimensional space across questions.",
-  "technical_2026-12-29": "Before any statistic of a trajectory was collected. The GPU check stopped on one item of my own: segment gradients against the whole gradient, 0.35% along one direction, bound 0.1%. The derivatives themselves agreed with central differences and all grid checks passed. The bound is replaced by a measured one: relative error of the summed segment gradients < 2% and at most 3 times the float32 rounding of the same gradient behind another sequence length. Layer inputs of long trajectories are kept in host memory and the sums run 4,096 tokens at a time (same values), so 48 GB cards are enough. Estimator, methods and gate unchanged."
+  "technical_2026-12-29": "Before any statistic of a trajectory was collected. The GPU check stopped on one item of my own: segment gradients against the whole gradient, 0.35% along one direction, bound 0.1%. The derivatives themselves agreed with central differences and all grid checks passed. The bound is replaced by a measured one: relative error of the summed segment gradients < 2% and at most 3 times the float32 rounding of the same gradient behind another sequence length. Layer inputs of long trajectories are kept in host memory and the sums run 4,096 tokens at a time (same values), so 48 GB cards are enough. Estimator, methods and gate unchanged.",
+  "technical_2026-12-30": "After the statistics of all 512 trajectories were collected and before any solution was computed: the report stopped while loading (class and entry axes exchanged in the two arrays it allocates). Only the shape of the allocation is changed."
  }
 }

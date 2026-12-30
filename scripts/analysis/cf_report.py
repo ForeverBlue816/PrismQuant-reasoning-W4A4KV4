@@ -101,7 +101,7 @@ def load():
             for b, i in enumerate(q):
                 d = np.load(root / f"{i}.npz"); k2, s = d["K2"].sum(1, dtype=np.float64), d["S"].sum(1)      # layers summed: [J, 2, 3, n, n], [J, 2, 3, scalars]
                 if K2 is None:
-                    n = k2.shape[-1]; K2 = np.zeros((*idx.shape, NSEG, 2, 3, n, n)); S = np.zeros((*idx.shape, NSEG, 2, 3, len(SCALARS))); last = np.zeros((*idx.shape, 2, len(SCALARS)))
+                    n = k2.shape[-1]; K2 = np.zeros((*idx.shape, NSEG, 3, 2, n, n)); S = np.zeros((*idx.shape, NSEG, 3, 2, len(SCALARS))); last = np.zeros((*idx.shape, 2, len(SCALARS)))
                 K2[a, b, :len(k2)], S[a, b, :len(s)], last[a, b] = k2.swapaxes(1, 2), s.swapaxes(1, 2), s[-1].sum(1)
                 segments.append(len(k2)); outside += int(d["outside"])
         out[name] = {"K2": K2, "S": S, "last": last, "Y": np.vectorize(lambda i: bool(graded[i]["correct"]))(idx), "L": np.vectorize(lambda i: graded[i]["n_tokens"])(idx),

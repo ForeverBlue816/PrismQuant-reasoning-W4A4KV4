@@ -37,7 +37,7 @@ AIME = "data/aime120.jsonl"     # AIME-120 = AIME-90 + AIME-2025, as in the pape
 M1_CORE = ["m1fq", "m1c0", "m1c1", "m1c2"]
 LOW_JOBS = 2                 # low-priority runs never hold more than this many queue slots
 MAX_SUBMISSIONS = 20         # per job name; a job that keeps failing is left for a person to look at
-RETARGET_AFTER = 45 * 60     # seconds a job may wait for a GPU type while another type has a free card
+RETARGET_AFTER = 180 * 60     # seconds a job may wait for a GPU type while another type has a free card
 # Time limits are short on purpose: on a full cluster only short jobs are backfilled quickly. A job that
 # runs out of time keeps its finished traces and the driver submits the shard again.
 
@@ -750,7 +750,8 @@ for _set, (_count, _shards, _time, _vars, _bf16, _mx0) in DP_SETS.items():
     for _shard in range(_shards):
         _marker = f"{DP_OUT}/final/{_set}/DP_DONE.{_shard}of{_shards}"
         TASKS[f"rq-dp-eval-{_set}-{_shard}of{_shards}"] = {**DP, "env": _marker, "cmd": f"{_vars}eval {_set} {_shard}/{_shards}", "done": _marker,
-                                                           "needs": [DP_VERIFIED], "time": _time}
+                                                           "needs": [DP_VERIFIED], "time": _time, "qos": [ROSE, KILLABLE],
+                                                           "gpus": [gpu for gpu in MX_GPUS if _set != "math500" or gpu != "l40"]}      # 125 rows do not fit into the 44 GB of an L40
 TASKS = {**{name: task for name, task in TASKS.items() if name.startswith("rq-dp-")},      # the training line first
          **{name: task for name, task in TASKS.items() if not name.startswith("rq-dp-")}}
 # The closed-form statistics are short jobs that continue where they stopped; the evaluations are long. Short ones first.
