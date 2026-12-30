@@ -975,3 +975,9 @@
 2026-12-30T09:29:21Z job=1831674 name=rq-dp-eval-aime120-0of4 gpu=a6000 qos=rose commit=8bbc20e cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/aime120/DP_DONE.0of4 eval aime120 0/4
 2026-12-30T09:29:21Z job=1831675 name=rq-dp-eval-aime120-2of4 gpu=pro6000 qos=rose commit=8bbc20e cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/aime120/DP_DONE.2of4 eval aime120 2/4
 2026-12-30T09:29:21Z job=1831676 name=rq-dp-eval-math500-1of4 gpu=a6000 qos=rose commit=8bbc20e cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.1of4 EVAL_BATCH=125 eval math500 1/4
+2026-12-30T10:34:41Z job=1831738 name=rq-ob-check gpu=6000ada qos=override-limits-but-killable commit=3839a4f cmd: pq scripts/ob_generate.py --check --out runs/one_bit/check
+2026-12-30T11:00:03Z job=1831775 name=rq-dp-eval-math500-0of4 gpu=6000ada qos=rose commit=ffacc91 cmd: slurm/dp_job.sh runs/dar/mx_scale/dp_m1_g4_q16_01/final/math500/DP_DONE.0of4 EVAL_BATCH=125 eval math500 0/4
+2026-12-30T11:07:45Z job=1831798 name=rq-ob-farm-5 gpu=rtx5090 qos=override-limits-but-killable commit=ffacc91 cmd: pq scripts/ob_farm.py
+2026-12-30T11:07:45Z job=1831799 name=rq-ob-farm-4 gpu=a40 qos=override-limits-but-killable commit=ffacc91 cmd: pq scripts/ob_farm.py
+2026-12-30T11:07:45Z job=1831800 name=rq-ob-farm-3 gpu=l40 qos=override-limits-but-killable commit=ffacc91 cmd: pq scripts/ob_farm.py
+2026-12-30T11:07:46Z job=1831801 name=rq-ob-farm-2 gpu=l40 qos=rose commit=ffacc91 cmd: pq scripts/ob_farm.py

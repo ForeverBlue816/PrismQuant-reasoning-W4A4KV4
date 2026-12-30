@@ -114,8 +114,29 @@ def screen(con, val, perms=PERMS):
     return r, codes
 
 
+def pair():
+    """Section 5, step 4: two real runs a question on the fresh questions."""
+    rng, r, v = np.random.default_rng(SEED), {"budget_per_run": BUDGET, "pairs": {}, "differences": {}}, {}
+    def one(name):
+        g = {x["idx"]: x for x in map(json.loads, gzip.open(EXP / f"runs/one_bit/pair_{name}/graded_traces.jsonl.gz", "rt"))}; q = [[g[i]] for i in sorted(g)]; Y, L = outcome(q, BUDGET)
+        meta = [json.loads(p.read_text()) for p in sorted((EXP / f"runs/one_bit/pair_{name}").glob("meta.u*.json"))]
+        return sorted(g), Y[:, 0], L[:, 0], np.array([x[0]["n_tokens"] for x in q], float), float(np.mean([x[0].get("ob") is not None for x in q])), sum(m["seconds"] / m["workers_on_the_card"] for m in meta), max(m["peak_gb"] for m in meta)
+    for name, a, b in (("same", "same_a", "same_b"), ("cold_hot", "cold", "hot"), ("entropy", "entropy_plus", "entropy_minus"), ("int4", "int4_plus", "int4_minus")):
+        (i, Y, L, n, ca, sa, ga), (j, Y2, L2, n2, cb, sb, gb) = one(a), one(b); assert i == j
+        v[name] = {"pass2": 100 * np.maximum(Y, Y2), "first_finish": 100 * np.where(L < L2, Y, np.where(L2 < L, Y2, .5 * (Y + Y2))), "single": 50 * (Y + Y2), "tokens_of_both": n + n2, "rounds_to_first_finish": np.minimum(np.minimum(L, L2), BUDGET)}
+        r["pairs"][name] = {**{k: ci(x, rng) for k, x in v[name].items()}, "coded_share": [ca, cb], "gpu_seconds": sa + sb, "peak_gb": max(ga, gb)}
+    for a, b in (("int4", "same"), ("int4", "entropy"), ("int4", "cold_hot"), ("entropy", "same"), ("cold_hot", "same")): r["differences"][f"{a}_minus_{b}"] = {k: ci(v[a][k] - v[b][k], rng) for k in v[a]}
+    (EXP / "runs/one_bit/report/pair.json").write_text(json.dumps(r, indent=1) + "\n"); print(json.dumps(r["differences"]["int4_minus_same"]))
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "tune": tune()
+    elif sys.argv[1] == "pair": pair()
     else:
-        out = EXP / "runs/one_bit/report"; out.mkdir(parents=True, exist_ok=True); sets = [load("runs/one_bit/main", "data/one_bit/m1_main_x4.jsonl", (s,)) for s in ("construction", "screening")]
-        r, codes = screen(*sets); (out / "codes.json").write_text(json.dumps(codes, indent=1) + "\n"); (out / "screen.json").write_text(json.dumps(r, indent=1) + "\n"); print(json.dumps(r["gate"]))
+        out = EXP / "runs/one_bit/report"; out.mkdir(parents=True, exist_ok=True); T = json.loads((EXP / "configs/one_bit/lock_temperature.json").read_text()); sets = [load(f"runs/one_bit/main_t{round(100 * T['temperature'])}", "data/one_bit/m1_main_x4.jsonl", (s,)) for s in ("construction", "screening")]
+        r, codes = screen(*sets); (out / "codes.json").write_text(json.dumps(codes, indent=1) + "\n"); 
+        if r["gate"]["passed"]:      # the paired runs on the fresh questions: own seeds, frozen here
+            t, (cold, hot) = T["temperature"], T["cold_hot_pair"]
+            runs = [{"name": "same_a", "T": t}, {"name": "same_b", "T": t}, {"name": "cold", "T": cold}, {"name": "hot", "T": hot}] + [{"name": f"{k}_{n}", "T": t, "arm": {"context": k, "code": codes[k], "branch": b}} for k in ("entropy", "int4") for n, b in (("plus", 1), ("minus", -1))]
+            (EXP / "configs/one_bit/lock_arms.json").write_text(json.dumps({"written": time.strftime("%F %T"), "runs": [{**x, "seed": 3001 + i} for i, x in enumerate(runs)]}, indent=1) + "\n")
+        (out / "screen.json").write_text(json.dumps(r, indent=1) + "\n"); print(json.dumps(r["gate"]))

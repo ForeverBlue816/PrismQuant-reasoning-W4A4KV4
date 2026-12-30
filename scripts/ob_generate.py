@@ -63,6 +63,7 @@ def main():
     p.add_argument("--data"); p.add_argument("--out", required=True); p.add_argument("--seed", type=int, default=0); p.add_argument("--temperature", type=float); p.add_argument("--lock")
     p.add_argument("--arm"); p.add_argument("--batch-size", type=int, default=64); p.add_argument("--max-new-tokens", type=int, default=16384); p.add_argument("--shard", default="0/1"); p.add_argument("--check", action="store_true")
     a = p.parse_args()
+    if a.check: os.execv(sys.executable, [sys.executable, str(HERE / "ob_farm.py")])      # the check is the first unit of the workers
     os.environ["RQ_FAST_RUNTIME"] = "1"
     import pq_pipeline
     from nar import experiment as quantizer
@@ -73,7 +74,6 @@ def main():
     sampling = dict(rq.MODELS["m1"]["sampling"])
     if a.lock: sampling["temperature"] = json.loads((EXP / a.lock).read_text())["temperature"]
     if a.temperature: sampling["temperature"] = a.temperature
-    if a.check: return check(net, tokenizer, quantizer, sampling, rq.eos_ids(net, tokenizer), out)
     i, n = map(int, a.shard.split("/"))
     items = [json.loads(l) for l in open(EXP / a.data) if l.strip()][i::n]
     arm = json.loads((EXP / a.arm).read_text()) if a.arm else None
