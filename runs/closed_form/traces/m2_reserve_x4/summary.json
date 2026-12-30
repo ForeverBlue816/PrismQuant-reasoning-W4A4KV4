@@ -1,0 +1,20 @@
+{
+  "run": "m2_reserve_x4",
+  "n": 256,
+  "expected": 256,
+  "complete": true,
+  "correct": 246,
+  "accuracy": 96.09,
+  "mean_tokens": 7912.7,
+  "median_tokens": 6883.0,
+  "pct_hit_max_new_tokens": 1.56,
+  "pct_no_boxed_answer": 1.56,
+  "total_generated_tokens": 2025640,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 20
+  },
+  "seed": 0
+}
