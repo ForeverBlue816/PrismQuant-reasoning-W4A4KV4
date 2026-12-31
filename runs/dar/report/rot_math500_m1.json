@@ -1,6 +1,6 @@
 {
  "command": "scripts/analysis/dar_rot_math.py",
- "written": "2026-12-23 07:19:33",
+ "written": "2026-12-31 07:44:02",
  "questions": 500,
  "runs": {
   "bf16": {
@@ -642,6 +642,125 @@
     "only_first_correct": 18,
     "only_reference_correct": 55
    }
+  },
+  "g1r4haar": {
+   "n": 500,
+   "final_correct": 388,
+   "within": {
+    "2048": 145,
+    "4096": 269,
+    "8192": 346,
+    "12288": 375,
+    "16384": 382,
+    "24576": 388,
+    "32768": 388
+   },
+   "accuracy_within": {
+    "2048": 29.0,
+    "4096": 53.8,
+    "8192": 69.2,
+    "12288": 75.0,
+    "16384": 76.4,
+    "24576": 77.6,
+    "32768": 77.6
+   },
+   "budget_area": 63.43578937424279,
+   "accuracy_16k": 76.4,
+   "accuracy_32k": 77.6,
+   "natural_end": 475,
+   "at_limit": 25,
+   "natural_end_share": 95.0,
+   "at_limit_share": 5.0,
+   "mean_tokens": 6761.224,
+   "total_tokens": 3380612,
+   "tokens_per_correct": 8712.917525773197,
+   "with_close_think": 476,
+   "with_close_think_share": 95.19999999999999,
+   "repeated_tail": 21,
+   "repeated_tail_share": 4.2,
+   "repeated_tail_at_limit": 20,
+   "repeated_tail_natural_end": 1,
+   "traces_under_12000": 422,
+   "hesitation_per_1k_tokens": 20.967635335746532,
+   "p_to_h_under_12000": 0.1875211727387515,
+   "h_share_under_12000": 0.30208915445127454,
+   "p_to_h_all": 0.22285698084856045,
+   "h_share_all": 0.3943186793376085,
+   "directory": "runs/dar/math500/m1_g1r4haar",
+   "minus_c0": {
+    "budget_area": {
+     "n": 500,
+     "value": -6.66984968798678,
+     "low": -9.385103477276898,
+     "high": -3.9612472347887726
+    },
+    "accuracy_16k": {
+     "n": 500,
+     "value": -5.0,
+     "low": -8.4,
+     "high": -1.6
+    },
+    "accuracy_32k": {
+     "n": 500,
+     "value": -4.2,
+     "low": -7.6,
+     "high": -0.8
+    },
+    "tokens": {
+     "n": 500,
+     "value": 1944.424,
+     "low": 1401.0437000000002,
+     "high": 2521.48645
+    },
+    "length_ratio_both_correct": {
+     "n": 361,
+     "ratio": 1.1493088934856728,
+     "low": 1.0872665274304227,
+     "high": 1.2154127804276553,
+     "first_longer": 217,
+     "first_shorter": 144,
+     "sd_log_ratio": 0.5420381556376289
+    },
+    "only_first_correct": 27,
+    "only_reference_correct": 48
+   },
+   "minus_bf16": {
+    "budget_area": {
+     "n": 500,
+     "value": -10.373609062806493,
+     "low": -12.935864687698318,
+     "high": -7.77732144544096
+    },
+    "accuracy_16k": {
+     "n": 500,
+     "value": -9.2,
+     "low": -12.6,
+     "high": -6.0
+    },
+    "accuracy_32k": {
+     "n": 500,
+     "value": -8.8,
+     "low": -12.0,
+     "high": -5.6
+    },
+    "tokens": {
+     "n": 500,
+     "value": 2210.052,
+     "low": 1657.45825,
+     "high": 2799.3221
+    },
+    "length_ratio_both_correct": {
+     "n": 374,
+     "ratio": 1.1795782691228807,
+     "low": 1.1152189619283905,
+     "high": 1.24808430938167,
+     "first_longer": 229,
+     "first_shorter": 144,
+     "sd_log_ratio": 0.5604380070598914
+    },
+    "only_first_correct": 14,
+    "only_reference_correct": 58
+   }
   }
  },
  "fixed_prefix_kl": {
@@ -690,9 +809,203 @@
    }
   }
  },
- "missing": [
-  "g1r4haar"
- ],
+ "missing": [],
+ "c0_repeat": {
+  "questions": 100,
+  "directory": "runs/dar/math500/m1_c0_repeat100",
+  "another_output": 100,
+  "another_correctness": 8,
+  "correct_repeat": 83,
+  "correct_original": 83,
+  "mean_tokens_repeat": 4655.68,
+  "mean_tokens_original": 4591.32,
+  "sd_log_length_ratio_all": 0.6022649946308524,
+  "repeat_minus_original": {
+   "budget_area": {
+    "n": 100,
+    "value": -2.021240625180289,
+    "low": -7.0212406251802895,
+    "high": 2.728759374819711
+   },
+   "accuracy_16k": {
+    "n": 100,
+    "value": 0.0,
+    "low": -6.0,
+    "high": 6.0
+   },
+   "accuracy_32k": {
+    "n": 100,
+    "value": 0.0,
+    "low": -6.0,
+    "high": 6.0
+   },
+   "tokens": {
+    "n": 100,
+    "value": 64.36,
+    "low": -906.7417499999999,
+    "high": 1011.961749999999
+   },
+   "length_ratio_both_correct": {
+    "n": 79,
+    "ratio": 0.9811663850845082,
+    "low": 0.8791270873351397,
+    "high": 1.0956616694142773,
+    "first_longer": 36,
+    "first_shorter": 43,
+    "sd_log_ratio": 0.5029773038752196
+   },
+   "only_first_correct": 4,
+   "only_reference_correct": 4
+  },
+  "g1haar_minus_repeat": {
+   "budget_area": {
+    "n": 100,
+    "value": -9.990601562950722,
+    "low": -15.011842188131013,
+    "high": -5.042481250360579
+   },
+   "accuracy_16k": {
+    "n": 100,
+    "value": -9.0,
+    "low": -16.0,
+    "high": -2.0
+   },
+   "accuracy_32k": {
+    "n": 100,
+    "value": -7.0,
+    "low": -14.0,
+    "high": -1.0
+   },
+   "tokens": {
+    "n": 100,
+    "value": 3010.2,
+    "low": 1667.8982500000002,
+    "high": 4528.290499999997
+   },
+   "length_ratio_both_correct": {
+    "n": 74,
+    "ratio": 1.3213013681724655,
+    "low": 1.1665657082792182,
+    "high": 1.5015870080698341,
+    "first_longer": 53,
+    "first_shorter": 21,
+    "sd_log_ratio": 0.5532476012045905
+   },
+   "only_first_correct": 2,
+   "only_reference_correct": 9
+  },
+  "g1r1haar_minus_repeat": {
+   "budget_area": {
+    "n": 100,
+    "value": -10.02124062518029,
+    "low": -15.667481250360579,
+    "high": -4.469360937770435
+   },
+   "accuracy_16k": {
+    "n": 100,
+    "value": -10.0,
+    "low": -18.0,
+    "high": -2.0
+   },
+   "accuracy_32k": {
+    "n": 100,
+    "value": -8.0,
+    "low": -16.0,
+    "high": 0.0
+   },
+   "tokens": {
+    "n": 100,
+    "value": 3133.6,
+    "low": 1760.19625,
+    "high": 4657.96375
+   },
+   "length_ratio_both_correct": {
+    "n": 71,
+    "ratio": 1.2975305901480576,
+    "low": 1.1576624779189089,
+    "high": 1.4521779699754305,
+    "first_longer": 51,
+    "first_shorter": 20,
+    "sd_log_ratio": 0.4862698322499116
+   },
+   "only_first_correct": 4,
+   "only_reference_correct": 12
+  },
+  "g1r2haar_minus_repeat": {
+   "budget_area": {
+    "n": 100,
+    "value": -7.167481250360579,
+    "low": -12.07341636729342,
+    "high": -2.4906015629507223
+   },
+   "accuracy_16k": {
+    "n": 100,
+    "value": -5.0,
+    "low": -11.0,
+    "high": 1.0
+   },
+   "accuracy_32k": {
+    "n": 100,
+    "value": -5.0,
+    "low": -11.0,
+    "high": 1.0
+   },
+   "tokens": {
+    "n": 100,
+    "value": 963.08,
+    "low": 103.69850000000001,
+    "high": 1920.1689999999985
+   },
+   "length_ratio_both_correct": {
+    "n": 76,
+    "ratio": 1.2192157018843364,
+    "low": 1.0922489674902736,
+    "high": 1.3687408733592294,
+    "first_longer": 51,
+    "first_shorter": 25,
+    "sd_log_ratio": 0.5048561834259968
+   },
+   "only_first_correct": 2,
+   "only_reference_correct": 7
+  },
+  "g1r4haar_minus_repeat": {
+   "budget_area": {
+    "n": 100,
+    "value": -7.676879687409855,
+    "low": -13.85375937481971,
+    "high": -1.6035244138934996
+   },
+   "accuracy_16k": {
+    "n": 100,
+    "value": -8.0,
+    "low": -16.0,
+    "high": 0.0
+   },
+   "accuracy_32k": {
+    "n": 100,
+    "value": -7.0,
+    "low": -15.0,
+    "high": 1.0
+   },
+   "tokens": {
+    "n": 100,
+    "value": 1739.58,
+    "low": 600.5425,
+    "high": 2990.2789999999986
+   },
+   "length_ratio_both_correct": {
+    "n": 71,
+    "ratio": 1.13860016988774,
+    "low": 1.0214739222520541,
+    "high": 1.2777014088980791,
+    "first_longer": 41,
+    "first_shorter": 29,
+    "sd_log_ratio": 0.486823067493143
+   },
+   "only_first_correct": 5,
+   "only_reference_correct": 12
+  }
+ },
  "claim": {
   "rule": "'on the M1 MATH-500 questions both answer correctly, C0 is shorter' only if the lower end of the all-Haar / C0 length-ratio interval is above 1",
   "all_haar_over_c0": {

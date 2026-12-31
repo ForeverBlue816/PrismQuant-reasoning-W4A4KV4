@@ -1,0 +1,20 @@
+{
+  "run": "m1_mx_export_aime120",
+  "n": 120,
+  "expected": 120,
+  "complete": true,
+  "correct": 8,
+  "accuracy": 6.67,
+  "mean_tokens": 21462.6,
+  "median_tokens": 19554.0,
+  "pct_hit_max_new_tokens": 46.67,
+  "pct_no_boxed_answer": 43.33,
+  "total_generated_tokens": 2575508,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}

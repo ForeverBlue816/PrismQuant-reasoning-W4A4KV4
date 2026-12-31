@@ -4,7 +4,7 @@ Models: DeepSeek-R1-Distill-Qwen-1.5B (M1), Qwen3-4B-Thinking-2507 (M2). Instruc
 
 ## Answers
 
-**1. Do the rotations matter on MATH-500 (M1, 500 questions, 32,768 new tokens)?** Yes, and almost all of it is R1. Replacing only R1 by a Haar matrix costs 10.85 points of budget area [8.12, 13.54] and makes the traces 1.27 times longer on questions both models answer correctly; replacing all three rotations costs 11.14 [8.56, 13.79] and 1.28 times. By the preset rule: on the M1 MATH questions that both answer correctly, C0 is shorter than all-Haar (1.276 [1.199, 1.359]). R2-Haar alone costs 4.50 [2.08, 6.91] and 1.14 times, although its fixed-prefix KL is not above C0's (0.0405 against 0.0410). R4-Haar alone is still running.
+**1. Do the rotations matter on MATH-500 (M1, 500 questions, 32,768 new tokens)?** Yes, and almost all of it is R1. Replacing only R1 by a Haar matrix costs 10.85 points of budget area [8.12, 13.54] and makes the traces 1.27 times longer on questions both models answer correctly; replacing all three rotations costs 11.14 [8.56, 13.79] and 1.28 times. By the preset rule: on the M1 MATH questions that both answer correctly, C0 is shorter than all-Haar (1.276 [1.199, 1.359]). R2-Haar alone costs 4.50 [2.08, 6.91] and 1.14 times, although its fixed-prefix KL is not above C0's (0.0405 against 0.0410). R4-Haar alone costs 6.67 [3.96, 9.39] and 1.15 times. Every single rotation matters; R1 matters most.
 
 **2. What do joint calibration, per-token weights and learning in a fixed subspace contribute?** Measured by the KL of a floating-point model with only the real INT4 activation error injected at the two R1 entries (selection set, 16 questions):
 
@@ -40,6 +40,7 @@ The largest step is the re-estimation itself, and most of it is the coordinate c
 | all-Haar | 363 | 373 | 58.97 | 8421 | 41 | 26 | 22.89 | 0.2029 | 0.0512 |
 | R1-Haar | 361 | 365 | 59.26 | 8730 | 56 | 34 | 21.47 | 0.1852 | 0.0481 |
 | R2-Haar | 392 | 395 | 65.61 | 6070 | 15 | 13 | 21.01 | 0.1863 | 0.0405 |
+| R4-Haar | 382 | 388 | 63.44 | 6761 | 25 | 21 | 20.97 | 0.1875 | 0.0436 |
 
 | run - C0 | budget area (pp) | within 32K (pp) | length ratio, both correct | only run / only C0 correct |
 |---|---|---|---|---|
@@ -48,6 +49,7 @@ The largest step is the re-estimation itself, and most of it is the coordinate c
 | all-Haar | -11.14 [-13.79, -8.56] | -7.20 [-10.60, -3.80] | 1.276 [1.199, 1.359] | 20 / 56 |
 | R1-Haar | -10.85 [-13.54, -8.12] | -8.80 [-12.40, -5.20] | 1.273 [1.204, 1.349] | 22 / 66 |
 | R2-Haar | -4.50 [-6.91, -2.08] | -2.80 [-5.80, +0.20] | 1.142 [1.081, 1.206] | 23 / 37 |
+| R4-Haar | -6.67 [-9.39, -3.96] | -4.20 [-7.60, -0.80] | 1.149 [1.087, 1.215] | 27 / 48 |
 
 - A fixed-prefix KL increase of 0.0071 (R1-Haar) and of 0.0102 (all-Haar) give the same closed-loop loss; the KL does not order the two.
 - Counterexample to "lower KL, shorter reasoning": C1 has the lower round-2 KL than C0 and writes 1.138 times longer traces on questions both answer correctly.
@@ -141,9 +143,10 @@ A4-only KL of the selection stage split by window (in later windows the earlier 
 - C0's q/k/v KL is 2.8 times higher in first windows than in later ones on M2 (0.0147 against 0.0053): the error at the first positions is a large part of C0's q/k/v damage. The masked diagnostic (`scripts/dar_first.py`: error at every source, at every source but position 0, at position 0 only) measures that part directly; it is in the queue.
 - Not done here: leaving position 0 unquantized, or keeping its K/V in floating point, as a method. That changes what W4A4KV4 covers and has not been decided.
 
-## Open
+## Later results
 
-- MATH-500: R4-Haar, and the repeat of C0 on a small batch.
-- Old protocol on M2 (selection and blind test) waits for queue slots.
-- Exploratory runs added on 2026-12-23 (`configs/dar/amendment_6.json`; the gates above and their outcomes stay): M2 on its 32 development questions for BF16, C0, R_all + GPTQ and R_DAR + GPTQ with a preset split by BF16 trace length, AIME-120 for a checkpoint that passes the release rule; matched GPTQ of R_all on M1; the per-target gradients by prediction distance and by q / k / v path (`scripts/dar_mech.py`) and the masked-error diagnostic (`scripts/dar_first.py`). All in the queue.
-- Not run: matched GPTQ of R_DAR on M1 (deferred).
+- First position (masked error, two-by-two): `results_first_token.md`.
+- M2, 32 development questions: C0, R_all + GPTQ and R_DAR + GPTQ all solve 29. Budget area against C0: R_all -0.2 [-5.4, 4.8], R_DAR -6.8 [-11.7, -2.3]. Neither was released to AIME-120.
+- M1, 32 development questions: R_all + GPTQ solves 26, the same as C0.
+- C0 on M1 repeated with a small batch on the fixed 100-question subset: 83 correct, the original run also 83. No response is identical and 8 questions change their outcome, so batch composition alone moves single questions but not the score.
+- Not run: R_DAR + GPTQ on M1.

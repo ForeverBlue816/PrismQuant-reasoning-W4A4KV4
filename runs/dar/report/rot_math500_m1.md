@@ -8,6 +8,7 @@
 | all-Haar | 363 | 373 | 58.97 | 8421 | 41 (8.2%) | 26 (5.2%) | 22.89 (384) | 0.2029 | 0.2758 | 0.0512 |
 | R1-Haar | 361 | 365 | 59.26 | 8730 | 56 (11.2%) | 34 (6.8%) | 21.47 (386) | 0.1852 | 0.2259 | 0.0481 |
 | R2-Haar | 392 | 395 | 65.61 | 6070 | 15 (3.0%) | 13 (2.6%) | 21.01 (434) | 0.1863 | 0.2045 | 0.0405 |
+| R4-Haar | 382 | 388 | 63.44 | 6761 | 25 (5.0%) | 21 (4.2%) | 20.97 (422) | 0.1875 | 0.2229 | 0.0436 |
 
 | run - C0 (paired) | budget area (pp) | within 16K (pp) | within 32K (pp) | tokens | length ratio, both correct | only run / only C0 correct |
 |---|---|---|---|---|---|---|
@@ -16,6 +17,7 @@
 | all-Haar | -11.14 [-13.79, -8.56] | -8.80 [-12.40, -5.40] | -7.20 [-10.60, -3.80] | +3604 [+2920, +4328] | 1.276 [1.199, 1.359] (n=353; 235 longer, 118 shorter) | 20 / 56 |
 | R1-Haar | -10.85 [-13.54, -8.12] | -9.20 [-12.80, -5.60] | -8.80 [-12.40, -5.20] | +3914 [+3206, +4653] | 1.273 [1.204, 1.349] (n=343; 245 longer, 98 shorter) | 22 / 66 |
 | R2-Haar | -4.50 [-6.91, -2.08] | -3.00 [-6.00, +0.00] | -2.80 [-5.80, +0.20] | +1253 [+767, +1759] | 1.142 [1.081, 1.206] (n=372; 223 longer, 149 shorter) | 23 / 37 |
+| R4-Haar | -6.67 [-9.39, -3.96] | -5.00 [-8.40, -1.60] | -4.20 [-7.60, -0.80] | +1944 [+1401, +2521] | 1.149 [1.087, 1.215] (n=361; 217 longer, 144 shorter) | 27 / 48 |
 
 | run - BF16 (paired) | budget area (pp) | within 16K (pp) | within 32K (pp) | tokens | length ratio, both correct | only run / only BF16 correct |
 |---|---|---|---|---|---|---|
@@ -24,17 +26,29 @@
 | all-Haar | -14.84 [-17.47, -12.26] | -13.00 [-16.60, -9.40] | -11.80 [-15.40, -8.20] | +3870 [+3178, +4588] | 1.330 [1.250, 1.416] (n=358; 239 longer, 119 shorter) | 15 / 74 |
 | R1-Haar | -14.55 [-17.17, -11.93] | -13.40 [-16.80, -10.00] | -13.40 [-16.80, -10.00] | +4179 [+3453, +4919] | 1.305 [1.237, 1.378] (n=357; 257 longer, 100 shorter) | 8 / 75 |
 | R2-Haar | -8.20 [-10.76, -5.68] | -7.20 [-10.40, -4.00] | -7.40 [-10.60, -4.00] | +1519 [+1027, +2031] | 1.156 [1.095, 1.219] (n=377; 235 longer, 142 shorter) | 18 / 55 |
+| R4-Haar | -10.37 [-12.94, -7.78] | -9.20 [-12.60, -6.00] | -8.80 [-12.00, -5.60] | +2210 [+1657, +2799] | 1.180 [1.115, 1.248] (n=374; 229 longer, 144 shorter) | 14 / 58 |
+
+## C0 decoded again (100 questions, the batch of the new runs) against the stored C0 run
+
+- another output: 100 of 100; another correctness: 8; correct 83 against 83
+- budget area -2.02 [-7.02, +2.73] pp; tokens +64 [-907, +1012]; length ratio on both correct 0.981 [0.879, 1.096] (n=79; 36 longer, 43 shorter); SD of the log length ratio over all questions 0.602
+
+| run - C0 decoded again (same 100 questions, same batch) | budget area (pp) | within 32K (pp) | tokens | length ratio, both correct |
+|---|---|---|---|---|
+| all-Haar | -9.99 [-15.01, -5.04] | -7.00 [-14.00, -1.00] | +3010 [+1668, +4528] | 1.321 [1.167, 1.502] (n=74; 53 longer, 21 shorter) |
+| R1-Haar | -10.02 [-15.67, -4.47] | -8.00 [-16.00, +0.00] | +3134 [+1760, +4658] | 1.298 [1.158, 1.452] (n=71; 51 longer, 20 shorter) |
+| R2-Haar | -7.17 [-12.07, -2.49] | -5.00 [-11.00, +1.00] | +963 [+104, +1920] | 1.219 [1.092, 1.369] (n=76; 51 longer, 25 shorter) |
+| R4-Haar | -7.68 [-13.85, -1.60] | -7.00 [-15.00, +1.00] | +1740 [+601, +2990] | 1.139 [1.021, 1.278] (n=71; 41 longer, 29 shorter) |
 
 ## Fixed-prefix KL (32 development sequences) against the closed-loop result
 
 | run | KL - C0 | budget area - C0 (pp) | length ratio to C0, both correct |
 |---|---|---|---|
 | R2-Haar | -0.0006 [-0.0011, -0.0000] | -4.50 [-6.91, -2.08] | 1.142 [1.081, 1.206] (n=372; 223 longer, 149 shorter) |
+| R4-Haar | +0.0026 [+0.0019, +0.0033] | -6.67 [-9.39, -3.96] | 1.149 [1.087, 1.215] (n=361; 217 longer, 144 shorter) |
 | R1-Haar | +0.0071 [+0.0063, +0.0080] | -10.85 [-13.54, -8.12] | 1.273 [1.204, 1.349] (n=343; 245 longer, 98 shorter) |
 | all-Haar | +0.0102 [+0.0090, +0.0114] | -11.14 [-13.79, -8.56] | 1.276 [1.199, 1.359] (n=353; 235 longer, 118 shorter) |
 
 C1 (no fixed-prefix KL on these 32 sequences outside its calibration set; kept apart): budget area - C0 -1.58 [-3.97, +0.77] pp, length ratio to C0 1.138 [1.081, 1.197] (n=384; 228 longer, 155 shorter).
 
 Claim rule: **on the M1 MATH-500 questions both answer correctly, C0 is shorter than all-Haar** (1.276 [1.199, 1.359] (n=353; 235 longer, 118 shorter)).
-
-Not complete yet: R4-Haar

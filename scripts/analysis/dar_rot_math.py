@@ -211,7 +211,7 @@ def figure(result: dict, kl: dict) -> None:
         if "c1" in result["runs"]:
             y = pick(result["runs"]["c1"]["minus_c0"])[0]
             ax.axhline(y, color=muted, lw=0.8)
-            ax.annotate("C1 (KL not measured on these sequences)", (1.0, y), xycoords=("axes fraction", "data"), xytext=(-4, 4),
+            ax.annotate("C1 (KL not measured on these sequences)", (1.0, y), xycoords=("axes fraction", "data"), xytext=(-4, 4 if ax is axes[0] else -11),
                         textcoords="offset points", ha="right", color=muted, fontsize=8)
         ax.set_xlabel("fixed-prefix KL - C0 (32 development sequences)", color=ink, fontsize=9)
         ax.set_title(title, loc="left", color=ink, fontsize=10)

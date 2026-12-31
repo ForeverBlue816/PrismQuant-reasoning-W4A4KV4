@@ -1,0 +1,20 @@
+{
+  "run": "m1_mx_export_dev32",
+  "n": 32,
+  "expected": 32,
+  "complete": true,
+  "correct": 17,
+  "accuracy": 53.12,
+  "mean_tokens": 9602.3,
+  "median_tokens": 4055.5,
+  "pct_hit_max_new_tokens": 18.75,
+  "pct_no_boxed_answer": 15.62,
+  "total_generated_tokens": 307273,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}
