@@ -4,8 +4,8 @@
 1. scripts/pq_lean_runtime.py against scripts/pq_fast_runtime.py: 15 development prompts, left padded, rows end at
    different steps; the sampled tokens and the last logits have to be the same.
 2. The A4 function runs on the input of every linear at every step.
-3. The generation runtime against the runtime of the development tables (gq_kl.py), teacher forced on one generated
-   sequence: KL to the pass with the same A4 mode and to the pass with the other mode.
+3. The generation runtime against the runtime of the development tables (gq_kl.py), teacher forced on the 15 generated
+   sequences: the same KL to BF16 (within 15%), and no farther from it than a second pass of it with other chunks.
 4. Milliseconds per step with the range of C0 and with the fitted range."""
 import argparse
 import json
@@ -75,8 +75,8 @@ def run(lean, extra=(), steps=cli.steps, keep=False):
 
 
 free, logits, _, _ = run(False, keep=True)
-row = max(range(len(prompts)), key=lambda i: len(prompts[i]))       # no padding: the same 32-token chunks as in teacher forcing
-line = torch.stack([x[row] for x in logits]).float()
+assert all(len(v) == cli.steps for v in free.values())                # nobody ends early: row r is slot r in every step
+logits = [x.float().cpu() for x in logits]
 first = {}
 for r, seq in free.items():
     for t, tok in enumerate(seq):
@@ -115,21 +115,44 @@ import dar_runtime  # noqa: E402
 import r2_measure as rm  # noqa: E402
 import rm_measure  # noqa: E402
 hooks.close() if hasattr(hooks, "close") else None
-del net, hooks, l_old, l_new, logits
+del net, hooks, l_old, l_new
 torch.cuda.empty_cache()
 other, h, _ = dar_runtime.load(cli.model, cli.tag, float_weights=False, wrap=gq_core.wrap(rm_measure.tail_attention))
-ids = torch.tensor(prompts[row] + free[row])[:-1].unsqueeze(0)
-p = torch.log_softmax(line.cuda(), -1)
-report["against_table_runtime"] = {}
-with torch.inference_mode():
-    for mode in ("fit", "min"):
+reference = rm.load_reference(argparse.Namespace(model=cli.model), "default")
+mine, wrong = ("fit", "min") if fit else ("min", "fit")
+
+
+def forced(model, ids, start, chunk, mode=None):
+    if mode:
         h.a_float, h.mx_cache = {f"mode:{mode}"}, {}
-        q = torch.log_softmax(other.lm_head(rm.Stepper(other)(ids, 0)[len(prompts[row]) - 1:]).float(), -1)
-        report["against_table_runtime"][mode] = {"positions": len(q), "kl": round(float((p.exp() * (p - q)).sum(-1).mean()), 5),
-                                                 "top1_agreement": round(100 * float((p.argmax(-1) == q.argmax(-1)).float().mean()), 2)}
+    step = rm.Stepper(model)
+    hidden = torch.cat([step(ids[:, a:a + chunk], a) for a in range(0, ids.shape[1], chunk)])
+    return torch.log_softmax(model.lm_head(hidden[start - 1:]).float(), -1).cuda()
+
+
+def kl(p, q):
+    return float((p.exp() * (p - q)).sum(-1).mean())
+
+
+rows_kl = []
+with torch.inference_mode():
+    for r in free:
+        ids = torch.tensor(prompts[r] + free[r])[:-1].unsqueeze(0)
+        gen = torch.log_softmax(torch.stack([x[r] for x in logits]).float().cuda(), -1)[:len(free[r])]
+        bf16 = forced(reference, ids, len(prompts[r]), 1024)
+        table = forced(other, ids, len(prompts[r]), 1024, mine)
+        rows_kl.append({"bf16_generation": kl(bf16, gen), "bf16_table": kl(bf16, table), "bf16_table_chunk_96": kl(bf16, forced(other, ids, len(prompts[r]), 96, mine)),
+                        "bf16_table_wrong_mode": kl(bf16, forced(other, ids, len(prompts[r]), 1024, wrong)), "table_generation": kl(table, gen),
+                        "table_table_chunk_96": kl(table, forced(other, ids, len(prompts[r]), 96, mine))})
+mean = {k: sum(x[k] for x in rows_kl) / len(rows_kl) for k in rows_kl[0]}
+gap = torch.tensor([x["bf16_generation"] - x["bf16_table"] for x in rows_kl])
+report["against_table_runtime"] = {"sequences": len(rows_kl), "positions": sum(map(len, free.values())), "mean_kl": {k: round(v, 5) for k, v in mean.items()},
+                                   "generation_minus_table_of_the_kl_to_bf16": round(float(gap.mean()), 5), "standard_error": round(float(gap.std() / len(gap) ** 0.5), 5)}
 print(report["against_table_runtime"], flush=True)
-t, mine = report["against_table_runtime"], "fit" if fit else "min"
-report["passed"] = bool(report["lean"]["same_tokens"] and len(set(report["lean"]["lengths"])) > 2 and t[mine]["kl"] < t["min" if fit else "fit"]["kl"]
+# the generation runtime is as far from BF16 as the runtime of the tables, and as far from it as a second pass with other chunks
+same_quality = abs(mean["bf16_generation"] / mean["bf16_table"] - 1) < 0.15
+same_noise = mean["table_generation"] < 1.25 * mean["table_table_chunk_96"]
+report["passed"] = bool(report["lean"]["same_tokens"] and len(set(report["lean"]["lengths"])) > 2 and same_quality and same_noise
                         and (not fit or report["a4"]["calls_per_forward"] >= report["a4"]["linears"]))
 out.write_text(json.dumps(report, indent=1))
 print("PASSED" if report["passed"] else "NOT PASSED", flush=True)

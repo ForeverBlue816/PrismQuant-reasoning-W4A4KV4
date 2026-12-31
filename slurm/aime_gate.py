@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 name = sys.argv[1]
-check = Path(f"runs/gq/checks/{name}.json" if name.startswith("lean") else f"runs/gq/checks/runtime_m2_{name}.json")
+check = Path(f"runs/gq/checks/{name}.json" if name.startswith(("lean", "runtime")) else f"runs/gq/checks/runtime_m2_{name}.json")
 if not check.exists():
     sys.exit(75)
 passed = json.loads(check.read_text())["passed"]
