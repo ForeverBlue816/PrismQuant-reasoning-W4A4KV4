@@ -4,7 +4,10 @@
  "change": "scripts/rm_measure.py computes the K and V corrections of the reference attention only on the columns where they can be non-zero (class tail_attention). Same operations; on random tensors it agrees with the reference code to 3e-7. The pass c0_ref keeps the reference code for the comparison on real programs. No label, probe, metric or gate changes.",
  "construction_programs_used": "m1 and m3: all 40 per family; m2: the first 24 per family (its programs are 22,000-26,000 tokens long)",
  "files": {
-  "scripts/rm_measure.py": "45cf5bdc2e034ecde2d4c2948636c0918de155455f0c47ba6e8e33cf19ec3789",
-  "scripts/rm_center.py": "8b695316fc42ccd371df33ef48be61ecd7347a60cf38a23dc0335d31be237f3d"
- }
+  "scripts/rm_measure.py": "fe6a4d5b31b9befb7854836986ef6a591262a417821baab549dec6dd178a4bca",
+  "scripts/rm_center.py": "8b695316fc42ccd371df33ef48be61ecd7347a60cf38a23dc0335d31be237f3d",
+  "slurm/rm_feed.py": "e74c9ee31bacfb110009b3f2a7678965dffbf637977fa1fc612e8a42ea5d7e13",
+  "slurm/rm_list_1.json": "d5492737f718324e8073ab9a795837af6a119552fc53c23e621221a5a5526bc7"
+ },
+ "update": "same day, still before any C0 result on the construction programs: jobs are cut into resumable pieces of 20 minutes (--minutes), chunk 1,024 in every main pass; pass c0_verify compares every attention call with the reference code on identical inputs. On two development programs the C0 variants (reference code, fast code with chunks of 1,024, 2,048, 4,096) differ from each other alike: at 1-2% of the reads the log-probability of the right digit moves by more than 1, up to 9, because rounding order changes the A4 codes downstream. c0_c256 is therefore a second realisation of C0, and single probes are never interpreted."
 }

@@ -1,0 +1,268 @@
+[
+{
+"name": "rq-rm-verify",
+"gpu": "a6000",
+"minutes": 10,
+"done": "runs/mechanism/smoke_verify/DONE.w4.0-1",
+"cmd": "scripts/rm_measure.py --model m2 --chunk 1024 --rows data/mechanism/dev/register_150i.jsonl --limit 1 --weights w4 --passes c0_verify --out runs/mechanism/smoke_verify"
+},
+{
+"name": "rq-rm-m1-w4-0",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m1_w4/DONE.w4.0-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m1 --rows data/mechanism/construct/m1_register.jsonl data/mechanism/construct/m1_algebra.jsonl --repeat --passes c0 c0_c256 w4only no_qkv no_gateup --weights w4 --shard 0 2 --out runs/mechanism/construct_m1_w4"
+},
+{
+"name": "rq-rm-m1-w4-1",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m1_w4/DONE.w4.1-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m1 --rows data/mechanism/construct/m1_register.jsonl data/mechanism/construct/m1_algebra.jsonl --repeat --passes c0 c0_c256 w4only no_qkv no_gateup --weights w4 --shard 1 2 --out runs/mechanism/construct_m1_w4"
+},
+{
+"name": "rq-rm-m1-wf-0",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m1_wf/DONE.wf.0-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m1 --rows data/mechanism/construct/m1_register.jsonl data/mechanism/construct/m1_algebra.jsonl --passes allfloat a4only kv4only a_qkv a_gateup --weights wf --shard 0 2 --out runs/mechanism/construct_m1_wf"
+},
+{
+"name": "rq-rm-m1-wf-1",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m1_wf/DONE.wf.1-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m1 --rows data/mechanism/construct/m1_register.jsonl data/mechanism/construct/m1_algebra.jsonl --passes allfloat a4only kv4only a_qkv a_gateup --weights wf --shard 1 2 --out runs/mechanism/construct_m1_wf"
+},
+{
+"name": "rq-rm-w1-m2",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/dev_w1_m2/DONE.none.0-1",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --weights none --rows data/mechanism/dev/w1_m2_register.jsonl data/mechanism/dev/w1_m2_algebra.jsonl data/mechanism/dev/w1_m2_graph.jsonl --out runs/mechanism/dev_w1_m2"
+},
+{
+"name": "rq-rm-w1-m3",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/dev_w1_m3/DONE.none.0-1",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m3 --weights none --rows data/mechanism/dev/w1_m3_register.jsonl data/mechanism/dev/w1_m3_algebra.jsonl data/mechanism/dev/w1_m3_graph.jsonl --out runs/mechanism/dev_w1_m3"
+},
+{
+"name": "rq-rm-m2-w4-0",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m2_w4/DONE.w4.0-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 0 4 --out runs/mechanism/construct_m2_w4"
+},
+{
+"name": "rq-rm-m2-w4-1",
+"gpu": "l40",
+"minutes": 20,
+"done": "runs/mechanism/construct_m2_w4/DONE.w4.1-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 1 4 --out runs/mechanism/construct_m2_w4"
+},
+{
+"name": "rq-rm-m2-w4-2",
+"gpu": "pro6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m2_w4/DONE.w4.2-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 2 4 --out runs/mechanism/construct_m2_w4"
+},
+{
+"name": "rq-rm-m2-w4-3",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m2_w4/DONE.w4.3-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 3 4 --out runs/mechanism/construct_m2_w4"
+},
+{
+"name": "rq-rm-m2-wf-0",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m2_wf/DONE.wf.0-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --passes allfloat a4only kv4only a_qkv a_gateup --weights wf --shard 0 4 --out runs/mechanism/construct_m2_wf"
+},
+{
+"name": "rq-rm-m2-wf-1",
+"gpu": "l40",
+"minutes": 20,
+"done": "runs/mechanism/construct_m2_wf/DONE.wf.1-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --passes allfloat a4only kv4only a_qkv a_gateup --weights wf --shard 1 4 --out runs/mechanism/construct_m2_wf"
+},
+{
+"name": "rq-rm-m2-wf-2",
+"gpu": "pro6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m2_wf/DONE.wf.2-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --passes allfloat a4only kv4only a_qkv a_gateup --weights wf --shard 2 4 --out runs/mechanism/construct_m2_wf"
+},
+{
+"name": "rq-rm-m2-wf-3",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m2_wf/DONE.wf.3-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --passes allfloat a4only kv4only a_qkv a_gateup --weights wf --shard 3 4 --out runs/mechanism/construct_m2_wf"
+},
+{
+"name": "rq-rm-pre-m2a-w4-0",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m2_aime120_w4/DONE.w4.0-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/prefix_m2_aime120.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 0 4 --out runs/mechanism/prefix_m2_aime120_w4"
+},
+{
+"name": "rq-rm-pre-m2a-w4-1",
+"gpu": "l40",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m2_aime120_w4/DONE.w4.1-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/prefix_m2_aime120.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 1 4 --out runs/mechanism/prefix_m2_aime120_w4"
+},
+{
+"name": "rq-rm-pre-m2a-w4-2",
+"gpu": "pro6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m2_aime120_w4/DONE.w4.2-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/prefix_m2_aime120.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 2 4 --out runs/mechanism/prefix_m2_aime120_w4"
+},
+{
+"name": "rq-rm-pre-m2a-w4-3",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m2_aime120_w4/DONE.w4.3-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/prefix_m2_aime120.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 3 4 --out runs/mechanism/prefix_m2_aime120_w4"
+},
+{
+"name": "rq-rm-m3-w4-0",
+"gpu": "pro6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m3_w4/DONE.w4.0-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m3 --rows data/mechanism/construct/m3_register.jsonl data/mechanism/construct/m3_algebra.jsonl --repeat --passes c0 c0_c256 w4only --weights w4 --shard 0 2 --out runs/mechanism/construct_m3_w4"
+},
+{
+"name": "rq-rm-m3-w4-1",
+"gpu": "pro6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m3_w4/DONE.w4.1-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m3 --rows data/mechanism/construct/m3_register.jsonl data/mechanism/construct/m3_algebra.jsonl --repeat --passes c0 c0_c256 w4only --weights w4 --shard 1 2 --out runs/mechanism/construct_m3_w4"
+},
+{
+"name": "rq-rm-m3-wf-0",
+"gpu": "pro6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m3_wf/DONE.wf.0-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m3 --rows data/mechanism/construct/m3_register.jsonl data/mechanism/construct/m3_algebra.jsonl --passes allfloat a4only kv4only a_qkv a_gateup --weights wf --shard 0 2 --out runs/mechanism/construct_m3_wf"
+},
+{
+"name": "rq-rm-m3-wf-1",
+"gpu": "pro6000",
+"minutes": 20,
+"done": "runs/mechanism/construct_m3_wf/DONE.wf.1-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m3 --rows data/mechanism/construct/m3_register.jsonl data/mechanism/construct/m3_algebra.jsonl --passes allfloat a4only kv4only a_qkv a_gateup --weights wf --shard 1 2 --out runs/mechanism/construct_m3_wf"
+},
+{
+"name": "rq-rm-pre-m2m-w4-0",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m2_math500_w4/DONE.w4.0-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/prefix_m2_math500.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 0 2 --out runs/mechanism/prefix_m2_math500_w4"
+},
+{
+"name": "rq-rm-pre-m2m-w4-1",
+"gpu": "l40",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m2_math500_w4/DONE.w4.1-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/prefix_m2_math500.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 1 2 --out runs/mechanism/prefix_m2_math500_w4"
+},
+{
+"name": "rq-rm-center-m2",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/center_m2.json",
+"cmd": "scripts/rm_center.py --model m2 --rows data/dar/m2_construction.jsonl --out runs/mechanism/center_m2.json"
+},
+{
+"name": "rq-rm-pre-m2a-wf-0",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m2_aime120_wf/DONE.wf.0-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/prefix_m2_aime120.jsonl --top 8 --passes allfloat a4only kv4only --weights wf --shard 0 4 --out runs/mechanism/prefix_m2_aime120_wf"
+},
+{
+"name": "rq-rm-pre-m2a-wf-1",
+"gpu": "l40",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m2_aime120_wf/DONE.wf.1-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/prefix_m2_aime120.jsonl --top 8 --passes allfloat a4only kv4only --weights wf --shard 1 4 --out runs/mechanism/prefix_m2_aime120_wf"
+},
+{
+"name": "rq-rm-pre-m2a-wf-2",
+"gpu": "pro6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m2_aime120_wf/DONE.wf.2-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/prefix_m2_aime120.jsonl --top 8 --passes allfloat a4only kv4only --weights wf --shard 2 4 --out runs/mechanism/prefix_m2_aime120_wf"
+},
+{
+"name": "rq-rm-pre-m2a-wf-3",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m2_aime120_wf/DONE.wf.3-4",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m2 --rows data/mechanism/prefix_m2_aime120.jsonl --top 8 --passes allfloat a4only kv4only --weights wf --shard 3 4 --out runs/mechanism/prefix_m2_aime120_wf"
+},
+{
+"name": "rq-rm-pre-m1a-w4-0",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m1_aime120_w4/DONE.w4.0-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m1 --rows data/mechanism/prefix_m1_aime120.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 0 2 --out runs/mechanism/prefix_m1_aime120_w4"
+},
+{
+"name": "rq-rm-pre-m1a-w4-1",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m1_aime120_w4/DONE.w4.1-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m1 --rows data/mechanism/prefix_m1_aime120.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 1 2 --out runs/mechanism/prefix_m1_aime120_w4"
+},
+{
+"name": "rq-rm-pre-m1m-w4-0",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m1_math500_w4/DONE.w4.0-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m1 --rows data/mechanism/prefix_m1_math500.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 0 2 --out runs/mechanism/prefix_m1_math500_w4"
+},
+{
+"name": "rq-rm-pre-m1m-w4-1",
+"gpu": "a6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m1_math500_w4/DONE.w4.1-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m1 --rows data/mechanism/prefix_m1_math500.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 1 2 --out runs/mechanism/prefix_m1_math500_w4"
+},
+{
+"name": "rq-rm-pre-m3a-w4-0",
+"gpu": "pro6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m3_aime120_w4/DONE.w4.0-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m3 --rows data/mechanism/prefix_m3_aime120.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 0 2 --out runs/mechanism/prefix_m3_aime120_w4"
+},
+{
+"name": "rq-rm-pre-m3a-w4-1",
+"gpu": "pro6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m3_aime120_w4/DONE.w4.1-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m3 --rows data/mechanism/prefix_m3_aime120.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 1 2 --out runs/mechanism/prefix_m3_aime120_w4"
+},
+{
+"name": "rq-rm-pre-m3m-w4-0",
+"gpu": "pro6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m3_math500_w4/DONE.w4.0-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m3 --rows data/mechanism/prefix_m3_math500.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 0 2 --out runs/mechanism/prefix_m3_math500_w4"
+},
+{
+"name": "rq-rm-pre-m3m-w4-1",
+"gpu": "pro6000",
+"minutes": 20,
+"done": "runs/mechanism/prefix_m3_math500_w4/DONE.w4.1-2",
+"cmd": "scripts/rm_measure.py --chunk 1024 --minutes 17.5 --model m3 --rows data/mechanism/prefix_m3_math500.jsonl --top 8 --repeat --passes c0 c0_c256 w4only --weights w4 --shard 1 2 --out runs/mechanism/prefix_m3_math500_w4"
+}
+]

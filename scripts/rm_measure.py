@@ -11,7 +11,8 @@ the candidates the ten digits. `pos` is the index of the probed token: its distr
 
 One process holds one weight state (--weights w4: the GPTQ checkpoint; wf: the original weights after the same norm
 fusion and rotations). Passes:
-  w4: c0, c0_ref (reference attention code), c0_c256 (other chunk size), w4only, no_qkv, no_o, no_gateup, no_down (one activation quantizer off), no_a, no_k, no_v, no_kv
+  w4: c0, c0_ref (reference attention code), c0_verify (c0; every attention call is also computed by the
+      reference code on the same input and the largest relative difference is printed), c0_c256 (other chunk size), w4only, no_qkv, no_o, no_gateup, no_down (one activation quantizer off), no_a, no_k, no_v, no_kv
   wf: allfloat (rotations only), a4only, kv4only, a4kv4, a_qkv, a_gateup (one activation quantizer on)
 bf16 (always first) and bf16_c256 use the original model in its own precision.
 
@@ -31,6 +32,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+BORN = time.time()
 HERE = Path(__file__).resolve().parent
 EXP = HERE.parent
 sys.path.insert(0, str(HERE))
@@ -39,7 +41,7 @@ import r2_measure as rm  # noqa: E402
 import rq_common as rq  # noqa: E402
 
 ALL = {"qkv", "o", "gateup", "down"}
-W4 = {"c0": {}, "c0_ref": {"slow": True}, "c0_c256": {"chunk": 256}, "w4only": {"a": False, "k": False, "v": False}, "no_a": {"a": False}, "no_k": {"k": False},
+W4 = {"c0": {}, "c0_ref": {"slow": True}, "c0_verify": {"verify": True}, "c0_c256": {"chunk": 256}, "w4only": {"a": False, "k": False, "v": False}, "no_a": {"a": False}, "no_k": {"k": False},
       "no_v": {"v": False}, "no_kv": {"k": False, "v": False}, **{f"no_{x}": {"a": {x}} for x in ("qkv", "o", "gateup", "down")}}
 WF = {"allfloat": {"a": False, "k": False, "v": False}, "a4only": {"k": False, "v": False}, "kv4only": {"a": False}, "a4kv4": {},
       **{f"a_{x}": {"a": ALL - {x}, "k": False, "v": False} for x in ("qkv", "o", "gateup", "down")}}
@@ -53,9 +55,17 @@ def tail_attention(parent):
     R = e14.KV_RESIDUAL_LENGTH
 
     class Tail(parent):
-        slow = False
+        slow, verify, worst = False, False, 0.0
 
         def attention(self, module, query, key, value, attention_mask, **kwargs):
+            if self.verify:
+                self.verify = False
+                fast = self.attention(module, query, key, value, attention_mask, **kwargs)
+                self.slow = True
+                plain = self.attention(module, query, key, value, attention_mask, **kwargs)[0]
+                self.slow, self.verify = False, True
+                self.worst = max(self.worst, float((fast[0] - plain).norm(dim=-1).div(plain.norm(dim=-1).clamp_min(1e-30)).max()))
+                return fast
             if self.slow or query.shape[-2] == 1 or query.shape[0] != 1:
                 return super().attention(module, query, key, value, attention_mask, **kwargs)
             heads, Q, d = query.shape[1:]
@@ -163,7 +173,8 @@ def main():
     cli.add_argument("--chunk", type=int, default=1024)
     cli.add_argument("--top", type=int, default=0)
     cli.add_argument("--shard", type=int, nargs=2, default=(0, 1))
-    cli.add_argument("--limit", type=int)
+    cli.add_argument("--limit", type=int, help="rows per file")
+    cli.add_argument("--minutes", type=float, help="start no new row after this time; the DONE file is then not written")
     cli.add_argument("--out", required=True)
     cli = cli.parse_args()
     out = EXP / cli.out
@@ -185,11 +196,15 @@ def main():
     table = W4 if cli.weights == "w4" else WF
     meta = {"command": " ".join(sys.argv), "args": vars(cli), "quantized": info, "started": time.strftime("%F %T"), **rq.environment_record()}
     (out / f"meta.{cli.weights}.{cli.shard[0]}-{cli.shard[1]}.json").write_text(json.dumps(meta, indent=1, default=str))
-    started, tokens = time.time(), 0
+    started, tokens, longest = time.time(), 0, 0.0
     for count, row in enumerate(rows):
         target = out / f"{row['id']}.npz"
         if target.exists() or not row["probes"]:
             continue
+        row_started = time.time()
+        if cli.minutes and row_started - BORN + 1.15 * longest > 60 * cli.minutes:
+            print(f"[rm_measure] time budget used, {count} of {len(rows)} rows passed", flush=True)
+            return
         ids = torch.tensor(row["ids"], dtype=torch.long)
         order = sorted(range(len(row["probes"])), key=lambda k: row["probes"][k]["pos"])
         at = torch.tensor([row["probes"][k]["pos"] - 1 for k in order])
@@ -221,12 +236,15 @@ def main():
             hooks.a_float = set() if a is True else set(ALL) if a is False else set(a)
             dar_runtime._STATE["k_float"] = not p.get("k", True)
             hooks.mx_cache, hooks.slow = {}, p.get("slow", False)
+            hooks.verify, hooks.worst = p.get("verify", False), 0.0
             record(name, net, int(name.split("@")[1]) if "@" in name else p.get("chunk", cli.chunk))
+            if hooks.verify:
+                print(f"[rm_measure] {row['id']} attention against the reference code, largest relative difference {hooks.worst:.2e}", flush=True)
         store["cands"] = cands.cpu().numpy().astype(np.int32)
         temporary = out / f".{row['id']}.tmp.npz"
         np.savez_compressed(temporary, **store)
         os.replace(temporary, target)
-        tokens += len(row["ids"])
+        tokens, longest = tokens + len(row["ids"]), max(longest, time.time() - row_started)
         if count < 3 or count % 10 == 0:
             print(f"[rm_measure] {count + 1}/{len(rows)} {row['id']} {len(row['ids'])} tokens {spent} total {(time.time() - started) / 60:.1f} min", flush=True)
     (out / f"DONE.{cli.weights}.{cli.shard[0]}-{cli.shard[1]}").write_text(time.strftime("%F %T"))

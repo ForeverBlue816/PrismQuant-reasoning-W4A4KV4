@@ -11,7 +11,11 @@ the alternative):
   conditional mutual information with equal weight on update and hold
   p_other_match: probability of the digit most recently read from another variable near the last read of the probed one,
   different from v and w (the matched distractor)
-The unit of the bootstrap is the program (10,000 resamples)."""
+The unit of the bootstrap is the program (10,000 resamples).
+
+`natural` repeats this for every other re-read of the programs (no matched design): the last read value is old when the
+variable was written since (update) and right otherwise (hold; its alternative is the matched digit). `temperature`: per pass and
+cell, the temperature on the ten digits that minimises the log loss of the right digit, and that loss."""
 from __future__ import annotations
 
 import argparse
@@ -37,7 +41,7 @@ def matched_distractor(reads, k, v, w):
     return reads[order[0]]["value"]
 
 
-def collect(programs, folders, by_file=False):
+def collect(programs, folders, by_file=False, natural=False):
     """rows: one per probe and pass."""
     table, passes = [], None
     for program in programs:
@@ -55,16 +59,27 @@ def collect(programs, folders, by_file=False):
         passes = names if passes is None else [p for p in passes if p in names]
         reads = program["reads"]
         for k, r in enumerate(reads):
-            if not r["probe"]:
+            if bool(r["probe"]) == natural or r["previous"] is None:
                 continue
-            pair = program["pairs"][r["probe"]["pair"]]
-            v, w = pair["v"], pair["w"]
-            hold = r["probe"]["kind"] == "hold"
             before = max(j for j in range(k) if reads[j]["var"] == r["var"])
+            if natural:
+                hold = r["value"] == r["previous"]
+                if hold != (r["writes"] == 0) or k < 12:                     # written back to the same value: neither case
+                    continue
+                v = r["previous"]
+                w = matched_distractor(reads, k, v, v) if hold else r["value"]
+                span = int(data["pos"][k] - data["pos"][before])
+                pair = {"band": BANDS[0 if span < 128 else 1 if span < 1024 else 2], "x_first": False}
+            else:
+                pair = program["pairs"][r["probe"]["pair"]]
+                v, w = pair["v"], pair["w"]
+                hold = r["probe"]["kind"] == "hold"
             d = matched_distractor(reads, k, v, w)
             entry = {"family": name.rsplit("_", 1)[0] if by_file else program["family"], "program": name, "band": BANDS.index(pair["band"]), "hold": hold, "first": pair["x_first"] != hold,
-                     "distance": int(data["pos"][k] - data["pos"][before]), "seen": r["seen"], "pair": r["probe"]["pair"]}
+                     "distance": int(data["pos"][k] - data["pos"][before]), "seen": r["seen"]}
             for p in names:
+                entry[f"digits_{p}"] = data[f"logp_{p}"][k][:10].astype(float)
+                entry["answer"] = v if hold else w
                 lp, sp = data[f"logp_{p}"][k][:10].astype(float), data[f"samp_{p}"][k][:10].astype(float)
                 q = np.exp(lp)
                 entry[p] = (q[v], q[w], 1 - q[v] - q[w], q[d], sp[v], sp[w], 1 - sp[v] - sp[w], sp[d], lp[v] - lp[w],
@@ -78,6 +93,20 @@ def information(update, hold):
     mid = (update + hold) / 2
     part = lambda p: np.where(p > 0, p * np.log2(np.where(p > 0, p, 1) / np.where(mid > 0, mid, 1)), 0).sum(-1)  # noqa: E731
     return (part(update) + part(hold)) / 2
+
+
+def fit_temperature(rows, p):
+    """Temperature on the ten digits that minimises the log loss of the right digit, update and hold weighted alike."""
+    lp = np.array([r[f"digits_{p}"] for r in rows])
+    y, hold = np.array([r["answer"] for r in rows]), np.array([r["hold"] for r in rows])
+    grid = np.exp(np.linspace(np.log(0.25), np.log(8), 141))
+    loss = []
+    for t in grid:
+        z = lp / t
+        z = z - np.logaddexp.reduce(z, axis=1, keepdims=True)
+        n = -z[np.arange(len(y)), y]
+        loss.append((n[hold].mean() + n[~hold].mean()) / 2)
+    return float(grid[int(np.argmin(loss))]), float(min(loss))
 
 
 def summarize(rows, passes, resamples=10000, seed=20261231):
@@ -127,18 +156,25 @@ def main():
     cli.add_argument("--runs", nargs="+", required=True)
     cli.add_argument("--out")
     cli.add_argument("--by-file", action="store_true", help="one block per program file instead of per family")
+    cli.add_argument("--natural", action="store_true")
+    cli.add_argument("--pool", action="store_true", help="add a block over all families")
     cli.add_argument("--show", nargs="*", default=["top1_update", "top1_hold", "stale_T1", "match_update_T1", "false_update_T1", "margin_update", "margin_hold", "info_T1"])
     cli = cli.parse_args()
     programs = [json.loads(line) for pattern in cli.programs for path in sorted(glob.glob(str(EXP / pattern))) for line in open(path)]
-    rows, passes = collect(programs, [EXP / r for r in cli.runs], cli.by_file)
+    rows, passes = collect(programs, [EXP / r for r in cli.runs], cli.by_file, cli.natural)
     report = {"passes": passes, "families": {}}
+    if cli.pool:
+        rows += [{**r, "family": "pooled", "program": r["family"] + r["program"]} for r in rows]
     for family in sorted({r["family"] for r in rows}):
         report["families"][family] = {}
         for b in (*range(3), None):
             part = [r for r in rows if r["family"] == family and (b is None or r["band"] == b)]
+            if not part:
+                continue
             cell = summarize(part, passes)
             cell["median_distance"] = int(np.median([r["distance"] for r in part]))
             report["families"][family]["all" if b is None else BANDS[b]] = cell
+            cell["temperature"] = {p: fit_temperature(part, p) for p in passes}
             for p in passes:
                 line = []
                 for key in cli.show:
