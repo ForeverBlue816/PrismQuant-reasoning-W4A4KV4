@@ -1,0 +1,20 @@
+{
+  "run": "aime120",
+  "n": 120,
+  "expected": 120,
+  "complete": true,
+  "correct": 11,
+  "accuracy": 9.17,
+  "mean_tokens": 17219.1,
+  "median_tokens": 11223.0,
+  "pct_hit_max_new_tokens": 32.5,
+  "pct_no_boxed_answer": 31.67,
+  "total_generated_tokens": 2066290,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}

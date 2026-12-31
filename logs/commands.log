@@ -984,3 +984,7 @@
 2026-12-30T11:50:04Z job=1831874 name=rq-ob-farm-1 gpu=6000ada qos=rose commit=5d2e290 cmd: pq scripts/ob_farm.py
 2026-12-30T12:00:09Z job=1831884 name=rq-ob-farm-0 gpu=pro6000 qos=override-limits-but-killable commit=5d2e290 cmd: pq scripts/ob_farm.py
 2026-12-30T15:10:02Z job=1832448 name=rq-ob-farm-3 gpu=6000ada qos=override-limits-but-killable commit=5d2e290 cmd: pq scripts/ob_farm.py
+2026-12-30T15:20:02Z job=1832497 name=rq-ob-farm-2 gpu=l40 qos=rose commit=9b4027a cmd: pq scripts/ob_farm.py
+2026-12-30T15:30:02Z job=1832524 name=rq-ob-farm-0 gpu=a40 qos=override-limits-but-killable commit=9b4027a cmd: pq scripts/ob_farm.py
+2026-12-30T16:00:02Z job=1832603 name=rq-ob-farm-1 gpu=rtx5090 qos=rose commit=9b4027a cmd: pq scripts/ob_farm.py
+2026-12-30T17:00:02Z job=1832756 name=rq-ob-farm-4 gpu=pro6000 qos=override-limits-but-killable commit=9b4027a cmd: pq scripts/ob_farm.py

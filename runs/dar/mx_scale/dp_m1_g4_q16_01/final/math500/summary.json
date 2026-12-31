@@ -1,0 +1,20 @@
+{
+  "run": "math500",
+  "n": 500,
+  "expected": 500,
+  "complete": true,
+  "correct": 337,
+  "accuracy": 67.4,
+  "mean_tokens": 6298.1,
+  "median_tokens": 2504.0,
+  "pct_hit_max_new_tokens": 8.2,
+  "pct_no_boxed_answer": 7.2,
+  "total_generated_tokens": 3149029,
+  "max_new_tokens": 32768,
+  "sampling": {
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 0
+}

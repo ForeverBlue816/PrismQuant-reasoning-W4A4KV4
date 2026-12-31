@@ -1,0 +1,131 @@
+{
+ "run": "dp_m1_g4_q16_01",
+ "locked": {
+  "questions": 1024,
+  "step": "b064",
+  "quant_config": "mxwa_dp_m1_g4_q16_01_b064",
+  "sha256": "f0718c484cc702982cd12d2dd7a835bf1b4e6531d1da4c556e44b7af7459560f",
+  "file": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/mxwa/m1_dp_m1_g4_q16_01_b064.pt"
+ },
+ "files": {
+  "sha256_of_the_file": "f0718c484cc702982cd12d2dd7a835bf1b4e6531d1da4c556e44b7af7459560f",
+  "lock_equals_file": true,
+  "record_equals_file": true,
+  "export_valid_equals_file": true,
+  "record_file_is_the_locked_file": true,
+  "snapshot_sha256": "ea998189c25c47dcd6c197b0f1c1aa02b00f34cdc8c05228eff66f085c71ff07",
+  "snapshot_equals_its_marker": true,
+  "export_valid_names_the_snapshot": true,
+  "record": {
+   "name": "dp_m1_g4_q16_01_b064",
+   "rotation_tag": "c0",
+   "weight": "MXFP4",
+   "activation": "MXFP4",
+   "kv": "C0",
+   "rotation": "C0",
+   "file_bytes": 696157775,
+   "logical_bytes": 696041472,
+   "training": {
+    "next_step": 64,
+    "updates": 63,
+    "rollouts": 4096,
+    "generated_tokens": 29668188
+   },
+   "snapshot_sha256": "ea998189c25c47dcd6c197b0f1c1aa02b00f34cdc8c05228eff66f085c71ff07"
+  }
+ },
+ "state": {
+  "snapshot_batches": 64,
+  "batches_of_the_lock": 64,
+  "updates": 63,
+  "rollouts": 4096,
+  "generated_tokens": 29668188,
+  "codes_equal": true,
+  "exponents_equal": true,
+  "decoded_weights_equal": true,
+  "gate_up_weights": 770703360,
+  "weights_that_differ_from_mx0": 1823160,
+  "identical_to_mx0": false
+ },
+ "deployment": {
+  "module_weights_equal_to_the_decoded_payload": true,
+  "linears": 196,
+  "runtime": {
+   "model_key": "r1_distill_qwen_1.5b",
+   "tag": "c0",
+   "workdir": "/projects/nar/nar-validation/reasoning-w4a4kv4/pq_work/m1_c0",
+   "rotation": "nar_kmax",
+   "weights": "gptq",
+   "gptq_protocol": "g128_asym",
+   "activation_kind": "asymmetric_g128",
+   "quantize_kv": true,
+   "kv_quantizer": "KIVI-style INT4, 32-token window",
+   "kv_runtime": "reference",
+   "quant_config": "mxwa_dp_m1_g4_q16_01_b064",
+   "mx": {
+    "checkpoint": "dp_m1_g4_q16_01_b064",
+    "sha256": "f0718c484cc702982cd12d2dd7a835bf1b4e6531d1da4c556e44b7af7459560f",
+    "weight": "MXFP4",
+    "activation": "MXFP4",
+    "kv": "C0",
+    "rotation": "C0",
+    "linears": 196
+   },
+   "first_position": null,
+   "v_rounding": null,
+   "compute_dtype": "float32",
+   "research_commit": "57b509d7a9757d1f2620421dd5f75ce5013f4ebf",
+   "rotation_set": null,
+   "round_trip_max_relative_error": 3.433431459143321e-07,
+   "ranks": {
+    "r1_rank": 12,
+    "r1_slots": 12,
+    "r4_rank": 70,
+    "r4_slots": 70,
+    "r2_rank": 1
+   },
+   "gptq": {
+    "act_order": false,
+    "bits": 4,
+    "blocksize": 128,
+    "calibration_dataset": "WikiText-2 train",
+    "calibration_seed": 0,
+    "calibration_sequences": 128,
+    "excluded": [
+     "embed_tokens",
+     "lm_head"
+    ],
+    "grid": 100,
+    "groupsize": 128,
+    "hessian_dtype": "torch.float32",
+    "hessian_product_dtype": "torch.float32",
+    "maxshrink": 0.8,
+    "mse_clipping": true,
+    "norm": 2.4,
+    "percdamp": 0.01,
+    "perchannel": true,
+    "protocol": "g128_asym",
+    "sequence_length": 2048,
+    "static_groups": false,
+    "symmetric": false
+   },
+   "calibration_override": null
+  }
+ },
+ "load_command": {
+  "command": "$PQ_PYTHON scripts/gen_eval.py --backend prismquant --model m1 --checkpoint c0 --quant-config mxwa_dp_m1_g4_q16_01_b064 --seed 0 --data runs/dar/mx_scale/dp_m1_g4_q16_01/final/load_check/two.jsonl --max-new-tokens 256 --batch-size 2 --out runs/dar/mx_scale/dp_m1_g4_q16_01/final/load_check/gen_1798542162",
+  "environment": {
+   "RQ_FAST_RUNTIME": "0",
+   "RQ_ROOT": "/projects/nar/nar-validation/reasoning-w4a4kv4"
+  },
+  "exit": 0,
+  "rows": 2,
+  "generated_tokens": [
+   256,
+   256
+  ],
+  "note": "two questions of the local test pool, 256 new tokens: a load check, not a score"
+ },
+ "verified": true,
+ "written": "2026-12-29 11:03:28"
+}

@@ -1,0 +1,96 @@
+{
+  "area": 13.28125,
+  "baseline": {
+    "area": 9.375,
+    "correct": 10,
+    "counts": [
+      2,
+      6,
+      10
+    ]
+  },
+  "candidates": [
+    {
+      "area": 9.765625,
+      "correct": 9,
+      "counts": [
+        4,
+        6,
+        9
+      ],
+      "file": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/mxwa/m1_dp_m1_g4_q16_01_b004.pt",
+      "quant_config": "mxwa_dp_m1_g4_q16_01_b004",
+      "questions": 64,
+      "sha256": "822061bb2d1d06961917a415dc64947f65957c33014e6b188cc5554fee53543a",
+      "step": "b004"
+    },
+    {
+      "area": 7.421875,
+      "correct": 8,
+      "counts": [
+        1,
+        5,
+        8
+      ],
+      "file": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/mxwa/m1_dp_m1_g4_q16_01_b016.pt",
+      "quant_config": "mxwa_dp_m1_g4_q16_01_b016",
+      "questions": 256,
+      "sha256": "aab8ef7c1dce0793bdba10bf5216090562199b400849f970e8f56edf0812440d",
+      "step": "b016"
+    },
+    {
+      "area": 8.984375,
+      "correct": 10,
+      "counts": [
+        1,
+        6,
+        10
+      ],
+      "file": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/mxwa/m1_dp_m1_g4_q16_01_b032.pt",
+      "quant_config": "mxwa_dp_m1_g4_q16_01_b032",
+      "questions": 512,
+      "sha256": "9eab04ec0388ded3916d51c7f13f00bd2b9b160a845eb7bbea69263b930509f8",
+      "step": "b032"
+    },
+    {
+      "area": 12.109375,
+      "correct": 10,
+      "counts": [
+        3,
+        9,
+        10
+      ],
+      "file": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/mxwa/m1_dp_m1_g4_q16_01_b048.pt",
+      "quant_config": "mxwa_dp_m1_g4_q16_01_b048",
+      "questions": 768,
+      "sha256": "7bf84b46f9c137c0ca844a95987e1893e39cdd8a1146f2d049ffd814c15427bc",
+      "step": "b048"
+    },
+    {
+      "area": 13.28125,
+      "correct": 14,
+      "counts": [
+        4,
+        8,
+        14
+      ],
+      "file": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/mxwa/m1_dp_m1_g4_q16_01_b064.pt",
+      "quant_config": "mxwa_dp_m1_g4_q16_01_b064",
+      "questions": 1024,
+      "sha256": "f0718c484cc702982cd12d2dd7a835bf1b4e6531d1da4c556e44b7af7459560f",
+      "step": "b064"
+    }
+  ],
+  "correct": 14,
+  "counts": [
+    4,
+    8,
+    14
+  ],
+  "file": "/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/models/mxwa/m1_dp_m1_g4_q16_01_b064.pt",
+  "quant_config": "mxwa_dp_m1_g4_q16_01_b064",
+  "questions": 1024,
+  "sha256": "f0718c484cc702982cd12d2dd7a835bf1b4e6531d1da4c556e44b7af7459560f",
+  "step": "b064",
+  "stopped_halfway": false
+}

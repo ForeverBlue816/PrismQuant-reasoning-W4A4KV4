@@ -1,0 +1,352 @@
+{
+ "dev32": {
+  "questions": 32,
+  "correct": {
+   "RL": 24,
+   "MX0": 19,
+   "BF16": 29
+  },
+  "budget": {
+   "8192": {
+    "RL": 23,
+    "MX0": 16,
+    "BF16": 28,
+    "RL-MX0": [
+     21.88,
+     0.0,
+     43.75
+    ],
+    "RL-BF16": [
+     -15.62,
+     -31.25,
+     0.0
+    ]
+   },
+   "16384": {
+    "RL": 24,
+    "MX0": 19,
+    "BF16": 29,
+    "RL-MX0": [
+     15.62,
+     -3.12,
+     34.38
+    ],
+    "RL-BF16": [
+     -15.62,
+     -28.12,
+     -3.12
+    ]
+   },
+   "32768": {
+    "RL": 24,
+    "MX0": 19,
+    "BF16": 29,
+    "RL-MX0": [
+     15.62,
+     -3.12,
+     34.38
+    ],
+    "RL-BF16": [
+     -15.62,
+     -28.12,
+     -3.12
+    ]
+   }
+  },
+  "finished": {
+   "RL": {
+    "finished": 32,
+    "correct": 24,
+    "accuracy_of_finished": 75.0
+   },
+   "MX0": {
+    "finished": 24,
+    "correct": 19,
+    "accuracy_of_finished": 79.2
+   },
+   "BF16": {
+    "finished": 32,
+    "correct": 29,
+    "accuracy_of_finished": 90.6
+   }
+  },
+  "split": {
+   "MX0 finished, RL finished": {
+    "questions": 24,
+    "RL": 18,
+    "MX0": 19,
+    "BF16": 22,
+    "RL_wins": 2,
+    "RL_losses": 3
+   },
+   "MX0 finished, RL cut": {
+    "questions": 0,
+    "RL": 0,
+    "MX0": 0,
+    "BF16": 0,
+    "RL_wins": 0,
+    "RL_losses": 0
+   },
+   "MX0 cut, RL finished": {
+    "questions": 8,
+    "RL": 6,
+    "MX0": 0,
+    "BF16": 7,
+    "RL_wins": 6,
+    "RL_losses": 0
+   },
+   "MX0 cut, RL cut": {
+    "questions": 0,
+    "RL": 0,
+    "MX0": 0,
+    "BF16": 0,
+    "RL_wins": 0,
+    "RL_losses": 0
+   }
+  }
+ },
+ "aime120": {
+  "questions": 120,
+  "correct": {
+   "RL": 11,
+   "MX0": 10,
+   "BF16": 32
+  },
+  "budget": {
+   "8192": {
+    "RL": 9,
+    "MX0": 9,
+    "BF16": 21,
+    "RL-MX0": [
+     0.0,
+     -4.17,
+     4.17
+    ],
+    "RL-BF16": [
+     -10.0,
+     -15.83,
+     -4.17
+    ]
+   },
+   "16384": {
+    "RL": 11,
+    "MX0": 10,
+    "BF16": 32,
+    "RL-MX0": [
+     0.83,
+     -3.33,
+     5.0
+    ],
+    "RL-BF16": [
+     -17.5,
+     -25.0,
+     -10.83
+    ]
+   },
+   "32768": {
+    "RL": 11,
+    "MX0": 10,
+    "BF16": 32,
+    "RL-MX0": [
+     0.83,
+     -3.33,
+     5.0
+    ],
+    "RL-BF16": [
+     -17.5,
+     -25.0,
+     -10.83
+    ]
+   }
+  },
+  "finished": {
+   "RL": {
+    "finished": 81,
+    "correct": 11,
+    "accuracy_of_finished": 13.6
+   },
+   "MX0": {
+    "finished": 48,
+    "correct": 10,
+    "accuracy_of_finished": 20.8
+   },
+   "BF16": {
+    "finished": 107,
+    "correct": 32,
+    "accuracy_of_finished": 29.9
+   }
+  },
+  "split": {
+   "MX0 finished, RL finished": {
+    "questions": 38,
+    "RL": 9,
+    "MX0": 10,
+    "BF16": 17,
+    "RL_wins": 2,
+    "RL_losses": 3
+   },
+   "MX0 finished, RL cut": {
+    "questions": 10,
+    "RL": 0,
+    "MX0": 0,
+    "BF16": 0,
+    "RL_wins": 0,
+    "RL_losses": 0
+   },
+   "MX0 cut, RL finished": {
+    "questions": 43,
+    "RL": 2,
+    "MX0": 0,
+    "BF16": 8,
+    "RL_wins": 2,
+    "RL_losses": 0
+   },
+   "MX0 cut, RL cut": {
+    "questions": 29,
+    "RL": 0,
+    "MX0": 0,
+    "BF16": 7,
+    "RL_wins": 0,
+    "RL_losses": 0
+   }
+  }
+ },
+ "math500": {
+  "questions": 500,
+  "correct": {
+   "RL": 337,
+   "MX0": 304,
+   "BF16": 432
+  },
+  "budget": {
+   "8192": {
+    "RL": 329,
+    "MX0": 280,
+    "BF16": 407,
+    "RL-MX0": [
+     9.8,
+     5.8,
+     13.8
+    ],
+    "RL-BF16": [
+     -15.6,
+     -19.8,
+     -11.6
+    ]
+   },
+   "16384": {
+    "RL": 334,
+    "MX0": 301,
+    "BF16": 428,
+    "RL-MX0": [
+     6.6,
+     2.6,
+     10.6
+    ],
+    "RL-BF16": [
+     -18.8,
+     -22.8,
+     -15.0
+    ]
+   },
+   "32768": {
+    "RL": 337,
+    "MX0": 303,
+    "BF16": 432,
+    "RL-MX0": [
+     6.8,
+     3.0,
+     10.8
+    ],
+    "RL-BF16": [
+     -19.0,
+     -23.0,
+     -15.2
+    ]
+   }
+  },
+  "finished": {
+   "RL": {
+    "finished": 459,
+    "correct": 337,
+    "accuracy_of_finished": 73.4
+   },
+   "MX0": {
+    "finished": 379,
+    "correct": 303,
+    "accuracy_of_finished": 79.9
+   },
+   "BF16": {
+    "finished": 492,
+    "correct": 432,
+    "accuracy_of_finished": 87.8
+   }
+  },
+  "split": {
+   "MX0 finished, RL finished": {
+    "questions": 365,
+    "RL": 290,
+    "MX0": 294,
+    "BF16": 334,
+    "RL_wins": 22,
+    "RL_losses": 26
+   },
+   "MX0 finished, RL cut": {
+    "questions": 14,
+    "RL": 0,
+    "MX0": 9,
+    "BF16": 11,
+    "RL_wins": 0,
+    "RL_losses": 9
+   },
+   "MX0 cut, RL finished": {
+    "questions": 94,
+    "RL": 47,
+    "MX0": 1,
+    "BF16": 70,
+    "RL_wins": 46,
+    "RL_losses": 0
+   },
+   "MX0 cut, RL cut": {
+    "questions": 27,
+    "RL": 0,
+    "MX0": 0,
+    "BF16": 17,
+    "RL_wins": 0,
+    "RL_losses": 0
+   }
+  },
+  "by_level": {
+   "1": {
+    "questions": 43,
+    "RL": 35,
+    "MX0": 34,
+    "BF16": 40
+   },
+   "2": {
+    "questions": 90,
+    "RL": 75,
+    "MX0": 69,
+    "BF16": 85
+   },
+   "3": {
+    "questions": 105,
+    "RL": 85,
+    "MX0": 74,
+    "BF16": 100
+   },
+   "4": {
+    "questions": 128,
+    "RL": 79,
+    "MX0": 73,
+    "BF16": 111
+   },
+   "5": {
+    "questions": 134,
+    "RL": 63,
+    "MX0": 54,
+    "BF16": 96
+   }
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+  "run": "main_t75",
+  "n": 768,
+  "expected": 768,
+  "complete": true,
+  "correct": 526,
+  "accuracy": 68.49,
+  "mean_tokens": 6862.6,
+  "median_tokens": 4747.5,
+  "pct_hit_max_new_tokens": 15.49,
+  "pct_no_boxed_answer": 13.8,
+  "total_generated_tokens": 5270512,
+  "max_new_tokens": 16384,
+  "sampling": {
+    "temperature": 0.75,
+    "top_p": 0.95,
+    "top_k": 0
+  },
+  "seed": 2000
+}
