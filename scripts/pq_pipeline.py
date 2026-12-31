@@ -483,6 +483,12 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
     if fit:
         import gq_core
         hooks_class = gq_core.runtime(hooks_class)
+    lean = os.environ.get("RQ_LEAN_KV") == "1"      # same attention, no full-precision copy of old tokens (gen_eval.py --lean-kv)
+    if lean:
+        if reference_runtime or kv_kind != "kivi" or v_rounding is not None or first_mode is not None or not quantize_kv:
+            raise ValueError("RQ_LEAN_KV needs the incremental runtime with the KV4 of C0")
+        import pq_lean_runtime
+        hooks_class = pq_lean_runtime.wrap(hooks_class, e14)
     net, rotations = e14.load_quantized_model(workdir, e22.artifact_root(), key, rotation, args.seed,
                                               args.weight_row_batch, protocol=e22.PROTOCOL)
     e22._clear_generation_limits(net)
@@ -499,7 +505,7 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
             "gptq_protocol": e22.PROTOCOL, "activation_kind": activation_kind, "quantize_kv": quantize_kv,
             "kv_quantizer": ("per-token asymmetric INT4, no window" if quant_config == "w4a4kv4_kvtoken"
                              else "KIVI-style INT4, 32-token window" if quantize_kv else None),
-            "kv_runtime": "reference" if reference_runtime else "incremental",
+            "kv_runtime": "reference" if reference_runtime else "incremental, tail cache" if lean else "incremental",
             "quant_config": "w4a4kv4_fit" if fit else quant_config if mx_name is None else f"mxwa_{mx_name}", "mx": mx_info,
             "first_position": (None if first_mode is None else {"mode": first_mode[0], "position": int(first_mode[1:] or 0),
                                                                 "a4_bypass_at_qkv_input": hooks.first_a, "kv_kept": hooks.first_kv}), "v_rounding": v_rounding, "compute_dtype": "float32", "research_commit": e19.git_commit(),

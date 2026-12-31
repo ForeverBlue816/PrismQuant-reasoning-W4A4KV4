@@ -56,9 +56,9 @@ while time.time() < end:
                 continue
             passed[e["check"]] = True
             print(time.strftime("%T"), "check passed", r.stdout.strip(), flush=True)
-        q = next((q for q in QOS if load[q] < SLOTS), None)
+        q = next((q for q in QOS if load[q] < min(SLOTS, e.get("slots", SLOTS))), None)      # `slots`: leaves room for others
         if q is None:
-            break
+            continue
         text = out(["bash", "slurm/submit.sh", e["name"], e["gpu"], f"0:{e['minutes']:02d}:00", q, "pq", *e["cmd"].split()])
         if "job=" in text:
             last[e["name"]] = text.split("job=")[1].split()[0]

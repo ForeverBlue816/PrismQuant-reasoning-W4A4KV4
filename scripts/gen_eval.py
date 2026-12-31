@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import sys
 import time
@@ -84,6 +85,8 @@ def main():
     parser.add_argument("--swap", choices=["U", "V"],
                         help="round 2 swap test: BF16 runs next to the quantized backend on the same prefix. U: sample "
                              "from the quantized model at steps where BF16 is uncertain, from BF16 otherwise; V: the reverse")
+    parser.add_argument("--lean-kv", action="store_true",
+                        help="prismquant: no full-precision copy of old K and V (scripts/pq_lean_runtime.py); same tokens, larger batches")
     parser.add_argument("--swap-threshold", help="JSON with 'threshold' (scripts/r2_swap.py threshold)")
     args = parser.parse_args()
 
@@ -105,7 +108,12 @@ def main():
     items = [item for position, item in enumerate(items) if position % shards == shard]
     if args.limit:
         items = items[:args.limit]
+    if args.lean_kv:
+        os.environ["RQ_LEAN_KV"] = "1"
     model, tokenizer, info = load_backend(args)
+    if args.lean_kv:
+        import pq_lean_runtime
+        info["lean_kv"] = pq_lean_runtime.attach(rq, model._rq_hooks)
     sampling = dict(rq.MODELS[args.model]["sampling"])
     if args.intervention:
         import r2_intervene
