@@ -1,0 +1,10 @@
+W bits 4 off-space energy 0.0 plain,W-only,both,both-FP16 [0.099516 0.       0.       0.010139]
+W bits 4 off-space energy 0.01 plain,W-only,both,both-FP16 [0.589296 0.580282 0.577725 0.577819]
+W bits 4 off-space energy 0.1 plain,W-only,both,both-FP16 [0.975913 0.969894 0.966653 0.966596]
+W bits 4 off-space energy 1.0 plain,W-only,both,both-FP16 [1.379377 1.379393 1.373446 1.37347 ]
+W bits 2 off-space energy 0.0 plain,W-only,both,both-FP16 [0.502924 0.       0.       0.010131]
+W bits 2 off-space energy 0.01 plain,W-only,both,both-FP16 [0.821289 0.654445 0.65218  0.652305]
+W bits 2 off-space energy 0.1 plain,W-only,both,both-FP16 [1.200823 1.101338 1.098673 1.098641]
+W bits 2 off-space energy 1.0 plain,W-only,both,both-FP16 [1.629102 1.62792  1.623171 1.623191]
+Synthetic objective [5443.433  3410.0207 3362.2714 3361.5609 3361.543  3361.5422 3361.5421
+ 3361.5421 3361.5421]

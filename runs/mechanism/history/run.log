@@ -1,0 +1,197 @@
+/projects/_hdd/nar/nar-validation/reasoning-w4a4kv4/exp/scripts/rm_history.py:162: RuntimeWarning: Mean of empty slice
+  value, boot = np.nanmean(d) if ok.any() else np.nan, np.nanmean(d[index], axis=1)
+m2_math500 all [0.73 1.78 2.45] strict [0.25 1.57 2.09]
+m2_aime120 all [0.87 1.96 3.29] strict [-0.17  0.79  2.81]
+m1_math500 all [1.04 0.94 0.87] strict [0.54 0.74 0.79]
+m1_aime120 all [1.16 1.4  0.75] strict [1.39 1.08 2.69]
+m3_math500 all [0.31 0.9  0.96] strict [0.6  0.8  1.28]
+m3_aime120 all [0.54 0.16 0.8 ] strict [0.31 0.89 1.47]
+{
+ "questions": 289,
+ "runs": {
+  "BF16": {
+   "mean_tokens": 2335.3,
+   "mergeable": [
+    17.2469,
+    16.3432,
+    18.1157
+   ],
+   "mergeable_minus_c0": [
+    -1.9974,
+    -2.5228,
+    -1.4715
+   ],
+   "think_tokens_minus_c0": [
+    -96.9,
+    -253.8,
+    63.2
+   ],
+   "answer_tokens_minus_c0": [
+    17.1,
+    6.6,
+    27.5
+   ],
+   "paragraphs_minus_c0": [
+    -6.4,
+    -12.3,
+    -0.8
+   ]
+  },
+  "C0": {
+   "mean_tokens": 2415.1,
+   "mergeable": [
+    19.2443,
+    18.3811,
+    20.0673
+   ],
+   "mergeable_minus_c0": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "think_tokens_minus_c0": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "answer_tokens_minus_c0": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "paragraphs_minus_c0": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "C1": {
+   "mean_tokens": 2863.7,
+   "mergeable": [
+    18.9437,
+    18.0886,
+    19.7931
+   ],
+   "mergeable_minus_c0": [
+    -0.3006,
+    -0.8524,
+    0.269
+   ],
+   "think_tokens_minus_c0": [
+    436.9,
+    247.6,
+    626.6
+   ],
+   "answer_tokens_minus_c0": [
+    4.7,
+    -5.6,
+    14.8
+   ],
+   "paragraphs_minus_c0": [
+    7.7,
+    1.0,
+    14.1
+   ]
+  },
+  "R1-Haar": {
+   "mean_tokens": 3289.3,
+   "mergeable": [
+    19.5283,
+    18.662,
+    20.3782
+   ],
+   "mergeable_minus_c0": [
+    0.284,
+    -0.2594,
+    0.8274
+   ],
+   "think_tokens_minus_c0": [
+    772.2,
+    552.0,
+    1012.4
+   ],
+   "answer_tokens_minus_c0": [
+    -3.1,
+    -13.3,
+    6.7
+   ],
+   "paragraphs_minus_c0": [
+    33.6,
+    24.7,
+    43.5
+   ]
+  },
+  "R2-Haar": {
+   "mean_tokens": 2807.8,
+   "mergeable": [
+    18.9401,
+    17.9978,
+    19.9061
+   ],
+   "mergeable_minus_c0": [
+    -0.3042,
+    -0.8695,
+    0.274
+   ],
+   "think_tokens_minus_c0": [
+    392.5,
+    199.4,
+    604.0
+   ],
+   "answer_tokens_minus_c0": [
+    -4.3,
+    -14.0,
+    5.4
+   ],
+   "paragraphs_minus_c0": [
+    3.6,
+    -3.4,
+    11.4
+   ]
+  },
+  "R4-Haar": {
+   "mean_tokens": 2920.6,
+   "mergeable": [
+    18.9718,
+    18.1091,
+    19.8143
+   ],
+   "mergeable_minus_c0": [
+    -0.2725,
+    -0.7939,
+    0.2503
+   ],
+   "think_tokens_minus_c0": [
+    496.3,
+    280.2,
+    737.4
+   ],
+   "answer_tokens_minus_c0": [
+    -2.1,
+    -12.8,
+    8.4
+   ],
+   "paragraphs_minus_c0": [
+    16.2,
+    7.7,
+    25.4
+   ]
+  },
+  "all-Haar": {
+   "mean_tokens": 3388.2,
+   "mergeable": [
+    19.2515,
+    18.3472,
+    20.1635
+   ],
+   "mergeable_minus_c0": [
+    0.0072,
+    -0.5522,
+    0.572
+   ],
+   "think_tokens_minus_c0": [
+    982.0,
+    675.2,
+    1318.7
+   ],
+   "answer_tokens_minus_c0"
