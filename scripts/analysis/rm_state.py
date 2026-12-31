@@ -95,6 +95,10 @@ def information(update, hold):
     return (part(update) + part(hold)) / 2
 
 
+CONTRASTS = (("allfloat", "bf16"), ("w4only", "allfloat"), ("a4only", "allfloat"), ("kv4only", "allfloat"), ("a_qkv", "allfloat"),
+             ("a_gateup", "allfloat"), ("c0", "no_qkv"), ("c0", "no_gateup"), ("c0_c256", "c0"), ("bf16_c256", "bf16"))
+
+
 def fit_temperature(rows, p):
     """Temperature on the ten digits that minimises the log loss of the right digit, update and hold weighted alike."""
     lp = np.array([r[f"digits_{p}"] for r in rows])
@@ -147,6 +151,14 @@ def summarize(rows, passes, resamples=10000, seed=20261231):
                 low, high = np.quantile(d[1:], [0.025, 0.975])
                 e["minus_bf16"] = {"value": round(float(d[0]), 4), "low": round(float(low), 4), "high": round(float(high), 4)}
             result["passes"][p][key] = e
+    result["contrasts"] = {}
+    for a, b in CONTRASTS:
+        if a in passes and b in passes:
+            row = result["contrasts"][f"{a} - {b}"] = {}
+            for key, value in out.items():
+                d = value[:, passes.index(a)] - value[:, passes.index(b)]
+                low, high = np.quantile(d[1:], [0.025, 0.975])
+                row[key] = {"value": round(float(d[0]), 4), "low": round(float(low), 4), "high": round(float(high), 4)}
     return result
 
 
@@ -156,6 +168,7 @@ def main():
     cli.add_argument("--runs", nargs="+", required=True)
     cli.add_argument("--out")
     cli.add_argument("--by-file", action="store_true", help="one block per program file instead of per family")
+    cli.add_argument("--contrasts", action="store_true", help="also print the contrasts between passes")
     cli.add_argument("--natural", action="store_true")
     cli.add_argument("--pool", action="store_true", help="add a block over all families")
     cli.add_argument("--show", nargs="*", default=["top1_update", "top1_hold", "stale_T1", "match_update_T1", "false_update_T1", "margin_update", "margin_hold", "info_T1"])
@@ -175,6 +188,9 @@ def main():
             cell["median_distance"] = int(np.median([r["distance"] for r in part]))
             report["families"][family]["all" if b is None else BANDS[b]] = cell
             cell["temperature"] = {p: fit_temperature(part, p) for p in passes}
+            for name, row in cell["contrasts"].items() if cli.contrasts else ():
+                print(f"{family:14s} {'all' if b is None else BANDS[b]:6s} n{cell['pairs']} {name:22s} " + " | ".join(
+                    f"{key} {row[key]['value']:+.2f} [{row[key]['low']:+.2f},{row[key]['high']:+.2f}]" for key in cli.show))
             for p in passes:
                 line = []
                 for key in cli.show:
