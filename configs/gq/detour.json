@@ -1,0 +1,23 @@
+{
+ "task": "user, 2026-12-31: find out directly why the quantized model takes detours; other benchmarks than AIME are welcome",
+ "written": "after 60 AIME-120 questions of gqC and the text statistics of runs/gq/report/detour_*.json and repetition.json, before the probe, the handoff experiment and any run on the new benchmarks",
+ "seen": "C0 against BF16 on existing generations: no clear rise of false integer equations; 8-grams already written +3.1 points (MATH-500) and +3.9 points (AIME-120) at equal length; words of doubt more frequent; longer generations only above about 8,000 tokens; the final answer appears later on AIME-120.",
+ "probe": {
+  "question": "Which path raises the copying of earlier text and the beginning of doubts on the same text?",
+  "data": "16 held-out BF16 trajectories of 12,288 tokens (data/gq/m2_kl16.jsonl)",
+  "primary": "probability (sampler) of the token that followed the last earlier occurrence of the last 8 tokens, minus BF16, mean over sequences",
+  "passes": "C0, W4 only, C0 with fitted range; rotations only, A4 only, KV4 only; gqC with its W4 only and fitted range"
+ },
+ "handoff": {
+  "question": "Does the detour come from the text already written or from its reader?",
+  "data": "MATH-train questions chosen by two other BF16 samples (mean above 6,000 tokens); first 4,096 tokens by BF16 or C0; continued by BF16 or C0 to at most 16,384 tokens, the same random stream in all four arms",
+  "primary": "effect of the text and effect of the reader on the number of tokens up to 16,384, bootstrap over questions",
+  "secondary": "repetition in the next 2,000 words, endings, right answers"
+ },
+ "benchmarks": {
+  "comp2025": "153 problems of four 2025 competitions, never used here; 16,384 tokens; BF16, C0, gqC",
+  "gpqa": "GPQA diamond, 198 questions; 16,384 tokens; BF16, C0, gqC",
+  "generator": "scripts/gen_resume.py for all three, after scripts/test_gen_resume.py passed",
+  "use": "reported, never used to choose a method"
+ }
+}

@@ -1,5 +1,33 @@
 [
  {
+  "name": "rq-gq-t-resume",
+  "gpu": "pro6000",
+  "minutes": 12,
+  "done": "runs/gq/checks/resume_m2_gqC.json",
+  "cmd": "scripts/test_gen_resume.py --tag gqC --quant-config w4a4kv4 --out runs/gq/checks/resume_m2_gqC.json"
+ },
+ {
+  "name": "rq-gq-p-c0_w4",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/probe/m2_c0_w4/DONE",
+  "cmd": "scripts/gq_probe.py --model m2 --tag c0 --weights w4 --passes c0 w4only c0fit --rows data/gq/m2_kl16.jsonl --minutes 11.5 --out runs/gq/probe/m2_c0_w4"
+ },
+ {
+  "name": "rq-gq-p-c0_wf",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/probe/m2_c0_wf/DONE",
+  "cmd": "scripts/gq_probe.py --model m2 --tag c0 --weights wf --passes allfloat a4only kv4only --rows data/gq/m2_kl16.jsonl --minutes 11.5 --out runs/gq/probe/m2_c0_wf"
+ },
+ {
+  "name": "rq-gq-p-gqC_w4",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/probe/m2_gqC_w4/DONE",
+  "cmd": "scripts/gq_probe.py --model m2 --tag gqC --weights w4 --passes c0 w4only c0fit --rows data/gq/m2_kl16.jsonl --minutes 11.5 --out runs/gq/probe/m2_gqC_w4"
+ },
+ {
   "name": "rq-gq-a-gqC-0",
   "gpu": "pro6000",
   "minutes": 45,
@@ -24,14 +52,6 @@
   "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqC_16k --max-new-tokens 16384 --shard 2/8 --batch-size 15"
  },
  {
-  "name": "rq-gq-a-gqC-3",
-  "gpu": "pro6000",
-  "minutes": 45,
-  "done": "runs/aime/m2_gqC_16k/DONE.shard3-8",
-  "check": "slurm/aime_gate.py lean_first",
-  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqC_16k --max-new-tokens 16384 --shard 3/8 --batch-size 15"
- },
- {
   "name": "rq-gq-a-gqC-4",
   "gpu": "pro6000",
   "minutes": 45,
@@ -46,14 +66,6 @@
   "done": "runs/aime/m2_gqC_16k/DONE.shard5-8",
   "check": "slurm/aime_gate.py lean_first",
   "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqC_16k --max-new-tokens 16384 --shard 5/8 --batch-size 15"
- },
- {
-  "name": "rq-gq-a-gqC-6",
-  "gpu": "pro6000",
-  "minutes": 45,
-  "done": "runs/aime/m2_gqC_16k/DONE.shard6-8",
-  "check": "slurm/aime_gate.py lean_first",
-  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqC_16k --max-new-tokens 16384 --shard 6/8 --batch-size 15"
  },
  {
   "name": "rq-gq-a-gqC-7",
@@ -153,7 +165,8 @@
   "minutes": 50,
   "done": "runs/aime/m2_gqD_16k/DONE.shard0-8",
   "check": "slurm/aime_gate.py runtime2_m2_gqD",
-  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 0/8 --batch-size 15"
+  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 0/8 --batch-size 15",
+  "slots": 3
  },
  {
   "name": "rq-gq-a-gqD-1",
@@ -161,7 +174,8 @@
   "minutes": 50,
   "done": "runs/aime/m2_gqD_16k/DONE.shard1-8",
   "check": "slurm/aime_gate.py runtime2_m2_gqD",
-  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 1/8 --batch-size 15"
+  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 1/8 --batch-size 15",
+  "slots": 3
  },
  {
   "name": "rq-gq-a-gqD-2",
@@ -169,7 +183,8 @@
   "minutes": 50,
   "done": "runs/aime/m2_gqD_16k/DONE.shard2-8",
   "check": "slurm/aime_gate.py runtime2_m2_gqD",
-  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 2/8 --batch-size 15"
+  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 2/8 --batch-size 15",
+  "slots": 3
  },
  {
   "name": "rq-gq-a-gqD-3",
@@ -177,7 +192,8 @@
   "minutes": 50,
   "done": "runs/aime/m2_gqD_16k/DONE.shard3-8",
   "check": "slurm/aime_gate.py runtime2_m2_gqD",
-  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 3/8 --batch-size 15"
+  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 3/8 --batch-size 15",
+  "slots": 3
  },
  {
   "name": "rq-gq-a-gqD-4",
@@ -185,7 +201,8 @@
   "minutes": 50,
   "done": "runs/aime/m2_gqD_16k/DONE.shard4-8",
   "check": "slurm/aime_gate.py runtime2_m2_gqD",
-  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 4/8 --batch-size 15"
+  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 4/8 --batch-size 15",
+  "slots": 3
  },
  {
   "name": "rq-gq-a-gqD-5",
@@ -193,7 +210,8 @@
   "minutes": 50,
   "done": "runs/aime/m2_gqD_16k/DONE.shard5-8",
   "check": "slurm/aime_gate.py runtime2_m2_gqD",
-  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 5/8 --batch-size 15"
+  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 5/8 --batch-size 15",
+  "slots": 3
  },
  {
   "name": "rq-gq-a-gqD-6",
@@ -201,7 +219,8 @@
   "minutes": 50,
   "done": "runs/aime/m2_gqD_16k/DONE.shard6-8",
   "check": "slurm/aime_gate.py runtime2_m2_gqD",
-  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 6/8 --batch-size 15"
+  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 6/8 --batch-size 15",
+  "slots": 3
  },
  {
   "name": "rq-gq-a-gqD-7",
@@ -209,7 +228,8 @@
   "minutes": 50,
   "done": "runs/aime/m2_gqD_16k/DONE.shard7-8",
   "check": "slurm/aime_gate.py runtime2_m2_gqD",
-  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 7/8 --batch-size 15"
+  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqD --quant-config w4a4kv4_fit --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqD_16k --max-new-tokens 16384 --shard 7/8 --batch-size 15",
+  "slots": 3
  },
  {
   "name": "rq-gq-s-gqF-0",
@@ -918,5 +938,23 @@
   "cmd": "scripts/gq_kl.py --model m2 --tag gqB --modes min --rows data/gq/m2_kl16.jsonl --minutes 11.5 --out runs/gq/kl/m2_gqB",
   "check": "slurm/have.py ../pq_work/m2_gqB/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json",
   "slots": 2
+ },
+ {
+  "name": "rq-gq-a-gqC-3",
+  "gpu": "pro6000",
+  "minutes": 45,
+  "done": "runs/aime/m2_gqC_16k/DONE.shard3-8",
+  "check": "slurm/aime_gate.py lean_first",
+  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqC_16k --max-new-tokens 16384 --shard 3/8 --batch-size 15",
+  "slots": 1
+ },
+ {
+  "name": "rq-gq-a-gqC-6",
+  "gpu": "pro6000",
+  "minutes": 45,
+  "done": "runs/aime/m2_gqC_16k/DONE.shard6-8",
+  "check": "slurm/aime_gate.py lean_first",
+  "cmd": "scripts/gen_eval.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --lean-kv --data data/aime120.jsonl --out runs/aime/m2_gqC_16k --max-new-tokens 16384 --shard 6/8 --batch-size 15",
+  "slots": 1
  }
 ]

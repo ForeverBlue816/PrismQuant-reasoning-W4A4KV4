@@ -1,0 +1,25 @@
+{
+ "sources": {
+  "comp2025": "MathArena/{hmmt_feb,brumo,smt,cmimc}_2025, CC BY-NC-SA 4.0",
+  "gpqa": "Idavidrein/gpqa, gpqa_diamond.csv; options shuffled with random.Random(0)"
+ },
+ "comp2025": {
+  "questions": 153,
+  "sha256": "492c818bf45b127a8187a65016ed5113d52f7f5b05a41b4a6a4127c03652e24f",
+  "by_subject": {
+   "smt_2025": 53,
+   "cmimc_2025": 40,
+   "hmmt_feb_2025": 30,
+   "brumo_2025": 30
+  }
+ },
+ "gpqa": {
+  "questions": 198,
+  "sha256": "fa2ca5e19d41a2d87125b650358823117fcf97cdc9b511a8dae6b3330ecc4657",
+  "by_subject": {
+   "Chemistry": 93,
+   "Physics": 86,
+   "Biology": 19
+  }
+ }
+}

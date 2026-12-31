@@ -56,3 +56,6 @@ runs/fast_reasoning/**/traces*.jsonl
 data/mechanism/
 runs/mechanism/**/*.npz
 data/gq/
+data/bench/
+runs/**/progress.*.json
+runs/gq/**/*.npz
