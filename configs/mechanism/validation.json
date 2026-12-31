@@ -1,0 +1,60 @@
+{
+ "completes": "configs/mechanism/prereg.json (tests H1, H2, H3 and the gate are unchanged)",
+ "written": "2026-12-31, before any quantized pass on a program in wording 1 and before any BF16 pass on the validation programs",
+ "seen_before_writing": "construction programs, M2 long distance, register and algebra pooled: 43 programs with C0, 33 with the decomposition; M1: 40 programs with C0, 80 with the decomposition (runs/mechanism/report/interim_*.json)",
+ "construction_estimates_m2_long": {
+  "H1 margin_update C0-BF16": "-2.10 [-2.59,-1.58]",
+  "H2 stale_minus_match C0-BF16, T=1 / sampling, percentage points": "+11.3 [+6.3,+16.0] / +14.7 [+8.4,+20.8]",
+  "H3 margin_update a_qkv-allfloat": "-0.45 [-0.81,-0.09]",
+  "a_gateup-allfloat": "-0.28 [-0.62,+0.05]",
+  "a4only-allfloat": "-1.29 [-1.75,-0.80]",
+  "kv4only-allfloat": "-0.04 [-0.27,+0.21]",
+  "bias C0-BF16": "+0.13 [-0.16,+0.41]"
+ },
+ "programs": {
+  "m2": "register 40 + algebra 40 (pooled, primary), graph 40 (transfer)",
+  "m1": "register 40 + algebra 40; no graph programs, BF16 answers 5% of its long updates",
+  "m3": "register 40 + algebra 40, graph 40"
+ },
+ "settings": "the construction settings of each model; graph: M2 150 steps, 20 nodes, implicit, long gap 60-110; M3 90 steps, 12 nodes, long gap 22-40 (chosen with BF16 on development programs)",
+ "power": "standard errors of the construction set scaled to 80 programs: H1 z about 11, H2 z about 5, H3 (a_qkv) z about 3.9, power about 0.97",
+ "sharpened": {
+  "H3": "a_qkv is the primary entry (one test, no choice between two entries afterwards); a_gateup is reported beside it",
+  "second_realisation": "c0_c256 has to agree in sign with C0 for H1 and H2; reported, not part of the gate"
+ },
+ "also_reported": [
+  "change of P(old) against the mean change of the 8 other digits at an update",
+  "bias and separation",
+  "a4only, w4only",
+  "per family",
+  "graph transfer"
+ ],
+ "passes": {
+  "w4": "bf16 (with repeat), c0, c0_c256, w4only",
+  "wf": "allfloat, a4only, a_qkv, a_gateup"
+ },
+ "opening_rule": {
+  "what": "BF16 alone on the 8 + 8 development programs in wording 1 answers at least this percentage of the long-distance updates; checked by scripts/analysis/rm_ready.py before the first job",
+  "minimum_bf16_long_update": {
+   "m2": 60,
+   "m3": 50
+  }
+ },
+ "analysis": "once, after every register and algebra shard of the model is complete; no program is removed",
+ "if_the_gate_fails": "mechanism report only, no new quantizer",
+ "if_the_gate_passes": "section 3 on real models may start with the A4 entries, under its own frozen protocol",
+ "files": {
+  "data/mechanism/validation/v_m1_register.jsonl": "fb5a62093d3190137795ee0b2332844251edb24418ddd054b025913b3849f12b",
+  "data/mechanism/validation/v_m1_algebra.jsonl": "bd7ba3c56b933ed985797bf52d803d8dc7e67a243a63f1c5aebe6fe9dc1ade02",
+  "data/mechanism/validation/v_m2_register.jsonl": "4625983a73a5839947dafbb7eaf78c3b496c970a73d9b953874d9f0e8275025b",
+  "data/mechanism/validation/v_m2_algebra.jsonl": "b4d5ea2eac4deb7278c517b010fc832c83414358cb53654c3cfe3f754f3eef2a",
+  "data/mechanism/validation/v_m2_graph.jsonl": "197d96f473e60c773465bb3f4a8a1137588980768f9531f67496568c190b78aa",
+  "data/mechanism/validation/v_m3_register.jsonl": "bf2f711e443c48f1516b56c4fd94cf0ea2710154e8f8add4f8055fa59e988fc9",
+  "data/mechanism/validation/v_m3_algebra.jsonl": "5e9526886ade3a3c8a4ae6b50cbcc50d5ae3fe3d5fda7ca3e0e878445ccec61e",
+  "data/mechanism/validation/v_m3_graph.jsonl": "d3171a20caddfc9563686bf714d4acbb9c7611d6f03982f2daafa27c39ce8ea2",
+  "scripts/rm_measure.py": "fe6a4d5b31b9befb7854836986ef6a591262a417821baab549dec6dd178a4bca",
+  "scripts/analysis/rm_state.py": "5023fbbf10c213e9ea15bff98ffec9a3f6961725197435f5e0ab197d35c2c324",
+  "scripts/analysis/rm_ready.py": "66086258f5fac840540c34c4b4fb00672b887819ec29fe8fc520f8d05d38325e",
+  "scripts/rm_tasks.py": "b3b932a24a4082f3127ba9e7ef1945365e4006b18e4fe48ff6c36f4a6012a495"
+ }
+}

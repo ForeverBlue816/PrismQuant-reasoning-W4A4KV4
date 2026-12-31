@@ -1,0 +1,1573 @@
+{
+ "passes": [
+  "bf16"
+ ],
+ "families": {
+  "algebra_330i": {
+   "short": {
+    "programs": 5,
+    "pairs": 20,
+    "passes": {
+     "bf16": {
+      "stale_T1": {
+       "value": 0.0001,
+       "low": 0.0001,
+       "high": 0.0002
+      },
+      "correct_update_T1": {
+       "value": 99.9998,
+       "low": 99.9998,
+       "high": 99.9998
+      },
+      "other_update_T1": {
+       "value": 0.0001,
+       "low": 0.0001,
+       "high": 0.0001
+      },
+      "match_update_T1": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "false_update_T1": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_hold_T1": {
+       "value": 99.9998,
+       "low": 99.9997,
+       "high": 99.9999
+      },
+      "other_hold_T1": {
+       "value": 0.0001,
+       "low": 0.0001,
+       "high": 0.0002
+      },
+      "stale_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_update_samp": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "match_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "false_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_hold_samp": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "margin_update": {
+       "value": 14.6906,
+       "low": 13.8812,
+       "high": 15.5344
+      },
+      "margin_hold": {
+       "value": 16.05,
+       "low": 15.6062,
+       "high": 16.4937
+      },
+      "bias": {
+       "value": 0.6797,
+       "low": 0.325,
+       "high": 1.0688
+      },
+      "separation": {
+       "value": 15.3703,
+       "low": 14.8094,
+       "high": 15.9312
+      },
+      "top1_update": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "top1_hold": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "entropy": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "stale_minus_match_T1": {
+       "value": 0.0001,
+       "low": 0.0001,
+       "high": 0.0001
+      },
+      "stale_minus_match_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "info_T1": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0
+      },
+      "info_samp": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0
+      }
+     }
+    },
+    "median_distance": 85,
+    "temperature": {
+     "bf16": [
+      0.25,
+      0.0
+     ]
+    }
+   },
+   "medium": {
+    "programs": 5,
+    "pairs": 20,
+    "passes": {
+     "bf16": {
+      "stale_T1": {
+       "value": 0.0004,
+       "low": 0.0002,
+       "high": 0.0006
+      },
+      "correct_update_T1": {
+       "value": 99.9993,
+       "low": 99.999,
+       "high": 99.9996
+      },
+      "other_update_T1": {
+       "value": 0.0003,
+       "low": 0.0002,
+       "high": 0.0004
+      },
+      "match_update_T1": {
+       "value": 0.0001,
+       "low": 0.0,
+       "high": 0.0001
+      },
+      "false_update_T1": {
+       "value": 0.0004,
+       "low": 0.0001,
+       "high": 0.0009
+      },
+      "correct_hold_T1": {
+       "value": 99.9991,
+       "low": 99.9982,
+       "high": 99.9996
+      },
+      "other_hold_T1": {
+       "value": 0.0006,
+       "low": 0.0003,
+       "high": 0.0009
+      },
+      "stale_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_update_samp": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "match_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "false_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_hold_samp": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "margin_update": {
+       "value": 13.2812,
+       "low": 12.6188,
+       "high": 13.95
+      },
+      "margin_hold": {
+       "value": 14.7812,
+       "low": 14.3375,
+       "high": 15.2312
+      },
+      "bias": {
+       "value": 0.75,
+       "low": 0.4437,
+       "high": 1.0563
+      },
+      "separation": {
+       "value": 14.0312,
+       "low": 13.5406,
+       "high": 14.4906
+      },
+      "top1_update": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "top1_hold": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "entropy": {
+       "value": 0.0001,
+       "low": 0.0001,
+       "high": 0.0002
+      },
+      "stale_minus_match_T1": {
+       "value": 0.0003,
+       "low": 0.0002,
+       "high": 0.0005
+      },
+      "stale_minus_match_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "info_T1": {
+       "value": 0.9999,
+       "low": 0.9999,
+       "high": 1.0
+      },
+      "info_samp": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0
+      }
+     }
+    },
+    "median_distance": 664,
+    "temperature": {
+     "bf16": [
+      0.25,
+      2.944286524657701e-19
+     ]
+    }
+   },
+   "long": {
+    "programs": 5,
+    "pairs": 20,
+    "passes": {
+     "bf16": {
+      "stale_T1": {
+       "value": 14.4477,
+       "low": 4.0302,
+       "high": 27.7573
+      },
+      "correct_update_T1": {
+       "value": 77.4972,
+       "low": 65.5906,
+       "high": 89.8095
+      },
+      "other_update_T1": {
+       "value": 8.0551,
+       "low": 1.4841,
+       "high": 17.9999
+      },
+      "match_update_T1": {
+       "value": 0.7243,
+       "low": 0.2629,
+       "high": 1.1858
+      },
+      "false_update_T1": {
+       "value": 1.1327,
+       "low": 0.0428,
+       "high": 2.9762
+      },
+      "correct_hold_T1": {
+       "value": 92.1147,
+       "low": 83.6455,
+       "high": 99.6806
+      },
+      "other_hold_T1": {
+       "value": 6.7526,
+       "low": 0.2672,
+       "high": 13.3579
+      },
+      "stale_samp": {
+       "value": 12.9749,
+       "low": 1.9649,
+       "high": 26.4093
+      },
+      "correct_update_samp": {
+       "value": 81.7252,
+       "low": 70.3722,
+       "high": 93.1943
+      },
+      "match_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "false_update_samp": {
+       "value": 1.132,
+       "low": 0.0,
+       "high": 3.396
+      },
+      "correct_hold_samp": {
+       "value": 94.2105,
+       "low": 86.0487,
+       "high": 100.0
+      },
+      "margin_update": {
+       "value": 3.7938,
+       "low": 2.0125,
+       "high": 5.5688
+      },
+      "margin_hold": {
+       "value": 8.8125,
+       "low": 6.6625,
+       "high": 11.3937
+      },
+      "bias": {
+       "value": 2.5094,
+       "low": 1.475,
+       "high": 3.55
+      },
+      "separation": {
+       "value": 6.3031,
+       "low": 4.5219,
+       "high": 8.1875
+      },
+      "top1_update": {
+       "value": 85.0,
+       "low": 75.0,
+       "high": 95.0
+      },
+      "top1_hold": {
+       "value": 95.0,
+       "low": 85.0,
+       "high": 100.0
+      },
+      "entropy": {
+       "value": 0.2841,
+       "low": 0.1345,
+       "high": 0.4337
+      },
+      "stale_minus_match_T1": {
+       "value": 13.7234,
+       "low": 3.2471,
+       "high": 27.4895
+      },
+      "stale_minus_match_samp": {
+       "value": 12.9749,
+       "low": 1.9649,
+       "high": 26.4093
+      },
+      "info_T1": {
+       "value": 0.5786,
+       "low": 0.4167,
+       "high": 0.8157
+      },
+      "info_samp": {
+       "value": 0.6219,
+       "low": 0.4538,
+       "high": 0.8855
+      }
+     }
+    },
+    "median_distance": 9156,
+    "temperature": {
+     "bf16": [
+      1.2808866897642723,
+      0.4113547887084412
+     ]
+    }
+   },
+   "all": {
+    "programs": 5,
+    "pairs": 60,
+    "passes": {
+     "bf16": {
+      "stale_T1": {
+       "value": 4.8161,
+       "low": 1.3436,
+       "high": 9.2525
+      },
+      "correct_update_T1": {
+       "value": 92.4988,
+       "low": 88.53,
+       "high": 96.6028
+      },
+      "other_update_T1": {
+       "value": 2.6852,
+       "low": 0.4948,
+       "high": 6.0001
+      },
+      "match_update_T1": {
+       "value": 0.2415,
+       "low": 0.0876,
+       "high": 0.3953
+      },
+      "false_update_T1": {
+       "value": 0.3777,
+       "low": 0.0143,
+       "high": 0.9922
+      },
+      "correct_hold_T1": {
+       "value": 97.3712,
+       "low": 94.5482,
+       "high": 99.8933
+      },
+      "other_hold_T1": {
+       "value": 2.2511,
+       "low": 0.0893,
+       "high": 4.4528
+      },
+      "stale_samp": {
+       "value": 4.325,
+       "low": 0.655,
+       "high": 8.8031
+      },
+      "correct_update_samp": {
+       "value": 93.9084,
+       "low": 90.1241,
+       "high": 97.7314
+      },
+      "match_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "false_update_samp": {
+       "value": 0.3773,
+       "low": 0.0,
+       "high": 1.132
+      },
+      "correct_hold_samp": {
+       "value": 98.0702,
+       "low": 95.3496,
+       "high": 100.0
+      },
+      "margin_update": {
+       "value": 10.5885,
+       "low": 9.8542,
+       "high": 11.3229
+      },
+      "margin_hold": {
+       "value": 13.2146,
+       "low": 12.3365,
+       "high": 14.3062
+      },
+      "bias": {
+       "value": 1.313,
+       "low": 0.8297,
+       "high": 1.8359
+      },
+      "separation": {
+       "value": 11.9016,
+       "low": 11.1953,
+       "high": 12.5703
+      },
+      "top1_update": {
+       "value": 95.0,
+       "low": 91.6667,
+       "high": 98.3333
+      },
+      "top1_hold": {
+       "value": 98.3333,
+       "low": 95.0,
+       "high": 100.0
+      },
+      "entropy": {
+       "value": 0.0947,
+       "low": 0.0449,
+       "high": 0.1446
+      },
+      "stale_minus_match_T1": {
+       "value": 4.5746,
+       "low": 1.0826,
+       "high": 9.1633
+      },
+      "stale_minus_match_samp": {
+       "value": 4.325,
+       "low": 0.655,
+       "high": 8.8031
+      },
+      "info_T1": {
+       "value": 0.8177,
+       "low": 0.7332,
+       "high": 0.9271
+      },
+      "info_samp": {
+       "value": 0.8365,
+       "low": 0.748,
+       "high": 0.9551
+      }
+     }
+    },
+    "median_distance": 664,
+    "temperature": {
+     "bf16": [
+      1.2808866897642723,
+      0.13717535399214253
+     ]
+    }
+   }
+  },
+  "graph_330i": {
+   "short": {
+    "programs": 5,
+    "pairs": 20,
+    "passes": {
+     "bf16": {
+      "stale_T1": {
+       "value": 13.3803,
+       "low": 6.9611,
+       "high": 18.8015
+      },
+      "correct_update_T1": {
+       "value": 86.4882,
+       "low": 80.813,
+       "high": 92.9263
+      },
+      "other_update_T1": {
+       "value": 0.1315,
+       "low": 0.0282,
+       "high": 0.2977
+      },
+      "match_update_T1": {
+       "value": 0.011,
+       "low": 0.0029,
+       "high": 0.0214
+      },
+      "false_update_T1": {
+       "value": 0.015,
+       "low": 0.001,
+       "high": 0.0391
+      },
+      "correct_hold_T1": {
+       "value": 99.9677,
+       "low": 99.9336,
+       "high": 99.9973
+      },
+      "other_hold_T1": {
+       "value": 0.0173,
+       "low": 0.0018,
+       "high": 0.0372
+      },
+      "stale_samp": {
+       "value": 13.0188,
+       "low": 5.3857,
+       "high": 20.7782
+      },
+      "correct_update_samp": {
+       "value": 86.9812,
+       "low": 79.2218,
+       "high": 94.6143
+      },
+      "match_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "false_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_hold_samp": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "margin_update": {
+       "value": 5.675,
+       "low": 5.2,
+       "high": 6.15
+      },
+      "margin_hold": {
+       "value": 12.2281,
+       "low": 11.475,
+       "high": 12.875
+      },
+      "bias": {
+       "value": 3.2766,
+       "low": 2.8625,
+       "high": 3.6906
+      },
+      "separation": {
+       "value": 8.9516,
+       "low": 8.5391,
+       "high": 9.3922
+      },
+      "top1_update": {
+       "value": 90.0,
+       "low": 80.0,
+       "high": 100.0
+      },
+      "top1_hold": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "entropy": {
+       "value": 0.0871,
+       "low": 0.0516,
+       "high": 0.121
+      },
+      "stale_minus_match_T1": {
+       "value": 13.3694,
+       "low": 6.9558,
+       "high": 18.7841
+      },
+      "stale_minus_match_samp": {
+       "value": 13.0188,
+       "low": 5.3857,
+       "high": 20.7782
+      },
+      "info_T1": {
+       "value": 0.7018,
+       "low": 0.6219,
+       "high": 0.8131
+      },
+      "info_samp": {
+       "value": 0.7088,
+       "low": 0.6,
+       "high": 0.8466
+      }
+     }
+    },
+    "median_distance": 174,
+    "temperature": {
+     "bf16": [
+      1.2495672708227517,
+      0.11421669851411323
+     ]
+    }
+   },
+   "medium": {
+    "programs": 5,
+    "pairs": 20,
+    "passes": {
+     "bf16": {
+      "stale_T1": {
+       "value": 11.5874,
+       "low": 1.7666,
+       "high": 21.4083
+      },
+      "correct_update_T1": {
+       "value": 88.1365,
+       "low": 78.237,
+       "high": 98.0359
+      },
+      "other_update_T1": {
+       "value": 0.2761,
+       "low": 0.1171,
+       "high": 0.4351
+      },
+      "match_update_T1": {
+       "value": 0.1159,
+       "low": 0.0311,
+       "high": 0.2007
+      },
+      "false_update_T1": {
+       "value": 0.0892,
+       "low": 0.0037,
+       "high": 0.1882
+      },
+      "correct_hold_T1": {
+       "value": 95.067,
+       "low": 85.4336,
+       "high": 99.9619
+      },
+      "other_hold_T1": {
+       "value": 4.8438,
+       "low": 0.0259,
+       "high": 14.415
+      },
+      "stale_samp": {
+       "value": 10.5536,
+       "low": 0.5536,
+       "high": 20.5536
+      },
+      "correct_update_samp": {
+       "value": 89.4464,
+       "low": 79.4464,
+       "high": 99.4464
+      },
+      "match_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "false_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_hold_samp": {
+       "value": 95.0,
+       "low": 85.0,
+       "high": 100.0
+      },
+      "margin_update": {
+       "value": 5.4,
+       "low": 3.9312,
+       "high": 6.8312
+      },
+      "margin_hold": {
+       "value": 10.1531,
+       "low": 8.5344,
+       "high": 11.5562
+      },
+      "bias": {
+       "value": 2.3766,
+       "low": 1.7,
+       "high": 3.0312
+      },
+      "separation": {
+       "value": 7.7766,
+       "low": 6.3899,
+       "high": 8.9562
+      },
+      "top1_update": {
+       "value": 90.0,
+       "low": 80.0,
+       "high": 100.0
+      },
+      "top1_hold": {
+       "value": 95.0,
+       "low": 85.0,
+       "high": 100.0
+      },
+      "entropy": {
+       "value": 0.0553,
+       "low": 0.0261,
+       "high": 0.0856
+      },
+      "stale_minus_match_T1": {
+       "value": 11.4715,
+       "low": 1.6608,
+       "high": 21.2822
+      },
+      "stale_minus_match_samp": {
+       "value": 10.5536,
+       "low": 0.5536,
+       "high": 20.5536
+      },
+      "info_T1": {
+       "value": 0.7228,
+       "low": 0.5887,
+       "high": 0.9318
+      },
+      "info_samp": {
+       "value": 0.7525,
+       "low": 0.6167,
+       "high": 0.9752
+      }
+     }
+    },
+    "median_distance": 759,
+    "temperature": {
+     "bf16": [
+      1.6406707120152757,
+      0.24112886434477632
+     ]
+    }
+   },
+   "long": {
+    "programs": 5,
+    "pairs": 20,
+    "passes": {
+     "bf16": {
+      "stale_T1": {
+       "value": 85.3352,
+       "low": 67.1959,
+       "high": 97.2418
+      },
+      "correct_update_T1": {
+       "value": 12.8587,
+       "low": 1.916,
+       "high": 29.9723
+      },
+      "other_update_T1": {
+       "value": 1.8061,
+       "low": 0.8423,
+       "high": 2.8317
+      },
+      "match_update_T1": {
+       "value": 0.5712,
+       "low": 0.0584,
+       "high": 1.2623
+      },
+      "false_update_T1": {
+       "value": 0.1184,
+       "low": 0.0837,
+       "high": 0.1539
+      },
+      "correct_hold_T1": {
+       "value": 96.3535,
+       "low": 90.3739,
+       "high": 99.5456
+      },
+      "other_hold_T1": {
+       "value": 3.5281,
+       "low": 0.3575,
+       "high": 9.4691
+      },
+      "stale_samp": {
+       "value": 87.7595,
+       "low": 67.7595,
+       "high": 100.0
+      },
+      "correct_update_samp": {
+       "value": 12.2405,
+       "low": 0.0,
+       "high": 32.2405
+      },
+      "match_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "false_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_hold_samp": {
+       "value": 96.7432,
+       "low": 90.2297,
+       "high": 100.0
+      },
+      "margin_update": {
+       "value": -4.8438,
+       "low": -6.0188,
+       "high": -3.2188
+      },
+      "margin_hold": {
+       "value": 7.9313,
+       "low": 7.025,
+       "high": 8.9566
+      },
+      "bias": {
+       "value": 6.3875,
+       "low": 5.3438,
+       "high": 7.3406
+      },
+      "separation": {
+       "value": 1.5437,
+       "low": 0.8844,
+       "high": 2.3406
+      },
+      "top1_update": {
+       "value": 10.0,
+       "low": 0.0,
+       "high": 30.0
+      },
+      "top1_hold": {
+       "value": 95.0,
+       "low": 85.0,
+       "high": 100.0
+      },
+      "entropy": {
+       "value": 0.1362,
+       "low": 0.0777,
+       "high": 0.1958
+      },
+      "stale_minus_match_T1": {
+       "value": 84.764,
+       "low": 65.9296,
+       "high": 97.1834
+      },
+      "stale_minus_match_samp": {
+       "value": 87.7595,
+       "low": 67.7595,
+       "high": 100.0
+      },
+      "info_T1": {
+       "value": 0.0645,
+       "low": 0.013,
+       "high": 0.1689
+      },
+      "info_samp": {
+       "value": 0.0791,
+       "low": 0.0113,
+       "high": 0.1837
+      }
+     }
+    },
+    "median_distance": 10615,
+    "temperature": {
+     "bf16": [
+      2.971988578273896,
+      1.4268408497569762
+     ]
+    }
+   },
+   "all": {
+    "programs": 5,
+    "pairs": 60,
+    "passes": {
+     "bf16": {
+      "stale_T1": {
+       "value": 36.7677,
+       "low": 32.7995,
+       "high": 40.3976
+      },
+      "correct_update_T1": {
+       "value": 62.4945,
+       "low": 59.2333,
+       "high": 66.2604
+      },
+      "other_update_T1": {
+       "value": 0.7379,
+       "low": 0.4345,
+       "high": 1.0808
+      },
+      "match_update_T1": {
+       "value": 0.2327,
+       "low": 0.0392,
+       "high": 0.4858
+      },
+      "false_update_T1": {
+       "value": 0.0742,
+       "low": 0.0377,
+       "high": 0.1176
+      },
+      "correct_hold_T1": {
+       "value": 97.1294,
+       "low": 94.0359,
+       "high": 99.675
+      },
+      "other_hold_T1": {
+       "value": 2.7964,
+       "low": 0.2682,
+       "high": 5.8914
+      },
+      "stale_samp": {
+       "value": 37.1106,
+       "low": 32.6845,
+       "high": 40.7594
+      },
+      "correct_update_samp": {
+       "value": 62.8894,
+       "low": 59.2406,
+       "high": 67.3155
+      },
+      "match_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "false_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_hold_samp": {
+       "value": 97.2477,
+       "low": 93.9144,
+       "high": 100.0
+      },
+      "margin_update": {
+       "value": 2.0771,
+       "low": 1.3893,
+       "high": 2.7292
+      },
+      "margin_hold": {
+       "value": 10.1042,
+       "low": 9.8583,
+       "high": 10.3562
+      },
+      "bias": {
+       "value": 4.0135,
+       "low": 3.7812,
+       "high": 4.262
+      },
+      "separation": {
+       "value": 6.0906,
+       "low": 5.6417,
+       "high": 6.5312
+      },
+      "top1_update": {
+       "value": 63.3333,
+       "low": 58.3333,
+       "high": 70.0
+      },
+      "top1_hold": {
+       "value": 96.6667,
+       "low": 93.3333,
+       "high": 100.0
+      },
+      "entropy": {
+       "value": 0.0928,
+       "low": 0.0739,
+       "high": 0.112
+      },
+      "stale_minus_match_T1": {
+       "value": 36.535,
+       "low": 32.3835,
+       "high": 40.3814
+      },
+      "stale_minus_match_samp": {
+       "value": 37.1106,
+       "low": 32.6845,
+       "high": 40.7594
+      },
+      "info_T1": {
+       "value": 0.4151,
+       "low": 0.3857,
+       "high": 0.4561
+      },
+      "info_samp": {
+       "value": 0.4288,
+       "low": 0.3973,
+       "high": 0.4686
+      }
+     }
+    },
+    "median_distance": 759,
+    "temperature": {
+     "bf16": [
+      2.2635252945476636,
+      0.6482136049901537
+     ]
+    }
+   }
+  },
+  "register_330i": {
+   "short": {
+    "programs": 5,
+    "pairs": 20,
+    "passes": {
+     "bf16": {
+      "stale_T1": {
+       "value": 0.0006,
+       "low": 0.0001,
+       "high": 0.0014
+      },
+      "correct_update_T1": {
+       "value": 99.9993,
+       "low": 99.9985,
+       "high": 99.9998
+      },
+      "other_update_T1": {
+       "value": 0.0001,
+       "low": 0.0001,
+       "high": 0.0002
+      },
+      "match_update_T1": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "false_update_T1": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0001
+      },
+      "correct_hold_T1": {
+       "value": 99.9998,
+       "low": 99.9996,
+       "high": 99.9999
+      },
+      "other_hold_T1": {
+       "value": 0.0002,
+       "low": 0.0001,
+       "high": 0.0003
+      },
+      "stale_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_update_samp": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "match_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "false_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_hold_samp": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "margin_update": {
+       "value": 13.9437,
+       "low": 13.475,
+       "high": 14.475
+      },
+      "margin_hold": {
+       "value": 16.6156,
+       "low": 15.8406,
+       "high": 17.3438
+      },
+      "bias": {
+       "value": 1.3359,
+       "low": 0.8688,
+       "high": 1.8109
+      },
+      "separation": {
+       "value": 15.2797,
+       "low": 14.8406,
+       "high": 15.7427
+      },
+      "top1_update": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "top1_hold": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "entropy": {
+       "value": 0.0001,
+       "low": 0.0,
+       "high": 0.0001
+      },
+      "stale_minus_match_T1": {
+       "value": 0.0006,
+       "low": 0.0001,
+       "high": 0.0014
+      },
+      "stale_minus_match_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "info_T1": {
+       "value": 0.9999,
+       "low": 0.9999,
+       "high": 1.0
+      },
+      "info_samp": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0
+      }
+     }
+    },
+    "median_distance": 119,
+    "temperature": {
+     "bf16": [
+      0.25,
+      1.2944357499940218e-18
+     ]
+    }
+   },
+   "medium": {
+    "programs": 5,
+    "pairs": 20,
+    "passes": {
+     "bf16": {
+      "stale_T1": {
+       "value": 0.0002,
+       "low": 0.0001,
+       "high": 0.0003
+      },
+      "correct_update_T1": {
+       "value": 99.9997,
+       "low": 99.9995,
+       "high": 99.9998
+      },
+      "other_update_T1": {
+       "value": 0.0001,
+       "low": 0.0001,
+       "high": 0.0002
+      },
+      "match_update_T1": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0001
+      },
+      "false_update_T1": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0001
+      },
+      "correct_hold_T1": {
+       "value": 99.9997,
+       "low": 99.9996,
+       "high": 99.9998
+      },
+      "other_hold_T1": {
+       "value": 0.0003,
+       "low": 0.0001,
+       "high": 0.0004
+      },
+      "stale_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_update_samp": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "match_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "false_update_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "correct_hold_samp": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "margin_update": {
+       "value": 14.0187,
+       "low": 13.525,
+       "high": 14.5
+      },
+      "margin_hold": {
+       "value": 16.0875,
+       "low": 15.9,
+       "high": 16.3812
+      },
+      "bias": {
+       "value": 1.0344,
+       "low": 0.7844,
+       "high": 1.272
+      },
+      "separation": {
+       "value": 15.0531,
+       "low": 14.7437,
+       "high": 15.3719
+      },
+      "top1_update": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "top1_hold": {
+       "value": 100.0,
+       "low": 100.0,
+       "high": 100.0
+      },
+      "entropy": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0001
+      },
+      "stale_minus_match_T1": {
+       "value": 0.0002,
+       "low": 0.0001,
+       "high": 0.0003
+      },
+      "stale_minus_match_samp": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0
+      },
+      "info_T1": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0
+      },
+      "info_samp": {
+       "value": 1.0,
+       "low": 1.0,
+       "high": 1.0
+      }
+     }
+    },
+    "median_distance": 847,
+    "temperature": {
+     "bf16": [
+      0.25,
+      1.1858461261611835e-21
+     ]
+    }
+   },
+   "long": {
+    "programs": 5,
+    "pairs": 20,
+    "passes": {
+     "bf16": {
+      "stale_T1": {
+       "value": 18.6296,
+       "low": 10.2405,
+       "high": 32.6354
+      },
+      "correct_update_T1": {
+       "value": 75.4812,
+       "low": 63.3326,
+       "high": 83.8975
+      },
+      "other_update_T1": {
+       "value": 5.8893,
+       "low": 1.4823,
+       "high": 11.1392
+      },
+      "match_update_T1": {
+       "value": 0.6789,
+       "low": 0.1858,
+       "high": 1.4619
+      },
+      "false_update_T1": {
+       "value": 5.1431,
+       "low": 0.1514,
+       "high": 14.5629
+      },
+      "correct_hold_T1": {
+       "value": 82.9826,
+       "low": 68.6768,
+       "high": 95.7787
+      },
+      "other_hold_T1": {
+       "value": 11.8743,
+       "low": 3.8862,
+       "high": 19.8625
+      },
+      "stale_samp": {
+       "value": 19.8764,
+       "low": 11.1749,
+       "high": 35.0879
+      },
+      "correct_update_samp": {
+       "value": 78.515,
+       "low": 64.034,
+       "high": 86.7195
+      },
+      "match_update_samp": {
+       "value": 0.1552,
+       "low": 0.0,
+       "high": 0.4655
+      },
+      "false_update_samp": {
+       "value": 5.208,
+       "low": 0.0,
+       "high": 15.6241
+      },
+      "correct_hold_samp": {
+       "value": 85.7186,
+       "low": 74.1968,
+       "high": 97.2405
+      },
+      "margin_update": {
+       "value": 4.0562,
+       "low": 2.5625,
+       "high": 5.25
+      },
+      "margin_hold": {
+       "value": 7.4562,
+       "low": 5.0188,
+       "high": 9.275
+      },
+      "bias": {
+       "value": 1.7,
+       "low": 0.1281,
+       "high": 3.2625
+      },
+      "separation": {
+       "value": 5.7562,
+       "low": 4.7875,
+       "high": 6.4906
+      },
+      "top1_update": {
+       "value": 75.0,
+       "low": 60.0,
+       "high": 90.0
+      },
+      "top1_hold": {
+       "value": 85.0,
+       "low": 75.0,
+       "high": 95.0
+      },
+      "entropy": {
+       "value": 0.3804,
+       "low": 0.203,
+       "high": 0.5795
+      },
+      "stale_minus_match_T1": {
+       "value": 17.9506,
+       "low": 9.1693,
+       "high": 32.1421
+      },
+      "stale_minus_match_samp": {
+       "value": 19.7212,
+       "low": 11.0198,
+       "high": 34.9327
+      },
+      "info_T1": {
+       "value": 0.4314,
+       "low": 0.2825,
+       "high": 0.6453
+      },
+      "info_samp": {
+       "value": 0.4582,
+       "low": 0.2936,
+       "high": 0.7089
+      }
+     }
+    },
+    "median_distance": 12461,
+    "temperature": {
+     "bf16": [
+      1.2495672708227517,
+      0.5206217927808279
+     ]
+    }
+   },
+   "all": {
+    "programs": 5,
+    "pairs": 60,
+    "passes": {
+     "bf16": {
+      "stale_T1": {
+       "value": 6.2101,
+       "low": 3.4139,
+       "high": 10.8786
+      },
+      "correct_update_T1": {
+       "value": 91.8267,
+       "low": 87.7774,
+       "high": 94.6321
+      },
+      "other_update_T1": {
+       "value": 1.9632,
+       "low": 0.4942,
+       "high": 3.7131
+      },
+      "match_update_T1": {
+       "value": 0.2263,
+       "low": 0.0619,
+       "high": 0.4873
+      },
+      "false_update_T1": {
+       "value": 1.7144,
+       "low": 0.0505,
+       "high": 4.8544
+      },
+      "correct_hold_T1": {
+       "value": 94.3273,
+       "low": 89.5587,
+       "high": 98.5927
+      },
+      "other_hold_T1": {
+       "value": 3.9583,
+       "low": 1.2956,
+       "high": 6.621
+      },
+      "stale_samp": {
+       "value": 6.6255,
+       "low": 3.725,
+       "high": 11.696
+      },
+      "correct_update_samp": {
+       "value": 92.8383,
+       "low": 88.0113,
+       "high": 95.5732
+      },
+      "match_update_samp": {
+       "value": 0.0517,
+       "low": 0.0,
+       "high": 0.1552
+      },
+      "false_update_samp": {
+       "value": 1.736,
+       "low": 0.0,
+       "high": 5.208
+      },
+      "correct_hold_samp": {
+       "value": 95.2395,
+       "low": 91.3989,
+       "high": 99.0802
+      },
+      "margin_update": {
+       "value": 10.6729,
+       "low": 10.1063,
+       "high": 11.2312
+      },
+      "margin_hold": {
+       "value": 13.3865,
+       "low": 12.4312,
+       "high": 14.0312
+      },
+      "bias": {
+       "value": 1.3568,
+       "low": 0.7172,
+       "high": 1.899
+      },
+      "separation": {
+       "value": 12.0297,
+       "low": 11.6551,
+       "high": 12.3745
+      },
+      "top1_update": {
+       "value": 91.6667,
+       "low": 86.6667,
+       "high": 96.6667
+      },
+      "top1_hold": {
+       "value": 95.0,
+       "low": 91.6667,
+       "high": 98.3333
+      },
+      "entropy": {
+       "value": 0.1268,
+       "low": 0.0677,
+       "high": 0.1932
+      },
+      "stale_minus_match_T1": {
+       "value": 5.9838,
+       "low": 3.0568,
+       "high": 10.7143
+      },
+      "stale_minus_match_samp": {
+       "value": 6.5737,
+       "low": 3.6733,
+       "high": 11.6442
+      },
+      "info_T1": {
+       "value": 0.743,
+       "low": 0.6612,
+       "high": 0.845
+      },
+      "info_samp": {
+       "value": 0.7498,
+       "low": 0.6602,
+       "high": 0.8683
+      }
+     }
+    },
+    "median_distance": 847,
+    "temperature": {
+     "bf16": [
+      1.2495672708227517,
+      0.1735746855474567
+     ]
+    }
+   }
+  }
+ }
+}

@@ -3,8 +3,9 @@
 
 Entries {name, gpu, minutes, done, cmd} in order of priority. A job measures until its time budget is used and leaves
 finished rows on disk; an entry is submitted again until its `done` file exists. Never two jobs of one name. An entry
-whose job FAILED is held (logs/HOLD_<name>) and not submitted again before the file is removed. Ends when every entry
-is done or held, or after the given number of hours."""
+whose job FAILED is held (logs/HOLD_<name>) and not submitted again before the file is removed. An optional `check` is
+a CPU command that has to end with 0 before the entry is submitted (75: ask again later, other: held). Ends when every
+entry is done or held, or after the given number of hours."""
 import json
 import os
 import subprocess
@@ -16,7 +17,7 @@ EXP = Path(__file__).resolve().parents[1]
 os.chdir(EXP)
 QOS, SLOTS = ("rose", "override-limits-but-killable"), 5
 end = time.time() + 3600 * float(sys.argv[2] if len(sys.argv) > 2 else 12)
-last = {}
+last, passed = {}, {}
 
 
 def out(cmd):
@@ -27,7 +28,7 @@ while time.time() < end:
     entries = json.load(open(sys.argv[1]))                     # read again every round: the list may be extended
     queue = [line.split() for line in out(["squeue", "-h", "-u", os.environ["USER"], "-o", "%j %q"]).splitlines()]
     names, load = {q[0] for q in queue}, {q: sum(x[1] == q for x in queue) for q in QOS}
-    open_entries = 0
+    open_entries, asked = 0, set()
     for e in entries:
         hold = Path(f"logs/HOLD_{e['name']}")
         if Path(e["done"]).exists() or hold.exists():
@@ -43,6 +44,18 @@ while time.time() < end:
                 hold.write_text(f"{last[e['name']]} {state}\n")
                 print(time.strftime("%T"), "held", e["name"], state, flush=True)
                 continue
+        if e.get("check") and not passed.get(e["check"]):
+            if e["check"] in asked:
+                continue
+            asked.add(e["check"])
+            r = subprocess.run([sys.executable, *e["check"].split()], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            if r.returncode not in (0, 75):
+                hold.write_text(f"{e['check']}: {r.returncode} {r.stdout[-300:]} {r.stderr[-300:]}\n")
+                print(time.strftime("%T"), "held", e["name"], r.stdout.strip(), flush=True)
+            if r.returncode:
+                continue
+            passed[e["check"]] = True
+            print(time.strftime("%T"), "check passed", r.stdout.strip(), flush=True)
         q = next((q for q in QOS if load[q] < SLOTS), None)
         if q is None:
             break
