@@ -1,0 +1,104 @@
+{
+ "instruction": "docs/2026-12-31b/START_HERE.md, sections 1 to 3; no large generation, no refit, no training",
+ "written": "2026-12-31, before any C0 result on the construction or validation programs and before any result of section 2A",
+ "seen_before_writing": [
+  "section 1 on the stored outputs (runs/mechanism/history)",
+  "BF16 alone on the development programs of the three models (difficulty only)",
+  "BF16 and C0 on two M2 development programs of an easier setting: both answer every probe correctly"
+ ],
+ "models": {
+  "m1": "DeepSeek-R1-Distill-Qwen-1.5B",
+  "m2": "Qwen3-4B-Thinking-2507 (primary)",
+  "m3": "DeepSeek-R1-Distill-Qwen-7B"
+ },
+ "section_2A": {
+  "status": "exploratory: MATH-500 and AIME-120 outputs, all seen before",
+  "probes": "scripts/rm_prefix.py, seed 20261231; 40 questions (60 for the two distilled models on MATH-500) with both reasoning parts >= 2,048 tokens; both outputs of a question; at most 48 probes per kind and output; answer part excluded",
+  "analysis": "scripts/analysis/rm_prefix_report.py",
+  "main_quantity": "excess log-odds of the history continuation at distance >= 1,024 (h2), C0 against BF16, averaged over the two sources, relative to tokens with the same BF16 log-odds and entropy at positions with a new suffix",
+  "reading": {
+   "interval above zero on M2 AIME-120 and M2 MATH-500": "C0 prefers the old continuation on an identical context",
+   "otherwise": "the difference of section 1 is reported as a change of the generated trajectories, not as a preference on a fixed context"
+  },
+  "controls": [
+   "shuffled history token of the same class and frequency",
+   "BF16 with another chunk size",
+   "C0 with another chunk size",
+   "rotations only in floating point"
+  ]
+ },
+ "section_2B": {
+  "generator": "scripts/rm_tasks.py (labels and answers checked by a second executor that reads only the question)",
+  "difficulty_from_bf16_only": {
+   "m1": "90 steps, 10 variables, long gap 20-26 steps",
+   "m2": "330 steps, 20 variables, new value stated without the variable's name, long gap 150-280 steps",
+   "m3": "150 steps, 20 variables, long gap 45-100 steps"
+  },
+  "construction": {
+   "wording": 0,
+   "families": [
+    "register",
+    "algebra"
+   ],
+   "seeds": {
+    "m1": 101,
+    "m2": 102,
+    "m3": 103
+   },
+   "use": "decomposition, sample size, gate values"
+  },
+  "validation": {
+   "wording": 1,
+   "families": [
+    "register",
+    "algebra"
+   ],
+   "transfer": "graph (wording 1)",
+   "seeds": {
+    "m1": 201,
+    "m2": 202,
+    "m3": 203
+   },
+   "opened": "once, after configs/mechanism/validation.json is committed"
+  },
+  "no_program_is_removed": "all probes count, whether BF16 answers them or not",
+  "unit": "program; 10,000 bootstrap resamples",
+  "primary": "M2, register and algebra pooled, long distance",
+  "tests": {
+   "H1": "margin_update = logp(new) - logp(old) at an update: C0 - BF16 below zero, interval excludes zero",
+   "H2": "stale_minus_match: the change of P(old value) at an update exceeds the change of P(matched other digit), interval excludes zero, at T = 1 and under the sampling settings",
+   "H3": "one R1 entry alone (a_qkv or a_gateup against allfloat) lowers margin_update, interval excludes zero"
+  },
+  "direction_or_resolution": "bias = mean of logp(old) - logp(alternative) over both conditions / separation = half their difference. Both margins shrinking alike is reported as a general loss of resolution, not as a preference for old values",
+  "gate_for_section_3_on_real_models": "H1, H2 and H3 on the validation programs of M2. Otherwise the mechanism report is kept and no new quantizer is tried",
+  "secondary": [
+   "M1 and M3",
+   "single-digit softmax temperature fitted on the construction set",
+   "all natural re-reads"
+  ]
+ },
+ "section_3": {
+  "allowed_now": "numerical self-tests, and the measurement of how far GPTQ and the A4 quantizer already satisfy the group-mean condition"
+ },
+ "my_expectation": "C0 lowers both margins, more at long distance; the bias part is small; H1 likely holds, H2 uncertain",
+ "files": {
+  "data/mechanism/construct/m1_algebra.jsonl": "0f2db925b09df40e1eda851d6fb4a4272441a00803c1d6e04f8f64e27cdeeb42",
+  "data/mechanism/construct/m1_register.jsonl": "844d5cd428c7b7554f6be98e4f33a3bb579b0039698048cd87446fd20815385d",
+  "data/mechanism/construct/m2_algebra.jsonl": "35f842bd6005afeba718dcd98cf286bd2a720aed876d14dc845a8187f6dd12a4",
+  "data/mechanism/construct/m2_register.jsonl": "77e47741849efc4d77a382c8c633d4a45146f156f70df6b994838ca21dd476b2",
+  "data/mechanism/construct/m3_algebra.jsonl": "6a068b7dd21606075f83c3e1a6b269b80875b77b98c03bc193569701f87fd9bc",
+  "data/mechanism/construct/m3_register.jsonl": "0820324312f747ec391222f366b12b3b126f8802e67252e9d9adc65cfbc6e01c",
+  "data/mechanism/prefix_m1_aime120.jsonl": "766e422686559477e2fe2675e2749d71f0d21ce9ffb443e5d3b55475fd88c4e5",
+  "data/mechanism/prefix_m1_math500.jsonl": "f98768098e384883c6c73c89886340723a7f4024acd7db466b598422a04cd2fc",
+  "data/mechanism/prefix_m2_aime120.jsonl": "e9f297be6177872896d853827dc29e0626fda70906718be5ed8ca8d74f9c2584",
+  "data/mechanism/prefix_m2_math500.jsonl": "8991ced2a65c55cc9733833261557b02fd87dc539d7ed93e8beabc7abf6d0a11",
+  "data/mechanism/prefix_m3_aime120.jsonl": "425d583a093a44c4b0a392e960b03304f4227ad3ff24d60e04195a9f41d1f719",
+  "data/mechanism/prefix_m3_math500.jsonl": "af8fc3b2e5515b3f3d7e41f7fd2f9b3585140a0217ac0f93d4b8165f1a987d4a",
+  "scripts/analysis/rm_prefix_report.py": "95987b29fc215d380a3b5d1bf088d94e06dbfb55c9b34c5b3f5c3a44d649aca9",
+  "scripts/analysis/rm_state.py": "03fd26b17272b772ec7a436c358f80a6aa5245482a2617acecef7d82a3c9d7d6",
+  "scripts/rm_history.py": "d01c1270302235b9ab38b22ea4cddccbb9fe6bc70339d13e36db24e0d4d77f53",
+  "scripts/rm_measure.py": "3bcba4bf22bd0c538258bdaa3a87e9ec6e96195e916c57e2adf3fab87bd755a7",
+  "scripts/rm_prefix.py": "963cf0c0cf3c7f2f8a609a0ed8241b35fd58cfc58fe253e6f3c8e1cd2dcfd5e2",
+  "scripts/rm_tasks.py": "b3b932a24a4082f3127ba9e7ef1945365e4006b18e4fe48ff6c36f4a6012a495"
+ }
+}
