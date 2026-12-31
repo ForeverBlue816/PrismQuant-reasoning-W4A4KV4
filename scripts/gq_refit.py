@@ -69,7 +69,7 @@ def main():
     args = pq_pipeline.namespace(e22, key, workdir, ["gptq", "--rotation", variant["rotation"]])
     settings = e14.WEIGHT_PROTOCOLS[e22.PROTOCOL]
     output = e14.checkpoint_dir(e22.artifact_root(), key, variant["rotation"], args.seed, e22.PROTOCOL)
-    assert cli.tag not in ("c0", "zall", "zdar") and str(workdir) in str(Path(output).resolve()), output
+    assert cli.tag not in ("c0", "zall", "zdar") and Path(workdir).resolve() in Path(output).resolve().parents, output
     if (output / "DONE.json").exists():
         print("checkpoint exists", output)
         return

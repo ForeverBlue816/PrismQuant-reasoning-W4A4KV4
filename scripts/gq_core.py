@@ -87,6 +87,14 @@ def wrap(parent_of):
     return build
 
 
+def runtime(hooks_class):
+    """The hooks of a generation runtime with the fitted range at every A4 input (quant_config w4a4kv4_fit)."""
+    class Fitted(hooks_class):
+        def quantize_input(self, module, inputs):
+            return (a4(inputs[0]),) + inputs[1:]
+    return Fitted
+
+
 if __name__ == "__main__":
     torch.manual_seed(0)
     x = torch.randn(64, 4, 2560) * torch.rand(64, 4, 1).exp()

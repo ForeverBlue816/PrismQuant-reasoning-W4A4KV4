@@ -449,6 +449,9 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
     first_mode = None
     if quant_config.startswith("w4a4kv4_first"):      # first-position study (scripts/pq_first.py): mode A-D, then the position
         first_mode, quant_config = quant_config[len("w4a4kv4_first"):], "w4a4kv4"
+    fit = quant_config == "w4a4kv4_fit"        # A4 with fitted range (scripts/gq_core.py): same codes and metadata, everything else as w4a4kv4
+    if fit:
+        quant_config = "w4a4kv4"
     if quant_config not in RUNTIME_CONFIGS:
         raise ValueError(quant_config)
     variant = variant_of(workdir)
@@ -477,6 +480,9 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
     if first_mode is not None:
         import pq_first
         hooks_class = pq_first.wrap(hooks_class, e14)
+    if fit:
+        import gq_core
+        hooks_class = gq_core.runtime(hooks_class)
     net, rotations = e14.load_quantized_model(workdir, e22.artifact_root(), key, rotation, args.seed,
                                               args.weight_row_batch, protocol=e22.PROTOCOL)
     e22._clear_generation_limits(net)
@@ -494,7 +500,7 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
             "kv_quantizer": ("per-token asymmetric INT4, no window" if quant_config == "w4a4kv4_kvtoken"
                              else "KIVI-style INT4, 32-token window" if quantize_kv else None),
             "kv_runtime": "reference" if reference_runtime else "incremental",
-            "quant_config": quant_config if mx_name is None else f"mxwa_{mx_name}", "mx": mx_info,
+            "quant_config": "w4a4kv4_fit" if fit else quant_config if mx_name is None else f"mxwa_{mx_name}", "mx": mx_info,
             "first_position": (None if first_mode is None else {"mode": first_mode[0], "position": int(first_mode[1:] or 0),
                                                                 "a4_bypass_at_qkv_input": hooks.first_a, "kv_kept": hooks.first_kv}), "v_rounding": v_rounding, "compute_dtype": "float32", "research_commit": e19.git_commit(),
             "rotation_set": variant.get("rotation_set"),
