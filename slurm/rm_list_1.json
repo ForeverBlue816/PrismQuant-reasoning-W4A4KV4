@@ -1,5 +1,171 @@
 [
  {
+  "name": "rq-gq-r-gqA",
+  "gpu": "pro6000",
+  "minutes": 35,
+  "done": "../pq_work/m2_gqA/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json",
+  "cmd": "scripts/gq_refit.py --model m2 --tag gqA --variant-of zall --a4 fit --alpha 1 --calib data/gq/m2_calib_32x8192.pt"
+ },
+ {
+  "name": "rq-gq-r-gqB",
+  "gpu": "pro6000",
+  "minutes": 35,
+  "done": "../pq_work/m2_gqB/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json",
+  "cmd": "scripts/gq_refit.py --model m2 --tag gqB --variant-of c0 --a4 min --alpha 1 --calib data/gq/m2_calib_32x8192.pt"
+ },
+ {
+  "name": "rq-gq-s-zall-0",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/state/m2_zall/DONE.w4.0-2",
+  "cmd": "scripts/gq_measure.py --model m2 --tag zall --chunk 1024 --minutes 11.5 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0 c0fit --shard 0 2 --out runs/gq/state/m2_zall"
+ },
+ {
+  "name": "rq-gq-s-zall-1",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/state/m2_zall/DONE.w4.1-2",
+  "cmd": "scripts/gq_measure.py --model m2 --tag zall --chunk 1024 --minutes 11.5 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0 c0fit --shard 1 2 --out runs/gq/state/m2_zall"
+ },
+ {
+  "name": "rq-gq-k-zall",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/kl/m2_zall/DONE",
+  "cmd": "scripts/gq_kl.py --model m2 --tag zall --modes min fit --rows data/gq/m2_kl16.jsonl --minutes 11.5 --out runs/gq/kl/m2_zall"
+ },
+ {
+  "name": "rq-gq-s-c0-0",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/state/m2_c0/DONE.w4.0-2",
+  "cmd": "scripts/gq_measure.py --model m2 --tag c0 --chunk 1024 --minutes 11.5 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0fit c0mean --shard 0 2 --out runs/gq/state/m2_c0"
+ },
+ {
+  "name": "rq-gq-s-c0-1",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/state/m2_c0/DONE.w4.1-2",
+  "cmd": "scripts/gq_measure.py --model m2 --tag c0 --chunk 1024 --minutes 11.5 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0fit c0mean --shard 1 2 --out runs/gq/state/m2_c0"
+ },
+ {
+  "name": "rq-gq-k-c0",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/kl/m2_c0/DONE",
+  "cmd": "scripts/gq_kl.py --model m2 --tag c0 --modes min fit --rows data/gq/m2_kl16.jsonl --minutes 11.5 --out runs/gq/kl/m2_c0"
+ },
+ {
+  "name": "rq-gq-r-gqC",
+  "gpu": "pro6000",
+  "minutes": 35,
+  "done": "../pq_work/m2_gqC/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json",
+  "cmd": "scripts/gq_refit.py --model m2 --tag gqC --variant-of c0 --plain --calib data/gq/m2_calib_32x8192.pt"
+ },
+ {
+  "name": "rq-gq-r-gqD",
+  "gpu": "pro6000",
+  "minutes": 35,
+  "done": "../pq_work/m2_gqD/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json",
+  "cmd": "scripts/gq_refit.py --model m2 --tag gqD --variant-of zall --a4 fit --alpha 0 --calib data/gq/m2_calib_32x8192.pt"
+ },
+ {
+  "name": "rq-gq-k-gqA",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/kl/m2_gqA/DONE",
+  "cmd": "scripts/gq_kl.py --model m2 --tag gqA --modes fit --rows data/gq/m2_kl16.jsonl --minutes 11.5 --out runs/gq/kl/m2_gqA",
+  "check": "slurm/have.py ../pq_work/m2_gqA/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json"
+ },
+ {
+  "name": "rq-gq-s-gqA-0",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/state/m2_gqA/DONE.w4.0-2",
+  "cmd": "scripts/gq_measure.py --model m2 --tag gqA --chunk 1024 --minutes 11.5 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0fit --shard 0 2 --out runs/gq/state/m2_gqA",
+  "check": "slurm/have.py ../pq_work/m2_gqA/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json"
+ },
+ {
+  "name": "rq-gq-s-gqA-1",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/state/m2_gqA/DONE.w4.1-2",
+  "cmd": "scripts/gq_measure.py --model m2 --tag gqA --chunk 1024 --minutes 11.5 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0fit --shard 1 2 --out runs/gq/state/m2_gqA",
+  "check": "slurm/have.py ../pq_work/m2_gqA/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json"
+ },
+ {
+  "name": "rq-gq-k-gqB",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/kl/m2_gqB/DONE",
+  "cmd": "scripts/gq_kl.py --model m2 --tag gqB --modes min --rows data/gq/m2_kl16.jsonl --minutes 11.5 --out runs/gq/kl/m2_gqB",
+  "check": "slurm/have.py ../pq_work/m2_gqB/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json"
+ },
+ {
+  "name": "rq-gq-s-gqB-0",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/state/m2_gqB/DONE.w4.0-2",
+  "cmd": "scripts/gq_measure.py --model m2 --tag gqB --chunk 1024 --minutes 11.5 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0 --shard 0 2 --out runs/gq/state/m2_gqB",
+  "check": "slurm/have.py ../pq_work/m2_gqB/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json"
+ },
+ {
+  "name": "rq-gq-s-gqB-1",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/state/m2_gqB/DONE.w4.1-2",
+  "cmd": "scripts/gq_measure.py --model m2 --tag gqB --chunk 1024 --minutes 11.5 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0 --shard 1 2 --out runs/gq/state/m2_gqB",
+  "check": "slurm/have.py ../pq_work/m2_gqB/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json"
+ },
+ {
+  "name": "rq-gq-k-gqC",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/kl/m2_gqC/DONE",
+  "cmd": "scripts/gq_kl.py --model m2 --tag gqC --modes min --rows data/gq/m2_kl16.jsonl --minutes 11.5 --out runs/gq/kl/m2_gqC",
+  "check": "slurm/have.py ../pq_work/m2_gqC/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json"
+ },
+ {
+  "name": "rq-gq-s-gqC-0",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/state/m2_gqC/DONE.w4.0-2",
+  "cmd": "scripts/gq_measure.py --model m2 --tag gqC --chunk 1024 --minutes 11.5 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0 --shard 0 2 --out runs/gq/state/m2_gqC",
+  "check": "slurm/have.py ../pq_work/m2_gqC/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json"
+ },
+ {
+  "name": "rq-gq-s-gqC-1",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/state/m2_gqC/DONE.w4.1-2",
+  "cmd": "scripts/gq_measure.py --model m2 --tag gqC --chunk 1024 --minutes 11.5 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0 --shard 1 2 --out runs/gq/state/m2_gqC",
+  "check": "slurm/have.py ../pq_work/m2_gqC/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json"
+ },
+ {
+  "name": "rq-gq-k-gqD",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/kl/m2_gqD/DONE",
+  "cmd": "scripts/gq_kl.py --model m2 --tag gqD --modes fit --rows data/gq/m2_kl16.jsonl --minutes 11.5 --out runs/gq/kl/m2_gqD",
+  "check": "slurm/have.py ../pq_work/m2_gqD/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json"
+ },
+ {
+  "name": "rq-gq-s-gqD-0",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/state/m2_gqD/DONE.w4.0-2",
+  "cmd": "scripts/gq_measure.py --model m2 --tag gqD --chunk 1024 --minutes 11.5 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0fit --shard 0 2 --out runs/gq/state/m2_gqD",
+  "check": "slurm/have.py ../pq_work/m2_gqD/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json"
+ },
+ {
+  "name": "rq-gq-s-gqD-1",
+  "gpu": "pro6000",
+  "minutes": 14,
+  "done": "runs/gq/state/m2_gqD/DONE.w4.1-2",
+  "cmd": "scripts/gq_measure.py --model m2 --tag gqD --chunk 1024 --minutes 11.5 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0fit --shard 1 2 --out runs/gq/state/m2_gqD",
+  "check": "slurm/have.py ../pq_work/m2_gqD/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json"
+ },
+ {
   "name": "rq-rm-w1-m2",
   "gpu": "pro6000",
   "minutes": 10,
