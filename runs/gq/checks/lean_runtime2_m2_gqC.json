@@ -25,7 +25,7 @@
   "same_tokens": true,
   "same_last_logits": true,
   "ms_per_step": [
-   111.3,
+   112.8,
    93.8
   ],
   "peak_gib": [
@@ -36,9 +36,9 @@
  "a4": {
   "calls_per_forward": 0.0,
   "linears": 252,
-  "ms_per_step": 111.8,
+  "ms_per_step": 112.4,
   "calls_per_forward_shared": 0.0,
-  "ms_per_step_range_of_c0": 110.9
+  "ms_per_step_range_of_c0": 114.8
  },
  "passed": true
 }

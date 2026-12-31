@@ -1,0 +1,58 @@
+{
+ "command": "scripts/test_gq_runtime.py --tag gqD --quant-config w4a4kv4_fit --out runs/gq/checks/runtime2_m2_gqD.json",
+ "gpu": "NVIDIA RTX 6000 Ada Generation",
+ "runtime": "incremental, tail cache",
+ "quant_config": "w4a4kv4_fit",
+ "lean": {
+  "rows": 15,
+  "lengths": [
+   42,
+   49,
+   55,
+   65,
+   87,
+   88,
+   94,
+   122,
+   320,
+   320,
+   320,
+   320,
+   320,
+   320,
+   320
+  ],
+  "same_tokens": true,
+  "same_last_logits": true,
+  "ms_per_step": [
+   260.0,
+   179.9
+  ],
+  "peak_gib": [
+   2.64,
+   1.41
+  ]
+ },
+ "a4": {
+  "calls_per_forward": 252.0,
+  "linears": 252,
+  "ms_per_step": 209.0,
+  "calls_per_forward_shared": 144.0,
+  "ms_per_step_range_of_c0": 110.1
+ },
+ "against_table_runtime": {
+  "sequences": 15,
+  "positions": 4800,
+  "mean_kl": {
+   "bf16_generation": 0.06708,
+   "bf16_table": 0.06617,
+   "bf16_table_chunk_96": 0.0691,
+   "bf16_table_wrong_mode": 0.06942,
+   "table_generation": 0.03968,
+   "table_table_chunk_96": 0.03922
+  },
+  "generation_minus_table_of_the_kl_to_bf16": 0.0009,
+  "standard_error": 0.00361
+ },
+ "passed": true
+}
