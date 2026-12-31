@@ -57,11 +57,9 @@ spy.keep, rq._sample = False, spy
 
 def run(lean, extra=(), steps=cli.steps, keep=False):
     if lean:
-        hooks.__dict__.pop("attention", None)
         pq_lean_runtime.attach(rq, hooks)
     else:
-        parent = type(hooks).__mro__[1].attention
-        hooks.attention = lambda *a, **k: parent(hooks, *a, **k)
+        hooks.tail_cache = None                                     # attention of the parent class
         rq._new_cache = lambda: (hooks.reset(), DynamicCache())[1]
     got = {}
     seen.clear()

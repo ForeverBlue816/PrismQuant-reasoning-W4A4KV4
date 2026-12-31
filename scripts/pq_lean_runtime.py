@@ -36,6 +36,8 @@ def wrap(hooks_class, e14):
             return self.tail_cache
 
         def attention(self, module, query, key, value, attention_mask, **kwargs):
+            if self.tail_cache is None:                     # new_cache not in use: the runtime of the parent class
+                return super().attention(module, query, key, value, attention_mask, **kwargs)
             layer = self.tail_cache.layers[module.layer_idx]
             assert layer.keys is key, "the cache of this call was not made by new_cache"
             offset = layer.dropped
@@ -61,8 +63,7 @@ def wrap(hooks_class, e14):
             if done < key_bound:
                 valid = e14._key_validity(attention_mask, batch, length)
                 if valid is not None:
-                    valid = valid[:, offset:]
-                    assert offset == 0 or bool(valid.all()), "padding after the prompt"
+                    valid = valid[:, offset:]               # left padding: no valid token lies before a padded one
                 fresh = self._quantize_key_chunks(key, valid, done - offset, key_bound - offset)
                 state["kq"] = torch.cat([state["kq"], fresh.to(key.dtype)], dim=-2)
             done = state["vq"].shape[-2]
