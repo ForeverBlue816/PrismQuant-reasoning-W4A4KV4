@@ -1,0 +1,510 @@
+{
+ "rule": "suffix 4..12, longest then most recent, j <= i - 7, 3 draft tokens",
+ "seed": 1234,
+ "resamples": 10000,
+ "sets": {
+  "m2_math500": {
+   "equal_length": {
+    "all": {
+     "questions": 500,
+     "tokens": 2818460,
+     "c0": 23.35,
+     "bf16": 18.91,
+     "difference": [
+      4.44,
+      4.02,
+      4.86
+     ],
+     "median_question_difference": 3.63,
+     "questions_c0_higher": 411
+    },
+    "both_correct": {
+     "questions": 469,
+     "tokens": 2389027,
+     "c0": 22.59,
+     "bf16": 18.29,
+     "difference": [
+      4.29,
+      3.89,
+      4.71
+     ],
+     "median_question_difference": 3.42,
+     "questions_c0_higher": 381
+    },
+    "neither_cut": {
+     "questions": 493,
+     "tokens": 2616162,
+     "c0": 22.81,
+     "bf16": 18.48,
+     "difference": [
+      4.32,
+      3.93,
+      4.72
+     ],
+     "median_question_difference": 3.62,
+     "questions_c0_higher": 404
+    },
+    "fixed_four_tokens": {
+     "questions": 500,
+     "tokens": 2818460,
+     "c0": 22.75,
+     "bf16": 18.53,
+     "difference": [
+      4.21,
+      3.81,
+      4.6
+     ],
+     "median_question_difference": 3.45,
+     "questions_c0_higher": 412
+    },
+    "positions 0-4096": {
+     "questions": 500,
+     "tokens": 1440071,
+     "c0": 19.32,
+     "bf16": 15.68,
+     "difference": [
+      3.64,
+      3.21,
+      4.07
+     ],
+     "median_question_difference": 2.9,
+     "questions_c0_higher": 389
+    },
+    "positions 4096-8192": {
+     "questions": 225,
+     "tokens": 692841,
+     "c0": 25.36,
+     "bf16": 20.46,
+     "difference": [
+      4.9,
+      4.22,
+      5.56
+     ],
+     "median_question_difference": 5.05,
+     "questions_c0_higher": 187
+    },
+    "positions 8192-16384": {
+     "questions": 122,
+     "tokens": 553168,
+     "c0": 29.01,
+     "bf16": 23.42,
+     "difference": [
+      5.59,
+      4.58,
+      6.58
+     ],
+     "median_question_difference": 5.44,
+     "questions_c0_higher": 104
+    },
+    "positions 16384-32768": {
+     "questions": 28,
+     "tokens": 132380,
+     "c0": 33.14,
+     "bf16": 27.15,
+     "difference": [
+      5.99,
+      3.19,
+      8.5
+     ],
+     "median_question_difference": 4.94,
+     "questions_c0_higher": 21
+    },
+    "without_the_5%_of_questions_that_contribute_most": {
+     "questions": 475,
+     "tokens": 2402318,
+     "c0": 22.19,
+     "bf16": 18.46,
+     "difference": [
+      3.73,
+      3.38,
+      4.09
+     ],
+     "median_question_difference": 3.37,
+     "questions_c0_higher": 386
+    }
+   },
+   "full_length": {
+    "bf16": {
+     "S": 2084847,
+     "V": 517322,
+     "A": 615001,
+     "tokens": 3217170,
+     "accepted_0_1_2_3": [
+      226195,
+      100430,
+      57520,
+      133177
+     ],
+     "break_even_rho": 2.189,
+     "rho_for_1.10": 1.623,
+     "gain_at_rho_1": 1.236,
+     "correct": 478,
+     "cut": 3,
+     "mean_tokens": 6434.3,
+     "mean_rounds": 5204.3
+    },
+    "c0": {
+     "S": 1920307,
+     "V": 604121,
+     "A": 796027,
+     "tokens": 3320455,
+     "accepted_0_1_2_3": [
+      240808,
+      113583,
+      66746,
+      182984
+     ],
+     "break_even_rho": 2.318,
+     "rho_for_1.10": 1.818,
+     "gain_at_rho_1": 1.315,
+     "correct": 470,
+     "cut": 6,
+     "mean_tokens": 6640.9,
+     "mean_rounds": 5048.9
+    },
+    "c0_minus_bf16_all": {
+     "questions": 500,
+     "tokens": 206.6,
+     "rounds": -155.5
+    },
+    "c0_minus_bf16_both_correct": {
+     "questions": 469,
+     "tokens": 69.0,
+     "rounds": -209.3
+    }
+   }
+  },
+  "m2_aime120": {
+   "equal_length": {
+    "all": {
+     "questions": 120,
+     "tokens": 2242799,
+     "c0": 26.19,
+     "bf16": 22.09,
+     "difference": [
+      4.11,
+      3.57,
+      4.66
+     ],
+     "median_question_difference": 3.77,
+     "questions_c0_higher": 112
+    },
+    "both_correct": {
+     "questions": 75,
+     "tokens": 1055382,
+     "c0": 24.54,
+     "bf16": 20.36,
+     "difference": [
+      4.18,
+      3.47,
+      4.92
+     ],
+     "median_question_difference": 3.74,
+     "questions_c0_higher": 70
+    },
+    "neither_cut": {
+     "questions": 88,
+     "tokens": 1327197,
+     "c0": 24.78,
+     "bf16": 20.7,
+     "difference": [
+      4.09,
+      3.42,
+      4.74
+     ],
+     "median_question_difference": 3.77,
+     "questions_c0_higher": 82
+    },
+    "fixed_four_tokens": {
+     "questions": 120,
+     "tokens": 2242799,
+     "c0": 25.54,
+     "bf16": 21.62,
+     "difference": [
+      3.92,
+      3.41,
+      4.45
+     ],
+     "median_question_difference": 3.61,
+     "questions_c0_higher": 113
+    },
+    "positions 0-4096": {
+     "questions": 120,
+     "tokens": 491273,
+     "c0": 17.78,
+     "bf16": 15.24,
+     "difference": [
+      2.54,
+      1.87,
+      3.22
+     ],
+     "median_question_difference": 2.69,
+     "questions_c0_higher": 95
+    },
+    "positions 4096-8192": {
+     "questions": 119,
+     "tokens": 470560,
+     "c0": 24.37,
+     "bf16": 20.67,
+     "difference": [
+      3.69,
+      2.82,
+      4.56
+     ],
+     "median_question_difference": 4.13,
+     "questions_c0_higher": 89
+    },
+    "positions 8192-16384": {
+     "questions": 108,
+     "tokens": 728456,
+     "c0": 28.5,
+     "bf16": 23.71,
+     "difference": [
+      4.79,
+      3.87,
+      5.69
+     ],
+     "median_question_difference": 5.04,
+     "questions_c0_higher": 96
+    },
+    "positions 16384-32768": {
+     "questions": 63,
+     "tokens": 552510,
+     "c0": 32.19,
+     "bf16": 27.24,
+     "difference": [
+      4.95,
+      3.78,
+      6.15
+     ],
+     "median_question_difference": 5.25,
+     "questions_c0_higher": 50
+    },
+    "without_the_5%_of_questions_that_contribute_most": {
+     "questions": 114,
+     "tokens": 2064818,
+     "c0": 25.66,
+     "bf16": 21.95,
+     "difference": [
+      3.71,
+      3.23,
+      4.21
+     ],
+     "median_question_difference": 3.63,
+     "questions_c0_higher": 106
+    }
+   },
+   "full_length": {
+    "bf16": {
+     "S": 1417931,
+     "V": 457823,
+     "A": 540478,
+     "tokens": 2416232,
+     "accepted_0_1_2_3": [
+      202628,
+      88129,
+      48849,
+      118217
+     ],
+     "break_even_rho": 2.181,
+     "rho_for_1.10": 1.701,
+     "gain_at_rho_1": 1.288,
+     "correct": 84,
+     "cut": 28,
+     "mean_tokens": 20135.3,
+     "mean_rounds": 15631.3
+    },
+    "c0": {
+     "S": 1331849,
+     "V": 515825,
+     "A": 666834,
+     "tokens": 2514508,
+     "accepted_0_1_2_3": [
+      210617,
+      96310,
+      56170,
+      152728
+     ],
+     "break_even_rho": 2.293,
+     "rho_for_1.10": 1.85,
+     "gain_at_rho_1": 1.361,
+     "correct": 81,
+     "cut": 17,
+     "mean_tokens": 20954.2,
+     "mean_rounds": 15397.3
+    },
+    "c0_minus_bf16_all": {
+     "questions": 120,
+     "tokens": 819.0,
+     "rounds": -234.0
+    },
+    "c0_minus_bf16_both_correct": {
+     "questions": 75,
+     "tokens": 1825.8,
+     "rounds": 713.5
+    }
+   }
+  },
+  "m3_math500": {
+   "equal_length": {
+    "all": {
+     "questions": 500,
+     "tokens": 1534545,
+     "c0": 23.67,
+     "bf16": 23.13,
+     "difference": [
+      0.54,
+      0.06,
+      1.03
+     ],
+     "median_question_difference": 0.55,
+     "questions_c0_higher": 275
+    },
+    "both_correct": {
+     "questions": 447,
+     "tokens": 1128153,
+     "c0": 21.63,
+     "bf16": 21.03,
+     "difference": [
+      0.59,
+      0.08,
+      1.12
+     ],
+     "median_question_difference": 0.48,
+     "questions_c0_higher": 242
+    },
+    "neither_cut": {
+     "questions": 499,
+     "tokens": 1523887,
+     "c0": 23.64,
+     "bf16": 23.08,
+     "difference": [
+      0.56,
+      0.07,
+      1.05
+     ],
+     "median_question_difference": 0.56,
+     "questions_c0_higher": 275
+    },
+    "fixed_four_tokens": {
+     "questions": 500,
+     "tokens": 1534545,
+     "c0": 23.15,
+     "bf16": 22.63,
+     "difference": [
+      0.53,
+      0.07,
+      0.98
+     ],
+     "median_question_difference": 0.59,
+     "questions_c0_higher": 277
+    },
+    "positions 0-4096": {
+     "questions": 500,
+     "tokens": 1187431,
+     "c0": 20.61,
+     "bf16": 20.21,
+     "difference": [
+      0.41,
+      -0.01,
+      0.82
+     ],
+     "median_question_difference": 0.49,
+     "questions_c0_higher": 274
+    },
+    "positions 4096-8192": {
+     "questions": 101,
+     "tokens": 230566,
+     "c0": 32.87,
+     "bf16": 31.24,
+     "difference": [
+      1.62,
+      0.16,
+      3.04
+     ],
+     "median_question_difference": 0.44,
+     "questions_c0_higher": 51
+    },
+    "positions 8192-16384": {
+     "questions": 32,
+     "tokens": 102131,
+     "c0": 36.45,
+     "bf16": 36.46,
+     "difference": [
+      -0.0,
+      -3.58,
+      3.58
+     ],
+     "median_question_difference": -0.82,
+     "questions_c0_higher": 13
+    },
+    "positions 16384-32768": {
+     "questions": 4
+    },
+    "without_the_5%_of_questions_that_contribute_most": {
+     "questions": 475,
+     "tokens": 1335940,
+     "c0": 22.42,
+     "bf16": 22.7,
+     "difference": [
+      -0.28,
+      -0.67,
+      0.11
+     ],
+     "median_question_difference": 0.34,
+     "questions_c0_higher": 250
+    }
+   },
+   "full_length": {
+    "bf16": {
+     "S": 1083911,
+     "V": 328597,
+     "A": 461239,
+     "tokens": 1873747,
+     "accepted_0_1_2_3": [
+      122189,
+      60398,
+      37189,
+      108821
+     ],
+     "break_even_rho": 2.404,
+     "rho_for_1.10": 1.885,
+     "gain_at_rho_1": 1.327,
+     "correct": 461,
+     "cut": 0,
+     "mean_tokens": 3747.5,
+     "mean_rounds": 2825.0
+    },
+    "c0": {
+     "S": 1085094,
+     "V": 357889,
+     "A": 516501,
+     "tokens": 1959484,
+     "accepted_0_1_2_3": [
+      129237,
+      64856,
+      39743,
+      124053
+     ],
+     "break_even_rho": 2.443,
+     "rho_for_1.10": 1.945,
+     "gain_at_rho_1": 1.358,
+     "correct": 458,
+     "cut": 1,
+     "mean_tokens": 3919.0,
+     "mean_rounds": 2886.0
+    },
+    "c0_minus_bf16_all": {
+     "questions": 500,
+     "tokens": 171.5,
+     "rounds": 61.0
+    },
+    "c0_minus_bf16_both_correct": {
+     "questions": 447,
+     "tokens": 80.0,
+     "rounds": 26.9
+    }
+   }
+  }
+ }
+}

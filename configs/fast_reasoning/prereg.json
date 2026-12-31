@@ -1,0 +1,67 @@
+{
+ "written": "2026-12-31 08:28:35, before any GPU measurement of this study",
+ "instructions": {
+  "file": "docs/2026-12-31/START_HERE.md",
+  "sha256": "0a56e0c6d9a17547ae4e96721e122c52dfeede51ca05ac3caf2207d9c44f21fd"
+ },
+ "base_commit": "ba3e2ac577340c4a1b1c454559b1b38a3f5b31b1",
+ "question": "On Qwen3-4B-Thinking-2507 PrismQuant C0, is one forward pass that verifies four positions with shared W4 weights and one read of the KV4 history cheaper than decoding the same accepted tokens one by one, and does the self-copy draft then shorten the time to the answer at unchanged output?",
+ "scope": [
+  "M2 first; M3 (7B) is the weak-effect control of the replay only",
+  "no training, no new GPTQ, no two-response racing; temperature, top-p, top-k, template, EOS, 32K limit and grader unchanged",
+  "MXFP4 b064 and its 832 extension questions, and the 256 sealed one-bit questions, are not touched",
+  "frozen rules of earlier studies are not changed"
+ ],
+ "draft_rule": "suffix of 4..12 generated tokens of the same question, longest first, then most recent, start j <= i-7, 3 draft tokens; no match = ordinary step. scripts/fr_replay.py, checked against the function of the instruction. Not tuned further.",
+ "seen_before_writing": "The exploratory table of the instruction, and its reproduction on native token ids (runs/fast_reasoning/replay/replay.json): M2 +4.44 [4.02, 4.86] and +4.11 [3.57, 4.66] points, M3 +0.54 [0.06, 1.03]. Limit of the rule at rho = 1 on M2: 1.315 (MATH-500) and 1.361 (AIME-120). These questions are exploratory.",
+ "backend": {
+  "found": "No packed PrismQuant engine for Qwen3 exists here. The reference runtime holds W in fp32 containers and K/V as dequantized floats; the incremental runtime sends multi-position calls to the reference; the QuaRot pipeline of an earlier study is Llama with random weights and other quantizers and was CPU-launch-bound.",
+  "decision": "A small packed engine for M2 C0 (scripts/fr_engine.py, fr_kernels.py) instead of isolated submodule timings: rho measured on a launch-bound runtime says nothing about the method.",
+  "representation": "W: 4-bit codes packed two per byte, one fp32 scale and one integer zero per group of 128 (recovered from the C0 checkpoint, every weight bit-exact or the export fails). A: asymmetric INT4 per token and group of 128, fp16 scale and offset, integer sums exact. K: INT4 per channel over 32-token pages, V: INT4 per token and head, fp16 scale and offset, packed. Window, head, norms and rotations in float. Every dtype and byte count is reported; anything kept in float is named.",
+  "design_rule": "Reductions are cut at absolute positions, so a row gives the same bits whether it is computed alone or as one of four. Then verification returns the tokens of step-by-step decoding by construction. This is tested, not assumed."
+ },
+ "tests_before_timing_counts": [
+  "packed weights reproduce the checkpoint bit for bit",
+  "engine step against the C0 reference runtime (batch 1, no padding): logits error, KL, sampled-token disagreement; compared with the reference against itself where the kernel differs",
+  "four-position pass against four single steps on the same engine: logits, codes, cache state; context lengths 31/32/33, 63/64/65 and long prefixes; acceptance 0, 1, 2, 3; rejection leaves no trace; EOS and the length limit",
+  "full generations: step-by-step and drafted decoding give the same token ids"
+ ],
+ "timing": {
+  "grid_context": [
+   2048,
+   8192,
+   16384,
+   24576,
+   32000
+  ],
+  "batch": [
+   1,
+   4
+  ],
+  "repeats": "at least 100 per cell after warm-up, single and four-position passes interleaved",
+  "reported": "median, P95, cost per committed token, peak memory; CUDA events for kernels, synchronized wall clock end to end",
+  "same_card": "all rows of one comparison on one card, engine, sampler and execution mode (CUDA graph for every row that allows it)"
+ },
+ "rows": [
+  "BF16 step by step",
+  "BF16 with the same draft",
+  "C0 step by step",
+  "C0 with the same draft, generic verification (each position reads its own history)",
+  "C0 with the same draft, shared history read",
+  "ablations: shared prefix read, provisional page commit",
+  "an established n-gram or suffix implementation if one runs on this model"
+ ],
+ "gates": {
+  "stop": "After extra costs, predicted decoding speed-up below 1.10x on both MATH-500 and AIME-120 with no recoverable item in the breakdown: stop, write the report.",
+  "go": "At least one at 1.10x or more and all cache tests passed: 32 unused development questions with real generation, engineering check only.",
+  "formal": "Only after that: one frozen set of unused questions, same card, same requests, no failed question dropped. Quality floor: lower end of the paired 95% interval of the accuracy difference to C0 above -1 point; otherwise 'evidence insufficient'."
+ },
+ "budget": "First round: CPU replay and at most 4 single-GPU hours.",
+ "main_metric": "correct answers per GPU hour (3600 x correct / GPU seconds of the batch, with prefill, failures, truncation and scheduling); also time to first token, median and P95 time to the answer, peak memory, share finished and correct within fixed seconds, rho by context",
+ "attribution": "An advantage is credited to quantized deployment only if it remains against BF16 with the same decoding optimization on the same engine.",
+ "expectation_before_data": "Decoding at batch 1 is bound by memory reads, so I expect rho between 1.05 and 1.4 and a real gain of 1.15x to 1.25x from the draft, and a larger gain from the packed engine itself. Most likely failure: compute instead of memory limits the four-position pass at long contexts.",
+ "data": {
+  "scripts/fr_replay.py": "e5ea139eb1a7c097908ec4166d94c93d61cad528337b1b93134d8b2a050319a9",
+  "runs/fast_reasoning/replay/replay.json": "ea5aa40f489e626af98edc718bcf31266cb9694e8995164a5c626431c42e2a9c"
+ }
+}

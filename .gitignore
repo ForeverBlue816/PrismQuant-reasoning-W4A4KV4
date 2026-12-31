@@ -50,3 +50,5 @@ runs/mx_ind/traces/**/traces*.jsonl
 runs/dar/mx/**/superseded/
 runs/closed_form/traces/**/*traces*
 runs/closed_form/stats/*.npz
+runs/fast_reasoning/replay/*.npz
+runs/fast_reasoning/**/traces*.jsonl
