@@ -10,16 +10,22 @@ own complete caches. Probes of one output, at most --cap per kind, drawn with a 
   h0 h1 h2   the last 4 tokens occurred before at distance 7-127, 128-1023, >= 1024 (most recent occurrence)
   n          the last 4 tokens have not occurred before (matched control positions)
 
+  e0 e1 e2   the first digit of the result of an arithmetic equation "expression = number" whose value a second
+             program confirms, when the last 4 tokens before it occurred earlier and were followed by a digit; kept in
+             full (no cap). lure = that digit differs from the right one, otherwise the old digit is right
+
 Candidates: 0 = the token that followed the previous occurrence (kind n: a token drawn from the history), 1 = another
 token of the history with the same class and a similar count, not equal to candidate 0 nor to the token that follows
-in the text. Labels per probe: lag, length of the common suffix (up to 32), class, count of the token in the history,
+in the text (kinds e: 1 = the right digit); 2-11 = the ten digits. Labels per probe: lag, length of the common suffix (up to 32), class, count of the token in the history,
 number of earlier occurrences of the suffix, and whether the text continued with candidate 0.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 from collections import Counter, defaultdict
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -75,6 +81,58 @@ def probes_of(ids, classes, rng, cap):
     return out
 
 
+EQUATION = re.compile(r"(?<![\w.,^/)}])(\d+(?:\s*(?:\+|-|−|\*|/|×|·|\\times|\\cdot)\s*\d+)+)\s*=\s*(\d+)(?![\d.,]*\d)")
+
+
+def equations(ids, tok, digits):
+    """Verified equations of one output: index of the first digit of the result."""
+    pieces = tok.convert_ids_to_tokens(ids)
+    raw = [tok.convert_tokens_to_string([p]) if p is not None else "" for p in pieces]
+    raw = ["?" * max(len(r), 1) if "\ufffd" in r else r for r in raw]           # split characters: keep the token, never match
+    starts = np.cumsum([0] + [len(r) for r in raw])
+    text = "".join(raw)
+    out = []
+    for m in EQUATION.finditer(text):
+        expression = m.group(1).replace("\times", "*").replace("\cdot", "*").replace("×", "*").replace("·", "*").replace("−", "-")
+        numbers = re.findall(r"\d+", expression)
+        if any(len(n) > 1 and n[0] == "0" for n in numbers) or len(m.group(2)) > 1 and m.group(2)[0] == "0":
+            continue
+        try:
+            value = Fraction(0)
+            terms = re.findall(r"([+-]?)\s*(\d+(?:\s*[*/]\s*\d+)*)", expression)
+            for sign, term in terms:
+                parts = re.findall(r"([*/]?)\s*(\d+)", term)
+                t = Fraction(int(parts[0][1]))
+                for op, n in parts[1:]:
+                    t = t * int(n) if op == "*" else t / int(n)
+                value += -t if sign == "-" else t
+        except ZeroDivisionError:
+            continue
+        if value != int(m.group(2)):
+            continue
+        k = int(np.searchsorted(starts, m.start(2)))
+        if starts[k] == m.start(2) and ids[k] in digits:
+            out.append(k)
+    return out
+
+
+def equation_probes(ids, tok, digits):
+    last, out, where = {}, [], set(equations(ids, tok, set(digits)))
+    for i in range(11, len(ids)):
+        j = i - 7
+        last[tuple(ids[j - 4:j])] = j
+        if i in where:
+            k = last.get(tuple(ids[i - 4:i]))
+            if k is not None and ids[k] in digits:
+                lag = i - k
+                common = 0
+                while common < 32 and k - 1 - common >= 0 and ids[k - 1 - common] == ids[i - 1 - common]:
+                    common += 1
+                out.append({"pos": i, "cands": [int(ids[k]), int(ids[i])], "kind": "e0" if lag < 128 else "e1" if lag < 1024 else "e2", "lag": lag,
+                            "common": common, "class": 0, "count": 0, "other_count": 0, "times": 0, "hit": int(ids[k] == ids[i])})
+    return out
+
+
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument("--set", required=True, choices=list(SETS))
@@ -85,6 +143,7 @@ def main():
     tok = tokenizer_of(cli.set[:2])
     classes = classes_of(tok)
     close = tok.convert_tokens_to_ids("</think>")
+    digits = [tok.convert_tokens_to_ids(str(d)) for d in range(10)]
     bf, c0 = (load(folders, close) for folders in SETS[cli.set])
     prompts = {}
     for folder in SETS[cli.set][0]:
@@ -108,9 +167,13 @@ def main():
             for side, rows in (("bf16", bf), ("c0", c0)):
                 body = rows[i]["ids"][:n]
                 probes = probes_of(body, classes, np.random.default_rng((SEED, i, side == "c0")), cli.cap)
+                probes = sorted(probes + equation_probes(body, tok, digits), key=lambda p: p["pos"])
                 for p in probes:
                     p["pos"] += len(head)
-                    kinds[p["kind"]] += 1
+                    p["cands"] += digits
+                    if p["kind"][0] == "e":
+                        kinds[p["kind"] + (" right" if p["hit"] else " lure")] += 1
+                    kinds[p["kind"]] += p["kind"][0] != "e"
                 last = probes[-1]["pos"] + 1
                 full = (head + body)[:last]
                 total += len(full)

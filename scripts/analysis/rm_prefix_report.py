@@ -7,16 +7,20 @@ d(token) = log-odds under the pass minus log-odds under BF16 at T = 1. Reported 
 the shuffled history token of the same class and frequency, and as `excess`: d minus the mean d of tokens that have the
 same BF16 log-odds (20 quantile bins) and the same BF16 entropy (4 bins) at positions whose 4-token suffix is new. The
 reference tokens are BF16's 8 most probable tokens there. Also the change of the probability under the sampling
-settings (points) and the share of probes where the sampler gives the token zero probability. Averages: probes within a
+settings (points) and the share of probes where the sampler gives the token zero probability. Kinds e (verified equations): the
+margin logp(right) - logp(old digit) where the old digit misleads, P(old digit) against the mean probability of the 8
+remaining digits, and P(right) where the old digit is right. Averages: probes within a
 question and source, then sources, then questions; 10,000 bootstrap resamples of questions."""
 from __future__ import annotations
 
 import argparse
 import json
+import warnings
 from pathlib import Path
 
 import numpy as np
 
+warnings.filterwarnings("ignore", "Mean of empty slice")
 EXP = Path(__file__).resolve().parents[2]
 CLASSES = ("digit", "operator", "format", "word")
 
@@ -74,7 +78,6 @@ def main():
         return cell
 
     def ci(per_question):
-        import warnings
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             v, b = np.nanmean(per_question), np.nanmean(per_question[index], axis=1)
@@ -101,7 +104,7 @@ def main():
         other = logit(np.concatenate([d[f"logp_{p}"] for _, d in parts]))
         samp = np.concatenate([d[f"samp_{p}"] for _, d in parts])
         d = other - base
-        ref_x, ref_d, ref_l = base[new][:, 2:].ravel(), d[new][:, 2:].ravel(), np.repeat(level[new], base.shape[1] - 2)
+        ref_x, ref_d, ref_l = base[new][:, 12:].ravel(), d[new][:, 12:].ravel(), np.repeat(level[new], base.shape[1] - 12)
         edges = np.quantile(ref_x, np.linspace(0, 1, 21)[1:-1])
         table = np.zeros((4, 20))
         for a in range(4):
@@ -129,6 +132,34 @@ def main():
             e["zero_bf16"], e["zero_pass"] = round(float((samp0[m, 0] == 0).mean()), 4), round(float((samp[m, 0] == 0).mean()), 4)
             out[name] = e
         report["passes"][p] = out
+        lp0 = np.concatenate([x["logp_bf16"] for _, x in parts]).astype(np.float64)
+        lp1 = np.concatenate([x[f"logp_{p}"] for _, x in parts]).astype(np.float64)
+        eq = {}
+        for span in ("e0", "e1", "e2", "all"):
+            for hit, tag in ((0, "lure"), (1, "right")):
+                m = np.char.startswith(flat["kind"].astype(str), "e" if span == "all" else span) & (flat["hit"] == hit)
+                if m.sum() < 30:
+                    continue
+                e = {"probes": int(m.sum())}
+                other = lambda x: np.exp(x[:, 2:12]).sum(1) - np.exp(x[:, 0]) - (0 if hit else np.exp(x[:, 1]))  # noqa: E731
+                n = 9 if hit else 8
+                items = {"right_T1": 100 * np.exp(lp1[:, 1]) - 100 * np.exp(lp0[:, 1]), "right_samp": 100 * (samp[:, 1] - samp0[:, 1]),
+                         "other_mean_T1": 100 * (other(lp1) - other(lp0)) / n}
+                level0 = {"right_T1": 100 * np.exp(lp0[:, 1]), "other_mean_T1": 100 * other(lp0) / n}
+                if not hit:
+                    items |= {"margin": (lp1[:, 1] - lp1[:, 0]) - (lp0[:, 1] - lp0[:, 0]), "old_T1": 100 * (np.exp(lp1[:, 0]) - np.exp(lp0[:, 0])),
+                              "old_samp": 100 * (samp[:, 0] - samp0[:, 0])}
+                    items["old_minus_other_T1"] = items["old_T1"] - items["other_mean_T1"]
+                    level0 |= {"margin": lp0[:, 1] - lp0[:, 0], "old_T1": 100 * np.exp(lp0[:, 0])}
+                for key, value in items.items():
+                    e[key] = ci(np.nanmean(average(value, m), axis=1)) if m.any() else None
+                e["bf16_level"] = {key: ci(np.nanmean(average(value, m), axis=1))["value"] for key, value in level0.items()}
+                eq[f"{span}|{tag}"] = e
+        report["passes"][p]["equations"] = eq
+        for k in ("all|lure", "e2|lure", "all|right"):
+            if k in eq:
+                print(f"{cli.set} {p:10s} equations {k:9s} n{eq[k]['probes']} level {eq[k]['bf16_level']} " +
+                      " ".join(f"{q} {v['value']:+.3f} [{v['low']:+.3f},{v['high']:+.3f}]" for q, v in eq[k].items() if isinstance(v, dict) and "low" in v))
         for k in ("h0", "h1", "h2", "h2|strict", "h2|text went on differently", "h2|digit"):
             if k in out:
                 e = out[k]

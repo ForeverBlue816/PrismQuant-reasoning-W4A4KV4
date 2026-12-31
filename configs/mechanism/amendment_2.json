@@ -1,0 +1,17 @@
+{
+ "amends": "configs/mechanism/prereg.json",
+ "written": "2026-12-31, before any result of section 2A",
+ "change": "scripts/rm_prefix.py also probes arithmetic equations of the stored outputs whose value a second program confirms and whose last 4 tokens occurred earlier followed by a digit (kinds e0-e2). lure: the old digit is wrong; right: the old digit is right. This is the check on natural reasoning asked for in section 2B. The history probes, their seed and their number are unchanged; the ten digits are added to every candidate list.",
+ "main_quantity": "lure equations of M2 (AIME-120 and MATH-500), all distances: change of logp(right) - logp(old digit), and change of P(old digit) minus the mean change of the 8 other digits",
+ "limits": "only equations that the generating model wrote correctly can be verified, so both sources are averaged and errors already present in the text are not covered",
+ "files": {
+  "scripts/rm_prefix.py": "bb558f214966a5c3771881cfa1c22d82df781593afbb032f4ec93965223cfd41",
+  "scripts/analysis/rm_prefix_report.py": "e1e4965bc1bf524768e306801f983b4bac36c020886fe8d53d3d26eed83186e5",
+  "data/mechanism/prefix_m1_aime120.jsonl": "88ef04489f3d658081f85ae4c23d838b27b3745da808a60dfa23d0567f07c4b9",
+  "data/mechanism/prefix_m1_math500.jsonl": "79d802f9699a82e146168b0c26563a88d8e2fc14b4f481bb188167abb772934c",
+  "data/mechanism/prefix_m2_aime120.jsonl": "c67d69045ffd8d82a0bbb82aa7fada881bd128cb1f6a59e9b97b22e918d5db84",
+  "data/mechanism/prefix_m2_math500.jsonl": "e8a087d7298bcee3f3ed7abf91e0396f2b8df979918f56730009057b962280e5",
+  "data/mechanism/prefix_m3_aime120.jsonl": "e7c3cf57462b012ca52e46cbc4e1181dda36af1d5ae7749486a905db4d8b6c16",
+  "data/mechanism/prefix_m3_math500.jsonl": "d798d239518d0146439b8523d61b66dea8302b6f5b0a51c3de7344a3280f8e49"
+ }
+}
