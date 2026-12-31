@@ -4,7 +4,8 @@ scripts/pq_fast_runtime.py keeps the quantized prefix of K and V per layer, next
 every key and value in full precision. A decoding step reads only the newest tokens of that cache. Here the tokens
 already in both quantized prefixes are dropped from it, so that a row needs about half the memory. The attention is
 the expression of pq_fast_runtime with the indices of the kept tail; the tensors that enter every product are the same,
-and scripts/test_gq_runtime.py checks that the generated tokens are the same."""
+and scripts/test_gq_runtime.py checks that the generated tokens are the same. The A4 of an input shared by several
+linears is computed once."""
 from __future__ import annotations
 
 import torch
@@ -27,7 +28,15 @@ def wrap(hooks_class, e14):
     chunk = e14.KV_RESIDUAL_LENGTH
 
     class Lean(hooks_class):
-        tail_cache = None
+        tail_cache = last_in = last_out = None
+
+        def quantize_input(self, module, inputs):
+            """q, k and v read one tensor, gate and up another: its A4 codes are computed once."""
+            if self.tail_cache is None:
+                return super().quantize_input(module, inputs)
+            if inputs[0] is not self.last_in:
+                self.last_in, self.last_out = inputs[0], super().quantize_input(module, inputs)[0]
+            return (self.last_out,) + inputs[1:]
 
         def new_cache(self):
             self.reset()

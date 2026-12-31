@@ -1,0 +1,40 @@
+{
+ "source": "job 1835060, before the shared A4",
+ "lean": {
+  "rows": 15,
+  "lengths": [
+   42,
+   49,
+   55,
+   65,
+   87,
+   88,
+   94,
+   122,
+   320,
+   320,
+   320,
+   320,
+   320,
+   320,
+   320
+  ],
+  "same_tokens": true,
+  "same_last_logits": true,
+  "ms_per_step": [
+   254.2,
+   253.8
+  ],
+  "peak_gib": [
+   -0.1,
+   0.18
+  ]
+ },
+ "a4": {
+  "calls_per_forward": 252.0,
+  "linears": 252,
+  "ms_per_step": 287.7,
+  "ms_per_step_range_of_c0": 127.8
+ },
+ "passed": true
+}

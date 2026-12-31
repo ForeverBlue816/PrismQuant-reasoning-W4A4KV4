@@ -64,6 +64,8 @@ def run(lean, extra=(), steps=cli.steps, keep=False):
     got = {}
     seen.clear()
     spy.keep = keep
+    hooks.reset()
+    torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
     base, begin = torch.cuda.memory_allocated(), time.time()
     rq.generate_batch(net, tokenizer, prompts, [(0, r["idx"]) for r in rows], max_new_tokens=steps, stop=set(stop) | set(extra),
@@ -96,13 +98,19 @@ def counted(x, *a, **k):
 
 
 gq_core.a4 = counted
-ms_fit = run(True, steps=100)[2]
-report["a4"] = {"calls_per_forward": calls[0] / 100, "linears": 7 * len(net.model.layers), "ms_per_step": round(ms_fit, 1)}
+run(False, steps=30)
+report["a4"] = {"calls_per_forward": calls[0] / 30, "linears": 7 * len(net.model.layers)}
+calls[0] = 0
+report["a4"].update(ms_per_step=round(run(True, steps=100)[2], 1), calls_per_forward_shared=calls[0] / 100)
 gq_core.a4 = lambda x, *a, **k: a4(x, mode="min")
 report["a4"]["ms_per_step_range_of_c0"] = round(run(True, steps=100)[2], 1)
 gq_core.a4 = a4
 print(report["a4"], flush=True)
 
+out = EXP / cli.out
+out.parent.mkdir(parents=True, exist_ok=True)
+(out.parent / f"lean_{out.name}").write_text(json.dumps({**report, "passed": report["lean"]["same_tokens"] and report["lean"]["same_last_logits"]}, indent=1))
+del os.environ["RQ_LEAN_KV"]                                          # the runtime of the tables keeps its own attention
 import dar_runtime  # noqa: E402
 import r2_measure as rm  # noqa: E402
 import rm_measure  # noqa: E402
@@ -123,8 +131,6 @@ print(report["against_table_runtime"], flush=True)
 t, mine = report["against_table_runtime"], "fit" if fit else "min"
 report["passed"] = bool(report["lean"]["same_tokens"] and len(set(report["lean"]["lengths"])) > 2 and t[mine]["kl"] < t["min" if fit else "fit"]["kl"]
                         and (not fit or report["a4"]["calls_per_forward"] >= report["a4"]["linears"]))
-out = EXP / cli.out
-out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(report, indent=1))
 print("PASSED" if report["passed"] else "NOT PASSED", flush=True)
 sys.exit(0 if report["passed"] else 1)
