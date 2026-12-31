@@ -1,0 +1,32 @@
+{
+ "written": "2026-12-31 14:58:02",
+ "status": "before the confirmation, before any AIME-120 or other generation with a refit; after the development tables below",
+ "seen": {
+  "KL change against C0, 16 sequences": {
+   "c0+fit": -5.7,
+   "zall": -19.8,
+   "zall+fit": -21.4,
+   "gqA": 81.3,
+   "gqC": -34.2,
+   "gqD": -47.1
+  },
+  "long-distance update margin minus C0 (programs)": {
+   "c0+fit": "+0.78 [+0.36,+1.20] (48)",
+   "zall": "+0.42 [-0.01,+0.87] (48)",
+   "zall+fit": "+0.33 [-0.12,+0.80] (48)",
+   "gqA": "-0.60 [-1.51,+0.35] (38)",
+   "gqB": "-4.48 [-5.72,-3.22] (24)",
+   "gqC": "+1.74 [+1.16,+2.35] (41)",
+   "gqD": "+0.08 [-0.72,+0.87] (22)"
+  }
+ },
+ "reason": "gqD has the lowest KL and so far no gain at long distance. The rule of plan.json admits a candidate whose margin equals C0's, although the confirmation asks for a margin above C0's with an interval that excludes 0.",
+ "selection": "eligible: 95% interval of the long-distance update margin minus C0's above 0 on the 48 construction programs. Among the eligible candidates the lowest mean KL. The choice by the rule of plan.json is recorded next to it.",
+ "change_made_after_seeing_development_data": true,
+ "further_candidates": {
+  "gqC+fit": "weights of gqC, fitted range at run time",
+  "gqF": "C0 rotation, fitted range, alpha 0, reasoning tokens: gqD without R_all"
+ },
+ "aime120": "gqC and gqD both, 16,384 tokens, seed 0, settings of C0; both are reported. AIME-120 still chooses nothing.",
+ "confirmation": "unchanged: one candidate, once, on the 80 validation programs"
+}

@@ -15,7 +15,8 @@ import rm_state  # noqa: E402
 
 EXP = rm_state.EXP
 METHODS = {"c0+fit": ("c0", "c0fit", "fit"), "c0+mean": ("c0", "c0mean", None), "zall": ("zall", "c0", "min"), "zall+fit": ("zall", "c0fit", "fit"),
-           "gqA": ("gqA", "c0fit", "fit"), "gqB": ("gqB", "c0", "min"), "gqC": ("gqC", "c0", "min"), "gqD": ("gqD", "c0fit", "fit")}
+           "gqA": ("gqA", "c0fit", "fit"), "gqB": ("gqB", "c0", "min"), "gqC": ("gqC", "c0", "min"), "gqD": ("gqD", "c0fit", "fit"),
+           "gqC+fit": ("gqCf", "c0fit", "fit"), "gqF": ("gqF", "c0fit", "fit")}      # configs/gq/amendment_1.json
 SHOW = ("margin_update", "margin_hold", "top1_update", "top1_hold", "stale_T1")
 
 

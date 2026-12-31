@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
-"""aime_gate.py <tag> <mode>: 0 when the runtime check passed and the rule of the plan chose this candidate; 75 later; 2 never."""
+"""aime_gate.py <tag>: 0 when the runtime check of this refit passed (scripts/test_gq_runtime.py), 75 before it ran, 2 when it
+failed. Which refits generate AIME-120 is fixed in configs/gq/amendment_1.json; AIME-120 chooses nothing."""
 import json
-import subprocess
 import sys
 from pathlib import Path
 
-tag, mode = sys.argv[1:]
-check = Path(f"runs/gq/checks/runtime_m2_{tag}.json")
+check = Path(f"runs/gq/checks/runtime_m2_{sys.argv[1]}.json")
 if not check.exists():
     sys.exit(75)
-if not json.loads(check.read_text())["passed"]:
-    print("runtime check failed")
-    sys.exit(2)
-sys.exit(subprocess.run([sys.executable, "scripts/analysis/gq_select.py", "--expect", f"{tag}:{mode}"]).returncode)
+passed = json.loads(check.read_text())["passed"]
+print("runtime check", "passed" if passed else "failed")
+sys.exit(0 if passed else 2)
