@@ -1,0 +1,37 @@
+{
+ "task": "user, 2026-12-31: improve the quantizer or GPTQ so that it works; exploration is wanted. This lifts the rule that no quantizer is tried before the gate of configs/mechanism/prereg.json; the gate itself and its validation run are unchanged.",
+ "written": "before any result of a refit, of the fitted A4 range, or of zall on the state programs",
+ "seen": "M2 construction programs with C0 and its decomposition: A4 is the largest single part of the long-distance loss, W4 the second, KV4 none. zall (R_all + GPTQ) has 19% less KL than C0 on 6 sequences and no change on 32 generated questions (results of December 23).",
+ "same_budget": "4-bit codes, 128-groups, one FP16 scale and offset per A4 group, the W4 grid of C0, KV4 of C0, shared R1. The fitted A4 range costs extra arithmetic at run time (a few passes over each group); its speed is not claimed.",
+ "idea": [
+  "A4 range: C0 takes the group minimum and maximum; `fit` chooses scale and offset by least squares (about 12% less squared error on Gaussian groups, 17% with outliers)",
+  "GPTQ: C0 fits the weights to clean inputs of the floating-point model. The refit minimises the output error against the floating-point target on the inputs the quantized model really sees (A4 and KV4 on, earlier layers quantized)",
+  "calibration text: 32 x 8,192 tokens of the model's own reasoning instead of 128 x 2,048 of WikiText",
+  "rotation: R_all, the shared R1 estimated on reasoning tokens"
+ ],
+ "candidates": {
+  "C0": "reference",
+  "c0+fit": "C0 weights, fitted range",
+  "zall": "R_all + pipeline GPTQ",
+  "zall+fit": "",
+  "gqA": "R_all, fit, two streams (alpha 1)",
+  "gqB": "C0 rotation, C0 range, two streams (alpha 1): the GPTQ change alone",
+  "gqC": "C0 rotation, plain GPTQ on the reasoning tokens: the data change alone",
+  "gqD": "R_all, fit, alpha 0: noise of A4 only, no drift correction"
+ },
+ "development": {
+  "state": "48 M2 construction programs: margin and accuracy of updates at long distance",
+  "kl": "KL(BF16||method) on 16 held-out BF16 trajectories of 12,288 tokens (MATH train, never calibrated on)"
+ },
+ "selection": "lowest mean KL among the candidates whose long-distance update margin is not below C0's; further candidates may be added in a dated amendment before the confirmation",
+ "confirmation": "the selected method once: (1) the 80 M2 validation programs (wording 1), against C0 on the same programs: update margin and update accuracy at long distance above C0, 95% intervals exclude 0; (2) generation on questions never used for any choice. MATH-500 and AIME-120 are reported, never used to choose.",
+ "files": {
+  "scripts/gq_core.py": "12e9796829413b44bca234cbe7cf31d0a442758a18e96f0a2cf7fbcd216da8c3",
+  "scripts/gq_refit.py": "f2a4e34a708d94b1814538e09b4b764c5db14721ab08de076e98d1ec98be57c2",
+  "scripts/gq_measure.py": "1e1c33e3a4fd5599c2df295e0f2cfb57c65e9da7954ba0f6ab534b50ae0f4008",
+  "scripts/gq_kl.py": "99add2752696419c057d51e4f742f213712717a02841b6285683b791f4273d79",
+  "scripts/gq_sets.py": "c3c14f4ab6a8d2755c26422b0921da89069e37ad1f447328d7201386b8bae627",
+  "data/gq/m2_calib_32x8192.pt": "6928e1861bea397edc946d64168c20193c7bc4357ec9072f6cb30e2d1c442e3e",
+  "data/gq/m2_kl16.jsonl": "11d31bdb5c8732c792abc7f47d69bb6bde988a999eec788d6d971f093423e697"
+ }
+}
