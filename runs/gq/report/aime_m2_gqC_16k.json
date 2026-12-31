@@ -1,0 +1,109 @@
+{
+ "run": "runs/aime/m2_gqC_16k",
+ "shards": [],
+ "questions": 0,
+ "budgets": {
+  "8192": {
+   "correct": {
+    "new": 0,
+    "C0": 0,
+    "BF16": 0
+   },
+   "ended": {
+    "new": 0,
+    "C0": 0,
+    "BF16": 0
+   },
+   "new - C0": {
+    "questions": 0,
+    "only_new": 0,
+    "only_other": 0,
+    "mcnemar_p": 1.0,
+    "points": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "new - BF16": {
+    "questions": 0,
+    "only_new": 0,
+    "only_other": 0,
+    "mcnemar_p": 1.0,
+    "points": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "12288": {
+   "correct": {
+    "new": 0,
+    "C0": 0,
+    "BF16": 0
+   },
+   "ended": {
+    "new": 0,
+    "C0": 0,
+    "BF16": 0
+   },
+   "new - C0": {
+    "questions": 0,
+    "only_new": 0,
+    "only_other": 0,
+    "mcnemar_p": 1.0,
+    "points": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "new - BF16": {
+    "questions": 0,
+    "only_new": 0,
+    "only_other": 0,
+    "mcnemar_p": 1.0,
+    "points": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "16384": {
+   "correct": {
+    "new": 0,
+    "C0": 0,
+    "BF16": 0
+   },
+   "ended": {
+    "new": 0,
+    "C0": 0,
+    "BF16": 0
+   },
+   "new - C0": {
+    "questions": 0,
+    "only_new": 0,
+    "only_other": 0,
+    "mcnemar_p": 1.0,
+    "points": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   },
+   "new - BF16": {
+    "questions": 0,
+    "only_new": 0,
+    "only_other": 0,
+    "mcnemar_p": 1.0,
+    "points": null,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "command": "scripts/test_gq_runtime.py --tag gqC --quant-config w4a4kv4 --out runs/gq/checks/runtime2_m2_gqC.json",
+ "gpu": "NVIDIA RTX 6000 Ada Generation",
+ "runtime": "incremental, tail cache",
+ "quant_config": "w4a4kv4",
+ "lean": {
+  "rows": 15,
+  "lengths": [
+   71,
+   77,
+   84,
+   113,
+   116,
+   124,
+   128,
+   128,
+   137,
+   187,
+   196,
+   214,
+   247,
+   272,
+   320
+  ],
+  "same_tokens": true,
+  "same_last_logits": true,
+  "ms_per_step": [
+   111.3,
+   93.8
+  ],
+  "peak_gib": [
+   0.7,
+   0.38
+  ]
+ },
+ "a4": {
+  "calls_per_forward": 0.0,
+  "linears": 252,
+  "ms_per_step": 111.8,
+  "calls_per_forward_shared": 0.0,
+  "ms_per_step_range_of_c0": 110.9
+ },
+ "passed": true
+}

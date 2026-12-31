@@ -115,8 +115,14 @@ import dar_runtime  # noqa: E402
 import r2_measure as rm  # noqa: E402
 import rm_measure  # noqa: E402
 hooks.close() if hasattr(hooks, "close") else None
+hooks.reset()
+hooks.tail_cache = hooks.last_in = hooks.last_out = None
+for t in [*net.parameters(), *net.buffers()]:                         # the attention registry keeps the first model alive
+    t.data = torch.empty(0, device=t.device, dtype=t.dtype)
 del net, hooks, l_old, l_new
+seen.clear()
 torch.cuda.empty_cache()
+print("GiB left on the GPU by the first model", round(torch.cuda.memory_allocated() / 2**30, 2), flush=True)
 other, h, _ = dar_runtime.load(cli.model, cli.tag, float_weights=False, wrap=gq_core.wrap(rm_measure.tail_attention))
 reference = rm.load_reference(argparse.Namespace(model=cli.model), "default")
 mine, wrong = ("fit", "min") if fit else ("min", "fit")

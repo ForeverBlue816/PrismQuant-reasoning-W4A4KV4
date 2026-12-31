@@ -34,7 +34,7 @@ other = {name: {r["idx"]: (r["n_tokens"], not r["hit_max_new_tokens"], bool(r["c
 rng = np.random.default_rng(20261231)
 report = {"run": sys.argv[1], "shards": shards, "questions": len(whole), "budgets": {}}
 for b in BUDGETS:
-    ok = {name: np.array([t[i][2] and t[i][1] and t[i][0] <= b for i in whole]) for name, t in {"new": rows, **other}.items()}
+    ok = {name: np.array([t[i][2] and t[i][1] and t[i][0] <= b for i in whole], bool) for name, t in {"new": rows, **other}.items()}
     entry = {"correct": {n: int(v.sum()) for n, v in ok.items()},
              "ended": {n: sum(t[i][1] and t[i][0] <= b for i in whole) for n, t in {"new": rows, **other}.items()}}
     for name in ("C0", "BF16"):

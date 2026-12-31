@@ -155,26 +155,38 @@ def main():
                         got.clear()
                     n = count * length
                     hqq, htq, htt = hqq / n, htq / n, htt / n
-                    delta = cli.damp * float(hqq.diagonal().mean())
-                    eye = torch.arange(d, device="cuda")
-                    damped = hqq.clone()
-                    damped[eye, eye] += delta
-                    chol = torch.linalg.cholesky(damped)
-                    for name, module in group:
-                        w = module.weight.data.double()
-                        rhs = w @ htq + delta * w
-                        star = w if cli.plain else torch.cholesky_solve(rhs.T, chol).T
-                        error = lambda v: float((w @ htt * w).sum() - 2 * (w @ htq * v).sum() + (v @ hqq * v).sum())  # noqa: E731
-                        scale = float((w @ htt * w).sum())
-                        before, ideal = error(w) / scale, error(star) / scale
-                        engine = e14.GPTQ(module, sym=settings["weight_sym"], hessian_dtype=torch.float32, product_dtype=torch.float32)
-                        module.weight.data.copy_(star.to(module.weight.dtype))
-                        engine.hessian, engine.nsamples = (2 * length * hqq).float(), count
-                        engine.fasterquant(blocksize=128, percdamp=cli.damp, groupsize=settings["weight_groupsize"], act_order=settings["act_order"])
-                        final = error(module.weight.data.double()) / scale
-                        table.append({"layer": index, "module": name, "float_W": before, "best_real_V": ideal, "quantized_V": final,
-                                      "moved": float((star - w).norm() / w.norm())})
-                        del engine
+                    kept, rows_before = {name: module.weight.data.clone() for name, module in group}, len(table)
+                    for damp in (cli.damp, 10 * cli.damp, 100 * cli.damp):      # single-precision products and a few very large inputs
+                        try:
+                            delta = damp * float(hqq.diagonal().mean())
+                            eye = torch.arange(d, device="cuda")
+                            damped = hqq.clone()
+                            damped[eye, eye] += delta
+                            chol = torch.linalg.cholesky(damped)
+                            for name, module in group:
+                                w = module.weight.data.double()
+                                rhs = w @ htq + delta * w
+                                star = w if cli.plain else torch.cholesky_solve(rhs.T, chol).T
+                                error = lambda v: float((w @ htt * w).sum() - 2 * (w @ htq * v).sum() + (v @ hqq * v).sum())  # noqa: E731
+                                scale = float((w @ htt * w).sum())
+                                before, ideal = error(w) / scale, error(star) / scale
+                                engine = e14.GPTQ(module, sym=settings["weight_sym"], hessian_dtype=torch.float32, product_dtype=torch.float32)
+                                module.weight.data.copy_(star.to(module.weight.dtype))
+                                engine.hessian, engine.nsamples = (2 * length * hqq).float(), count
+                                engine.fasterquant(blocksize=128, percdamp=damp, groupsize=settings["weight_groupsize"], act_order=settings["act_order"])
+                                final = error(module.weight.data.double()) / scale
+                                table.append({"layer": index, "module": name, "float_W": before, "best_real_V": ideal, "quantized_V": final,
+                                              "moved": float((star - w).norm() / w.norm()), "damp": damp})
+                                del engine
+                            break
+                        except torch.linalg.LinAlgError:
+                            print(f"[gq_refit] layer {index} {kind}: not positive definite with damp {damp}", flush=True)
+                            del table[rows_before:]
+                            for name, module in group:
+                                module.weight.data.copy_(kept[name])
+                    else:
+                        raise RuntimeError(f"layer {index} {kind}: no damping works")
+                    del kept
                     store[kind] = None
                     del hqq, htq, htt, damped, chol
                     torch.cuda.empty_cache()

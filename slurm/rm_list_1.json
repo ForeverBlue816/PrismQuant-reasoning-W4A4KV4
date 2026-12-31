@@ -1,17 +1,17 @@
 [
  {
-  "name": "rq-gq-t4-gqD",
-  "gpu": "6000ada",
-  "minutes": 14,
-  "done": "runs/gq/checks/runtime2_m2_gqD.json",
-  "cmd": "scripts/test_gq_runtime.py --tag gqD --quant-config w4a4kv4_fit --out runs/gq/checks/runtime2_m2_gqD.json"
- },
- {
-  "name": "rq-gq-t-gqC",
+  "name": "rq-gq-t2-gqC",
   "gpu": "6000ada",
   "minutes": 14,
   "done": "runs/gq/checks/runtime2_m2_gqC.json",
   "cmd": "scripts/test_gq_runtime.py --tag gqC --quant-config w4a4kv4 --out runs/gq/checks/runtime2_m2_gqC.json"
+ },
+ {
+  "name": "rq-gq-t5-gqD",
+  "gpu": "6000ada",
+  "minutes": 14,
+  "done": "runs/gq/checks/runtime2_m2_gqD.json",
+  "cmd": "scripts/test_gq_runtime.py --tag gqD --quant-config w4a4kv4_fit --out runs/gq/checks/runtime2_m2_gqD.json"
  },
  {
   "name": "rq-gq-t3-gqD",
@@ -144,7 +144,7 @@
   "slots": 2
  },
  {
-  "name": "rq-gq-r-gqF",
+  "name": "rq-gq-r2-gqF",
   "gpu": "pro6000",
   "minutes": 35,
   "done": "../pq_work/m2_gqF/artifacts/e22/qwen3_4b_thinking_2507/gptq_nar_kmax_seed0_g128_asym/DONE.json",
