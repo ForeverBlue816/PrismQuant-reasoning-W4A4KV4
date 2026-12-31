@@ -11,7 +11,7 @@ the candidates the ten digits. `pos` is the index of the probed token: its distr
 
 One process holds one weight state (--weights w4: the GPTQ checkpoint; wf: the original weights after the same norm
 fusion and rotations). Passes:
-  w4: c0, c0_c256 (other chunk size), w4only, no_qkv, no_o, no_gateup, no_down (one activation quantizer off), no_a, no_k, no_v, no_kv
+  w4: c0, c0_ref (reference attention code), c0_c256 (other chunk size), w4only, no_qkv, no_o, no_gateup, no_down (one activation quantizer off), no_a, no_k, no_v, no_kv
   wf: allfloat (rotations only), a4only, kv4only, a4kv4, a_qkv, a_gateup (one activation quantizer on)
 bf16 (always first) and bf16_c256 use the original model in its own precision.
 
@@ -39,10 +39,50 @@ import r2_measure as rm  # noqa: E402
 import rq_common as rq  # noqa: E402
 
 ALL = {"qkv", "o", "gateup", "down"}
-W4 = {"c0": {}, "c0_c256": {"chunk": 256}, "w4only": {"a": False, "k": False, "v": False}, "no_a": {"a": False}, "no_k": {"k": False},
+W4 = {"c0": {}, "c0_ref": {"slow": True}, "c0_c256": {"chunk": 256}, "w4only": {"a": False, "k": False, "v": False}, "no_a": {"a": False}, "no_k": {"k": False},
       "no_v": {"v": False}, "no_kv": {"k": False, "v": False}, **{f"no_{x}": {"a": {x}} for x in ("qkv", "o", "gateup", "down")}}
 WF = {"allfloat": {"a": False, "k": False, "v": False}, "a4only": {"k": False, "v": False}, "kv4only": {"a": False}, "a4kv4": {},
       **{f"a_{x}": {"a": ALL - {x}, "k": False, "v": False} for x in ("qkv", "o", "gateup", "down")}}
+
+
+def tail_attention(parent):
+    """The reference attention of a multi-position call with the same operations, but the two corrections (K of the open
+    32-token chunk, the last 32 V) are computed on the columns where their masks can be non-zero, one KV head at a time.
+    `slow` = the reference code itself (pass c0_ref). Batch of one, no padding."""
+    from nar import e14_w4a4kv4 as e14
+    R = e14.KV_RESIDUAL_LENGTH
+
+    class Tail(parent):
+        slow = False
+
+        def attention(self, module, query, key, value, attention_mask, **kwargs):
+            if self.slow or query.shape[-2] == 1 or query.shape[0] != 1:
+                return super().attention(module, query, key, value, attention_mask, **kwargs)
+            heads, Q, d = query.shape[1:]
+            kv_heads, L = key.shape[1], key.shape[2]
+            g, first = heads // kv_heads, L - Q
+            scaling = kwargs.get("scaling", getattr(module, "scaling", d ** -0.5))
+            kq, vq = e14._kivi_key_qdq(key, None), self.value_qdq(module, value)
+            low, vlow = first // R * R, max(first - R + 1, 0)
+            at = torch.arange(first, L, device=query.device).unsqueeze(1)
+            col = torch.arange(L, device=query.device).unsqueeze(0)
+            k_full = ((col[:, low:] <= at) & (col[:, low:] >= at // R * R)).repeat(g, 1)
+            v_full = ((col[:, vlow:] <= at) & (col[:, vlow:] > at - R)).repeat(g, 1)
+            future = (col[:, first:] > at).repeat(g, 1)
+            out = []
+            for h in range(kv_heads):
+                q = query[0, h * g:(h + 1) * g].reshape(g * Q, d)
+                w = q @ kq[0, h].T
+                w[:, low:] += (q @ (key[0, h, low:] - kq[0, h, low:]).T).masked_fill_(~k_full, 0)
+                w.mul_(scaling)
+                w[:, first:].masked_fill_(future, torch.finfo(w.dtype).min)
+                w = torch.softmax(w, dim=-1, dtype=torch.float32).to(query.dtype)
+                o = w @ vq[0, h]
+                o += w[:, vlow:].masked_fill(~v_full, 0) @ (value[0, h, vlow:] - vq[0, h, vlow:])
+                out.append(o.view(g, Q, d))
+            return torch.cat(out).transpose(0, 1).unsqueeze(0).contiguous(), None
+
+    return Tail
 
 
 def tokenize(record, tok, digits):
@@ -138,7 +178,7 @@ def main():
     reference = rm.load_reference(argparse.Namespace(model=cli.model), "default")
     net = hooks = info = None
     if cli.weights != "none":
-        net, hooks, info = dar_runtime.load(cli.model, cli.tag, float_weights=False)
+        net, hooks, info = dar_runtime.load(cli.model, cli.tag, float_weights=False, wrap=tail_attention)
         if cli.weights == "wf":
             info["linear_weights_replaced"] = float_weights(net, cli.model, cli.tag)
         layers = list(range(len(net.model.layers)))
@@ -180,7 +220,7 @@ def main():
             a = p.get("a", True)
             hooks.a_float = set() if a is True else set(ALL) if a is False else set(a)
             dar_runtime._STATE["k_float"] = not p.get("k", True)
-            hooks.mx_cache = {}
+            hooks.mx_cache, hooks.slow = {}, p.get("slow", False)
             record(name, net, int(name.split("@")[1]) if "@" in name else p.get("chunk", cli.chunk))
         store["cands"] = cands.cpu().numpy().astype(np.int32)
         temporary = out / f".{row['id']}.tmp.npz"

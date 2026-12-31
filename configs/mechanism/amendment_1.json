@@ -1,0 +1,10 @@
+{
+ "amends": "configs/mechanism/prereg.json",
+ "written": "2026-12-31, no C0 result on the construction programs exists yet",
+ "change": "scripts/rm_measure.py computes the K and V corrections of the reference attention only on the columns where they can be non-zero (class tail_attention). Same operations; on random tensors it agrees with the reference code to 3e-7. The pass c0_ref keeps the reference code for the comparison on real programs. No label, probe, metric or gate changes.",
+ "construction_programs_used": "m1 and m3: all 40 per family; m2: the first 24 per family (its programs are 22,000-26,000 tokens long)",
+ "files": {
+  "scripts/rm_measure.py": "45cf5bdc2e034ecde2d4c2948636c0918de155455f0c47ba6e8e33cf19ec3789",
+  "scripts/rm_center.py": "8b695316fc42ccd371df33ef48be61ecd7347a60cf38a23dc0335d31be237f3d"
+ }
+}
