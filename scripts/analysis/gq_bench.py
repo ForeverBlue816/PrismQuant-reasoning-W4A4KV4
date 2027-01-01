@@ -2,7 +2,9 @@
 """A refit on one of the two further benchmarks, paired with C0 and BF16: gq_bench.py comp2025|gpqa [tag, default gqC]
 
 Same definition as gq_aime.py: right = ended by itself within the budget and the last \\boxed answer is right (GPQA: its
-option letter). Only whole shards that all three models have finished enter. CPU, seconds; needs the grading environment."""
+option letter; comp2025: also a list of solutions in another order and expressions equal to 1e-9, both added before any
+generation existed). Only whole shards that all three models have finished enter. CPU, seconds; needs the grading environment."""
+import itertools
 import json
 import math
 import re
@@ -10,6 +12,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import sympy
+from sympy.parsing.latex import parse_latex
 
 EXP = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(EXP / "scripts"))
@@ -19,9 +23,41 @@ BUDGETS = (4096, 8192, 12288, 16384)
 bench, tag = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "gqC"
 
 
+def split(text):
+    """Parts of a list of solutions, commas outside brackets; one part when the whole is a bracketed tuple."""
+    parts, depth = [""], 0
+    for c in text.replace("\\{", "").replace("\\}", ""):
+        depth += (c in "([{") - (c in ")]}")
+        if c == "," and not depth:
+            parts.append("")
+        else:
+            parts[-1] += c
+    return [p.strip() for p in parts]
+
+
+def value(text):
+    try:
+        v = parse_latex(text.replace("\\dfrac", "\\frac").replace("\\left", "").replace("\\right", ""))
+        v = v.subs({sympy.Symbol("e"): sympy.E, sympy.Symbol("pi"): sympy.pi, sympy.Symbol("i"): sympy.I})
+        return None if v.free_symbols else complex(v.evalf(30))
+    except Exception:  # noqa: BLE001 - not an expression
+        return None
+
+
+def same(pred, gold):
+    if grade_one("\\boxed{%s}" % pred, gold)[1]:
+        return True
+    a, b = split(pred), split(gold)
+    if len(b) > 1:                                               # a set of solutions: any order
+        return len(a) == len(b) and any(all(same(x, y) for x, y in zip(a, p)) for p in itertools.permutations(b))
+    x, y = value(pred), value(gold)
+    return x is not None and y is not None and abs(x - y) <= 1e-9 * max(1, abs(y))
+
+
 def right(row):
     if bench != "gpqa":
-        return bool(grade_one(row["output"], row["answer"])[1])
+        box = last_boxed(row["output"])
+        return box is not None and same(box, row["answer"])
     box = last_boxed(row["output"]) or ""
     letter = re.match(r"\s*(?:\\(?:text|textbf|mathrm|mathbf)\s*\{)?\s*\(?\s*([ABCD])(?![A-Za-z])", box)
     return bool(letter) and letter[1] == row["answer"]
