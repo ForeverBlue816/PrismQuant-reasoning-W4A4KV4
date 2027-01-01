@@ -3,65 +3,67 @@
  "shards": [
   "0-8",
   "1-8",
+  "2-8",
   "4-8",
-  "5-8"
+  "5-8",
+  "7-8"
  ],
- "questions": 60,
+ "questions": 90,
  "budgets": {
   "8192": {
    "correct": {
-    "new": 6,
-    "C0": 4,
-    "BF16": 6
+    "new": 8,
+    "C0": 5,
+    "BF16": 8
    },
    "ended": {
-    "new": 6,
-    "C0": 4,
-    "BF16": 6
+    "new": 8,
+    "C0": 5,
+    "BF16": 8
    },
    "new - C0": {
-    "questions": 2,
-    "only_new": 2,
-    "only_other": 0,
-    "mcnemar_p": 0.5,
+    "questions": 3,
+    "only_new": 4,
+    "only_other": 1,
+    "mcnemar_p": 0.375,
     "points": 3.3,
     "ci95": [
-     0.0,
-     8.3
+     -1.1,
+     7.8
     ]
    },
    "new - BF16": {
     "questions": 0,
-    "only_new": 1,
-    "only_other": 1,
+    "only_new": 2,
+    "only_other": 2,
     "mcnemar_p": 1.0,
     "points": 0.0,
     "ci95": [
-     -5.0,
-     5.0
+     -4.4,
+     4.4
     ]
    }
   },
   "12288": {
    "correct": {
-    "new": 11,
-    "C0": 11,
-    "BF16": 16
+    "new": 18,
+    "C0": 17,
+    "BF16": 23
    },
    "ended": {
-    "new": 11,
-    "C0": 11,
-    "BF16": 16
+    "new": 18,
+    "C0": 17,
+    "BF16": 23
    },
    "new - C0": {
-    "questions": 0,
-    "only_new": 1,
+    "questions": 1,
+    "only_new": 2,
     "only_other": 1,
     "mcnemar_p": 1.0,
-    "points": 0.0,
+    "points": 1.1,
     "ci95": [
-     -5.0,
-     5.0
+     -2.2,
+     5.6
     ]
    },
    "new - BF16": {
@@ -69,44 +71,44 @@
     "only_new": 0,
     "only_other": 5,
     "mcnemar_p": 0.0625,
-    "points": -8.3,
+    "points": -5.6,
     "ci95": [
-     -16.7,
-     -1.7
+     -11.1,
+     -1.1
     ]
    }
   },
   "16384": {
    "correct": {
-    "new": 17,
-    "C0": 17,
-    "BF16": 26
+    "new": 28,
+    "C0": 29,
+    "BF16": 40
    },
    "ended": {
-    "new": 17,
-    "C0": 17,
-    "BF16": 27
+    "new": 28,
+    "C0": 29,
+    "BF16": 41
    },
    "new - C0": {
-    "questions": 0,
-    "only_new": 2,
-    "only_other": 2,
+    "questions": -1,
+    "only_new": 3,
+    "only_other": 4,
     "mcnemar_p": 1.0,
-    "points": 0.0,
+    "points": -1.1,
     "ci95": [
      -6.7,
-     6.7
+     4.4
     ]
    },
    "new - BF16": {
-    "questions": -9,
-    "only_new": 0,
-    "only_other": 9,
-    "mcnemar_p": 0.0039,
-    "points": -15.0,
+    "questions": -12,
+    "only_new": 1,
+    "only_other": 13,
+    "mcnemar_p": 0.0018,
+    "points": -13.3,
     "ci95": [
-     -25.0,
-     -6.7
+     -21.1,
+     -5.6
     ]
    }
   }

@@ -1,0 +1,13 @@
+{
+ "command": "scripts/test_gen_resume.py --tag gqC --quant-config w4a4kv4 --out runs/gq/checks/resume_m2_gqC.json",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "positions": 2400,
+ "bf16_uninterrupted": 0.08258,
+ "bf16_continued": 0.08535,
+ "difference": 0.00277,
+ "standard_error": 0.00514,
+ "uninterrupted_continued": 0.07559,
+ "top1_same": 93.58,
+ "same_random_stream": true,
+ "passed": true
+}

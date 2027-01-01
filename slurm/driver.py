@@ -1188,6 +1188,19 @@ def tasks_pass(jobs: list[dict], free: dict[str, int], names: set[str], complete
     return all_done
 
 
+def feed_once() -> None:
+    """One round of the mechanism study's feeder; nothing once its list is finished and unchanged."""
+    todo, finished = EXP / "slurm/rm_list_1.json", EXP / "logs/rm_feed_finished"
+    if finished.exists() and finished.stat().st_mtime > todo.stat().st_mtime:
+        return
+    try:
+        with open(EXP / "logs/rm_feed_1.log", "a") as handle:
+            subprocess.run(["/projects/nar/nar-validation/venv/bin/python", "slurm/rm_feed.py", str(todo), "--once"], cwd=EXP,
+                           stdin=subprocess.DEVNULL, stdout=handle, stderr=handle, timeout=540)
+    except Exception as error:
+        log(f"feeder error: {error!r}")
+
+
 if __name__ == "__main__":
     import sys
     if "--once" in sys.argv:      # one cycle
@@ -1196,6 +1209,7 @@ if __name__ == "__main__":
                 log("everything on the list is complete")
         except Exception as error:
             log(f"cycle error: {error!r}")
+        feed_once()
         sys.exit(0)
     log("driver started")
     while True:

@@ -2322,289 +2322,289 @@
   },
   "gqC+fit": {
    "long": {
-    "programs": 24,
-    "pairs": 96,
+    "programs": 48,
+    "pairs": 192,
     "values": {
      "bf16": {
-      "margin_update": 3.7578,
-      "margin_hold": 8.0208,
-      "top1_update": 79.1667,
-      "top1_hold": 90.625,
-      "stale_T1": 14.3877
+      "margin_update": 3.7233,
+      "margin_hold": 8.2145,
+      "top1_update": 81.25,
+      "top1_hold": 89.5833,
+      "stale_T1": 14.8391
      },
      "c0": {
-      "margin_update": 1.4065,
-      "margin_hold": 6.3552,
-      "top1_update": 58.3333,
-      "top1_hold": 79.1667,
-      "stale_T1": 31.0198
+      "margin_update": 1.4851,
+      "margin_hold": 6.3996,
+      "top1_update": 57.8125,
+      "top1_hold": 76.5625,
+      "stale_T1": 28.4219
      },
      "c0_c256": {
-      "margin_update": 1.3934,
-      "margin_hold": 6.2478,
-      "top1_update": 58.3333,
-      "top1_hold": 79.1667,
-      "stale_T1": 30.2783
+      "margin_update": 1.5849,
+      "margin_hold": 6.4421,
+      "top1_update": 57.8125,
+      "top1_hold": 79.6875,
+      "stale_T1": 29.4984
      },
      "method": {
-      "margin_update": 3.3618,
-      "margin_hold": 6.6132,
-      "top1_update": 69.7917,
-      "top1_hold": 87.5,
-      "stale_T1": 16.3047
+      "margin_update": 3.4058,
+      "margin_hold": 6.626,
+      "top1_update": 73.9583,
+      "top1_hold": 86.4583,
+      "stale_T1": 15.1061
      }
     },
     "contrasts": {
      "method - c0": {
       "margin_update": {
-       "value": 1.9553,
-       "low": 1.1599,
-       "high": 2.7014
+       "value": 1.9207,
+       "low": 1.3862,
+       "high": 2.4567
       },
       "margin_hold": {
-       "value": 0.258,
-       "low": -0.2771,
-       "high": 0.7513
+       "value": 0.2263,
+       "low": -0.2147,
+       "high": 0.6606
       },
       "top1_update": {
-       "value": 11.4583,
-       "low": 2.0833,
-       "high": 20.8333
+       "value": 16.1458,
+       "low": 8.3333,
+       "high": 23.9583
       },
       "top1_hold": {
-       "value": 8.3333,
-       "low": 2.0833,
-       "high": 14.5833
+       "value": 9.8958,
+       "low": 5.2083,
+       "high": 15.1042
       },
       "stale_T1": {
-       "value": -14.7152,
-       "low": -20.6474,
-       "high": -8.2195
+       "value": -13.3157,
+       "low": -17.9284,
+       "high": -8.7119
       }
      },
      "method - bf16": {
       "margin_update": {
-       "value": -0.396,
-       "low": -0.9817,
-       "high": 0.2439
+       "value": -0.3175,
+       "low": -0.7325,
+       "high": 0.1193
       },
       "margin_hold": {
-       "value": -1.4077,
-       "low": -1.7776,
-       "high": -1.0342
+       "value": -1.5886,
+       "low": -1.8688,
+       "high": -1.3041
       },
       "top1_update": {
-       "value": -9.375,
-       "low": -18.75,
-       "high": 0.0
+       "value": -7.2917,
+       "low": -13.5417,
+       "high": -1.0417
       },
       "top1_hold": {
        "value": -3.125,
-       "low": -8.3333,
-       "high": 2.0833
+       "low": -7.8125,
+       "high": 1.0417
       },
       "stale_T1": {
-       "value": 1.917,
-       "low": -3.4402,
-       "high": 6.9491
+       "value": 0.2671,
+       "low": -3.2132,
+       "high": 3.6618
       }
      },
      "c0 - bf16": {
       "margin_update": {
-       "value": -2.3513,
-       "low": -2.9863,
-       "high": -1.707
+       "value": -2.2382,
+       "low": -2.6926,
+       "high": -1.7631
       },
       "margin_hold": {
-       "value": -1.6657,
-       "low": -2.1792,
-       "high": -1.1739
+       "value": -1.8149,
+       "low": -2.1826,
+       "high": -1.4539
       },
       "top1_update": {
-       "value": -20.8333,
+       "value": -23.4375,
        "low": -30.2083,
-       "high": -11.4583
+       "high": -16.6667
       },
       "top1_hold": {
-       "value": -11.4583,
+       "value": -13.0208,
        "low": -18.75,
-       "high": -4.1667
+       "high": -7.8125
       },
       "stale_T1": {
-       "value": 16.6321,
-       "low": 10.262,
-       "high": 22.997
+       "value": 13.5828,
+       "low": 8.8816,
+       "high": 18.3439
       }
      },
      "c0_c256 - c0": {
       "margin_update": {
-       "value": -0.0131,
-       "low": -0.7146,
-       "high": 0.6661
+       "value": 0.0998,
+       "low": -0.3712,
+       "high": 0.551
       },
       "margin_hold": {
-       "value": -0.1074,
-       "low": -0.7549,
-       "high": 0.5037
+       "value": 0.0425,
+       "low": -0.3886,
+       "high": 0.4586
       },
       "top1_update": {
        "value": 0.0,
-       "low": -10.4167,
-       "high": 9.375
+       "low": -7.2917,
+       "high": 6.7708
       },
       "top1_hold": {
-       "value": 0.0,
-       "low": -7.2917,
-       "high": 6.25
+       "value": 3.125,
+       "low": -2.6042,
+       "high": 8.8542
       },
       "stale_T1": {
-       "value": -0.7415,
-       "low": -5.8744,
-       "high": 4.5473
+       "value": 1.0765,
+       "low": -2.7852,
+       "high": 4.9452
       }
      }
     }
    },
    "all": {
-    "programs": 24,
-    "pairs": 288,
+    "programs": 48,
+    "pairs": 576,
     "values": {
      "bf16": {
-      "margin_update": 10.6139,
-      "margin_hold": 13.2044,
-      "top1_update": 93.0556,
-      "top1_hold": 96.875,
-      "stale_T1": 4.7961
+      "margin_update": 10.5179,
+      "margin_hold": 13.2907,
+      "top1_update": 93.5764,
+      "top1_hold": 96.5278,
+      "stale_T1": 5.1197
      },
      "c0": {
-      "margin_update": 8.7909,
-      "margin_hold": 11.4422,
-      "top1_update": 86.1111,
-      "top1_hold": 92.7083,
-      "stale_T1": 10.3487
+      "margin_update": 8.7934,
+      "margin_hold": 11.4854,
+      "top1_update": 85.9375,
+      "top1_hold": 92.0139,
+      "stale_T1": 9.5645
      },
      "c0_c256": {
-      "margin_update": 8.821,
-      "margin_hold": 11.5179,
-      "top1_update": 86.1111,
-      "top1_hold": 93.0556,
-      "stale_T1": 10.0946
+      "margin_update": 8.8152,
+      "margin_hold": 11.5088,
+      "top1_update": 85.7639,
+      "top1_hold": 93.2292,
+      "stale_T1": 10.0294
      },
      "method": {
-      "margin_update": 10.3178,
-      "margin_hold": 12.1784,
-      "top1_update": 89.9306,
-      "top1_hold": 95.8333,
-      "stale_T1": 5.4357
+      "margin_update": 10.2003,
+      "margin_hold": 12.1764,
+      "top1_update": 91.1458,
+      "top1_hold": 95.4861,
+      "stale_T1": 5.2105
      }
     },
     "contrasts": {
      "method - c0": {
       "margin_update": {
-       "value": 1.5269,
-       "low": 1.2339,
-       "high": 1.8118
+       "value": 1.4069,
+       "low": 1.1907,
+       "high": 1.6114
       },
       "margin_hold": {
-       "value": 0.7362,
-       "low": 0.4573,
-       "high": 1.0069
+       "value": 0.691,
+       "low": 0.4899,
+       "high": 0.889
       },
       "top1_update": {
-       "value": 3.8194,
-       "low": 0.6944,
-       "high": 6.9444
+       "value": 5.2083,
+       "low": 2.4306,
+       "high": 7.8125
       },
       "top1_hold": {
-       "value": 3.125,
-       "low": 1.0417,
+       "value": 3.4722,
+       "low": 1.9097,
        "high": 5.2083
       },
       "stale_T1": {
-       "value": -4.913,
-       "low": -6.8887,
-       "high": -2.7421
+       "value": -4.354,
+       "low": -5.9403,
+       "high": -2.7417
       }
      },
      "method - bf16": {
       "margin_update": {
-       "value": -0.2961,
-       "low": -0.5655,
-       "high": -0.007
+       "value": -0.3176,
+       "low": -0.5149,
+       "high": -0.117
       },
       "margin_hold": {
-       "value": -1.026,
-       "low": -1.2445,
-       "high": -0.799
+       "value": -1.1142,
+       "low": -1.2526,
+       "high": -0.9695
       },
       "top1_update": {
-       "value": -3.125,
-       "low": -6.25,
-       "high": 0.0
+       "value": -2.4306,
+       "low": -4.5139,
+       "high": -0.3472
       },
       "top1_hold": {
        "value": -1.0417,
-       "low": -2.7778,
-       "high": 0.6944
+       "low": -2.6042,
+       "high": 0.3472
       },
       "stale_T1": {
-       "value": 0.6396,
-       "low": -1.1458,
-       "high": 2.3168
+       "value": 0.0908,
+       "low": -1.0694,
+       "high": 1.2225
       }
      },
      "c0 - bf16": {
       "margin_update": {
-       "value": -1.823,
-       "low": -2.087,
-       "high": -1.5574
+       "value": -1.7245,
+       "low": -1.9261,
+       "high": -1.5267
       },
       "margin_hold": {
-       "value": -1.7622,
-       "low": -2.0464,
-       "high": -1.5283
+       "value": -1.8053,
+       "low": -1.9763,
+       "high": -1.6472
       },
       "top1_update": {
-       "value": -6.9444,
+       "value": -7.6389,
        "low": -10.0694,
-       "high": -3.8194
+       "high": -5.3819
       },
       "top1_hold": {
-       "value": -4.1667,
-       "low": -6.9444,
-       "high": -1.3889
+       "value": -4.5139,
+       "low": -6.4236,
+       "high": -2.6042
       },
       "stale_T1": {
-       "value": 5.5526,
-       "low": 3.429,
-       "high": 7.6724
+       "value": 4.4448,
+       "low": 2.8206,
+       "high": 6.0821
       }
      },
      "c0_c256 - c0": {
       "margin_update": {
-       "value": 0.0302,
-       "low": -0.1852,
-       "high": 0.234
+       "value": 0.0217,
+       "low": -0.1662,
+       "high": 0.2078
       },
       "margin_hold": {
-       "value": 0.0757,
-       "low": -0.1723,
-       "high": 0.3407
+       "value": 0.0233,
+       "low": -0.1407,
+       "high": 0.1966
       },
       "top1_update": {
-       "value": 0.0,
-       "low": -3.4722,
-       "high": 3.125
+       "value": -0.1736,
+       "low": -2.7778,
+       "high": 2.2569
       },
       "top1_hold": {
-       "value": 0.3472,
-       "low": -2.4306,
-       "high": 2.7778
+       "value": 1.2153,
+       "low": -0.6944,
+       "high": 3.125
       },
       "stale_T1": {
-       "value": -0.2541,
-       "low": -1.9612,
-       "high": 1.5085
+       "value": 0.4649,
+       "low": -0.8873,
+       "high": 1.8483
       }
      }
     }

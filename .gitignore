@@ -59,3 +59,8 @@ data/gq/
 data/bench/
 runs/**/progress.*.json
 runs/gq/**/*.npz
+
+logs/rm_feed_state.json
+logs/rm_feed.lock
+logs/rm_feed_finished
+logs/rm_feed_1.log
