@@ -1,0 +1,34 @@
+{
+ "task": "user, 2027-01-02: fine with the AIME-120 result, go on",
+ "written": "before any token of gqC beyond 16,384; seen: gqC within 16,384 (42 right, 78 cut) and C0 and BF16 up to 32,768",
+ "question": "Everything gqC finished within 16,384 tokens is right and it finishes less often than BF16. Does it reach BF16 when it may write longer?",
+ "run": "the 78 cut generations continued from their last token to 32,768 tokens, same seed and random stream, bf16 runtime (the first 16,384 tokens were written by the fp32 runtime, which passed the comparison of runs/gq/report/bf16_runtime.json)",
+ "data_sha256": "459610d7e9c07cb3e82dd9b575dd48813ee72604771049e32dfbdd64dc9560f3",
+ "known": {
+  "32768": {
+   "C0": {
+    "right": 81,
+    "wrong": 22,
+    "cut": 17
+   },
+   "BF16": {
+    "right": 84,
+    "wrong": 8,
+    "cut": 28
+   }
+  },
+  "16384": {
+   "C0": 38,
+   "gqC": 42,
+   "BF16": 54
+  },
+  "note": "C0 is 13.3 points behind BF16 at 16,384 and 2.5 [-3.4, 9.2] behind at 32,768, but it ends with a wrong answer 22 times, BF16 8 times"
+ },
+ "predictions": {
+  "P1": "gqC minus BF16 in right answers at 32,768 lies within 5 points",
+  "P2": "gqC ends with a wrong answer less often than C0 (22)",
+  "P3": "where gqC and BF16 are both right, gqC needs less than the 1.12 times the tokens that C0 needs"
+ },
+ "use": "reported, chooses nothing",
+ "report": "scripts/analysis/gq_aime.py runs/aime/m2_gqC_16k runs/aime/m2_gqC_32k"
+}

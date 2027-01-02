@@ -559,6 +559,250 @@
   ]
  },
  {
+  "name": "rq-gq-a32-gqC-0",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/aime/m2_gqC_32k/DONE.shard0-4",
+  "cmd": "scripts/bf16_run.py scripts/gen_resume.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --data data/gq/aime_gqC_from16k.jsonl --out runs/aime/m2_gqC_32k --max-new-tokens 32768 --shard 0/4 --rows 14 --minutes 17",
+  "long": {
+   "minutes": 90,
+   "args": {
+    "--minutes": 85,
+    "--rows": 14
+   }
+  },
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 2
+    }
+   },
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-a32-gqC-1",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/aime/m2_gqC_32k/DONE.shard1-4",
+  "cmd": "scripts/bf16_run.py scripts/gen_resume.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --data data/gq/aime_gqC_from16k.jsonl --out runs/aime/m2_gqC_32k --max-new-tokens 32768 --shard 1/4 --rows 14 --minutes 17",
+  "long": {
+   "minutes": 90,
+   "args": {
+    "--minutes": 85,
+    "--rows": 14
+   }
+  },
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 2
+    }
+   },
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-a32-gqC-2",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/aime/m2_gqC_32k/DONE.shard2-4",
+  "cmd": "scripts/bf16_run.py scripts/gen_resume.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --data data/gq/aime_gqC_from16k.jsonl --out runs/aime/m2_gqC_32k --max-new-tokens 32768 --shard 2/4 --rows 14 --minutes 17",
+  "long": {
+   "minutes": 90,
+   "args": {
+    "--minutes": 85,
+    "--rows": 14
+   }
+  },
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 2
+    }
+   },
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-a32-gqC-3",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/aime/m2_gqC_32k/DONE.shard3-4",
+  "cmd": "scripts/bf16_run.py scripts/gen_resume.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --data data/gq/aime_gqC_from16k.jsonl --out runs/aime/m2_gqC_32k --max-new-tokens 32768 --shard 3/4 --rows 14 --minutes 17",
+  "long": {
+   "minutes": 90,
+   "args": {
+    "--minutes": 85,
+    "--rows": 14
+   }
+  },
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 2
+    }
+   },
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   }
+  ]
+ },
+ {
   "name": "rq-gq-l-gqC",
   "gpu": "pro6000",
   "minutes": 60,
