@@ -26,7 +26,7 @@ def make(cls):
     return h
 
 
-for width, pads in ((60, [0, 5, 37, 50]), (96, [0, 20, 64, 90]), (95, [0, 0, 0, 0])):
+for width, pads, size in ((60, [0, 5, 37, 50], 32), (96, [0, 20, 64, 90], 32), (95, [0, 0, 0, 0], 32), (60, [0, 5, 37, 50], 8), (95, [0, 20, 64, 90], 8), (70, [0, 0, 9, 1], 16)):
     torch.manual_seed(width)
     a, b = make(Fast), make(pq_second_look.wrap(pq_lean_runtime.wrap(Fast, e14)))
     module = types.SimpleNamespace(layer_idx=0, num_key_value_groups=2, scaling=0.25)
@@ -41,7 +41,7 @@ for width, pads in ((60, [0, 5, 37, 50]), (96, [0, 20, 64, 90]), (95, [0, 0, 0, 
         x, y = a.attention(module, q, *ca.update(k, v, 0), mask)[0], b.attention(module, q, *cb.update(k, v, 0), mask)[0]
         same &= bool(torch.equal(x[:, -1], y[:, -1]))
         since += t > 0
-        if t and length % 32 == 0:
+        if t and length % size == 0:
             m, since = since, 0
             k, v, q = torch.randn(rows, 2, m, 16), torch.randn(rows, 2, m, 16), torch.randn(rows, 4, m, 16)
             la, lb = ca.layers[0], cb.layers[0]
@@ -51,8 +51,11 @@ for width, pads in ((60, [0, 5, 37, 50]), (96, [0, 20, 64, 90]), (95, [0, 0, 0, 
             block = torch.zeros(rows, 1, m, length).masked_fill(~seen[:, None, None, :], LOW)
             got = b.attention(module, q, *cb.update(k, v, 0), block)[0]                         # [rows, m, heads, 16]
             b.rewriting = False
-            low, kq, vq = length - 32, a.side[id(module)]["kq"], a.side[id(module)]["vq"]
-            K, V = torch.cat([kq[..., :low, :], la.keys[..., low:, :]], -2), torch.cat([vq[..., :low, :], la.values[..., low:, :]], -2)
+            low, kq, vq = max(length - 32, 0), a.side[id(module)]["kq"], a.side[id(module)]["vq"]
+            ready, held = b.side[id(module)]["kq"].shape[-2], min(vq.shape[-2], low)
+            assert ready <= length - m and kq.shape[-2] >= ready
+            K = torch.cat([kq[..., :ready, :], la.keys[..., ready:, :]], -2)
+            V = torch.cat([vq[..., :held, :], a._value_qdq(module, la.values[..., held:low, :]), la.values[..., low:, :]], -2)
             for s in range(m):
                 at = length - m + s
                 for h in range(4):
@@ -68,6 +71,6 @@ for width, pads in ((60, [0, 5, 37, 50]), (96, [0, 20, 64, 90]), (95, [0, 0, 0, 
                 thing.batch_select_indices(keep)
             a.select(keep), b.select(keep)
             rows, pad = 3, pad[keep]
-    print("width", width, "| blocks written again", blocks, "| largest difference from the loop", f"{worst:.1e}", "| all single steps identical:", same)
+    print("width", width, "block", size, "| blocks written again", blocks, "| largest difference from the loop", f"{worst:.1e}", "| all single steps identical:", same)
     assert same and worst < 1e-5 and blocks >= 5
 print("PASSED")

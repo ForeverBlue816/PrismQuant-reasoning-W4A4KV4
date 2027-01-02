@@ -3,8 +3,9 @@
 clean (configs/gq/clean_memory.json): every token is computed with A4; whenever 32 positions are complete, these tokens are
 read again in one parallel pass with the second look, and their keys and values replace the noisy ones before the KV4
 quantizer closes the block. The prompt is read with the second look. `again` is the control: the same second reading with
-plain A4. In that pass the values of the 31 tokens before the block are the 4-bit ones, where a decoding step would
-still have them in full precision. `now` is the opposite of clean: the output of every token is computed with the second
+plain A4. clean:8 writes blocks of 8 tokens (a divisor of 32; configs/gq/clean_memory_2.json). In the second reading the
+values older than 32 tokens before the end of the block are the 4-bit ones, where a decoding step of an earlier token of
+the block would still have a few of them in full precision. `now` is the opposite of clean: the output of every token is computed with the second
 look, but the keys and values that stay are those of the plain A4 pass.
 
 layers:12-23 (configs/gq/depth.json): the second look at every token, prompt included, but only in these layers (lists like
@@ -30,6 +31,7 @@ def wrap(hooks_class):
     class Look(hooks_class):
         look_rows = look_in = look_out = None             # bool [batch, positions] of the next call, or None
         look_modules = None                               # ids of the linears that look twice; None: all
+        look_block = 32                                   # tokens per block of the rules clean and again
         rewriting, recent, look_prefill = False, None, False   # clean memory: second reading under way; tokens of the open block
 
         def select(self, index):
@@ -47,10 +49,11 @@ def wrap(hooks_class):
             batch, heads, n, d = query.shape
             groups, offset, state = module.num_key_value_groups, self.tail_cache.layers[module.layer_idx].dropped, self.side[id(module)]
             kv_heads, length = heads // groups, offset + key.shape[-2]
-            low = length - BLOCK                                   # K and V before the block are quantized, inside it they are not
-            assert state["kq"].shape[-2] == low == state["vq"].shape[-2] and offset <= low
+            kq, vq, bound = state["kq"], state["vq"], max(length - BLOCK, 0)   # keys: 4-bit prefix kq; values: 4-bit before `bound`
+            ready, held = kq.shape[-2], vq.shape[-2]
+            assert offset <= held <= bound and offset <= ready <= length - n
             q = query.reshape(batch, kv_heads, groups * n, d)
-            w = torch.cat([torch.matmul(q, state["kq"].transpose(-1, -2)), torch.matmul(q, key[..., low - offset:, :].transpose(-1, -2))], -1)
+            w = torch.cat([torch.matmul(q, kq.transpose(-1, -2)), torch.matmul(q, key[..., ready - offset:, :].transpose(-1, -2))], -1)
             w.mul_(kwargs.get("scaling", getattr(module, "scaling", d ** -0.5)))
             smallest = torch.finfo(w.dtype).min
             at = torch.arange(length - n, length, device=w.device).unsqueeze(1)
@@ -60,7 +63,9 @@ def wrap(hooks_class):
                 hidden = hidden | (~row if row.dtype == torch.bool else row < -1.0)
             w.masked_fill_(hidden.repeat(1, 1, groups, 1), smallest)
             w = torch.nn.functional.softmax(w, dim=-1, dtype=torch.float32).to(query.dtype)
-            out = torch.matmul(w[..., :low], state["vq"]) + torch.matmul(w[..., low:], value[..., low - offset:, :])
+            out = torch.matmul(w[..., :held], vq) + torch.matmul(w[..., bound:], value[..., bound - offset:, :])
+            if held < bound:
+                out = out + torch.matmul(w[..., held:bound], self._value_qdq(module, value[..., held - offset:bound - offset, :]))
             return out.reshape(batch, heads, n, d).transpose(1, 2).contiguous(), None
 
         def quantize_input(self, module, inputs):
@@ -99,6 +104,8 @@ def attach(model, hooks, spec: str, seed: int = 0) -> dict:
     else:
         value = float(value or 0)
     assert rule in ("entropy", "rand", "all", "clean", "again", "now", "layers"), spec
+    hooks.look_block = int(value) or BLOCK if rule in ("clean", "again") else BLOCK
+    assert BLOCK % hooks.look_block == 0, spec
     hooks.look_prefill = rule in ("all", "clean", "layers")
     stats = {"tokens": 0, "looked": 0, "entropy_looked": 0.0}
     draws = torch.Generator().manual_seed(seed)
@@ -112,7 +119,7 @@ def attach(model, hooks, spec: str, seed: int = 0) -> dict:
         logits = forward(ids, mask, position, cache)
         hooks.recent = ids if hooks.recent is None else torch.cat([hooks.recent, ids], 1)
         stats["tokens"] += len(ids)
-        if cache.get_seq_length() % BLOCK == 0:
+        if cache.get_seq_length() % hooks.look_block == 0:
             block, hooks.recent = hooks.recent, None
             n = block.shape[1]
             for layer in cache.layers:

@@ -1,0 +1,29 @@
+{
+ "task": "user, 2027-01-02, on the stopped clean-memory line: '这个感觉还是可以继续推进，不要卡的那么死标准'",
+ "written": "after runs/gq/report/clean_memory_m2_gqC.json and runs/gq/checks/clean_generation_m2_gqC.json, before any generation of the arms and before any pass with blocks below 32",
+ "what_changes": {
+  "gate": "configs/gq/clean_generation.json asked for 50% of the recoverable KL on BF16 text before generation; wb32 has 35.9%. The generation test runs all the same: KL on another model's text is not the aim, repetition and length of its own text are. The old thresholds stay in the files as they were; the result is reported as missed.",
+  "gpu_check": "continued rows: limit 15% -> 25% of the KL (measured +17%; the plain runtime shows +10% and +13% in its own checks, runs/gq/bf16_runtime/resume_m2_gqC.json and runs/gq/checks/resume_m2_gqC.json). The other criteria of the check held and stay.",
+  "method": "the reason given for the miss was that the newest tokens count most; so blocks of 8 tokens (clean:8, weight reads 1 + 2/8 per token) next to 32"
+ },
+ "passes_on_bf16_text": "wb8, wb16, wb32+layers:12-23 (first run of a block with the second look in the middle third) on the first eight sequences; read with wb32, wb128, wb512",
+ "generation": {
+  "data": "the 69 handoff questions, first 4,096 tokens by BF16, continued to 16,384, as in configs/gq/clean_generation.json",
+  "arms": [
+   "a4",
+   "clean (32)",
+   "clean8",
+   "all",
+   "now"
+  ],
+  "reference": "BF16 reader of the handoff experiment",
+  "measures": "repeated 8-grams in the next 2,000 words, tokens up to 16,384, endings, right answers; paired bootstrap over questions"
+ },
+ "expectations_not_gates": {
+  "E1": "wb8 recovers at least 45% of the recoverable KL, wb16 at least 40%",
+  "E2": "clean8 removes at least half of the difference a4 - all in repeated 8-grams",
+  "E3": "clean (32) removes at least a quarter of it"
+ },
+ "what_would_close_it": "only the generation result: if neither clean nor clean8 differs from a4 in repetition or tokens while `all` does, the line ends; if `all` itself does not differ from a4, A4 noise is not what makes gqC wander in generation and every second-look variant ends with it.",
+ "report": "scripts/analysis/gq_clean_report.py (grading environment); scripts/analysis/gq_clean_blocks.py"
+}

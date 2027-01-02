@@ -1,0 +1,30 @@
+{
+ "command": "scripts/test_layer_look.py --tag gqC --layers 12-23 --out runs/gq/checks/layer_look_m2_gqC.json",
+ "gpu": "NVIDIA RTX A5000",
+ "compute": "bfloat16 parameters, activations and KV cache (scripts/bf16_run.py)",
+ "every_layer_writes_the_tokens_of_all": true,
+ "kl_to_bf16_on_own_text": {
+  "none": {
+   "kl": 0.09845,
+   "standard_error": 0.00828
+  },
+  "all": {
+   "kl": 0.03186,
+   "standard_error": 0.00321
+  },
+  "layers:0-35": {
+   "kl": 0.03186,
+   "standard_error": 0.00321
+  },
+  "layers:12-23": {
+   "kl": 0.05052,
+   "standard_error": 0.00597
+  }
+ },
+ "continued": {
+  "one_by_one": 0.05491,
+  "continued": 0.05934,
+  "standard_error": 0.00304
+ },
+ "passed": true
+}

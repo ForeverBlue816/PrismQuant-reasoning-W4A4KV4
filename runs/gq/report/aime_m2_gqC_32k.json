@@ -1,0 +1,289 @@
+{
+ "run": "runs/aime/m2_gqC_16k",
+ "shards": [
+  "0-8",
+  "1-8",
+  "2-8",
+  "3-8",
+  "4-8",
+  "5-8",
+  "6-8",
+  "7-8"
+ ],
+ "questions": 120,
+ "budgets": {
+  "8192": {
+   "correct": {
+    "new": 8,
+    "C0": 6,
+    "BF16": 10
+   },
+   "ended": {
+    "new": 8,
+    "C0": 6,
+    "BF16": 10
+   },
+   "new - C0": {
+    "questions": 2,
+    "only_new": 4,
+    "only_other": 2,
+    "mcnemar_p": 0.6875,
+    "points": 1.7,
+    "ci95": [
+     -2.5,
+     5.8
+    ]
+   },
+   "new - BF16": {
+    "questions": -2,
+    "only_new": 2,
+    "only_other": 4,
+    "mcnemar_p": 0.6875,
+    "points": -1.7,
+    "ci95": [
+     -5.8,
+     2.5
+    ]
+   }
+  },
+  "12288": {
+   "correct": {
+    "new": 26,
+    "C0": 22,
+    "BF16": 29
+   },
+   "ended": {
+    "new": 26,
+    "C0": 22,
+    "BF16": 29
+   },
+   "new - C0": {
+    "questions": 4,
+    "only_new": 6,
+    "only_other": 2,
+    "mcnemar_p": 0.2891,
+    "points": 3.3,
+    "ci95": [
+     -0.8,
+     8.3
+    ]
+   },
+   "new - BF16": {
+    "questions": -3,
+    "only_new": 2,
+    "only_other": 5,
+    "mcnemar_p": 0.4531,
+    "points": -2.5,
+    "ci95": [
+     -6.7,
+     1.7
+    ]
+   }
+  },
+  "16384": {
+   "correct": {
+    "new": 42,
+    "C0": 38,
+    "BF16": 54
+   },
+   "ended": {
+    "new": 42,
+    "C0": 38,
+    "BF16": 55
+   },
+   "new - C0": {
+    "questions": 4,
+    "only_new": 9,
+    "only_other": 5,
+    "mcnemar_p": 0.424,
+    "points": 3.3,
+    "ci95": [
+     -2.5,
+     9.2
+    ]
+   },
+   "new - BF16": {
+    "questions": -12,
+    "only_new": 2,
+    "only_other": 14,
+    "mcnemar_p": 0.0042,
+    "points": -10.0,
+    "ci95": [
+     -16.7,
+     -4.2
+    ]
+   }
+  },
+  "20480": {
+   "correct": {
+    "new": 58,
+    "C0": 57,
+    "BF16": 68
+   },
+   "ended": {
+    "new": 62,
+    "C0": 61,
+    "BF16": 70
+   },
+   "new - C0": {
+    "questions": 1,
+    "only_new": 11,
+    "only_other": 10,
+    "mcnemar_p": 1.0,
+    "points": 0.8,
+    "ci95": [
+     -6.7,
+     8.3
+    ]
+   },
+   "new - BF16": {
+    "questions": -10,
+    "only_new": 4,
+    "only_other": 14,
+    "mcnemar_p": 0.0309,
+    "points": -8.3,
+    "ci95": [
+     -15.0,
+     -1.7
+    ]
+   }
+  },
+  "24576": {
+   "correct": {
+    "new": 69,
+    "C0": 70,
+    "BF16": 77
+   },
+   "ended": {
+    "new": 73,
+    "C0": 76,
+    "BF16": 79
+   },
+   "new - C0": {
+    "questions": -1,
+    "only_new": 9,
+    "only_other": 10,
+    "mcnemar_p": 1.0,
+    "points": -0.8,
+    "ci95": [
+     -7.5,
+     5.8
+    ]
+   },
+   "new - BF16": {
+    "questions": -8,
+    "only_new": 5,
+    "only_other": 13,
+    "mcnemar_p": 0.0963,
+    "points": -6.7,
+    "ci95": [
+     -13.3,
+     0.0
+    ]
+   }
+  },
+  "28672": {
+   "correct": {
+    "new": 78,
+    "C0": 75,
+    "BF16": 82
+   },
+   "ended": {
+    "new": 85,
+    "C0": 91,
+    "BF16": 88
+   },
+   "new - C0": {
+    "questions": 3,
+    "only_new": 10,
+    "only_other": 7,
+    "mcnemar_p": 0.6291,
+    "points": 2.5,
+    "ci95": [
+     -4.2,
+     9.2
+    ]
+   },
+   "new - BF16": {
+    "questions": -4,
+    "only_new": 8,
+    "only_other": 12,
+    "mcnemar_p": 0.5034,
+    "points": -3.3,
+    "ci95": [
+     -10.8,
+     4.2
+    ]
+   }
+  },
+  "32768": {
+   "correct": {
+    "new": 84,
+    "C0": 81,
+    "BF16": 84
+   },
+   "ended": {
+    "new": 99,
+    "C0": 103,
+    "BF16": 92
+   },
+   "new - C0": {
+    "questions": 3,
+    "only_new": 10,
+    "only_other": 7,
+    "mcnemar_p": 0.6291,
+    "points": 2.5,
+    "ci95": [
+     -4.2,
+     9.2
+    ]
+   },
+   "new - BF16": {
+    "questions": 0,
+    "only_new": 11,
+    "only_other": 11,
+    "mcnemar_p": 1.0,
+    "points": 0.0,
+    "ci95": [
+     -7.5,
+     7.5
+    ]
+   }
+  }
+ },
+ "at_32768": {
+  "new": {
+   "right": 84,
+   "wrong": 15,
+   "cut": 21,
+   "tokens_over_bf16_where_both_right": [
+    1.062,
+    1.004,
+    1.122
+   ],
+   "both_right": 73
+  },
+  "C0": {
+   "right": 81,
+   "wrong": 22,
+   "cut": 17,
+   "tokens_over_bf16_where_both_right": [
+    1.116,
+    1.059,
+    1.173
+   ],
+   "both_right": 75
+  },
+  "BF16": {
+   "right": 84,
+   "wrong": 8,
+   "cut": 28,
+   "tokens_over_bf16_where_both_right": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "both_right": 84
+  }
+ }
+}

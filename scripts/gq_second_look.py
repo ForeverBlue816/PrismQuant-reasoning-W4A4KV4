@@ -16,7 +16,8 @@ produces the distribution of token t + 1 and the keys and values of token t.
   typeXX      token types with the highest mean KL under `none` in the other sequences, up to XX% of the positions
   randXX      as many random tokens
   wbN         clean memory (configs/gq/clean_memory.json): blocks of N tokens run with A4 and are measured, then run again
-              with a second look at every token, which writes their keys and values; wbN+selfXX: both
+              with a second look at every token, which writes their keys and values; wbN+selfXX: both;
+              wbN+layers:a-b: the first run of a block looks twice in these layers
   site:x      second look at every token in the linears x = q, kv, o, gateup or down; layers:a-b in these layers
               lists and sites: layers:3,12-15:gateup; `each`: one pass per layer, named layers:0, layers:1, ...
   topK        the K best layers of configs/gq/depth_choice.json (topK:gateup: only there), lowK the K worst
@@ -146,7 +147,7 @@ def main():
             got.append(step(ids[a:b].unsqueeze(0), a))
         return torch.cat(got)
 
-    def clean_memory(ids, size, twice=None):
+    def clean_memory(ids, size, twice=None, layers=None):
         """Every block twice: noisy for the measurement, then precise for the cache."""
         step, got = r2.Stepper(net), []
         for a in range(0, len(ids) - 1, size):
@@ -155,7 +156,8 @@ def main():
                 if precise:
                     step.cache.crop(a)
                     hooks.mx_cache = {}
-                mask = np.ones(b - a, bool) if precise else np.zeros(b - a, bool) if twice is None else twice[a:b]
+                mask = np.ones(b - a, bool) if precise or layers else np.zeros(b - a, bool) if twice is None else twice[a:b]
+                hooks.only_layers = None if precise else layers
                 hooks.twice, hooks.sign, hooks._seen = torch.tensor(mask, device="cuda"), None, (None,)
                 hidden = step(ids[a:b].unsqueeze(0), a)
                 if not precise:
@@ -248,10 +250,10 @@ def main():
             elif name == "sign":
                 sign = torch.Generator("cuda").manual_seed(number)
             elif name.startswith("wb"):
-                twice = choose(name.split("+")[1], row, None) if "+" in name else None
+                twice = choose(name.split("+")[1], row, None) if "+self" in name else None
             elif name not in ("float", "noise") and not name.startswith("g32:"):
                 twice = choose(name, row, np.random.default_rng([11, number, cli.passes.index(name)]))
-            hidden = clean_memory(ids, int(name[2:].split("+")[0]), twice) if name.startswith("wb") else run(net, ids, twice, sign)
+            hidden = clean_memory(ids, int(name[2:].split("+")[0]), twice, layer_set(name.split("+layers:")[1]) if "+layers:" in name else None) if name.startswith("wb") else run(net, ids, twice, sign)
             if name == "noise":
                 (out / f"noise.{row['id']}.json").write_text(json.dumps({f"{i}.{part}": (a / b) for (i, part), (a, b) in sorted(hooks.tally.items())}))
             store.update({f"{k}_{name}": v for k, v in measures(hidden, truth, ids, copy, row["first"]).items()})
