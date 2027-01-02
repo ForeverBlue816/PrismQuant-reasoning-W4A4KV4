@@ -6,7 +6,8 @@ finished rows on disk; an entry is submitted again until its `done` file exists.
 whose job FAILED is held (logs/HOLD_<name>) and not submitted again before the file is removed; exit code 86 (job.sh: no
 usable GPU on the node) is submitted again on other nodes. After three failures in a row within two minutes nothing is
 submitted before logs/rm_feed_STOP is removed. `long` changes minutes and arguments of an entry on rose (not preempted),
-`small` names another GPU model for the preemptible QoS, taken when one is free. An optional `check` is
+`small` lists other GPU models for the preemptible QoS, the first with a free card and `mem` GB of free host memory is
+taken. An optional `check` is
 a CPU command that has to end with 0 before the entry is submitted (75: ask again later, other: held). Ends when every
 entry is done or held, or after the given number of hours.
 
@@ -43,23 +44,24 @@ def out(cmd):
 
 
 def free_cards():
-    """Unused GPUs by model on nodes that take jobs."""
-    free, bad = {}, Path("logs/bad_nodes").read_text().split() if Path("logs/bad_nodes").exists() else []
+    """[GPU model, unused cards, unused memory in GB] of every node that takes jobs."""
+    free, bad = [], Path("logs/bad_nodes").read_text().split() if Path("logs/bad_nodes").exists() else []
     for line in out(["scontrol", "show", "node", "-o"]).splitlines():
         node = dict(x.split("=", 1) for x in line.split() if "=" in x)
         if node["NodeName"] in bad or any(x in node["State"] for x in ("DOWN", "DRAIN", "REBOOT", "NOT_RESP", "MAINT", "RESERVED")):
             continue
         total, used = (dict(re.findall(r"gres/gpu:([^=,]+)=(\d+)", node.get(k, ""))) for k in ("CfgTRES", "AllocTRES"))
         for model, n in total.items():
-            free[model] = free.get(model, 0) + int(n) - int(used.get(model, 0))
+            free.append([model, int(n) - int(used.get(model, 0)), (int(node["RealMemory"]) - int(node["AllocMem"])) / 1024])
     return free
 
 
 while time.time() < end:
     entries = json.load(open(sys.argv[1]))                     # read again every round: the list may be extended
-    queue = [line.split() for line in out(["squeue", "-h", "-u", getpass.getuser(), "-o", "%j %q"]).splitlines()]
+    queue = [line.split() for line in out(["squeue", "-h", "-u", getpass.getuser(), "-o", "%j %q %T"]).splitlines()]
     names, load = {q[0] for q in queue}, {q: sum(x[1] == q for x in queue) for q in QOS}
     open_entries, asked, free = 0, set(), None
+    waiting = sum(x[2] == "PENDING" and x[1] != "rose" for x in queue)
     for e in entries:
         hold = Path(f"logs/HOLD_{e['name']}")
         if Path(e["done"]).exists() or hold.exists():
@@ -96,15 +98,25 @@ while time.time() < end:
                 continue
             passed[e["check"]] = True
             print(time.strftime("%T"), "check passed", r.stdout.strip(), flush=True)
-        q = next((q for q in QOS if load[q] < min(QOS[q], e.get("slots", QOS[q]))), None)      # `slots`: leaves room for others
-        if q is None:
-            continue
-        v, cmd = e.get("long", {}) if q == "rose" else {}, e["cmd"].split()
-        if q != "rose" and "small" in e:
+        room = [q for q in QOS if load[q] < min(QOS[q], e.get("slots", QOS[q]))]               # `slots`: leaves room for others
+        v, node, low = {}, None, "override-limits-but-killable"
+        if "small" in e and low in room:                         # a card that is free now comes before waiting on rose
             free = free_cards() if free is None else free
-            if free.get(e["small"]["gpu"], 0) > 0:
-                v = e["small"]
-                free[v["gpu"]] -= 1
+            v, node = next(((w, n) for w in e["small"] for n in free if n[0] == w["gpu"] and n[1] > 0 and n[2] >= w["mem"]), ({}, None))
+        if node:
+            q = low
+            node[1], node[2] = node[1] - 1, node[2] - v["mem"]
+        elif not room:
+            continue
+        else:
+            q = room[0]
+            if q == "rose":
+                v = e.get("long", {})
+            elif waiting >= 2:                                   # two wait for a large card, the other places are for free ones
+                continue
+            else:
+                waiting += 1
+        cmd = e["cmd"].split()
         for flag, x in v.get("args", {}).items():
             cmd[cmd.index(flag) + 1] = str(x)
         text = out(["bash", "slurm/submit.sh", e["name"], v.get("gpu", e["gpu"]), str(v.get("minutes", e["minutes"])), q, "pq", *cmd])

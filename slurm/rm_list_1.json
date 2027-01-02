@@ -88,14 +88,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-a2-gqC-6",
@@ -110,14 +140,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-h-prefix",
@@ -132,14 +192,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-h-bf16-c0-0",
@@ -154,14 +244,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-h-bf16-bf16-0",
@@ -176,14 +296,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-h-c0-c0-0",
@@ -198,14 +321,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-h-c0-bf16-0",
@@ -220,14 +373,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-h-bf16-c0-1",
@@ -242,14 +398,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-h-bf16-bf16-1",
@@ -264,14 +450,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-h-c0-c0-1",
@@ -286,14 +475,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-h-c0-bf16-1",
@@ -308,14 +527,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-s-gqCf-1",
@@ -579,14 +801,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-comp2025-c0-0",
@@ -602,14 +854,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-comp2025-bf16-0",
@@ -625,14 +907,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-comp2025-gqC-1",
@@ -648,14 +933,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-comp2025-c0-1",
@@ -671,14 +986,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-comp2025-bf16-1",
@@ -694,14 +1039,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-comp2025-gqC-2",
@@ -717,14 +1065,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-comp2025-c0-2",
@@ -740,14 +1118,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-comp2025-bf16-2",
@@ -763,14 +1171,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-comp2025-gqC-3",
@@ -786,14 +1197,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-comp2025-c0-3",
@@ -809,14 +1250,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-comp2025-bf16-3",
@@ -832,14 +1303,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-gqC-0",
@@ -855,14 +1329,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-c0-0",
@@ -878,14 +1382,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-bf16-0",
@@ -901,14 +1435,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-gqC-1",
@@ -924,14 +1461,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-c0-1",
@@ -947,14 +1514,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-bf16-1",
@@ -970,14 +1567,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-gqC-2",
@@ -993,14 +1593,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-c0-2",
@@ -1016,14 +1646,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-bf16-2",
@@ -1039,14 +1699,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-gqC-3",
@@ -1062,14 +1725,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-c0-3",
@@ -1085,14 +1778,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-bf16-3",
@@ -1108,14 +1831,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-gqC-4",
@@ -1131,14 +1857,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-c0-4",
@@ -1154,14 +1910,44 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 4
+  "small": [
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 8
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-b-gpqa-bf16-4",
@@ -1177,14 +1963,17 @@
     "--minutes": 85
    }
   },
-  "small": {
-   "gpu": "a5000",
-   "minutes": 60,
-   "args": {
-    "--minutes": 54,
-    "--rows": 6
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
    }
-  }
+  ]
  },
  {
   "name": "rq-gq-a-gqD-0",
