@@ -1,0 +1,56 @@
+{
+ "command": "scripts/test_clean_generation.py --tag gqC --out runs/gq/checks/clean_generation_m2_gqC.json",
+ "gpu": "NVIDIA RTX A5000",
+ "compute": "bfloat16 parameters, activations and KV cache (scripts/bf16_run.py)",
+ "steps": 319,
+ "memory_error_against_one_precise_pass": {
+  "none": {
+   "keys": 0.1272,
+   "values": 0.2556
+  },
+  "again": {
+   "keys": 0.1248,
+   "values": 0.2461
+  },
+  "clean": {
+   "keys": 0.0275,
+   "values": 0.0536
+  },
+  "now": {
+   "keys": 0.1245,
+   "values": 0.2526
+  },
+  "all": {
+   "keys": 0.0391,
+   "values": 0.0727
+  }
+ },
+ "kl_to_bf16_on_own_text": {
+  "none": {
+   "kl": 0.09393,
+   "standard_error": 0.00764
+  },
+  "again": {
+   "kl": 0.09674,
+   "standard_error": 0.00866
+  },
+  "clean": {
+   "kl": 0.06006,
+   "standard_error": 0.00498
+  },
+  "now": {
+   "kl": 0.06958,
+   "standard_error": 0.00498
+  },
+  "all": {
+   "kl": 0.02937,
+   "standard_error": 0.0029
+  }
+ },
+ "continued": {
+  "uninterrupted": 0.0536,
+  "continued": 0.06258,
+  "standard_error": 0.00394
+ },
+ "passed": false
+}

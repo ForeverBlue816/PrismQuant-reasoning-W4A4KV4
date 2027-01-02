@@ -1,0 +1,541 @@
+{
+ "folder": "m2_c0",
+ "sequences": 16,
+ "positions": 193214,
+ "passes": {
+  "none": {
+   "kl": 0.1107,
+   "top1": 91.62,
+   "chosen_percent": null,
+   "recovered_percent": null,
+   "extra_copying_points": [
+    3.67,
+    3.2,
+    4.2
+   ],
+   "extra_entropy": [
+    0.0421,
+    0.038,
+    0.045
+   ],
+   "written_token_points": -3.86
+  },
+  "all": {
+   "kl": 0.0551,
+   "top1": 94.16,
+   "chosen_percent": 100.0,
+   "recovered_percent": [
+    100.0,
+    100.0,
+    100.0
+   ],
+   "extra_copying_points": [
+    1.94,
+    1.7,
+    2.2
+   ],
+   "extra_entropy": [
+    0.0166,
+    0.015,
+    0.018
+   ],
+   "written_token_points": -1.94
+  },
+  "float": {
+   "kl": 0.0546,
+   "top1": 94.22,
+   "chosen_percent": null,
+   "recovered_percent": [
+    101.0,
+    100.4,
+    101.7
+   ],
+   "extra_copying_points": [
+    1.87,
+    1.6,
+    2.1
+   ],
+   "extra_entropy": [
+    0.0165,
+    0.015,
+    0.018
+   ],
+   "written_token_points": -1.92
+  },
+  "rand10": {
+   "kl": 0.1048,
+   "top1": 91.81,
+   "chosen_percent": 10.0,
+   "recovered_percent": [
+    10.6,
+    8.7,
+    12.5
+   ],
+   "extra_copying_points": [
+    3.55,
+    3.0,
+    4.1
+   ],
+   "extra_entropy": [
+    0.04,
+    0.036,
+    0.044
+   ],
+   "written_token_points": -3.68
+  },
+  "rand90": {
+   "kl": 0.06,
+   "top1": 93.91,
+   "chosen_percent": 90.0,
+   "recovered_percent": [
+    91.3,
+    89.6,
+    92.6
+   ],
+   "extra_copying_points": [
+    2.05,
+    1.7,
+    2.4
+   ],
+   "extra_entropy": [
+    0.0185,
+    0.017,
+    0.02
+   ],
+   "written_token_points": -2.12
+  },
+  "self10": {
+   "kl": 0.0991,
+   "top1": 92.14,
+   "chosen_percent": 10.0,
+   "recovered_percent": [
+    20.8,
+    18.6,
+    23.4
+   ],
+   "extra_copying_points": [
+    3.55,
+    3.1,
+    4.1
+   ],
+   "extra_entropy": [
+    0.0395,
+    0.036,
+    0.043
+   ],
+   "written_token_points": -3.57
+  },
+  "self20": {
+   "kl": 0.0908,
+   "top1": 92.54,
+   "chosen_percent": 20.0,
+   "recovered_percent": [
+    35.9,
+    32.4,
+    39.4
+   ],
+   "extra_copying_points": [
+    3.16,
+    2.7,
+    3.7
+   ],
+   "extra_entropy": [
+    0.0365,
+    0.033,
+    0.04
+   ],
+   "written_token_points": -3.3
+  },
+  "self40": {
+   "kl": 0.078,
+   "top1": 93.07,
+   "chosen_percent": 40.0,
+   "recovered_percent": [
+    58.9,
+    56.6,
+    61.1
+   ],
+   "extra_copying_points": [
+    2.77,
+    2.3,
+    3.3
+   ],
+   "extra_entropy": [
+    0.0301,
+    0.027,
+    0.033
+   ],
+   "written_token_points": -2.82
+  },
+  "prev20": {
+   "kl": 0.0954,
+   "top1": 92.31,
+   "chosen_percent": 20.0,
+   "recovered_percent": [
+    27.6,
+    24.4,
+    30.9
+   ],
+   "extra_copying_points": [
+    3.33,
+    2.9,
+    3.8
+   ],
+   "extra_entropy": [
+    0.0352,
+    0.032,
+    0.038
+   ],
+   "written_token_points": -3.34
+  },
+  "prev40": {
+   "kl": 0.0846,
+   "top1": 92.71,
+   "chosen_percent": 40.0,
+   "recovered_percent": [
+    46.9,
+    44.0,
+    50.0
+   ],
+   "extra_copying_points": [
+    3.16,
+    2.7,
+    3.6
+   ],
+   "extra_entropy": [
+    0.0307,
+    0.028,
+    0.033
+   ],
+   "written_token_points": -3.0
+  },
+  "type20": {
+   "kl": 0.0976,
+   "top1": 92.19,
+   "chosen_percent": 20.0,
+   "recovered_percent": [
+    23.5,
+    21.3,
+    26.0
+   ],
+   "extra_copying_points": [
+    3.27,
+    2.8,
+    3.8
+   ],
+   "extra_entropy": [
+    0.0366,
+    0.033,
+    0.04
+   ],
+   "written_token_points": -3.45
+  },
+  "type40": {
+   "kl": 0.085,
+   "top1": 92.7,
+   "chosen_percent": 40.0,
+   "recovered_percent": [
+    46.2,
+    43.4,
+    49.3
+   ],
+   "extra_copying_points": [
+    3.0,
+    2.5,
+    3.5
+   ],
+   "extra_entropy": [
+    0.0319,
+    0.029,
+    0.035
+   ],
+   "written_token_points": -3.05
+  },
+  "rand20": {
+   "kl": 0.0996,
+   "top1": 92.04,
+   "chosen_percent": 20.0,
+   "recovered_percent": [
+    20.0,
+    17.3,
+    22.7
+   ],
+   "extra_copying_points": [
+    3.23,
+    2.7,
+    3.8
+   ],
+   "extra_entropy": [
+    0.0384,
+    0.035,
+    0.041
+   ],
+   "written_token_points": -3.51
+  },
+  "rand40": {
+   "kl": 0.0901,
+   "top1": 92.49,
+   "chosen_percent": 40.1,
+   "recovered_percent": [
+    37.0,
+    35.1,
+    39.1
+   ],
+   "extra_copying_points": [
+    3.03,
+    2.5,
+    3.6
+   ],
+   "extra_entropy": [
+    0.0343,
+    0.031,
+    0.037
+   ],
+   "written_token_points": -3.21
+  },
+  "sign": {
+   "kl": 0.1098,
+   "top1": 91.69,
+   "chosen_percent": null,
+   "recovered_percent": [
+    1.7,
+    -1.2,
+    4.4
+   ],
+   "extra_copying_points": [
+    3.93,
+    3.4,
+    4.5
+   ],
+   "extra_entropy": [
+    0.0381,
+    0.035,
+    0.042
+   ],
+   "written_token_points": -3.75
+  }
+ },
+ "H1": {
+  "present precise, memory noisy": [
+   35.2,
+   30.0,
+   40.5
+  ],
+  "present noisy, memory precise": [
+   66.2,
+   62.3,
+   69.6
+  ],
+  "both mostly precise": [
+   94.1,
+   92.5,
+   95.4
+  ],
+  "both mostly noisy": [
+   7.8,
+   6.1,
+   9.7
+  ]
+ },
+ "H2": {
+  "rand10": {
+   "recovered": [
+    10.6,
+    8.7,
+    12.5
+   ],
+   "passes_per_token": 1.1
+  },
+  "rand90": {
+   "recovered": [
+    91.3,
+    89.6,
+    92.6
+   ],
+   "passes_per_token": 1.9
+  },
+  "self10": {
+   "recovered": [
+    20.8,
+    18.6,
+    23.4
+   ],
+   "passes_per_token": 1.2
+  },
+  "self20": {
+   "recovered": [
+    35.9,
+    32.4,
+    39.4
+   ],
+   "passes_per_token": 1.4
+  },
+  "self40": {
+   "recovered": [
+    58.9,
+    56.6,
+    61.1
+   ],
+   "passes_per_token": 1.8
+  },
+  "prev20": {
+   "recovered": [
+    27.6,
+    24.4,
+    30.9
+   ],
+   "passes_per_token": 1.2
+  },
+  "prev40": {
+   "recovered": [
+    46.9,
+    44.0,
+    50.0
+   ],
+   "passes_per_token": 1.4
+  },
+  "type20": {
+   "recovered": [
+    23.5,
+    21.3,
+    26.0
+   ],
+   "passes_per_token": 1.2
+  },
+  "type40": {
+   "recovered": [
+    46.2,
+    43.4,
+    49.3
+   ],
+   "passes_per_token": 1.4
+  },
+  "rand20": {
+   "recovered": [
+    20.0,
+    17.3,
+    22.7
+   ],
+   "passes_per_token": 1.2
+  },
+  "rand40": {
+   "recovered": [
+    37.0,
+    35.1,
+    39.1
+   ],
+   "passes_per_token": 1.4
+  }
+ },
+ "H3": {
+  "all": [
+   53.0,
+   48.7,
+   57.6
+  ],
+  "float": [
+   50.9,
+   47.2,
+   54.8
+  ],
+  "rand10": [
+   96.6,
+   91.7,
+   100.9
+  ],
+  "rand90": [
+   55.8,
+   52.2,
+   59.6
+  ],
+  "self10": [
+   96.6,
+   91.6,
+   102.6
+  ],
+  "self20": [
+   86.1,
+   81.3,
+   91.0
+  ],
+  "self40": [
+   75.5,
+   71.5,
+   79.0
+  ],
+  "prev20": [
+   90.7,
+   85.1,
+   97.8
+  ],
+  "prev40": [
+   86.1,
+   81.3,
+   91.2
+  ],
+  "type20": [
+   89.1,
+   85.2,
+   93.0
+  ],
+  "type40": [
+   81.8,
+   75.0,
+   88.9
+  ],
+  "rand20": [
+   88.0,
+   84.0,
+   92.6
+  ],
+  "rand40": [
+   82.5,
+   77.6,
+   87.5
+  ],
+  "sign": [
+   107.1,
+   99.9,
+   116.0
+  ]
+ },
+ "H4": {
+  "kl": [
+   99.1,
+   97.8,
+   100.6
+  ],
+  "copying": [
+   107.1,
+   99.9,
+   116.0
+  ],
+  "entropy": [
+   90.5,
+   85.4,
+   96.0
+  ]
+ },
+ "damage_by_entropy": {
+  "5%": {
+   "share_of_kl": 23.5,
+   "entropy_at_least": 1.27
+  },
+  "10%": {
+   "share_of_kl": 41.1,
+   "entropy_at_least": 0.967
+  },
+  "20%": {
+   "share_of_kl": 67.0,
+   "entropy_at_least": 0.618
+  },
+  "30%": {
+   "share_of_kl": 85.5,
+   "entropy_at_least": 0.281
+  },
+  "40%": {
+   "share_of_kl": 95.5,
+   "entropy_at_least": 0.065
+  }
+ }
+}

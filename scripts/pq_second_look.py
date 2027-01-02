@@ -7,6 +7,9 @@ plain A4. In that pass the values of the 31 tokens before the block are the 4-bi
 still have them in full precision. `now` is the opposite of clean: the output of every token is computed with the second
 look, but the keys and values that stay are those of the plain A4 pass.
 
+layers:12-23 (configs/gq/depth.json): the second look at every token, prompt included, but only in these layers (lists like
+3,12-15 are allowed); one forward pass per token, 1 + the share of the layers in 4-bit multiplications.
+
 The other rules: bits where the model decides.
 
 Every token is first computed as in W4A4KV4. Where the entropy of its output distribution (temperature 1) is above the
@@ -26,6 +29,7 @@ def wrap(hooks_class):
     """hooks_class: pq_lean_runtime.wrap(...); its A4 (range or fitted) is used for both passes."""
     class Look(hooks_class):
         look_rows = look_in = look_out = None             # bool [batch, positions] of the next call, or None
+        look_modules = None                               # ids of the linears that look twice; None: all
         rewriting, recent, look_prefill = False, None, False   # clean memory: second reading under way; tokens of the open block
 
         def select(self, index):
@@ -61,7 +65,7 @@ def wrap(hooks_class):
 
         def quantize_input(self, module, inputs):
             first = super().quantize_input(module, inputs)
-            if self.look_rows is None:
+            if self.look_rows is None or (self.look_modules is not None and id(module) not in self.look_modules):
                 return first
             x = inputs[0]
             if x is not self.look_in:
@@ -86,9 +90,16 @@ def wrap(hooks_class):
 
 def attach(model, hooks, spec: str, seed: int = 0) -> dict:
     rule, _, value = spec.partition(":")
-    value = float(value or 0)
-    assert rule in ("entropy", "rand", "all", "clean", "again", "now"), spec
-    hooks.look_prefill = rule in ("all", "clean")
+    hooks.look_modules = None
+    if rule == "layers":
+        chosen = {k for part in value.split(",") for k in range(int(part.split("-")[0]), int(part.split("-")[-1]) + 1)}
+        assert chosen and max(chosen) < len(model.model.layers), spec
+        hooks.look_modules = {id(m) for k in chosen for m in model.model.layers[k].modules() if isinstance(m, torch.nn.Linear)}
+        assert len(hooks.look_modules) == 7 * len(chosen)
+    else:
+        value = float(value or 0)
+    assert rule in ("entropy", "rand", "all", "clean", "again", "now", "layers"), spec
+    hooks.look_prefill = rule in ("all", "clean", "layers")
     stats = {"tokens": 0, "looked": 0, "entropy_looked": 0.0}
     draws = torch.Generator().manual_seed(seed)
 
@@ -115,6 +126,16 @@ def attach(model, hooks, spec: str, seed: int = 0) -> dict:
                 hooks.look_at(None)
             stats["looked"] += block.numel()
         hooks.looked = [False] * len(ids)
+        return logits, cache
+
+    def always(ids, mask, position, cache):
+        hooks.look_at(torch.ones_like(ids, dtype=torch.bool))
+        try:
+            logits = forward(ids, mask, position, cache)
+        finally:
+            hooks.look_at(None)
+        stats["tokens"] += len(ids)
+        hooks.looked = [False] * len(ids)                       # nothing was chosen token by token: look_prefill restores it
         return logits, cache
 
     def present(ids, mask, position, cache):
@@ -164,5 +185,5 @@ def attach(model, hooks, spec: str, seed: int = 0) -> dict:
         hooks.looked = rows.tolist()
         return logits, cache
 
-    model.rq_step, hooks.look_stats = {"clean": remember, "again": remember, "now": present}.get(rule, step), stats
+    model.rq_step, hooks.look_stats = {"clean": remember, "again": remember, "now": present, "layers": always}.get(rule, step), stats
     return {"rule": rule, "value": value, "code": "scripts/pq_second_look.py"}

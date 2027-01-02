@@ -1,0 +1,119 @@
+{
+ "questions": 62,
+ "arms": {
+  "text bf16, reader bf16": {
+   "tokens_up_to_16384": 10991.516,
+   "ended": 0.806,
+   "right_and_ended": 0.742,
+   "repeated_8grams_next_2000_words": 9.129
+  },
+  "text bf16, reader c0": {
+   "tokens_up_to_16384": 11175.258,
+   "ended": 0.806,
+   "right_and_ended": 0.758,
+   "repeated_8grams_next_2000_words": 10.975
+  },
+  "text c0, reader bf16": {
+   "tokens_up_to_16384": 11098.694,
+   "ended": 0.806,
+   "right_and_ended": 0.742,
+   "repeated_8grams_next_2000_words": 11.414
+  },
+  "text c0, reader c0": {
+   "tokens_up_to_16384": 11287.016,
+   "ended": 0.806,
+   "right_and_ended": 0.726,
+   "repeated_8grams_next_2000_words": 14.629
+  }
+ },
+ "effects": {
+  "text (C0 - BF16, mean of both readers)": {
+   "tokens_up_to_16384": [
+    109.468,
+    -525.239,
+    750.424
+   ],
+   "ended": [
+    0.0,
+    -0.073,
+    0.073
+   ],
+   "right_and_ended": [
+    -0.016,
+    -0.081,
+    0.048
+   ],
+   "repeated_8grams_next_2000_words": [
+    2.959,
+    1.687,
+    4.312
+   ]
+  },
+  "reader (C0 - BF16, mean of both texts)": {
+   "tokens_up_to_16384": [
+    186.032,
+    -15.472,
+    400.678
+   ],
+   "ended": [
+    0.0,
+    -0.04,
+    0.04
+   ],
+   "right_and_ended": [
+    0.0,
+    -0.04,
+    0.04
+   ],
+   "repeated_8grams_next_2000_words": [
+    2.573,
+    1.76,
+    3.395
+   ]
+  },
+  "interaction": {
+   "tokens_up_to_16384": [
+    4.581,
+    -373.087,
+    382.904
+   ],
+   "ended": [
+    0.0,
+    -0.113,
+    0.097
+   ],
+   "right_and_ended": [
+    -0.032,
+    -0.145,
+    0.065
+   ],
+   "repeated_8grams_next_2000_words": [
+    1.238,
+    -0.301,
+    2.821
+   ]
+  },
+  "both": {
+   "tokens_up_to_16384": [
+    295.5,
+    -402.573,
+    1015.124
+   ],
+   "ended": [
+    0.0,
+    -0.081,
+    0.081
+   ],
+   "right_and_ended": [
+    -0.016,
+    -0.081,
+    0.048
+   ],
+   "repeated_8grams_next_2000_words": [
+    5.532,
+    3.86,
+    7.355
+   ]
+  }
+ }
+}

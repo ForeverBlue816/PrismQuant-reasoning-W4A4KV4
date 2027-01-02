@@ -1,0 +1,31 @@
+{
+ "task": "user, 2027-01-02: go on, be bold and inventive, not necessarily for scores",
+ "written": "after runs/gq/report/clean_memory_m2_gqC.json, before any pass named here",
+ "outcome_of_clean_memory": {
+  "P1": "rejected: wb32 recovers 35.9% [34.1, 37.6], wb128 20.3%",
+  "P2": "rejected: 33% of the removable copying",
+  "P3": "rejected: site:kv 28.7%",
+  "P4": "held only in name: first third 18.4%, last third 17.6%",
+  "P5": "rejected: wb32+self20 64.7%",
+  "decision": "stopped by its gate, no generation. Precise memory recovered 64% when 90% of all tokens were precise, 36% when the last 32 were not: what counts is the memory of the last few tokens, which a block-wise second reading reaches too late.",
+  "gpu_check": "runs/gq/checks/clean_generation_m2_gqC.json also missed one of its criteria (continued rows 0.0626 against 0.0536, limit 0.0616)"
+ },
+ "seen": "the second look in layers 12-23 alone recovers 68.5% [67.6, 69.4] of the KL, 74% of the removable copying and 80% of the added entropy for 1.33 passes of the multiplier; each other third recovers 18%. Tokens chosen by entropy recover 39% for 1.4 passes.",
+ "questions": {
+  "Q1": "Is the damage concentrated in a few layers inside the middle third?",
+  "Q2": "Do these layers receive more noise, or do they react more to the same noise?",
+  "Q3": "Can it be had without a second multiplication: A4 ranges for groups of 32, not 128?"
+ },
+ "design": {
+  "each": "second look in one layer at a time, 36 passes, and the relative A4 error of every linear input; first six sequences. They give the order of the layers (configs/gq/depth_choice.json).",
+  "sets": "the other ten sequences: top3, top6, top9, top12, low12, layers:12-23, top12:gateup, g32:all, g32:top12"
+ },
+ "predictions": {
+  "P1": "top6 recovers at least 45% of the KL on the ten sequences",
+  "P2": "the order of the layers is not that of their noise: rank correlation below 0.5 for the inputs of q, gate and down",
+  "P3": "g32:all recovers at least 40%",
+  "P4": "top12:gateup recovers at least half of top12",
+  "P5": "low12 recovers less than 15%"
+ },
+ "decision": "Generation uses the smallest of top3, top6, top9, top12 that recovers at least 60% of the KL on the ten sequences, otherwise layers:12-23. After the check of the runtime (scripts/test_layer_look.py) it is run once on comp2025 (153 questions) next to BF16, C0 and gqC; primary: right answers within 16,384 tokens against gqC, paired. It is also read on the 69 handoff questions against gqC and the second look in all layers (repetition, tokens)."
+}
