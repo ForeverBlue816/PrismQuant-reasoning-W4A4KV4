@@ -64,3 +64,5 @@ logs/rm_feed_state.json
 logs/rm_feed.lock
 logs/rm_feed_finished
 logs/rm_feed_1.log
+logs/bad_nodes
+logs/rm_feed_STOP

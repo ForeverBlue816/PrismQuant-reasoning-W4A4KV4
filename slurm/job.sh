@@ -13,5 +13,13 @@ cd $RQ_ROOT/exp
 # Incremental KV runtime for PrismQuant jobs once slurm/FAST_RUNTIME exists (after scripts/test_fast_runtime.py passed)
 if [ -f slurm/FAST_RUNTIME ] && [ -z "${RQ_FAST_RUNTIME:-}" ]; then export RQ_FAST_RUNTIME=1; fi
 echo "[job] $(date -u +%FT%TZ) host=$(hostname) job=${SLURM_JOB_ID:-none} gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1)"
+if [ -n "${SLURM_JOB_GPUS:-}${CUDA_VISIBLE_DEVICES:-}" ]; then             # a node with a broken driver fails every job in seconds
+  RC=0; $PY -c "import ctypes, sys; sys.exit(ctypes.CDLL('libcuda.so.1').cuInit(0) != 0)" || RC=$?
+  if [ $RC -ne 0 ]; then
+    echo "[job] cuInit failed: node added to logs/bad_nodes, exit 86"
+    echo "${SLURMD_NODENAME:-$(hostname -s)}" >> logs/bad_nodes
+    exit 86
+  fi
+fi
 echo "[job] cmd: $PY $*"
 exec $PY "$@"
