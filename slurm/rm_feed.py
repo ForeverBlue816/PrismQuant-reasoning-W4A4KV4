@@ -7,7 +7,7 @@ whose job FAILED is held (logs/HOLD_<name>) and not submitted again before the f
 usable GPU on the node) is submitted again on other nodes. After three failures in a row within two minutes nothing is
 submitted before logs/rm_feed_STOP is removed. `long` changes minutes and arguments of an entry on rose (not preempted),
 `small` lists other GPU models for the preemptible QoS, the first with a free card and `mem` GB of free host memory is
-taken. An optional `check` is
+taken. `qos` lists the only QoS an entry may use. An optional `check` is
 a CPU command that has to end with 0 before the entry is submitted (75: ask again later, other: held). Ends when every
 entry is done or held, or after the given number of hours.
 
@@ -98,7 +98,7 @@ while time.time() < end:
                 continue
             passed[e["check"]] = True
             print(time.strftime("%T"), "check passed", r.stdout.strip(), flush=True)
-        room = [q for q in QOS if load[q] < min(QOS[q], e.get("slots", QOS[q]))]               # `slots`: leaves room for others
+        room = [q for q in QOS if q in e.get("qos", QOS) and load[q] < min(QOS[q], e.get("slots", QOS[q]))]               # `slots`: leaves room for others
         v, node, low = {}, None, "override-limits-but-killable"
         if "small" in e and low in room:                         # a card that is free now comes before waiting on rose
             free = free_cards() if free is None else free

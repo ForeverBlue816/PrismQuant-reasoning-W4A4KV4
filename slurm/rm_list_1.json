@@ -10,7 +10,15 @@
     "gpu": "a5000",
     "minutes": 90,
     "mem": 14
+   },
+   {
+    "gpu": "a40",
+    "minutes": 90,
+    "mem": 30
    }
+  ],
+  "qos": [
+   "override-limits-but-killable"
   ]
  },
  {
@@ -24,7 +32,15 @@
     "gpu": "a5000",
     "minutes": 35,
     "mem": 14
+   },
+   {
+    "gpu": "a40",
+    "minutes": 45,
+    "mem": 30
    }
+  ],
+  "qos": [
+   "override-limits-but-killable"
   ]
  },
  {
@@ -38,6 +54,11 @@
     "gpu": "a5000",
     "minutes": 60,
     "mem": 14
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30
    }
   ]
  },
