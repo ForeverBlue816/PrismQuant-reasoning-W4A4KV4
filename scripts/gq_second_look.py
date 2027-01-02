@@ -15,6 +15,9 @@ produces the distribution of token t + 1 and the keys and values of token t.
   prevXX      the XX% whose previous position has the highest entropy (known before the token is computed)
   typeXX      token types with the highest mean KL under `none` in the other sequences, up to XX% of the positions
   randXX      as many random tokens
+  wbN         clean memory (configs/gq/clean_memory.json): blocks of N tokens run with A4 and are measured, then run again
+              with a second look at every token, which writes their keys and values; wbN+selfXX: both
+  site:x      second look at every token in the linears x = q, kv, o, gateup or down; layers:a-b in these layers
   sign        every A4 error multiplied by a random sign: same size, no structure
 Per position and pass: kl to BF16, entropy, own (probability of the written token), copy8 (sampler probability of
 continuing after 8 repeated tokens), agree; chosen_<pass>: the tokens looked at twice."""
@@ -47,20 +50,25 @@ def wrap(parent_of):
     def build(parent):
         class Look(gq_core.wrap(parent_of)(parent)):
             twice, sign = None, None                  # mask of the positions of this call; generator of the signs
+            only_sites = only_layers = part_of = None   # second look in these linears or layers only
 
             def quantize_input(self, module, inputs):
                 layer, kind = self.kind_of[id(module)]
                 if kind in self.a_float or (self.twice is None and self.sign is None):
                     return super().quantize_input(module, inputs)
-                x = inputs[0]
-                key = (id(x), x.shape, layer, kind)
+                x, precise = inputs[0], True
+                if self.only_sites is not None:
+                    precise = self.part_of[id(module)] in self.only_sites
+                elif self.only_layers is not None:
+                    precise = layer in self.only_layers
+                key = (id(x), x.shape, layer, kind, precise)
                 if getattr(self, "_seen", (None,))[0] == key:          # q, k and v (gate and up) read one tensor
                     return (self._seen[1],) + inputs[1:]
                 y = gq_core.a4(x, mode="min")
                 if self.sign is not None:
                     flip = torch.randint(0, 2, x.shape, device=x.device, generator=self.sign).to(torch.float32) * 2 - 1
                     y = (x.float() + (y.float() - x.float()) * flip).to(x.dtype)
-                elif bool(self.twice.any()):
+                elif precise and bool(self.twice.any()):
                     part = x[:, self.twice].float()
                     first = y[:, self.twice].float()
                     y = y.clone()
@@ -90,6 +98,7 @@ def main():
     cli.add_argument("--passes", nargs="+", default=["all", "float", "rand10", "rand90", "self10", "self20", "self40", "prev20", "prev40", "type20", "type40", "rand20", "rand40", "sign"])
     cli.add_argument("--limit", type=int)
     cli.add_argument("--minutes", type=float, default=1e9)
+    cli.add_argument("--base", help="folder with the base_*.npz of an earlier run of the same tag")
     cli.add_argument("--out", required=True)
     cli = cli.parse_args()
     out = EXP / cli.out
@@ -100,6 +109,9 @@ def main():
     net, hooks, info = dar_runtime.load(cli.model, cli.tag, float_weights=False, wrap=wrap(rm.tail_attention))
     (out / "meta.json").write_text(json.dumps({"command": " ".join(sys.argv), "quantized": info, **rq.environment_record()}, indent=1, default=str))
 
+    hooks.part_of = {id(m): n for block in net.model.layers for n, m in (("q", block.self_attn.q_proj), ("k", block.self_attn.k_proj), ("v", block.self_attn.v_proj), ("o", block.self_attn.o_proj),
+                                                                          ("gate", block.mlp.gate_proj), ("up", block.mlp.up_proj), ("down", block.mlp.down_proj))}
+
     def run(model, ids, twice=None, sign=None):
         """Hidden states of all positions but the last; chunked, one pass."""
         step, got = r2.Stepper(model), []
@@ -108,6 +120,22 @@ def main():
             if model is net:
                 hooks.twice, hooks.sign, hooks._seen = None if twice is None else torch.tensor(twice[a:b], device="cuda"), sign, (None,)
             got.append(step(ids[a:b].unsqueeze(0), a))
+        return torch.cat(got)
+
+    def clean_memory(ids, size, twice=None):
+        """Every block twice: noisy for the measurement, then precise for the cache."""
+        step, got = r2.Stepper(net), []
+        for a in range(0, len(ids) - 1, size):
+            b = min(a + size, len(ids) - 1)
+            for precise in (False, True):
+                if precise:
+                    step.cache.crop(a)
+                    hooks.mx_cache = {}
+                mask = np.ones(b - a, bool) if precise else np.zeros(b - a, bool) if twice is None else twice[a:b]
+                hooks.twice, hooks.sign, hooks._seen = torch.tensor(mask, device="cuda"), None, (None,)
+                hidden = step(ids[a:b].unsqueeze(0), a)
+                if not precise:
+                    got.append(hidden)
         return torch.cat(got)
 
     def measures(hidden, truth, ids, copy, first):
@@ -128,11 +156,13 @@ def main():
         hooks.set_policy(float_layers=())
         hooks.a_float = set(rm.ALL) if name == "float" else set()
         dar_runtime._STATE["k_float"] = False
+        hooks.only_sites = {"q": {"q"}, "kv": {"k", "v"}, "o": {"o"}, "gateup": {"gate", "up"}, "down": {"down"}}[name[5:]] if name.startswith("site:") else None
+        hooks.only_layers = set(range(int(name[7:].split("-")[0]), int(name.split("-")[1]) + 1)) if name.startswith("layers:") else None
         hooks.mx_cache, hooks.slow, hooks.verify = {}, False, False
 
     base = {}                                                                          # stage 1: BF16 and `none`
     for row in rows:
-        file = out / f"base_{row['id']}.npz"
+        file = (EXP / cli.base if cli.base else out) / f"base_{row['id']}.npz"
         if not file.exists():
             begin, ids, copy = time.time(), torch.tensor(row["ids"]), last_copy(row["ids"])
             truth = run(reference, ids)
@@ -183,15 +213,18 @@ def main():
             twice = sign = None
             if name == "noop":                                                       # the new code path without a chosen token: has to equal `none`
                 twice = np.zeros(len(ids), bool)
-            elif name == "all":
+            elif name == "all" or name.startswith(("site:", "layers:")):
                 twice = np.ones(len(ids), bool)
             elif name in ("rand10", "rand90"):
                 twice = draw < 0.1 if name == "rand10" else draw >= 0.1
             elif name == "sign":
                 sign = torch.Generator("cuda").manual_seed(number)
+            elif name.startswith("wb"):
+                twice = choose(name.split("+")[1], row, None) if "+" in name else None
             elif name != "float":
                 twice = choose(name, row, np.random.default_rng([11, number, cli.passes.index(name)]))
-            store.update({f"{k}_{name}": v for k, v in measures(run(net, ids, twice, sign), truth, ids, copy, row["first"]).items()})
+            hidden = clean_memory(ids, int(name[2:].split("+")[0]), twice) if name.startswith("wb") else run(net, ids, twice, sign)
+            store.update({f"{k}_{name}": v for k, v in measures(hidden, truth, ids, copy, row["first"]).items()})
             if twice is not None:
                 store[f"chosen_{name}"] = twice[row["first"] - 1:-1]
         tmp = out / f".{row['id']}.tmp.npz"

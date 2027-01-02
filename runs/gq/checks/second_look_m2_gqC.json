@@ -1,0 +1,37 @@
+{
+ "command": "scripts/test_second_look.py --tag gqC --out runs/gq/checks/second_look_m2_gqC.json",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+ "compute": "bfloat16 parameters, activations and KV cache (scripts/bf16_run.py)",
+ "same_tokens_when_never": true,
+ "share_never": 0.0,
+ "rows_not_chosen_identical": true,
+ "rows_chosen_changed": true,
+ "kl_to_bf16_on_own_text": {
+  "none": {
+   "kl": 0.08258,
+   "standard_error": 0.00667,
+   "looked_at_percent": 0.0
+  },
+  "entropy:0.57": {
+   "kl": 0.06921,
+   "standard_error": 0.00639,
+   "looked_at_percent": 15.7
+  },
+  "rand:0.157": {
+   "kl": 0.07363,
+   "standard_error": 0.00635,
+   "looked_at_percent": 16.0
+  },
+  "all": {
+   "kl": 0.03986,
+   "standard_error": 0.00412,
+   "looked_at_percent": 100.0
+  }
+ },
+ "continued": {
+  "uninterrupted": 0.06023,
+  "continued": 0.05623,
+  "standard_error": 0.00745
+ },
+ "passed": true
+}

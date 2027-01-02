@@ -1,5 +1,33 @@
 [
  {
+  "name": "rq-gq-m-wb",
+  "gpu": "pro6000",
+  "minutes": 90,
+  "done": "runs/gq/clean_memory/m2_gqC_wb/DONE",
+  "cmd": "scripts/bf16_run.py scripts/gq_second_look.py --model m2 --tag gqC --rows data/gq/m2_kl16.jsonl --base runs/gq/second_look/m2_gqC --passes wb32 wb128 wb512 wb32+self20 --minutes 85 --out runs/gq/clean_memory/m2_gqC_wb",
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 90,
+    "mem": 14
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-m-site",
+  "gpu": "pro6000",
+  "minutes": 60,
+  "done": "runs/gq/clean_memory/m2_gqC_site/DONE",
+  "cmd": "scripts/bf16_run.py scripts/gq_second_look.py --model m2 --tag gqC --rows data/gq/m2_kl16.jsonl --base runs/gq/second_look/m2_gqC --passes site:q site:kv site:o site:gateup site:down layers:0-11 layers:12-23 layers:24-35 --minutes 55 --out runs/gq/clean_memory/m2_gqC_site",
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14
+   }
+  ]
+ },
+ {
   "name": "rq-gq-l-gqC",
   "gpu": "pro6000",
   "minutes": 60,

@@ -1,0 +1,28 @@
+{
+ "task": "user, 2027-01-01: be bold and inventive, scores are not the aim",
+ "written": "after runs/gq/report/second_look_m2_gqC.json, before any result of the passes below",
+ "outcome_of_second_look": {
+  "H1": "rejected, the other way round: precise present with noisy memory recovers 40% [35, 46] of the recoverable KL, precise memory with noisy present 64% [61, 68]; the two add up. Entropy: 25% and 75%.",
+  "H2": "rejected: self20 recovers 39% [36, 42], not 60%, and no more than random tokens at the same cost of 1.4 passes (38%)",
+  "H3": "rejected: self20 leaves 80% of the extra copying",
+  "H4": "confirmed: errors with random signs give 98% of the KL, 104% of the copying, 96% of the entropy. The size of the noise counts, not its structure.",
+  "decision": "the rule `look twice where the next token is open` is closed as a method of its own"
+ },
+ "idea": "Think fast, remember carefully. What A4 spoils is mostly what it writes into the cache, although storing the cache in 4 bits does no harm (probe.json: KV4 0.00). So tokens are generated with A4 as before, and every N tokens the last N are read again in one parallel pass with the second look (A4 on the input and on its residual); their keys and values replace the noisy ones. A parallel pass over N tokens reads the 4-bit weights once, like one decoding step.",
+ "cost": "per token 1 decoding pass plus 2 passes of the multiplier inside batches of N: 3 times the 4-bit multiplications, but 1 + 2/N times the reads of the weights, which limit the speed of decoding on GPUs. Both numbers are reported.",
+ "passes": {
+  "wbN": "clean memory written N tokens at a time (N = 32, 128, 512): every position is measured in its noisy pass, before its block is written again",
+  "wb32+self20": "the same and a second look at the 20% most open tokens in the noisy pass",
+  "site:x": "second look at every token, but only in some linears: q, kv, o, gateup, down",
+  "layers:a-b": "second look at every token in a third of the layers"
+ },
+ "predictions": {
+  "P1": "wb32 recovers at least 55% of the recoverable KL, wb128 at least 45%",
+  "P2": "wb32 removes at least half of the extra copying that `all` removes",
+  "P3": "the inputs of the K and V projections alone (site:kv) recover less than 25%: the memory is spoiled by the drift of the states that reach them",
+  "P4": "the first third of the layers recovers more than the last third",
+  "P5": "wb32+self20 recovers at least 80%"
+ },
+ "decision": "If wb32 recovers at least half of the KL and P2 holds, it goes into the generation runtime. Generation then compares A4, clean memory and A4 off in everything but the noise: repeated 8-grams, tokens up to the answer, endings, then accuracy.",
+ "related": "QSpec (arXiv 2410.11305) also overwrites the cache with the keys and values of a W4A16 pass, every few tokens, and verifies and rejects tokens with it: its output is that of W4A16. Here nothing is rejected, the blocks are longer, the second pass stays on the 4-bit multiplier, and the question is which part of the damage the memory carries."
+}
