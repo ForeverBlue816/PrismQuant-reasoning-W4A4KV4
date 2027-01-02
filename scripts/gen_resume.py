@@ -30,7 +30,7 @@ import rq_common as rq  # noqa: E402
 
 
 @torch.inference_mode()
-def prefill(model, sequences, room, reference_attention):
+def prefill(model, sequences, room, reference_attention, looks=None):
     """Left-padded pass over prompts and written tokens. Returns logits of the last position, cache, mask, positions."""
     device = model.model.embed_tokens.weight.device
     batch, width = len(sequences), max(map(len, sequences))
@@ -46,8 +46,12 @@ def prefill(model, sequences, room, reference_attention):
     cache = rq._new_cache()
     for a in range(0, width, piece):
         b = min(a + piece, width)
+        if looks is not None:                                    # tokens that were looked at twice when they were written
+            model._rq_hooks.look_at(looks[:, a:b].to(device))
         out = model.model(input_ids=ids[:, a:b], attention_mask=mask[:, :b], position_ids=position[:, a:b], past_key_values=cache, use_cache=True)
         cache = out.past_key_values
+    if looks is not None:
+        model._rq_hooks.look_at(None)
     hidden = out.last_hidden_state[:, -1]
     return model.lm_head(hidden).float(), cache, mask, position[:, -1] + 1, width
 
@@ -57,7 +61,15 @@ def generate(model, rows, *, limit, stop, sampling, on_done, on_save, stop_now, 
     """rows: dicts with prompt_ids, out (tokens written so far), key. Ends when all are done, when stop_now() is true, or
     when enough places are free and rows are waiting. The rows still open keep their tokens in `out`."""
     device = model.model.embed_tokens.weight.device
-    logits, cache, mask, position, width = prefill(model, [r["prompt_ids"] + r["out"] for r in rows], limit, reference_attention)
+    looking = hasattr(getattr(model, "_rq_hooks", None), "look_stats")
+    sequences, looks = [r["prompt_ids"] + r["out"] for r in rows], None
+    if looking:
+        looks = torch.zeros((len(rows), max(map(len, sequences))), dtype=torch.bool)
+        for k, r in enumerate(rows):
+            r["look"] = (r.get("look") or [])[:len(r["out"])] + [0] * (len(r["out"]) - len(r.get("look") or []))
+            if r["out"]:
+                looks[k, -len(r["out"]):] = torch.tensor(r["look"], dtype=torch.bool)
+    logits, cache, mask, position, width = prefill(model, sequences, limit, reference_attention, looks)
     rngs = []
     for r in rows:
         g = np.random.default_rng(list(r["key"]))
@@ -94,6 +106,9 @@ def generate(model, rows, *, limit, stop, sampling, on_done, on_save, stop_now, 
             mask, position, tokens, alive = mask[index], position[index], tokens[index.to(tokens.device)], [alive[s] for s in keep]
         logits, cache = rq._backbone_step(model, tokens.to(device).unsqueeze(1), mask[:, :width + step], position.unsqueeze(1), cache)
         position = position + 1
+        if looking:
+            for k, looked in zip(alive, model._rq_hooks.looked):
+                rows[k]["look"] += [0] * (len(rows[k]["out"]) - 1 - len(rows[k]["look"])) + [int(looked)]
 
 
 def main():
@@ -109,6 +124,7 @@ def main():
     cli.add_argument("--shard", default="0/1")
     cli.add_argument("--rows", type=int, default=16)
     cli.add_argument("--minutes", type=float, default=1e9)
+    cli.add_argument("--second-look", help="entropy:<nats>, rand:<share> or all (scripts/pq_second_look.py)")
     cli = cli.parse_args()
     cli.bf16_attention = None
     from gen_eval import load_backend
@@ -125,10 +141,15 @@ def main():
     quantized = cli.backend == "prismquant"
     if quantized:
         os.environ["RQ_LEAN_KV"] = "1"
+        if cli.second_look:
+            os.environ["RQ_SECOND_LOOK"] = "1"
     model, tokenizer, info = load_backend(cli)
     if quantized:
         import pq_lean_runtime
         info["lean_kv"] = pq_lean_runtime.attach(rq, model._rq_hooks)
+        if cli.second_look:
+            import pq_second_look
+            info["second_look"] = pq_second_look.attach(model, model._rq_hooks, cli.second_look, cli.seed)
     sampling, stop = dict(rq.MODELS[cli.model]["sampling"]), rq.eos_ids(model, tokenizer)
     saved = out / f"progress.{tag}.json"
     progress = json.loads(saved.read_text()) if saved.exists() else {}
@@ -137,6 +158,8 @@ def main():
         r["prompt"] = rq.build_prompt(tokenizer, r["problem"])
         r["prompt_ids"] = tokenizer(r["prompt"], add_special_tokens=False)["input_ids"]
         r["out"], r["segments"], r["key"] = old.get("out", list(r.get("prefix_ids", []))), old.get("segments", 0), (cli.seed, r["idx"])
+        if "look" in old:
+            r["look"] = old["look"]
     (out / f"meta.{tag}.json").write_text(json.dumps({"command": " ".join(sys.argv), "args": vars(cli), "sampling": sampling, "backend_info": info, "prompt_suffix": rq.MATH_SUFFIX,
                                                       **rq.environment_record()}, indent=1, default=str))
     handle, asked = open(out / f"traces.{tag}.jsonl", "a"), []
@@ -147,14 +170,15 @@ def main():
         ids = r["out"]
         rec = {k: r.get(k) for k in ("idx", "unique_id", "subject", "level", "problem", "answer", "prompt")}
         rec.update(output=tokenizer.decode(ids, skip_special_tokens=False), n_prompt_tokens=len(r["prompt_ids"]), n_tokens=len(ids), hit_max_new_tokens=bool(hit), seed=cli.seed,
-                   output_ids=list(ids), segments=r["segments"], **({"n_prefix": len(r["prefix_ids"])} if "prefix_ids" in r else {}))
+                   output_ids=list(ids), segments=r["segments"], **({"n_prefix": len(r["prefix_ids"])} if "prefix_ids" in r else {}),
+                   **({"looked_at": [t for t, x in enumerate(r["look"]) if x]} if "look" in r else {}))      # input positions in output_ids
         handle.write(json.dumps(rec, ensure_ascii=False) + "\n")
         handle.flush()
         del open_rows[r["idx"]]
 
     def on_save():
         tmp = saved.with_suffix(".tmp")
-        tmp.write_text(json.dumps({str(i): {"out": r["out"], "segments": r["segments"]} for i, r in open_rows.items() if r["segments"]}))
+        tmp.write_text(json.dumps({str(i): {"out": r["out"], "segments": r["segments"], **({"look": r["look"]} if "look" in r else {})} for i, r in open_rows.items() if r["segments"]}))
         os.replace(tmp, saved)
 
     late = lambda: bool(asked) or time.time() - BORN > 60 * cli.minutes  # noqa: E731
@@ -180,6 +204,8 @@ def main():
     if not open_rows:
         (out / f"DONE.{tag}").write_text(time.strftime("%F %T"))
         saved.unlink(missing_ok=True)
+    if cli.second_look:
+        print("[gen] second look", json.dumps(model._rq_hooks.look_stats), flush=True)
 
 
 if __name__ == "__main__":

@@ -48,9 +48,16 @@ if have:
     keys = ("margin_update", "margin_hold", "top1_update", "top1_hold")
     report["state"] = {"programs": cell["programs"], "fp32": {k: cell["passes"]["c0"][k]["value"] for k in keys}, "bf16": {k: cell["passes"]["method"][k]["value"] for k in keys},
                        "contrasts": {c: {k: v[k] for k in keys} for c, v in cell["contrasts"].items()}}
+    m = cell["contrasts"]["method - c0"]["margin_update"]
+    report["state"]["passed"] = bool(cell["programs"] == 48 and (m["low"] <= 0 <= m["high"] or max(abs(m["low"]), abs(m["high"])) <= 0.25))
 file = NEW / "resume_m2_gqC.json"
 if file.exists():
     report["resume"] = json.loads(file.read_text())
 (EXP / "runs/gq/report/bf16_runtime.json").write_text(json.dumps(report, indent=1))
+complete = (len(list((NEW / "kl_m2_c0").glob("*.npz"))) == 16, len(list((NEW / "probe_m2_c0").glob("*.npz"))) == 16, report.get("state", {}).get("programs") == 48, "resume" in report)
+if "--gate" in sys.argv:                                         # for slurm/rm_feed.py: 75 not complete, 0 all passed, 2 not
+    passed = {k: report[k]["passed"] for k in ("kl", "copy", "state", "resume")} if all(complete) else {}
+    print("bf16 runtime", passed or f"complete: {complete}")
+    sys.exit(75 if not all(complete) else 0 if all(passed.values()) else 2)
 for k, v in report.items():
     print(k, json.dumps(v)[:700])

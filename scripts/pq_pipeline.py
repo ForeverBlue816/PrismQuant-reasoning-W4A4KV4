@@ -489,6 +489,9 @@ def load_runtime(model: str, tag: str, quant_config: str = "w4a4kv4"):
             raise ValueError("RQ_LEAN_KV needs the incremental runtime with the KV4 of C0")
         import pq_lean_runtime
         hooks_class = pq_lean_runtime.wrap(hooks_class, e14)
+        if os.environ.get("RQ_SECOND_LOOK"):           # gen_resume.py --second-look
+            import pq_second_look
+            hooks_class = pq_second_look.wrap(hooks_class)
     net, rotations = e14.load_quantized_model(workdir, e22.artifact_root(), key, rotation, args.seed,
                                               args.weight_row_batch, protocol=e22.PROTOCOL)
     e22._clear_generation_limits(net)
