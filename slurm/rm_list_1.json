@@ -1,75 +1,5 @@
 [
  {
-  "name": "rq-gq-l-smoke",
-  "gpu": "pro6000",
-  "minutes": 20,
-  "done": "runs/gq/second_look/smoke_gqC/DONE",
-  "cmd": "scripts/bf16_run.py scripts/gq_second_look.py --model m2 --rows data/gq/m2_kl16.jsonl --out runs/gq/second_look/smoke_gqC --tag gqC --limit 1 --passes noop all float",
-  "small": [
-   {
-    "gpu": "a5000",
-    "minutes": 20,
-    "mem": 14
-   }
-  ]
- },
- {
-  "name": "rq-gq-x-resume",
-  "gpu": "a5000",
-  "minutes": 30,
-  "done": "runs/gq/bf16_runtime/resume_m2_gqC.json",
-  "cmd": "scripts/bf16_run.py scripts/test_gen_resume.py --tag gqC --quant-config w4a4kv4 --out runs/gq/bf16_runtime/resume_m2_gqC.json",
-  "small": [
-   {
-    "gpu": "a5000",
-    "minutes": 30,
-    "mem": 14
-   }
-  ]
- },
- {
-  "name": "rq-gq-x-kl",
-  "gpu": "a5000",
-  "minutes": 60,
-  "done": "runs/gq/bf16_runtime/kl_m2_c0/DONE",
-  "cmd": "scripts/bf16_run.py scripts/gq_kl.py --model m2 --tag c0 --modes min --rows data/gq/m2_kl16.jsonl --minutes 54 --out runs/gq/bf16_runtime/kl_m2_c0",
-  "small": [
-   {
-    "gpu": "a5000",
-    "minutes": 60,
-    "mem": 14
-   }
-  ]
- },
- {
-  "name": "rq-gq-x-probe2",
-  "gpu": "a5000",
-  "minutes": 60,
-  "done": "runs/gq/bf16_runtime/probe_m2_c0/DONE",
-  "cmd": "scripts/bf16_run.py scripts/gq_probe.py --model m2 --tag c0 --weights w4 --passes c0 --rows data/gq/m2_kl16.jsonl --minutes 54 --out runs/gq/bf16_runtime/probe_m2_c0",
-  "small": [
-   {
-    "gpu": "a5000",
-    "minutes": 60,
-    "mem": 14
-   }
-  ]
- },
- {
-  "name": "rq-gq-x-state",
-  "gpu": "a5000",
-  "minutes": 60,
-  "done": "runs/gq/bf16_runtime/state_m2_c0/DONE.w4.0-1",
-  "cmd": "scripts/bf16_run.py scripts/gq_measure.py --model m2 --tag c0 --chunk 1024 --minutes 54 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0 --out runs/gq/bf16_runtime/state_m2_c0",
-  "small": [
-   {
-    "gpu": "a5000",
-    "minutes": 60,
-    "mem": 14
-   }
-  ]
- },
- {
   "name": "rq-gq-l-gqC",
   "gpu": "pro6000",
   "minutes": 60,
@@ -99,6 +29,20 @@
   ]
  },
  {
+  "name": "rq-gq-x-probe2",
+  "gpu": "pro6000",
+  "minutes": 60,
+  "done": "runs/gq/bf16_runtime/probe_m2_c0/DONE",
+  "cmd": "scripts/bf16_run.py scripts/gq_probe.py --model m2 --tag c0 --weights w4 --passes c0 --rows data/gq/m2_kl16.jsonl --minutes 54 --out runs/gq/bf16_runtime/probe_m2_c0",
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14
+   }
+  ]
+ },
+ {
   "name": "rq-gq-l-c0",
   "gpu": "pro6000",
   "minutes": 60,
@@ -112,6 +56,62 @@
    }
   ],
   "check": "scripts/gq_second_look_check.py"
+ },
+ {
+  "name": "rq-gq-l-smoke",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/gq/second_look/smoke_gqC/DONE",
+  "cmd": "scripts/bf16_run.py scripts/gq_second_look.py --model m2 --rows data/gq/m2_kl16.jsonl --out runs/gq/second_look/smoke_gqC --tag gqC --limit 1 --passes noop all float",
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 20,
+    "mem": 14
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-x-resume",
+  "gpu": "pro6000",
+  "minutes": 30,
+  "done": "runs/gq/bf16_runtime/resume_m2_gqC.json",
+  "cmd": "scripts/bf16_run.py scripts/test_gen_resume.py --tag gqC --quant-config w4a4kv4 --out runs/gq/bf16_runtime/resume_m2_gqC.json",
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 30,
+    "mem": 14
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-x-kl",
+  "gpu": "pro6000",
+  "minutes": 60,
+  "done": "runs/gq/bf16_runtime/kl_m2_c0/DONE",
+  "cmd": "scripts/bf16_run.py scripts/gq_kl.py --model m2 --tag c0 --modes min --rows data/gq/m2_kl16.jsonl --minutes 54 --out runs/gq/bf16_runtime/kl_m2_c0",
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-x-state",
+  "gpu": "pro6000",
+  "minutes": 60,
+  "done": "runs/gq/bf16_runtime/state_m2_c0/DONE.w4.0-1",
+  "cmd": "scripts/bf16_run.py scripts/gq_measure.py --model m2 --tag c0 --chunk 1024 --minutes 54 --rows data/mechanism/construct/m2_register.jsonl data/mechanism/construct/m2_algebra.jsonl --limit 24 --weights w4 --passes c0 --out runs/gq/bf16_runtime/state_m2_c0",
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14
+   }
+  ]
  },
  {
   "name": "rq-gq-t-resume",

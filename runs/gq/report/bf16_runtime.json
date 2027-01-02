@@ -1,0 +1,88 @@
+{
+ "kl": {
+  "n": 16,
+  "fp32": 0.1082,
+  "bf16": 0.1105,
+  "difference": 0.0023,
+  "ci95": [
+   0.0011,
+   0.0035
+  ],
+  "passed": true
+ },
+ "state": {
+  "programs": 24,
+  "fp32": {
+   "margin_update": 1.5224,
+   "margin_hold": 6.3634,
+   "top1_update": 57.2917,
+   "top1_hold": 78.125
+  },
+  "bf16": {
+   "margin_update": 1.6146,
+   "margin_hold": 6.4466,
+   "top1_update": 51.0417,
+   "top1_hold": 80.2083
+  },
+  "contrasts": {
+   "method - c0": {
+    "margin_update": {
+     "value": 0.0922,
+     "low": -0.6923,
+     "high": 0.9051
+    },
+    "margin_hold": {
+     "value": 0.0832,
+     "low": -0.4007,
+     "high": 0.5676
+    },
+    "top1_update": {
+     "value": -6.25,
+     "low": -17.7083,
+     "high": 3.125
+    },
+    "top1_hold": {
+     "value": 2.0833,
+     "low": -5.2083,
+     "high": 9.375
+    }
+   },
+   "c0 - bf16": {
+    "margin_update": {
+     "value": -2.3005,
+     "low": -2.9874,
+     "high": -1.6154
+    },
+    "margin_hold": {
+     "value": -1.7759,
+     "low": -2.2552,
+     "high": -1.2772
+    },
+    "top1_update": {
+     "value": -22.9167,
+     "low": -31.25,
+     "high": -14.5833
+    },
+    "top1_hold": {
+     "value": -11.4583,
+     "low": -19.7917,
+     "high": -4.1667
+    }
+   }
+  },
+  "passed": false
+ },
+ "resume": {
+  "command": "scripts/test_gen_resume.py --tag gqC --quant-config w4a4kv4 --out runs/gq/bf16_runtime/resume_m2_gqC.json",
+  "gpu": "NVIDIA RTX A5000",
+  "positions": 2400,
+  "bf16_uninterrupted": 0.06648,
+  "bf16_continued": 0.07202,
+  "difference": 0.00554,
+  "standard_error": 0.00313,
+  "uninterrupted_continued": 0.06536,
+  "top1_same": 93.37,
+  "same_random_stream": true,
+  "passed": true
+ }
+}
