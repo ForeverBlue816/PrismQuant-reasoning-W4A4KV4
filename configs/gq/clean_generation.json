@@ -1,0 +1,22 @@
+{
+ "task": "user, 2027-01-02: be bold and inventive, not necessarily for scores",
+ "written": "before the results of the passes wb* and site:* (configs/gq/clean_memory.json), before the GPU check of the generation runtime and before any generation of these arms",
+ "question": "On the same text the damage of A4 sits mostly in what it writes into the cache. Is that also what makes the quantized model wander when it writes its own text?",
+ "start": "the 69 MATH-train questions of the handoff experiment with the first 4,096 tokens of BF16, continued to at most 16,384 tokens, the same random stream in every arm (data/gq/handoff_bf16_text.jsonl). The BF16 reader of the handoff experiment is the reference.",
+ "weights": "gqC (W4, KV4) in every arm but BF16; BF16 runtime",
+ "arms": {
+  "a4": "plain A4: noisy memory, noisy present",
+  "clean": "every 32 positions are read again with the second look and written again: clean memory, noisy present (gen_resume.py --second-look clean)",
+  "now": "the second look for the output of every token, the keys and values of plain A4 stay: noisy memory, clean present (--second-look now)",
+  "all": "second look at every token: clean memory, clean present (--second-look all)"
+ },
+ "primary": "repeated 8-grams in the next 2,000 words and tokens up to 16,384; bootstrap over questions, paired. Secondary: endings, right answers.",
+ "predictions": {
+  "P1": "clean removes at least half of the difference between a4 and all in repeated 8-grams",
+  "P2": "now removes less than half of it",
+  "P3": "tokens up to 16,384: all below a4, clean at least half of the way"
+ },
+ "what_would_refute_it": "If all does not differ from a4 (interval over 0 in both primary measures), the noise of A4 is not what makes gqC wander, and clean memory has nothing to repair; then the weights or the text are the cause. If now does as well as clean, the memory is not special in generation.",
+ "gate": "scripts/analysis/gq_clean_gate.py: wb32 recovers at least half of the recoverable KL and at least half of the removable copying; the GPU check of the runtime passed",
+ "after": "If P1 holds: the arms a4 and clean with BF16 on comp2025 (153 questions, never used), once."
+}

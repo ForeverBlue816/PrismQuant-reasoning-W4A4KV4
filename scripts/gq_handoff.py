@@ -38,6 +38,28 @@ def write(path, rows):
     print(path, len(rows))
 
 
+NAMES = ("tokens_up_to_16384", "ended", "right_and_ended", "repeated_8grams_next_2000_words")
+
+
+def measure(folder):
+    """{question: NAMES} of a folder of continuations; needs the grading environment."""
+    sys.path.insert(0, str(EXP / "scripts"))
+    from grade import grade_one
+    word, rows = re.compile(r"\w+|[^\w\s]"), {}
+    for i, r in read(folder).items():
+        w = word.findall(r["output"])
+        seen, again, count = set(), 0, 0
+        start = int(len(w) * CUT / r["n_tokens"])
+        for k in range(len(w) - 7):
+            g = tuple(w[k:k + 8])
+            if start <= k < start + 2000:
+                again, count = again + (g in seen), count + 1
+            seen.add(g)
+        end = not r["hit_max_new_tokens"]
+        rows[i] = (r["n_tokens"], float(end), float(end and grade_one(r["output"], r["answer"])[1]), 100 * again / count if count >= 300 else np.nan)
+    return rows
+
+
 def main(step):
     if step == "prefix":
         rows = []
@@ -57,29 +79,12 @@ def main(step):
         write("data/gq/handoff_bf16_text.jsonl", [{**r, "prefix_ids": text[r["unique_id"]]["output_ids"][:CUT]} for r in keep])
         write("data/gq/handoff_c0_text.jsonl", [{**r, "prefix_ids": c0[r["idx"]]["output_ids"][:CUT]} for r in keep])
         return
-    sys.path.insert(0, str(EXP / "scripts"))
-    from grade import grade_one
-    word, arms = re.compile(r"\w+|[^\w\s]"), {}
-    for text in ("bf16", "c0"):
-        for reader in ("bf16", "c0"):
-            rows = {}
-            for i, r in read(f"runs/gq/handoff/text_{text}_reader_{reader}" + ("_b16" if reader == "c0" else "")).items():
-                w = word.findall(r["output"])
-                seen, again, count = set(), 0, 0
-                start = int(len(w) * CUT / r["n_tokens"])
-                for k in range(len(w) - 7):
-                    g = tuple(w[k:k + 8])
-                    if start <= k < start + 2000:
-                        again, count = again + (g in seen), count + 1
-                    seen.add(g)
-                end = not r["hit_max_new_tokens"]
-                rows[i] = (r["n_tokens"], float(end), float(end and grade_one(r["output"], r["answer"])[1]), 100 * again / count if count >= 300 else np.nan)
-            arms[text, reader] = rows
+    arms = {(text, reader): measure(f"runs/gq/handoff/text_{text}_reader_{reader}" + ("_b16" if reader == "c0" else "")) for text in ("bf16", "c0") for reader in ("bf16", "c0")}
     ids = sorted(set.intersection(*(set(a) for a in arms.values())))
     x = {k: np.array([a[i] for i in ids]) for k, a in arms.items()}
     rng = np.random.default_rng(20261231)
     pick, report = rng.integers(0, len(ids), (10000, len(ids))), {"questions": len(ids), "arms": {}, "effects": {}}
-    names = ("tokens_up_to_16384", "ended", "right_and_ended", "repeated_8grams_next_2000_words")
+    names = NAMES
     for k, v in x.items():
         report["arms"][f"text {k[0]}, reader {k[1]}"] = dict(zip(names, np.nanmean(v, 0).round(3).tolist()))
     b = x["bf16", "bf16"]
@@ -92,4 +97,5 @@ def main(step):
     print(json.dumps(report, indent=1))
 
 
-main(sys.argv[1])
+if __name__ == "__main__":
+    main(sys.argv[1])

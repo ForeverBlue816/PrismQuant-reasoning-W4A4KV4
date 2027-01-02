@@ -42,6 +42,502 @@
   ]
  },
  {
+  "name": "rq-gq-c-a4-0",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/gq/clean_generation/a4/DONE.shard0-2",
+  "check": "scripts/analysis/gq_clean_gate.py",
+  "cmd": "scripts/bf16_run.py scripts/gen_resume.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --data data/gq/handoff_bf16_text.jsonl --out runs/gq/clean_generation/a4 --max-new-tokens 16384 --shard 0/2 --rows 16 --minutes 17",
+  "long": {
+   "minutes": 90,
+   "args": {
+    "--minutes": 85,
+    "--rows": 32
+   }
+  },
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-c-clean-0",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/gq/clean_generation/clean/DONE.shard0-2",
+  "check": "scripts/analysis/gq_clean_gate.py",
+  "cmd": "scripts/bf16_run.py scripts/gen_resume.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --data data/gq/handoff_bf16_text.jsonl --out runs/gq/clean_generation/clean --max-new-tokens 16384 --shard 0/2 --rows 16 --minutes 17 --second-look clean",
+  "long": {
+   "minutes": 90,
+   "args": {
+    "--minutes": 85,
+    "--rows": 32
+   }
+  },
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-c-now-0",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/gq/clean_generation/now/DONE.shard0-2",
+  "check": "scripts/analysis/gq_clean_gate.py",
+  "cmd": "scripts/bf16_run.py scripts/gen_resume.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --data data/gq/handoff_bf16_text.jsonl --out runs/gq/clean_generation/now --max-new-tokens 16384 --shard 0/2 --rows 16 --minutes 17 --second-look now",
+  "long": {
+   "minutes": 90,
+   "args": {
+    "--minutes": 85,
+    "--rows": 32
+   }
+  },
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-c-all-0",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/gq/clean_generation/all/DONE.shard0-2",
+  "check": "scripts/analysis/gq_clean_gate.py",
+  "cmd": "scripts/bf16_run.py scripts/gen_resume.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --data data/gq/handoff_bf16_text.jsonl --out runs/gq/clean_generation/all --max-new-tokens 16384 --shard 0/2 --rows 16 --minutes 17 --second-look all",
+  "long": {
+   "minutes": 90,
+   "args": {
+    "--minutes": 85,
+    "--rows": 32
+   }
+  },
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-c-a4-1",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/gq/clean_generation/a4/DONE.shard1-2",
+  "check": "scripts/analysis/gq_clean_gate.py",
+  "cmd": "scripts/bf16_run.py scripts/gen_resume.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --data data/gq/handoff_bf16_text.jsonl --out runs/gq/clean_generation/a4 --max-new-tokens 16384 --shard 1/2 --rows 16 --minutes 17",
+  "long": {
+   "minutes": 90,
+   "args": {
+    "--minutes": 85,
+    "--rows": 32
+   }
+  },
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-c-clean-1",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/gq/clean_generation/clean/DONE.shard1-2",
+  "check": "scripts/analysis/gq_clean_gate.py",
+  "cmd": "scripts/bf16_run.py scripts/gen_resume.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --data data/gq/handoff_bf16_text.jsonl --out runs/gq/clean_generation/clean --max-new-tokens 16384 --shard 1/2 --rows 16 --minutes 17 --second-look clean",
+  "long": {
+   "minutes": 90,
+   "args": {
+    "--minutes": 85,
+    "--rows": 32
+   }
+  },
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-c-now-1",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/gq/clean_generation/now/DONE.shard1-2",
+  "check": "scripts/analysis/gq_clean_gate.py",
+  "cmd": "scripts/bf16_run.py scripts/gen_resume.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --data data/gq/handoff_bf16_text.jsonl --out runs/gq/clean_generation/now --max-new-tokens 16384 --shard 1/2 --rows 16 --minutes 17 --second-look now",
+  "long": {
+   "minutes": 90,
+   "args": {
+    "--minutes": 85,
+    "--rows": 32
+   }
+  },
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   }
+  ]
+ },
+ {
+  "name": "rq-gq-c-all-1",
+  "gpu": "pro6000",
+  "minutes": 20,
+  "done": "runs/gq/clean_generation/all/DONE.shard1-2",
+  "check": "scripts/analysis/gq_clean_gate.py",
+  "cmd": "scripts/bf16_run.py scripts/gen_resume.py --backend prismquant --model m2 --checkpoint gqC --quant-config w4a4kv4 --data data/gq/handoff_bf16_text.jsonl --out runs/gq/clean_generation/all --max-new-tokens 16384 --shard 1/2 --rows 16 --minutes 17 --second-look all",
+  "long": {
+   "minutes": 90,
+   "args": {
+    "--minutes": 85,
+    "--rows": 32
+   }
+  },
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14,
+    "args": {
+     "--minutes": 54,
+     "--rows": 6
+    }
+   },
+   {
+    "gpu": "6000ada",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "l40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a6000",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   },
+   {
+    "gpu": "a40",
+    "minutes": 60,
+    "mem": 30,
+    "args": {
+     "--minutes": 54,
+     "--rows": 16
+    }
+   }
+  ]
+ },
+ {
   "name": "rq-gq-l-gqC",
   "gpu": "pro6000",
   "minutes": 60,
