@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Where does the noise of A4 do its damage, and do a few precise tokens repair it? Teacher forced on held-out BF16 text:
+bf16_run.py scripts/gq_second_look.py --model m2 --tag gqC --rows data/gq/m2_kl16.jsonl --out runs/gq/second_look/m2_gqC
+
+A `second look` at a token runs every linear of its forward pass on A4(x) and again on A4(x - A4(x)): two passes of the
+4-bit multiplier, nothing else changes (W4, KV4, codes of all other tokens). Positions are input positions: position t
+produces the distribution of token t + 1 and the keys and values of token t.
+
+  none        A4 for every token
+  all         second look at every token
+  float       A4 off (weights and KV stay 4-bit)
+  rand10/90   a random 10% / 90% of the tokens looked at twice (the same tokens: the two sets are complementary)
+              -> precise now, noisy memory: the chosen tokens of rand10; noisy now, precise memory: the others of rand90
+  selfXX      the XX% of positions with the highest entropy under `none`
+  prevXX      the XX% whose previous position has the highest entropy (known before the token is computed)
+  typeXX      token types with the highest mean KL under `none` in the other sequences, up to XX% of the positions
+  randXX      as many random tokens
+  sign        every A4 error multiplied by a random sign: same size, no structure
+Per position and pass: kl to BF16, entropy, own (probability of the written token), copy8 (sampler probability of
+continuing after 8 repeated tokens), agree; chosen_<pass>: the tokens looked at twice."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+BORN = time.time()
+HERE = Path(__file__).resolve().parent
+EXP = HERE.parent
+sys.path.insert(0, str(HERE))
+import dar_runtime  # noqa: E402
+import gq_core  # noqa: E402
+import r2_measure as r2  # noqa: E402
+import rm_measure as rm  # noqa: E402
+import rq_common as rq  # noqa: E402
+
+CHUNK = 1024
+
+
+def wrap(parent_of):
+    def build(parent):
+        class Look(gq_core.wrap(parent_of)(parent)):
+            twice, sign = None, None                  # mask of the positions of this call; generator of the signs
+
+            def quantize_input(self, module, inputs):
+                layer, kind = self.kind_of[id(module)]
+                if kind in self.a_float or (self.twice is None and self.sign is None):
+                    return super().quantize_input(module, inputs)
+                x = inputs[0]
+                key = (id(x), x.shape, layer, kind)
+                if getattr(self, "_seen", (None,))[0] == key:          # q, k and v (gate and up) read one tensor
+                    return (self._seen[1],) + inputs[1:]
+                y = gq_core.a4(x, mode="min")
+                if self.sign is not None:
+                    flip = torch.randint(0, 2, x.shape, device=x.device, generator=self.sign).to(torch.float32) * 2 - 1
+                    y = (x.float() + (y.float() - x.float()) * flip).to(x.dtype)
+                elif bool(self.twice.any()):
+                    part = x[:, self.twice].float()
+                    first = y[:, self.twice].float()
+                    y = y.clone()
+                    y[:, self.twice] = (first + gq_core.a4(part - first, mode="min")).to(x.dtype)
+                self._seen = (key, y)
+                return (y,) + inputs[1:]
+        return Look
+    return build
+
+
+def last_copy(ids, size=8):
+    last, target = {}, np.full(len(ids) + 1, -1)
+    for t in range(size, len(ids)):
+        g = tuple(ids[t - size:t])
+        if g in last:
+            target[t] = ids[last[g]]
+        last[g] = t
+    return target[:-1]
+
+
+@torch.inference_mode()
+def main():
+    cli = argparse.ArgumentParser()
+    cli.add_argument("--model", default="m2")
+    cli.add_argument("--tag", required=True)
+    cli.add_argument("--rows", required=True)
+    cli.add_argument("--passes", nargs="+", default=["all", "float", "rand10", "rand90", "self10", "self20", "self40", "prev20", "prev40", "type20", "type40", "rand20", "rand40", "sign"])
+    cli.add_argument("--limit", type=int)
+    cli.add_argument("--minutes", type=float, default=1e9)
+    cli.add_argument("--out", required=True)
+    cli = cli.parse_args()
+    out = EXP / cli.out
+    out.mkdir(parents=True, exist_ok=True)
+    rows = [json.loads(line) for line in open(EXP / cli.rows)][:cli.limit]
+    settings = rq.MODELS[cli.model]["sampling"]
+    reference = r2.load_reference(argparse.Namespace(model=cli.model), "default")
+    net, hooks, info = dar_runtime.load(cli.model, cli.tag, float_weights=False, wrap=wrap(rm.tail_attention))
+    (out / "meta.json").write_text(json.dumps({"command": " ".join(sys.argv), "quantized": info, **rq.environment_record()}, indent=1, default=str))
+
+    def run(model, ids, twice=None, sign=None):
+        """Hidden states of all positions but the last; chunked, one pass."""
+        step, got = r2.Stepper(model), []
+        for a in range(0, len(ids) - 1, CHUNK):
+            b = min(a + CHUNK, len(ids) - 1)
+            if model is net:
+                hooks.twice, hooks.sign, hooks._seen = None if twice is None else torch.tensor(twice[a:b], device="cuda"), sign, (None,)
+            got.append(step(ids[a:b].unsqueeze(0), a))
+        return torch.cat(got)
+
+    def measures(hidden, truth, ids, copy, first):
+        """Arrays over the positions first-1 ... end, which predict the tokens first ... end."""
+        parts = []
+        for a in range(first - 1, len(ids) - 1, 256):
+            b = min(a + 256, len(ids) - 1)
+            p = torch.log_softmax(reference.lm_head(truth[a:b]).float(), -1)
+            q = torch.log_softmax(net.lm_head(hidden[a:b]).float(), -1) if hidden is not None else p
+            want, again = ids[a + 1:b + 1].cuda().unsqueeze(1), torch.tensor(copy[a + 1:b + 1], device="cuda")
+            s = rm.sampled(q, settings)
+            part = {"kl": (p.exp() * (p - q)).sum(-1), "entropy": -(q.exp() * q).sum(-1), "own": q.exp().gather(1, want).squeeze(1),
+                    "agree": (p.argmax(-1) == q.argmax(-1)).float(), "copy8": torch.where(again >= 0, s.gather(1, again.clamp_min(0).unsqueeze(1)).squeeze(1), -1.0)}
+            parts.append({k: v.float().cpu().numpy() for k, v in part.items()})
+        return {k: np.concatenate([x[k] for x in parts]) for k in parts[0]}
+
+    def switch(name):
+        hooks.set_policy(float_layers=())
+        hooks.a_float = set(rm.ALL) if name == "float" else set()
+        dar_runtime._STATE["k_float"] = False
+        hooks.mx_cache, hooks.slow, hooks.verify = {}, False, False
+
+    base = {}                                                                          # stage 1: BF16 and `none`
+    for row in rows:
+        file = out / f"base_{row['id']}.npz"
+        if not file.exists():
+            begin, ids, copy = time.time(), torch.tensor(row["ids"]), last_copy(row["ids"])
+            truth = run(reference, ids)
+            switch("none")
+            store = {f"{k}_none": v for k, v in measures(run(net, ids), truth, ids, copy, row["first"]).items()}
+            store.update({f"{k}_bf16": v for k, v in measures(None, truth, ids, copy, row["first"]).items() if k != "kl"})
+            store.update(copy_target=copy[row["first"]:], wrote=np.array(row["ids"][row["first"]:]))
+            tmp = out / f".{row['id']}.tmp.npz"
+            np.savez_compressed(tmp, **store)
+            os.replace(tmp, file)
+            print(f"[look] base {row['id']} {time.time() - begin:.0f}s kl {store['kl_none'].mean():.4f}", flush=True)
+        base[row["id"]] = dict(np.load(file))
+
+    def choose(name, row, rng):
+        """Mask over all positions of the sequence."""
+        b, first, n = base[row["id"]], row["first"], len(row["ids"])
+        kind, share = name[:4], int(name[4:]) / 100
+        mask = np.zeros(n, bool)
+        m = n - first                                                                  # positions first-1 ... n-2
+        if kind == "rand":
+            mask[first - 1:n - 1] = rng.random(m) < share
+            return mask
+        if kind in ("self", "prev"):
+            e = b["entropy_none"] if kind == "self" else np.concatenate([[np.inf], b["entropy_none"][:-1]])
+        else:
+            total, count = {}, {}
+            for other in rows:
+                if other["id"] != row["id"]:
+                    for token, kl in zip(other["ids"][other["first"] - 1:-1], base[other["id"]]["kl_none"]):
+                        total[token], count[token] = total.get(token, 0) + float(kl), count.get(token, 0) + 1
+            e = np.array([(total.get(t, 0) + 0.1 * 5) / (count.get(t, 0) + 5) for t in row["ids"][first - 1:-1]]) + 1e-9 * rng.random(m)
+        mask[first - 1:n - 1] = e >= np.partition(e, m - max(1, int(round(share * m))))[m - max(1, int(round(share * m)))]
+        return mask
+
+    longest = 0
+    for number, row in enumerate(rows):                                                 # stage 2
+        file = out / f"{row['id']}.npz"
+        if file.exists():
+            continue
+        begin = time.time()
+        if begin - BORN + 1.15 * longest > 60 * cli.minutes:
+            print("[look] time budget used", flush=True)
+            return
+        ids, copy = torch.tensor(row["ids"]), last_copy(row["ids"])
+        truth, store, draw = run(reference, ids), {}, np.random.default_rng([7, number]).random(len(ids))
+        for name in cli.passes:
+            switch(name)
+            twice = sign = None
+            if name == "noop":                                                       # the new code path without a chosen token: has to equal `none`
+                twice = np.zeros(len(ids), bool)
+            elif name == "all":
+                twice = np.ones(len(ids), bool)
+            elif name in ("rand10", "rand90"):
+                twice = draw < 0.1 if name == "rand10" else draw >= 0.1
+            elif name == "sign":
+                sign = torch.Generator("cuda").manual_seed(number)
+            elif name != "float":
+                twice = choose(name, row, np.random.default_rng([11, number, cli.passes.index(name)]))
+            store.update({f"{k}_{name}": v for k, v in measures(run(net, ids, twice, sign), truth, ids, copy, row["first"]).items()})
+            if twice is not None:
+                store[f"chosen_{name}"] = twice[row["first"] - 1:-1]
+        tmp = out / f".{row['id']}.tmp.npz"
+        np.savez_compressed(tmp, **store)
+        os.replace(tmp, file)
+        longest = max(longest, time.time() - begin)
+        print(f"[look] {row['id']} {time.time() - begin:.0f}s " + " ".join(f"{n} {store[f'kl_{n}'].mean():.4f}" for n in cli.passes), flush=True)
+    (out / "DONE").write_text(time.strftime("%F %T"))
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,26 @@
+{
+ "task": "user, 2027-01-02: go on, switch to bf16 when the checks pass, then be bold and inventive, scores are not the aim",
+ "written": "before any result of scripts/gq_second_look.py",
+ "seen": "probe.json: W4 and A4 raise the copying of earlier text where BF16 leaves it (+1.8 points each), entropy rises; gqC takes away most of the W4 part, A4 is left. Two passes of the quantized model with other chunk sizes differ as much as the quantized model differs from BF16 (KL 0.085 and 0.086): about half of the damage behaves like noise that is drawn again at every pass.",
+ "idea": "Bits where the model decides. Most tokens of a reasoning text are certain; the noise of A4 matters where the next token is open. A `second look` runs such a token on A4(x) and on A4(x - A4(x)): the same 4-bit multiplier used twice, W4 and KV4 unchanged.",
+ "questions": {
+  "where": "Does A4 do its damage in the forward pass of the present token, or in the keys and values that earlier tokens left in the cache?",
+  "what": "Is the rise of copying and entropy special to rounding errors, or does any noise of that size do it (errors with random signs)?",
+  "which": "How much of the damage is repaired when only the open tokens are looked at twice, and can they be known in advance?"
+ },
+ "definitions": {
+  "recoverable": "KL(none) - KL(all) on the same positions",
+  "present precise": "chosen tokens of rand10: the token itself is precise, 90% of the memory is not",
+  "memory precise": "tokens not chosen in rand90: the token is noisy, 90% of the memory is precise",
+  "cost": "4-bit passes per token: prev, type and rand 1 + share; self 1 + 2 share, because the first pass has to show the doubt"
+ },
+ "predictions": {
+  "H1": "present precise recovers at least 70% of the recoverable KL, memory precise at most 30%",
+  "H2": "self20 recovers at least 60% of the recoverable KL, rand20 about 20%",
+  "H3": "self20 removes at least half of the extra copying where BF16 left the copy",
+  "H4": "errors with random signs raise copying and entropy as much as the real errors, within 20%"
+ },
+ "statistics": "mean per sequence, bootstrap over the 16 sequences, 95% intervals",
+ "decision": "If a rule that looks twice at no more than 30% of the tokens recovers at least half of the recoverable KL and does better than random tokens at the same cost, it goes into the generation runtime with a threshold fixed on training text. Generations then ask whether the detours disappear (repetition, tokens up to the answer), accuracy second. If not, the negative result is reported and the idea is closed.",
+ "related": "QSpec (arXiv 2410.11305) verifies every token with A16 and shares weights and cache; FlexQuant (2506.12024) switches weight bits with the entropy; 2606.00206 reports that KL follows entropy (rho 0.92) and penalises words of doubt; 2606.02011 detects loops and reruns in FP16; 2610.29378 distils on the model's own text (the calibration of gqC is a small relative of it). None separates present from memory or reuses the 4-bit pass on the residual."
+}

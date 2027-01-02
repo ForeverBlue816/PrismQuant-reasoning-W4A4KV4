@@ -94,17 +94,18 @@ def main():
                 use = torch.tensor(np.nonzero(pos >= first)[0], device="cuda")
                 if not len(use):
                     continue
-                logits = model.lm_head(hidden[use.to(hidden.device)]).float().cuda()
-                p, s = torch.softmax(logits, -1), rm.sampled(logits, rq.MODELS[cli.model]["sampling"])
-                at = pos[use.cpu().numpy()]
-                part = {}
-                for label, dist in (("", p), ("sampler_", s)):
-                    for key, want in (("copy4", c4), ("copy8", c8), ("own", ids)):
-                        w = torch.tensor(np.maximum(want[at], 0), device="cuda").unsqueeze(1)
-                        part[label + key] = dist.gather(1, w).squeeze(1)
-                    part[label + "doubt"], part[label + "break"] = dist[:, doubt].sum(1), dist[:, breaks].sum(1)
-                part["entropy"] = -(p * torch.log(p.clamp_min(1e-30))).sum(1)
-                parts.append({k: v.float().cpu().numpy() for k, v in part.items()})
+                for few in use.split(256):                                             # the sort of a whole chunk needs 5 GB
+                    logits = model.lm_head(hidden[few.to(hidden.device)]).float().cuda()
+                    p, s = torch.softmax(logits, -1), rm.sampled(logits, rq.MODELS[cli.model]["sampling"])
+                    at = pos[few.cpu().numpy()]
+                    part = {}
+                    for label, dist in (("", p), ("sampler_", s)):
+                        for key, want in (("copy4", c4), ("copy8", c8), ("own", ids)):
+                            w = torch.tensor(np.maximum(want[at], 0), device="cuda").unsqueeze(1)
+                            part[label + key] = dist.gather(1, w).squeeze(1)
+                        part[label + "doubt"], part[label + "break"] = dist[:, doubt].sum(1), dist[:, breaks].sum(1)
+                    part["entropy"] = -(p * torch.log(p.clamp_min(1e-30))).sum(1)
+                    parts.append({k: v.float().cpu().numpy() for k, v in part.items()})
             for k in parts[0]:
                 store[f"{k}_{name}"] = np.concatenate([q[k] for q in parts]).astype(np.float32)
 

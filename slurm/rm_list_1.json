@@ -1,5 +1,19 @@
 [
  {
+  "name": "rq-gq-l-smoke",
+  "gpu": "a5000",
+  "minutes": 20,
+  "done": "runs/gq/second_look/smoke_gqC/DONE",
+  "cmd": "scripts/bf16_run.py scripts/gq_second_look.py --model m2 --rows data/gq/m2_kl16.jsonl --out runs/gq/second_look/smoke_gqC --tag gqC --limit 1 --passes noop all float",
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 20,
+    "mem": 14
+   }
+  ]
+ },
+ {
   "name": "rq-gq-x-resume",
   "gpu": "a5000",
   "minutes": 30,
@@ -28,7 +42,7 @@
   ]
  },
  {
-  "name": "rq-gq-x-probe",
+  "name": "rq-gq-x-probe2",
   "gpu": "a5000",
   "minutes": 60,
   "done": "runs/gq/bf16_runtime/probe_m2_c0/DONE",
@@ -54,6 +68,36 @@
     "mem": 14
    }
   ]
+ },
+ {
+  "name": "rq-gq-l-gqC",
+  "gpu": "a5000",
+  "minutes": 60,
+  "done": "runs/gq/second_look/m2_gqC/DONE",
+  "cmd": "scripts/bf16_run.py scripts/gq_second_look.py --model m2 --rows data/gq/m2_kl16.jsonl --out runs/gq/second_look/m2_gqC --tag gqC --minutes 54",
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14
+   }
+  ],
+  "check": "scripts/gq_second_look_check.py"
+ },
+ {
+  "name": "rq-gq-l-c0",
+  "gpu": "a5000",
+  "minutes": 60,
+  "done": "runs/gq/second_look/m2_c0/DONE",
+  "cmd": "scripts/bf16_run.py scripts/gq_second_look.py --model m2 --rows data/gq/m2_kl16.jsonl --out runs/gq/second_look/m2_c0 --tag c0 --minutes 54",
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 60,
+    "mem": 14
+   }
+  ],
+  "check": "scripts/gq_second_look_check.py"
  },
  {
   "name": "rq-gq-t-resume",
