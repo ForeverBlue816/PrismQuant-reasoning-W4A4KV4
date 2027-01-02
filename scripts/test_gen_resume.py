@@ -49,8 +49,9 @@ rq._sample = spy
 gr.generate(net, rows, limit=TOTAL, stop=set(), sampling=dict(rq.MODELS[cli.model]["sampling"]), on_done=lambda *_: None, on_save=lambda: None, stop_now=lambda: False,
             rows_wanted=15, waiting=lambda: False, reference_attention=True, log=print)
 rq._sample = sample
-whole = torch.stack([x[0] for x in seen]).float()                      # [step, row, vocabulary]
+whole = torch.stack([x[0].cpu() for x in seen[CUT:]]).float()          # [step, row, vocabulary], the steps after the cut
 draws = torch.stack([x[1] for x in seen]).cpu().numpy()
+seen.clear()                                                          # a 24 GB card has to hold the reference as well
 same_draws = True
 for k, r in enumerate(rows):
     g = np.random.default_rng(list(r["key"]))
@@ -67,15 +68,24 @@ def continued(model, quantized):
         logits, cache = rq._backbone_step(model, torch.tensor([[r["out"][t]] for r in rows], device="cuda"), mask[:, :width + t - CUT + 1], position.unsqueeze(1), cache)
         position = position + 1
         got.append(logits)
-    return torch.stack(got).float()
+    return torch.stack([x.cpu() for x in got]).float()
 
 
 again = continued(net, True)
 reference = rm.load_reference(argparse.Namespace(model=cli.model), "default")
 rq._new_cache = DynamicCache
-bf16 = torch.log_softmax(continued(reference, False), -1)
-a, b = torch.log_softmax(whole[CUT:], -1), torch.log_softmax(again, -1)
-kl = lambda p, q: (p.exp() * (p - q)).sum(-1).mean(0).cpu()            # noqa: E731  per row
+torch.cuda.empty_cache()
+bf16, a, b = continued(reference, False), whole, again
+
+
+def kl(p, q):                                                          # per row, one step on the GPU at a time
+    parts = []
+    for x, y in zip(p, q):
+        x, y = torch.log_softmax(x.cuda(), -1), torch.log_softmax(y.cuda(), -1)
+        parts.append((x.exp() * (x - y)).sum(-1).cpu())
+    return torch.stack(parts).mean(0)
+
+
 x, y = kl(bf16, a), kl(bf16, b)
 report = {"command": " ".join(sys.argv), "gpu": torch.cuda.get_device_name(0), "positions": int(a.shape[0] * a.shape[1]), "bf16_uninterrupted": round(float(x.mean()), 5),
           "bf16_continued": round(float(y.mean()), 5), "difference": round(float((y - x).mean()), 5), "standard_error": round(float((y - x).std() / len(x) ** 0.5), 5),

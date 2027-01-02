@@ -64,7 +64,7 @@ def right(row):
 
 
 def load(name):
-    folder, rows = EXP / f"runs/gq/bench/{bench}_{name}", {}
+    folder, rows = EXP / f"runs/gq/bench/{bench}_{name}{'' if name == 'bf16' else '_b16'}", {}      # _b16: scripts/bf16_run.py
     for path in folder.glob("traces*.jsonl"):
         for line in open(path):
             r = json.loads(line)

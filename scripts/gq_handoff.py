@@ -63,7 +63,7 @@ def main(step):
     for text in ("bf16", "c0"):
         for reader in ("bf16", "c0"):
             rows = {}
-            for i, r in read(f"runs/gq/handoff/text_{text}_reader_{reader}").items():
+            for i, r in read(f"runs/gq/handoff/text_{text}_reader_{reader}" + ("_b16" if reader == "c0" else "")).items():
                 w = word.findall(r["output"])
                 seen, again, count = set(), 0, 0
                 start = int(len(w) * CUT / r["n_tokens"])

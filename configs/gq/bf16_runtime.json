@@ -1,0 +1,13 @@
+{
+ "task": "user, 2027-01-02: can the quantized runtime compute in BF16 instead of FP32?",
+ "written": "before any result of the BF16 runtime",
+ "change": "scripts/bf16_run.py: parameters cast to bfloat16 after loading and rotating in float32; activations and KV cache follow. Codes, scales and quantizers unchanged.",
+ "checks": {
+  "kl": "C0 on 16 held-out trajectories of 12,288 tokens, KL to BF16: bootstrap 95% interval over sequences of (bf16 runtime - fp32 runtime) inside +-10% of the fp32 value",
+  "copy": "same text: probability of continuing a copy where BF16 left it (fp32 runtime: +3.43 points against BF16): interval of the difference inside +-0.5 points",
+  "state": "48 construction programs, long distance: interval of the difference in the update margin contains 0 or lies inside +-0.25 (C0 against BF16 and the refits move it by 0.8 to 1.9)",
+  "resume": "scripts/test_gen_resume.py with the generation runtime in bf16 passes"
+ },
+ "if_passed": "new generations of C0 and of the refits use the bf16 runtime: handoff arms read by C0, comp2025, GPQA, later AIME runs. Runs already begun in fp32 end in fp32; no folder holds both.",
+ "if_failed": "fp32 runtime stays; the result is reported."
+}
