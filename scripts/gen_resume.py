@@ -69,6 +69,8 @@ def generate(model, rows, *, limit, stop, sampling, on_done, on_save, stop_now, 
             r["look"] = (r.get("look") or [])[:len(r["out"])] + [0] * (len(r["out"]) - len(r.get("look") or []))
             if r["out"]:
                 looks[k, -len(r["out"]):] = torch.tensor(r["look"], dtype=torch.bool)
+        if model._rq_hooks.look_prefill:                         # rules `all` and `clean`: everything older is precise
+            looks[:] = True
     logits, cache, mask, position, width = prefill(model, sequences, limit, reference_attention, looks)
     rngs = []
     for r in rows:
@@ -124,7 +126,7 @@ def main():
     cli.add_argument("--shard", default="0/1")
     cli.add_argument("--rows", type=int, default=16)
     cli.add_argument("--minutes", type=float, default=1e9)
-    cli.add_argument("--second-look", help="entropy:<nats>, rand:<share> or all (scripts/pq_second_look.py)")
+    cli.add_argument("--second-look", help="entropy:<nats>, rand:<share>, all, clean, again or now (scripts/pq_second_look.py)")
     cli = cli.parse_args()
     cli.bf16_attention = None
     from gen_eval import load_backend

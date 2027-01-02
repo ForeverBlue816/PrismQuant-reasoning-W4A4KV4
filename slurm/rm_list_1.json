@@ -14,6 +14,20 @@
   ]
  },
  {
+  "name": "rq-gq-n-test",
+  "gpu": "pro6000",
+  "minutes": 35,
+  "done": "runs/gq/checks/clean_generation_m2_gqC.json",
+  "cmd": "scripts/bf16_run.py scripts/test_clean_generation.py --tag gqC --out runs/gq/checks/clean_generation_m2_gqC.json",
+  "small": [
+   {
+    "gpu": "a5000",
+    "minutes": 35,
+    "mem": 14
+   }
+  ]
+ },
+ {
   "name": "rq-gq-m-site",
   "gpu": "pro6000",
   "minutes": 60,
